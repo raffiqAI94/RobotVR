@@ -1,0 +1,129 @@
+{
+ "semantic": "safety_shower_eyewash",
+ "name": "Safety shower + eyewash",
+ "scenario": "kit",
+ "orientation": "riser at -X, shower head and eyewash bowl towards +X; sign faces +Y",
+ "pivot_offset_applied_m": [
+  -0.1975,
+  -0.0,
+  0
+ ],
+ "notes": "Combination safety shower / eyewash on floor flange with anchors, supply from grade, waste tail.",
+ "geometry_sha256": {
+  "kit.eyewash_station_LOD0": "054b7a4f9f966e13",
+  "kit.eyewash_station_LOD1": "4c93a2c589a0763c",
+  "kit.eyewash_station_LOD2": "7f814fbf07477017"
+ },
+ "dimensions_m": {
+  "x": 1.105,
+  "y": 0.75,
+  "z": 2.406
+ },
+ "diagonal_m": 2.752,
+ "limits": {
+  "box_max_m": [
+   1.15,
+   0.8,
+   2.45
+  ],
+  "diagonal_range_m": [
+   2.5,
+   2.9
+  ],
+  "lod0_triangles_range": [
+   2500,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.eyewash_station_LOD0": 4942,
+  "kit.eyewash_station_LOD1": 2222,
+  "kit.eyewash_station_LOD2": 889
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_yellow",
+  "galvanized_steel",
+  "brushed_steel",
+  "black_plastic",
+  "painted_steel_green",
+  "painted_steel"
+ ],
+ "colliders": [
+  "kit.eyewash_station_unit_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 52,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/eyewash_station.py",
+ "id": "kit.eyewash_station",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2967757475,
+ "files": [
+  "kit.eyewash_station.fbx",
+  "kit.eyewash_station.blend"
+ ],
+ "objects": {
+  "kit.eyewash_station_LOD0": {
+   "triangles": 4942,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel"
+   ]
+  },
+  "kit.eyewash_station_LOD1": {
+   "triangles": 2222,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel"
+   ]
+  },
+  "kit.eyewash_station_LOD2": {
+   "triangles": 889,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel"
+   ]
+  },
+  "kit.eyewash_station_unit_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.5525,
+  -0.375,
+  -0.05
+ ],
+ "bounds_max": [
+  0.5525,
+  0.375,
+  2.356
+ ],
+ "size": [
+  1.105,
+  0.75,
+  2.406
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

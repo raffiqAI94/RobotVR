@@ -1,0 +1,174 @@
+{
+ "semantic": "valve_manifold",
+ "name": "Valve manifold V-107",
+ "scenario": "adnoc",
+ "orientation": "header along X at y=-0.35 (pre-centring); branches and their grade risers to +Y (front); inlet station and access step at -X / -Y",
+ "pivot_offset_applied_m": [
+  0.2318,
+  0.2054,
+  0
+ ],
+ "notes": "DN200 header on H-post supports on concrete sleepers, control valve inlet station, 3 DN150 branches with gate valves to grade, DN100 spare branch blinded, drain/vent valves, gauges, grated access step with handrail.",
+ "geometry_sha256": {
+  "adnoc.valve_manifold_v107_LOD0": "28a4046fffb8db6f",
+  "adnoc.valve_manifold_v107_LOD1": "489d6965a809ec1d",
+  "adnoc.valve_manifold_v107_LOD2": "75a917d30a2e1506"
+ },
+ "dimensions_m": {
+  "x": 6.0154,
+  "y": 3.0391,
+  "z": 1.9814
+ },
+ "diagonal_m": 7.025,
+ "limits": {
+  "box_max_m": [
+   6.2,
+   3.6,
+   3.4
+  ],
+  "diagonal_range_m": [
+   5.0,
+   8.9
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "adnoc.valve_manifold_v107_LOD0": 78304,
+  "adnoc.valve_manifold_v107_LOD1": 35235,
+  "adnoc.valve_manifold_v107_LOD2": 14094
+ },
+ "materials": [
+  "concrete",
+  "black_plastic",
+  "painted_steel_grey",
+  "painted_steel",
+  "galvanized_steel",
+  "painted_steel_red",
+  "brushed_steel",
+  "painted_steel_blue",
+  "emissive_white",
+  "glass",
+  "rubber",
+  "steel_grating",
+  "painted_steel_yellow"
+ ],
+ "colliders": [
+  "adnoc.valve_manifold_v107_header_COL",
+  "adnoc.valve_manifold_v107_branches_COL",
+  "adnoc.valve_manifold_v107_cv_COL",
+  "adnoc.valve_manifold_v107_step_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1276,
+  "floating_groups": []
+ },
+ "recipe": "recipes/adnoc/valve_manifold_v107.py",
+ "id": "adnoc.valve_manifold_v107",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1929983111,
+ "files": [
+  "adnoc.valve_manifold_v107.fbx",
+  "adnoc.valve_manifold_v107.blend"
+ ],
+ "objects": {
+  "adnoc.valve_manifold_v107_LOD0": {
+   "triangles": 78304,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "painted_steel_grey",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_red",
+    "brushed_steel",
+    "painted_steel_blue",
+    "emissive_white",
+    "glass",
+    "rubber",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.valve_manifold_v107_LOD1": {
+   "triangles": 35235,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "painted_steel_grey",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_red",
+    "brushed_steel",
+    "painted_steel_blue",
+    "emissive_white",
+    "glass",
+    "rubber",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.valve_manifold_v107_LOD2": {
+   "triangles": 14094,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "painted_steel_grey",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_red",
+    "brushed_steel",
+    "painted_steel_blue",
+    "emissive_white",
+    "glass",
+    "rubber",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.valve_manifold_v107_header_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.valve_manifold_v107_branches_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.valve_manifold_v107_cv_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.valve_manifold_v107_step_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -3.0077,
+  -1.5196,
+  -0.05
+ ],
+ "bounds_max": [
+  3.0077,
+  1.5196,
+  1.9314
+ ],
+ "size": [
+  6.0154,
+  3.0391,
+  1.9814
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

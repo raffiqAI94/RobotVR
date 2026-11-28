@@ -1,0 +1,124 @@
+{
+ "semantic": "access_platform",
+ "name": "Platform with stair (small)",
+ "scenario": "kit",
+ "orientation": "platform 2.0 x 1.5 at +X, stair rises along +X at the -X end on the +Y side",
+ "pivot_offset_applied_m": [
+  0.5425,
+  -0.0,
+  0
+ ],
+ "notes": "Deck 1.2 m, 45 deg stair with 200 mm risers, 1.1 m handrails + toe boards.",
+ "geometry_sha256": {
+  "kit.platform_stair_small_LOD0": "4d02b024f4c60be3",
+  "kit.platform_stair_small_LOD1": "8ce1dc71abe307dc",
+  "kit.platform_stair_small_LOD2": "6d6b77c75df6e3b9"
+ },
+ "dimensions_m": {
+  "x": 3.335,
+  "y": 1.75,
+  "z": 2.3711
+ },
+ "diagonal_m": 4.45,
+ "limits": {
+  "box_max_m": [
+   3.4,
+   1.8,
+   2.4
+  ],
+  "diagonal_range_m": [
+   3.8,
+   4.6
+  ],
+  "lod0_triangles_range": [
+   5000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.platform_stair_small_LOD0": 9224,
+  "kit.platform_stair_small_LOD1": 4150,
+  "kit.platform_stair_small_LOD2": 1660
+ },
+ "materials": [
+  "galvanized_steel",
+  "steel_grating",
+  "concrete",
+  "painted_steel_yellow"
+ ],
+ "colliders": [
+  "kit.platform_stair_small_platform_COL",
+  "kit.platform_stair_small_stair_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 386,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/platform_stair_small.py",
+ "id": "kit.platform_stair_small",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 702416757,
+ "files": [
+  "kit.platform_stair_small.fbx",
+  "kit.platform_stair_small.blend"
+ ],
+ "objects": {
+  "kit.platform_stair_small_LOD0": {
+   "triangles": 9224,
+   "materials": [
+    "galvanized_steel",
+    "steel_grating",
+    "concrete",
+    "painted_steel_yellow"
+   ]
+  },
+  "kit.platform_stair_small_LOD1": {
+   "triangles": 4150,
+   "materials": [
+    "galvanized_steel",
+    "steel_grating",
+    "concrete",
+    "painted_steel_yellow"
+   ]
+  },
+  "kit.platform_stair_small_LOD2": {
+   "triangles": 1660,
+   "materials": [
+    "galvanized_steel",
+    "steel_grating",
+    "concrete",
+    "painted_steel_yellow"
+   ]
+  },
+  "kit.platform_stair_small_platform_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.platform_stair_small_stair_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.6675,
+  -0.875,
+  -0.05
+ ],
+ "bounds_max": [
+  1.6675,
+  0.875,
+  2.3211
+ ],
+ "size": [
+  3.335,
+  1.75,
+  2.3711
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

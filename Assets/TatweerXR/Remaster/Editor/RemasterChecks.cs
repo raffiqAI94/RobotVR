@@ -103,6 +103,39 @@ namespace TatweerXR.Remaster.EditorTools
             Debug.Log("Remaster swatches: " + guids.Length + " materials on " + SystemInfo.graphicsDeviceName);
         }
 
+        // Footprint at robot height: occupied 0.25 m cells (vertices 0.1-1.8 m above the object's base) for an object's
+        // mesh and for its ".nav" proxy child (the original), printed as clusters. Used to place new columns, posts and
+        // legs on the original ones.  -footprintScene <scene path> -footprintObjects A,B
+        public static void Footprints()
+        {
+            var a = Environment.GetCommandLineArgs();
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(a[Array.IndexOf(a, "-footprintScene") + 1]);
+            var sb = new StringBuilder();
+            foreach (var name in a[Array.IndexOf(a, "-footprintObjects") + 1].Split(','))
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (t.name != name && t.name != name + ".nav") continue;
+                    var f = t.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) continue;
+                    var m = t.localToWorldMatrix; var cells = new System.Collections.Generic.HashSet<Vector2Int>();
+                    float baseY = float.MaxValue; foreach (var v in f.sharedMesh.vertices) baseY = Mathf.Min(baseY, m.MultiplyPoint3x4(v).y);
+                    foreach (var v in f.sharedMesh.vertices) { var p = m.MultiplyPoint3x4(v); if (p.y - baseY < .3f || p.y - baseY > 1.8f) continue; cells.Add(new Vector2Int(Mathf.FloorToInt(p.x / .25f), Mathf.FloorToInt(p.z / .25f))); }
+                    // cluster connected cells
+                    var left = new System.Collections.Generic.HashSet<Vector2Int>(cells); var clusters = new System.Collections.Generic.List<string>();
+                    while (left.Count > 0)
+                    {
+                        var start = System.Linq.Enumerable.First(left); var queue = new System.Collections.Generic.Queue<Vector2Int>(); queue.Enqueue(start); left.Remove(start);
+                        int n = 0; Vector2 sum = Vector2.zero; Vector2 lo = new Vector2(1e9f, 1e9f), hi = -lo;
+                        while (queue.Count > 0) { var c = queue.Dequeue(); n++; var w = new Vector2((c.x + .5f) * .25f, (c.y + .5f) * .25f); sum += w; lo = Vector2.Min(lo, w); hi = Vector2.Max(hi, w);
+                            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) { var nb = new Vector2Int(c.x + dx, c.y + dz); if (left.Remove(nb)) queue.Enqueue(nb); } }
+                        clusters.Add("(" + (sum.x / n).ToString("F2") + "," + (sum.y / n).ToString("F2") + ") x " + lo.x.ToString("F2") + ".." + hi.x.ToString("F2") + " z " + lo.y.ToString("F2") + ".." + hi.y.ToString("F2"));
+                    }
+                    sb.AppendLine(t.name + (t.GetComponent<TatweerXR.Remaster.NavProxy>() ? " [original]" : "") + ": " + clusters.Count + " clusters at 0.3-1.8 m above base " + baseY.ToString("F2"));
+                    foreach (var c in clusters) sb.AppendLine("   " + c);
+                }
+            File.WriteAllText("Staging/logs/footprints.txt", sb.ToString());
+            Debug.Log("Remaster footprints:\n" + sb);
+        }
+
         static void SetMetricUV(MeshFilter f, float size)
         {
             var m = Object.Instantiate(f.sharedMesh); var v = m.vertices; var uv = new Vector2[v.Length];

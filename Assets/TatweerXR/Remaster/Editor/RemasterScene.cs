@@ -427,9 +427,14 @@ namespace TatweerXR.Remaster.EditorTools
                     if (s.x < bb.min.x || s.x > bb.max.x || s.z < bb.min.z || s.z > bb.max.z) continue;
                     if (bb.max.y < s.y + .1f || bb.min.y > s.y + 1.8f) continue;
                     // bounds overlap: confirm with the actual triangles (a vertical ray band through the sample)
-                    if (!Blocks(r, s)) continue;
+                    if (!Blocks(r, s, out var hitVertex, out float depth)) continue;
+                    // Upgraded catalogue equipment: compare with its original (the .nav child). The NavMesh is voxelised, so
+                    // walkable samples can lie closer than 0.42 m to the original itself; only getting closer than the
+                    // original did (by more than 5 cm) is an intrusion.
+                    var original = OriginalOf(r);
+                    if (original && 0.42f - depth >= OriginalDistance(original, s) - .05f) continue;
                     intrusions++;
-                    if (listed.Add(r.name) && listed.Count <= 40) report.Error("Scenery intrudes into walkable space: " + HierarchyPath(r.transform) + " near " + s.ToString("F1"));
+                    if (listed.Add(r.name) && listed.Count <= 40) report.Error("Scenery intrudes into walkable space: " + HierarchyPath(r.transform) + " near " + s.ToString("F2") + " · vertex " + hitVertex.ToString("F2") + " · " + (depth * 100).ToString("0") + " cm inside the robot's clearance");
                     break;
                 }
             }
@@ -464,6 +469,28 @@ namespace TatweerXR.Remaster.EditorTools
             instance.Remove(); Object.DestroyImmediate(data);
         }
 
+        static MeshFilter OriginalOf(MeshRenderer r)
+        {
+            foreach (Transform c in r.transform)
+                if (c.GetComponent<NavProxy>() && c.name == r.name + ".nav") return c.GetComponent<MeshFilter>();
+            return null;
+        }
+
+        // Horizontal distance from a sample to the original's footprint (AABB of its vertices 0.1-1.8 m above the sample).
+        static float OriginalDistance(MeshFilter f, Vector3 s)
+        {
+            var m = f.transform.localToWorldMatrix; float x0 = 1e9f, x1 = -1e9f, z0 = 1e9f, z1 = -1e9f; bool any = false;
+            foreach (var v in f.sharedMesh.vertices)
+            {
+                var p = m.MultiplyPoint3x4(v); float dy = p.y - s.y;
+                if (dy < .1f || dy > 1.8f) continue;
+                any = true; x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z);
+            }
+            if (!any) return 1e9f;
+            float dx = Mathf.Max(0, Mathf.Max(x0 - s.x, s.x - x1)), dz = Mathf.Max(0, Mathf.Max(z0 - s.z, s.z - z1));
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
         static Bounds RouteVolume(string site, Transform env, out Transform rover, out List<GameObject> hidden)
         {
             string scene = System.IO.Path.GetFileNameWithoutExtension(Scenes[site]);
@@ -496,21 +523,24 @@ namespace TatweerXR.Remaster.EditorTools
                 return string.Concat(sha.ComputeHash(bytes.ToArray()).Select(b => b.ToString("x2")));
         }
 
-        static bool Blocks(MeshRenderer r, Vector3 s)
+        // A vertex inside the robot's clearance cylinder around a walkable sample (radius 0.42 m, 0.1-1.8 m above it).
+        // Reports the deepest such vertex.
+        static bool Blocks(MeshRenderer r, Vector3 s, out Vector3 worst, out float depth)
         {
+            worst = Vector3.zero; depth = 0;
             var f = r.GetComponent<MeshFilter>();
-            if (!f || !f.sharedMesh || !f.sharedMesh.isReadable) return true;   // cannot prove otherwise: report
-            var m = r.transform.localToWorldMatrix; var v = f.sharedMesh.vertices; var idx = f.sharedMesh.triangles;
-            // any triangle with a vertex inside the agent cylinder (radius 0.42 + margin) and 0.1-1.8 m above the sample
-            for (int i = 0; i < idx.Length; i += 3)
-                for (int k = 0; k < 3; k++)
-                {
-                    var p = m.MultiplyPoint3x4(v[idx[i + k]]);
-                    float dy = p.y - s.y;
-                    if (dy < .1f || dy > 1.8f) continue;
-                    if ((new Vector2(p.x - s.x, p.z - s.z)).sqrMagnitude < .42f * .42f) return true;
-                }
-            return false;
+            if (!f || !f.sharedMesh || !f.sharedMesh.isReadable) { depth = .42f; return true; }   // cannot prove otherwise: report
+            var m = r.transform.localToWorldMatrix; var v = f.sharedMesh.vertices;
+            bool hit = false;
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = m.MultiplyPoint3x4(v[i]);
+                float dy = p.y - s.y;
+                if (dy < .1f || dy > 1.8f) continue;
+                float d = new Vector2(p.x - s.x, p.z - s.z).magnitude;
+                if (d < .42f && .42f - d > depth) { depth = .42f - d; worst = p; hit = true; }
+            }
+            return hit;
         }
 
         // ------------------------------------------------------------------------------------------- helpers

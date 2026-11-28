@@ -19,10 +19,11 @@ XP = .32
 ZTOP = 1.72
 
 P.pedestal(b, 0, 0, 1.0, .42, ZF)
+def zc(y):                     # underside of the sloped sunshade sheet (plane through (0.14, ZTOP + .005), fall 1:5 to +Y)
+    return ZTOP + .005 - .2 * (y - .14) - .002
 for x in (-XP, XP):
     top = P.base_plate(b, x, 0, ZF, .16, .16, t=.012, mat=GALV, bolt_d=.012, inset=.03, grout=.012)
-    K.strut(b, (x, 0, top), (x, 0, ZTOP), GALV, open_dir=(0, 1, 0))
-    b.box((x, 0, ZTOP + .002), (.045, .045, .004), "black_plastic")                    # end cap
+    K.strut(b, (x, 0, top), (x, 0, zc(.0205)), GALV, open_dir=(0, 1, 0))
 # horizontal struts in front of the posts (box mounting) and a top tie
 YH = .041
 for z in (.95, 1.25, 1.6):
@@ -60,8 +61,8 @@ for x in (-.1, 0, .1, .2):
     b.cylinder((x, Y0 + D / 2, ZF + .2), (x, Y0 + D / 2, ZF + .215), .022, "black_plastic", segments=12)
 # sunshade: sloped sheet with folded edges on two cantilever brackets
 for x in (-XP, XP):
-    K.flat_bar(b, (x, .02, ZTOP - .09), (x, .4, ZTOP - .02), .04, .006, GALV, normal=(1, 0, 0))
-    K.flat_bar(b, (x, .02, ZTOP - .3), (x, .3, ZTOP - .04), .03, .006, GALV, normal=(1, 0, 0))
+    K.flat_bar(b, (x, .0205, zc(.0205) - .02), (x, .38, zc(.38) - .02), .04, .006, GALV, normal=(1, 0, 0))
+    K.flat_bar(b, (x, .0205, ZTOP - .3), (x, .3, zc(.3) - .035), .03, .006, GALV, normal=(1, 0, 0))
 with b.frame(rlib.frame_matrix((0, .14, ZTOP + .005), z=(0, .2, 1), x=(1, 0, 0))):
     b.box((0, 0, 0), (.8, .56, .003), GALV)
     b.box((0, .28, -.015), (.8, .003, .03), GALV)

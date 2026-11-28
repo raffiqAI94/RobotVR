@@ -1,0 +1,147 @@
+{
+ "semantic": "robot_charging_dock",
+ "name": "Rover charging dock",
+ "scenario": "adnoc",
+ "orientation": "rover reverses along -X into the bay; entry at +X, charger cabinet and contact arm at -X; front of cabinet faces +X",
+ "robot_bay_x_m": [
+  -0.384,
+  1.015
+ ],
+ "clear_strip": "inside robot_bay_x_m, |y - pivot.y| < 0.45 m is free above z = 0.25 m (checked by the recipe)",
+ "contact_pads": "copper pads facing +X at x = -0.384 m, z = 0.145 m (centre), y = +-0.065 m",
+ "pivot_offset_applied_m": [
+  0.0348,
+  -0.0,
+  0
+ ],
+ "notes": "Anchored sills, checker-plate deck (diamond lugs <= 8 mm) with painted bay lines, flared guide rails on tube posts with rub strips, sprung contact arm with docked sensor, stainless charger cabinet (hinges, gasket, hasp, lamps, display, marker, louvres, heatsink, hood, stack light), bollards.",
+ "geometry_sha256": {
+  "adnoc.robot_dock_d01_LOD0": "5bbc8d107643eddb",
+  "adnoc.robot_dock_d01_LOD1": "9e5fb69b2789d7db",
+  "adnoc.robot_dock_d01_LOD2": "ddcc70818dc0f26e"
+ },
+ "dimensions_m": {
+  "x": 2.0496,
+  "y": 1.06,
+  "z": 0.8872
+ },
+ "diagonal_m": 2.472,
+ "limits": {
+  "box_max_m": [
+   2.1,
+   1.07,
+   0.9
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.0
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "adnoc.robot_dock_d01_LOD0": 45720,
+  "adnoc.robot_dock_d01_LOD1": 20574,
+  "adnoc.robot_dock_d01_LOD2": 8229
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "brushed_steel",
+  "rubber",
+  "copper",
+  "black_plastic",
+  "emissive_white",
+  "glass",
+  "painted_steel",
+  "painted_steel_yellow"
+ ],
+ "colliders": [
+  "adnoc.robot_dock_d01_cabinet_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1650,
+  "floating_groups": []
+ },
+ "recipe": "recipes/adnoc/robot_dock_d01.py",
+ "id": "adnoc.robot_dock_d01",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2897341609,
+ "files": [
+  "adnoc.robot_dock_d01.fbx",
+  "adnoc.robot_dock_d01.blend"
+ ],
+ "objects": {
+  "adnoc.robot_dock_d01_LOD0": {
+   "triangles": 45720,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "rubber",
+    "copper",
+    "black_plastic",
+    "emissive_white",
+    "glass",
+    "painted_steel",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.robot_dock_d01_LOD1": {
+   "triangles": 20574,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "rubber",
+    "copper",
+    "black_plastic",
+    "emissive_white",
+    "glass",
+    "painted_steel",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.robot_dock_d01_LOD2": {
+   "triangles": 8229,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "rubber",
+    "copper",
+    "black_plastic",
+    "emissive_white",
+    "glass",
+    "painted_steel",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.robot_dock_d01_cabinet_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.0248,
+  -0.53,
+  -0.05
+ ],
+ "bounds_max": [
+  1.0248,
+  0.53,
+  0.8372
+ ],
+ "size": [
+  2.0496,
+  1.06,
+  0.8872
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

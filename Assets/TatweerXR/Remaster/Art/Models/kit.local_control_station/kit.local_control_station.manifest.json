@@ -1,0 +1,135 @@
+{
+ "semantic": "local_control_station",
+ "name": "Local control station",
+ "scenario": "kit",
+ "orientation": "operator side +Y",
+ "notes": "Stainless push-button station on galvanized post, conduit to grade.",
+ "geometry_sha256": {
+  "kit.local_control_station_LOD0": "2dac03d122725d26",
+  "kit.local_control_station_LOD1": "ebda4819f8ef8e56",
+  "kit.local_control_station_LOD2": "4c967617e3fc148b"
+ },
+ "dimensions_m": {
+  "x": 0.6167,
+  "y": 0.4842,
+  "z": 1.54
+ },
+ "diagonal_m": 1.728,
+ "limits": {
+  "box_max_m": [
+   0.85,
+   0.5,
+   1.55
+  ],
+  "diagonal_range_m": [
+   1.4,
+   1.9
+  ],
+  "lod0_triangles_range": [
+   1500,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.local_control_station_LOD0": 4744,
+  "kit.local_control_station_LOD1": 2133,
+  "kit.local_control_station_LOD2": 852
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "brushed_steel",
+  "black_plastic",
+  "painted_steel_green",
+  "painted_steel_red",
+  "painted_steel_yellow",
+  "emissive_white"
+ ],
+ "colliders": [
+  "kit.local_control_station_post_COL",
+  "kit.local_control_station_box_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 60,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/local_control_station.py",
+ "id": "kit.local_control_station",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 288670388,
+ "files": [
+  "kit.local_control_station.fbx",
+  "kit.local_control_station.blend"
+ ],
+ "objects": {
+  "kit.local_control_station_LOD0": {
+   "triangles": 4744,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.local_control_station_LOD1": {
+   "triangles": 2133,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.local_control_station_LOD2": {
+   "triangles": 852,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.local_control_station_post_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.local_control_station_box_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.4167,
+  -0.2,
+  -0.05
+ ],
+ "bounds_max": [
+  0.2,
+  0.2842,
+  1.49
+ ],
+ "size": [
+  0.6167,
+  0.4842,
+  1.54
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

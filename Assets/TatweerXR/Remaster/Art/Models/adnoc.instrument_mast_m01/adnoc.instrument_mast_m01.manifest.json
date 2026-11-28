@@ -1,0 +1,152 @@
+{
+ "semantic": "instrument_mast",
+ "name": "Environmental mast",
+ "scenario": "adnoc",
+ "orientation": "crossarm along X (anemometer +X, wind vane -X), JB and detector windows face +Y, solar panel faces -Y (tilt 30 deg)",
+ "pivot_offset_applied_m": [
+  -0.0066,
+  -0.007,
+  0
+ ],
+ "notes": "Galvanized pole on concrete base with anchor bolts and gussets; ultrasonic anemometer, wind vane, two gas detectors with splash guards, solar panel, stainless JB with glands, strapped cables, field conduit, beacon.",
+ "geometry_sha256": {
+  "adnoc.instrument_mast_m01_LOD0": "93738156e6cd3e5f",
+  "adnoc.instrument_mast_m01_LOD1": "4810a476af65ddff",
+  "adnoc.instrument_mast_m01_LOD2": "868798a0514172c7"
+ },
+ "dimensions_m": {
+  "x": 1.3852,
+  "y": 0.6873,
+  "z": 2.0865
+ },
+ "diagonal_m": 2.597,
+ "limits": {
+  "box_max_m": [
+   1.5,
+   0.7,
+   2.1
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.0
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "adnoc.instrument_mast_m01_LOD0": 44842,
+  "adnoc.instrument_mast_m01_LOD1": 20178,
+  "adnoc.instrument_mast_m01_LOD2": 8071
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "black_plastic",
+  "brushed_steel",
+  "copper",
+  "painted_steel",
+  "painted_steel_grey",
+  "glass",
+  "emissive_white",
+  "rubber",
+  "painted_steel_red"
+ ],
+ "colliders": [
+  "adnoc.instrument_mast_m01_base_COL",
+  "adnoc.instrument_mast_m01_pole_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 523,
+  "floating_groups": []
+ },
+ "recipe": "recipes/adnoc/instrument_mast_m01.py",
+ "id": "adnoc.instrument_mast_m01",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 574266721,
+ "files": [
+  "adnoc.instrument_mast_m01.fbx",
+  "adnoc.instrument_mast_m01.blend"
+ ],
+ "objects": {
+  "adnoc.instrument_mast_m01_LOD0": {
+   "triangles": 44842,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "painted_steel",
+    "painted_steel_grey",
+    "glass",
+    "emissive_white",
+    "rubber",
+    "painted_steel_red"
+   ]
+  },
+  "adnoc.instrument_mast_m01_LOD1": {
+   "triangles": 20178,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "painted_steel",
+    "painted_steel_grey",
+    "glass",
+    "emissive_white",
+    "rubber",
+    "painted_steel_red"
+   ]
+  },
+  "adnoc.instrument_mast_m01_LOD2": {
+   "triangles": 8071,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "painted_steel",
+    "painted_steel_grey",
+    "glass",
+    "emissive_white",
+    "rubber",
+    "painted_steel_red"
+   ]
+  },
+  "adnoc.instrument_mast_m01_base_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.instrument_mast_m01_pole_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.6926,
+  -0.3436,
+  -0.05
+ ],
+ "bounds_max": [
+  0.6926,
+  0.3436,
+  2.0365
+ ],
+ "size": [
+  1.3852,
+  0.6873,
+  2.0865
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

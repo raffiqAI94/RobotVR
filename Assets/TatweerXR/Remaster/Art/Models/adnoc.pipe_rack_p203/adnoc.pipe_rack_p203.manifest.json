@@ -1,0 +1,182 @@
+{
+ "semantic": "pipe_rack",
+ "name": "Transfer gallery P-203",
+ "scenario": "adnoc",
+ "orientation": "rack length along X, frames at x=-7.5/0/+7.5, columns at y=+-1.875 (on the original columns); ladder on the -X end column, landing cantilevered at 4.95 m",
+ "clearance": "between the columns (|y| < 1.75) nothing below z = 4.22 m (haunch soffit); lower-tier beam soffit 4.35 m",
+ "notes": "Two-tier portal-frame rack, 8 lines (3 insulated), shoes/guides/U-bolts, cable tray, caged ladder to a 4.95 m landing. Lines end in blind flanges at x=+-7.98 (section tie-ins).",
+ "geometry_sha256": {
+  "adnoc.pipe_rack_p203_LOD0": "eca12b826e800525",
+  "adnoc.pipe_rack_p203_LOD1": "be90a782c5674210",
+  "adnoc.pipe_rack_p203_LOD2": "c7b0990d7ad54220"
+ },
+ "dimensions_m": {
+  "x": 16.0438,
+  "y": 4.495,
+  "z": 6.0745
+ },
+ "diagonal_m": 17.734,
+ "limits": {
+  "box_max_m": [
+   16.1,
+   4.75,
+   6.1
+  ],
+  "diagonal_range_m": [
+   9.5,
+   18.0
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "adnoc.pipe_rack_p203_LOD0": 60456,
+  "adnoc.pipe_rack_p203_LOD1": 27204,
+  "adnoc.pipe_rack_p203_LOD2": 10881
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "copper",
+  "painted_steel",
+  "black_plastic",
+  "aluminium_cladding",
+  "steel_grating",
+  "painted_steel_yellow"
+ ],
+ "colliders": [
+  "adnoc.pipe_rack_p203_col_0a_COL",
+  "adnoc.pipe_rack_p203_col_0b_COL",
+  "adnoc.pipe_rack_p203_col_1a_COL",
+  "adnoc.pipe_rack_p203_col_1b_COL",
+  "adnoc.pipe_rack_p203_col_2a_COL",
+  "adnoc.pipe_rack_p203_col_2b_COL",
+  "adnoc.pipe_rack_p203_pipes_COL",
+  "adnoc.pipe_rack_p203_ladder_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1252,
+  "floating_groups": []
+ },
+ "recipe": "recipes/adnoc/pipe_rack_p203.py",
+ "id": "adnoc.pipe_rack_p203",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2026525625,
+ "files": [
+  "adnoc.pipe_rack_p203.fbx",
+  "adnoc.pipe_rack_p203.blend"
+ ],
+ "objects": {
+  "adnoc.pipe_rack_p203_LOD0": {
+   "triangles": 60456,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "painted_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.pipe_rack_p203_LOD1": {
+   "triangles": 27204,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "painted_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.pipe_rack_p203_LOD2": {
+   "triangles": 10881,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "painted_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "steel_grating",
+    "painted_steel_yellow"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_0a_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_0b_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_1a_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_1b_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_2a_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_col_2b_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_pipes_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.pipe_rack_p203_ladder_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -8.145,
+  -2.32,
+  -0.05
+ ],
+ "bounds_max": [
+  7.8988,
+  2.175,
+  6.0245
+ ],
+ "size": [
+  16.0438,
+  4.495,
+  6.0745
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

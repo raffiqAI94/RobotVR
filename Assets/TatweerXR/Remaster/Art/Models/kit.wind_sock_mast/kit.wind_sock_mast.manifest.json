@@ -1,0 +1,128 @@
+{
+ "semantic": "wind_sock_mast",
+ "name": "Wind sock mast",
+ "scenario": "kit",
+ "orientation": "mast at -X end, sock extends towards +X",
+ "pivot_offset_applied_m": [
+  -1.2106,
+  -0.0,
+  0
+ ],
+ "notes": "Hinged galvanized mast with base plate + anchors, swivel, sock frame, striped sock, obstruction light.",
+ "geometry_sha256": {
+  "kit.wind_sock_mast_LOD0": "ef7338562c0a2500",
+  "kit.wind_sock_mast_LOD1": "04e052daefa5493f",
+  "kit.wind_sock_mast_LOD2": "02864e813e84cbcf"
+ },
+ "dimensions_m": {
+  "x": 3.0213,
+  "y": 0.6,
+  "z": 5.875
+ },
+ "diagonal_m": 6.634,
+ "limits": {
+  "box_max_m": [
+   3.1,
+   0.7,
+   6.0
+  ],
+  "diagonal_range_m": [
+   6.0,
+   6.8
+  ],
+  "lod0_triangles_range": [
+   2000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.wind_sock_mast_LOD0": 4402,
+  "kit.wind_sock_mast_LOD1": 1980,
+  "kit.wind_sock_mast_LOD2": 791
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "black_plastic",
+  "painted_steel_red",
+  "painted_steel"
+ ],
+ "colliders": [
+  "kit.wind_sock_mast_mast_COL",
+  "kit.wind_sock_mast_foundation_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 44,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/wind_sock_mast.py",
+ "id": "kit.wind_sock_mast",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1286113157,
+ "files": [
+  "kit.wind_sock_mast.fbx",
+  "kit.wind_sock_mast.blend"
+ ],
+ "objects": {
+  "kit.wind_sock_mast_LOD0": {
+   "triangles": 4402,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ]
+  },
+  "kit.wind_sock_mast_LOD1": {
+   "triangles": 1980,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ]
+  },
+  "kit.wind_sock_mast_LOD2": {
+   "triangles": 791,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ]
+  },
+  "kit.wind_sock_mast_mast_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.wind_sock_mast_foundation_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.5106,
+  -0.3,
+  -0.05
+ ],
+ "bounds_max": [
+  1.5106,
+  0.3,
+  5.825
+ ],
+ "size": [
+  3.0213,
+  0.6,
+  5.875
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

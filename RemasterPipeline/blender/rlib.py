@@ -579,6 +579,7 @@ def export(out_dir, asset_id, objects, meta):
     bpy.ops.export_scene.fbx(filepath=str(fbx), use_selection=True, object_types={"MESH", "EMPTY"}, use_mesh_modifiers=True,
                              apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL", axis_forward="-Z", axis_up="Y",
                              bake_space_transform=True, mesh_smooth_type="FACE", add_leaf_bones=False, use_custom_props=False)
+    bpy.context.preferences.filepaths.save_version = 0     # no .blend1 backups next to re-exported masters
     bpy.ops.wm.save_as_mainfile(filepath=str(out_dir / (asset_id + ".blend")), compress=True)
     stats = {}
     lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)

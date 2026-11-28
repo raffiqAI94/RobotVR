@@ -1,0 +1,112 @@
+{
+ "semantic": "pipe_sleeper",
+ "name": "Pipe sleeper 3 m",
+ "scenario": "kit",
+ "orientation": "long axis X; pipes cross along Y over the bearing plates",
+ "notes": "Precast concrete sleeper with edge angles, bearing plates and lifting sockets.",
+ "geometry_sha256": {
+  "kit.pipe_sleeper_3m_LOD0": "695fb673e2a33164",
+  "kit.pipe_sleeper_3m_LOD1": "8c0bb970f66a54a4",
+  "kit.pipe_sleeper_3m_LOD2": "4c8cf07bc58c0f7f"
+ },
+ "dimensions_m": {
+  "x": 3.0,
+  "y": 0.406,
+  "z": 0.403
+ },
+ "diagonal_m": 3.054,
+ "limits": {
+  "box_max_m": [
+   3.05,
+   0.45,
+   0.45
+  ],
+  "diagonal_range_m": [
+   2.9,
+   3.2
+  ],
+  "lod0_triangles_range": [
+   150,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.pipe_sleeper_3m_LOD0": 1084,
+  "kit.pipe_sleeper_3m_LOD1": 486,
+  "kit.pipe_sleeper_3m_LOD2": 194
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "painted_steel_grey",
+  "black_plastic"
+ ],
+ "colliders": [
+  "kit.pipe_sleeper_3m_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 21,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/pipe_sleeper_3m.py",
+ "id": "kit.pipe_sleeper_3m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 662620618,
+ "files": [
+  "kit.pipe_sleeper_3m.fbx",
+  "kit.pipe_sleeper_3m.blend"
+ ],
+ "objects": {
+  "kit.pipe_sleeper_3m_LOD0": {
+   "triangles": 1084,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.pipe_sleeper_3m_LOD1": {
+   "triangles": 486,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.pipe_sleeper_3m_LOD2": {
+   "triangles": 194,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.pipe_sleeper_3m_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.5,
+  -0.203,
+  -0.05
+ ],
+ "bounds_max": [
+  1.5,
+  0.203,
+  0.353
+ ],
+ "size": [
+  3.0,
+  0.406,
+  0.403
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

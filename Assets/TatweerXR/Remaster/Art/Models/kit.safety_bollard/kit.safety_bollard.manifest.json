@@ -1,0 +1,111 @@
+{
+ "semantic": "safety_bollard",
+ "name": "Safety bollard 1.0 m",
+ "scenario": "kit",
+ "notes": "DN150 steel bollard, yellow with black bands, base plate + 4 anchors on concrete collar.",
+ "geometry_sha256": {
+  "kit.safety_bollard_LOD0": "32705771ccc50916",
+  "kit.safety_bollard_LOD1": "821bc786635cbef3",
+  "kit.safety_bollard_LOD2": "b95c0908d9579e22"
+ },
+ "dimensions_m": {
+  "x": 0.52,
+  "y": 0.52,
+  "z": 1.05
+ },
+ "diagonal_m": 1.282,
+ "limits": {
+  "box_max_m": [
+   0.55,
+   0.55,
+   1.05
+  ],
+  "diagonal_range_m": [
+   1.0,
+   1.4
+  ],
+  "lod0_triangles_range": [
+   500,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.safety_bollard_LOD0": 2866,
+  "kit.safety_bollard_LOD1": 1289,
+  "kit.safety_bollard_LOD2": 514
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_yellow",
+  "galvanized_steel",
+  "black_plastic"
+ ],
+ "colliders": [
+  "kit.safety_bollard_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 27,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/safety_bollard.py",
+ "id": "kit.safety_bollard",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2983092250,
+ "files": [
+  "kit.safety_bollard.fbx",
+  "kit.safety_bollard.blend"
+ ],
+ "objects": {
+  "kit.safety_bollard_LOD0": {
+   "triangles": 2866,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.safety_bollard_LOD1": {
+   "triangles": 1289,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.safety_bollard_LOD2": {
+   "triangles": 514,
+   "materials": [
+    "concrete",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.safety_bollard_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.26,
+  -0.26,
+  -0.05
+ ],
+ "bounds_max": [
+  0.26,
+  0.26,
+  1.0
+ ],
+ "size": [
+  0.52,
+  0.52,
+  1.05
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

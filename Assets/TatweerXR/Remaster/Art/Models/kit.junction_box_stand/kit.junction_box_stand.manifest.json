@@ -1,0 +1,123 @@
+{
+ "semantic": "junction_box_stand",
+ "name": "Junction box stand",
+ "scenario": "kit",
+ "orientation": "access side +Y",
+ "notes": "Stainless JB on galvanized strut stand with sunshade; cables into conduit stubs.",
+ "geometry_sha256": {
+  "kit.junction_box_stand_LOD0": "3f6167ee24e71bc6",
+  "kit.junction_box_stand_LOD1": "934d1a4c2284f5c3",
+  "kit.junction_box_stand_LOD2": "4a6992b084833829"
+ },
+ "dimensions_m": {
+  "x": 1.0,
+  "y": 0.626,
+  "z": 1.8314
+ },
+ "diagonal_m": 2.179,
+ "limits": {
+  "box_max_m": [
+   1.05,
+   0.75,
+   1.85
+  ],
+  "diagonal_range_m": [
+   2.0,
+   2.4
+  ],
+  "lod0_triangles_range": [
+   2000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.junction_box_stand_LOD0": 3852,
+  "kit.junction_box_stand_LOD1": 1732,
+  "kit.junction_box_stand_LOD2": 692
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "brushed_steel",
+  "black_plastic",
+  "copper"
+ ],
+ "colliders": [
+  "kit.junction_box_stand_footing_COL",
+  "kit.junction_box_stand_stand_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 105,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/junction_box_stand.py",
+ "id": "kit.junction_box_stand",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3393082706,
+ "files": [
+  "kit.junction_box_stand.fbx",
+  "kit.junction_box_stand.blend"
+ ],
+ "objects": {
+  "kit.junction_box_stand_LOD0": {
+   "triangles": 3852,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "copper"
+   ]
+  },
+  "kit.junction_box_stand_LOD1": {
+   "triangles": 1732,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "copper"
+   ]
+  },
+  "kit.junction_box_stand_LOD2": {
+   "triangles": 692,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "copper"
+   ]
+  },
+  "kit.junction_box_stand_footing_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.junction_box_stand_stand_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.5,
+  -0.21,
+  -0.05
+ ],
+ "bounds_max": [
+  0.5,
+  0.416,
+  1.7814
+ ],
+ "size": [
+  1.0,
+  0.626,
+  1.8314
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

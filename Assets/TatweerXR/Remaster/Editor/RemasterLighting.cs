@@ -79,7 +79,7 @@ namespace TatweerXR.Remaster.EditorTools
             {
                 if (!GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.ContributeGI)) continue;
                 var b = r.bounds; float area = b.size.x * b.size.z;
-                float scale = area > 100000 ? .02f : area > 10000 ? .12f : area > 1500 ? .5f : 1f;
+                float scale = area > 100000 ? .1f : area > 10000 ? .2f : area > 1500 ? .5f : 1f;
                 var so = new SerializedObject(r); var p = so.FindProperty("m_ScaleInLightmap");
                 if (p != null && Mathf.Abs(p.floatValue - scale) > 1e-4f) { p.floatValue = scale; so.ApplyModifiedPropertiesWithoutUndo(); scaled++; }
             }

@@ -1,0 +1,75 @@
+{
+ "site": "adnoc",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+ "group": "UAE Remaster",
+ "proxies": [],
+ "placements": [],
+ "upgrades": [
+  {
+   "id": "PUMP-P14",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pump_skid_p14/adnoc.pump_skid_p14.fbx",
+   "mesh": "adnoc.pump_skid_p14_LOD0",
+   "offset": [
+    0,
+    0,
+    -0.2
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "VALVE-V107",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.valve_manifold_v107/adnoc.valve_manifold_v107.fbx",
+   "mesh": "adnoc.valve_manifold_v107_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "RACK-P203",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_p203/adnoc.pipe_rack_p203.fbx",
+   "mesh": "adnoc.pipe_rack_p203_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "HX-E08",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.exchanger_e08/adnoc.exchanger_e08.fbx",
+   "mesh": "adnoc.exchanger_e08_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "MET-M01",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.instrument_mast_m01/adnoc.instrument_mast_m01.fbx",
+   "mesh": "adnoc.instrument_mast_m01_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "DOCK-D01",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.robot_dock_d01/adnoc.robot_dock_d01.fbx",
+   "mesh": "adnoc.robot_dock_d01_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -4
+  }
+ ]
+}

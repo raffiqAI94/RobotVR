@@ -1,0 +1,131 @@
+{
+ "semantic": "flood_light_pole",
+ "name": "Flood light pole 8 m",
+ "scenario": "kit",
+ "orientation": "floodlights aim +Y (tilted 25 deg down), crossarm along X",
+ "notes": "Galvanized octagonal pole, anchor bolts with levelling nuts, hand-hole, earth strap, 2 LED floodlights.",
+ "geometry_sha256": {
+  "kit.flood_light_pole_8m_LOD0": "72e844b6ccc38bbf",
+  "kit.flood_light_pole_8m_LOD1": "0ccc8c9f5e3bdd18",
+  "kit.flood_light_pole_8m_LOD2": "0b29a1c8ddc6a5f7"
+ },
+ "dimensions_m": {
+  "x": 1.46,
+  "y": 0.72,
+  "z": 8.01
+ },
+ "diagonal_m": 8.174,
+ "limits": {
+  "box_max_m": [
+   1.5,
+   0.75,
+   8.1
+  ],
+  "diagonal_range_m": [
+   7.9,
+   8.4
+  ],
+  "lod0_triangles_range": [
+   2000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.flood_light_pole_8m_LOD0": 3620,
+  "kit.flood_light_pole_8m_LOD1": 1628,
+  "kit.flood_light_pole_8m_LOD2": 650
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "copper",
+  "painted_steel_grey",
+  "glass",
+  "brushed_steel",
+  "black_plastic"
+ ],
+ "colliders": [
+  "kit.flood_light_pole_8m_pole_COL",
+  "kit.flood_light_pole_8m_foundation_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 78,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/flood_light_pole_8m.py",
+ "id": "kit.flood_light_pole_8m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1430930540,
+ "files": [
+  "kit.flood_light_pole_8m.fbx",
+  "kit.flood_light_pole_8m.blend"
+ ],
+ "objects": {
+  "kit.flood_light_pole_8m_LOD0": {
+   "triangles": 3620,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "copper",
+    "painted_steel_grey",
+    "glass",
+    "brushed_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.flood_light_pole_8m_LOD1": {
+   "triangles": 1628,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "copper",
+    "painted_steel_grey",
+    "glass",
+    "brushed_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.flood_light_pole_8m_LOD2": {
+   "triangles": 650,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "copper",
+    "painted_steel_grey",
+    "glass",
+    "brushed_steel",
+    "black_plastic"
+   ]
+  },
+  "kit.flood_light_pole_8m_pole_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.flood_light_pole_8m_foundation_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.73,
+  -0.36,
+  -0.05
+ ],
+ "bounds_max": [
+  0.73,
+  0.36,
+  7.96
+ ],
+ "size": [
+  1.46,
+  0.72,
+  8.01
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

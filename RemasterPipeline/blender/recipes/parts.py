@@ -408,7 +408,7 @@ def control_valve(b, pos, axis, nps, up=(0, 0, 1), body_mat="painted_steel_grey"
         b.box((0, py + sgn_side * .02, zp + .02), (.16, .12, .2), "painted_steel_grey", bevel=.008)
         b.box((0, py + sgn_side * .085, zp + .05), (.11, .008, .08), "black_plastic", bevel=.002)
         for gx in (-.04, .04):
-            gauge(b, (gx, py + sgn_side * .085, zp - .055), (0, sgn_side, 0), (0, sgn_side, 0), dia=.04, stem=0, case_mat="brushed_steel")
+            gauge(b, (gx, py + sgn_side * .091, zp - .075), (0, 0, 1), (0, sgn_side, 0), dia=.04, stem=0, case_mat="brushed_steel")
         b.tube_path([(.05, py, zp + .12), (.05, py, ztop - ha * .3), (.05, sgn_side * Ra * .55, ztop - ha * .3)], .004, "brushed_steel",
                     bend_radius=.03, segments=8)
         b.tube_path([(-.05, py, zp + .12), (-.05, py, zp + .2), (-.05, py * 1.4, zp + .2), (-.05, py * 1.4, zp - .35)], .004, "brushed_steel",
@@ -531,12 +531,15 @@ def guide_angles(b, x, y, z_beam, along=(1, 0, 0), gap=.11, mat="galvanized_stee
         b.box(p - s * k * .026 + Vector((0, 0, .03)), (.15 * abs(a.x) + .008 * abs(s.x), .15 * abs(a.y) + .008 * abs(s.y), .06), mat)
 
 
-def stanchion(b, x, y, z_pipe, pipe_r, along=(1, 0, 0), post_mat="galvanized_steel", pad=(.5, .5, .15), clad_r=None):
-    """Pipe support: concrete pad, base plate with anchor bolts, H-section post, cap plate, saddle + U-bolt."""
+def stanchion(b, x, y, z_pipe, pipe_r, along=(1, 0, 0), post_mat="galvanized_steel", pad=(.5, .5, .15), clad_r=None, base_z=None):
+    """Pipe support: concrete pad, base plate with anchor bolts, H-section post, cap plate, saddle + U-bolt.
+    base_z: stand on an existing concrete surface at that height (no pad of its own)."""
     a = V(along).normalized()
     rr = clad_r or pipe_r
-    pedestal(b, x, y, pad[0], pad[1], pad[2])
-    top = base_plate(b, x, y, pad[2], .3, .3, t=.02, mat=post_mat, bolt_d=.016, inset=.04, grout=.02)
+    if base_z is None:
+        pedestal(b, x, y, pad[0], pad[1], pad[2])
+        base_z = pad[2]
+    top = base_plate(b, x, y, base_z, .3, .3, t=.02, mat=post_mat, bolt_d=.016, inset=.04, grout=.02)
     zcap = z_pipe - rr - .012
     s = a.cross(Vector((0, 0, 1))).normalized()
     b.i_beam((x, y, top), (x, y, zcap - .012), .15, .15, .007, .01, post_mat, up=tuple(s))
@@ -662,6 +665,21 @@ def stair(b, bottom, top_z, direction, width=.8, mat="painted_steel_yellow", str
 
 # ------------------------------------------------------------------------------------------------ finishing
 
+def geometry_hash(obj):
+    """Hash of vertex positions (0.01 mm), polygons, material slots and UVs: equal hashes = identical mesh."""
+    import hashlib, numpy as np
+    me = obj.data
+    co = np.empty(len(me.vertices) * 3, dtype=np.float64); me.vertices.foreach_get("co", co)
+    pv = np.empty(len(me.loops), dtype=np.int64); me.loops.foreach_get("vertex_index", pv)
+    mi = np.empty(len(me.polygons), dtype=np.int64); me.polygons.foreach_get("material_index", mi)
+    h = hashlib.sha256(np.round(co * 1e5).astype(np.int64).tobytes())
+    h.update(pv.tobytes()); h.update(mi.tobytes())
+    if me.uv_layers:
+        uv = np.empty(len(me.loops) * 2, dtype=np.float64); me.uv_layers[0].data.foreach_get("uv", uv)
+        h.update(np.round(uv * 1e4).astype(np.int64).tobytes())
+    return h.hexdigest()[:16]
+
+
 def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), views=None, allow_floating=False, ground_z=0.0):
     """Build, LOD, check and export one asset into <--out>/<asset_id>/. Raises (exit code 1) on a hard-limit
     failure AFTER writing outputs so the failure can be inspected."""
@@ -694,6 +712,7 @@ def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), view
     if sup["floating_groups"] and not allow_floating:
         problems.append("floating groups: %s" % sup["floating_groups"][:6])
     m = dict(meta)
+    m["geometry_sha256"] = {o.name: geometry_hash(o) for o in lods}
     m.update({"dimensions_m": {"x": size[0], "y": size[1], "z": size[2]}, "diagonal_m": dg,
               "limits": {"box_max_m": box, "diagonal_range_m": diag, "lod0_triangles_range": tris},
               "triangles": {o.name: rlib.triangles(o) for o in lods},
@@ -703,7 +722,15 @@ def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), view
               "recipe": os.path.relpath(os.path.abspath(sys.argv[sys.argv.index("--python") + 1]) if "--python" in sys.argv else "", BLENDER_DIR)})
     man = rlib.export(out_dir, asset_id, lods + cols, m)
     rlib.preview(out_dir, asset_id, lods + cols)
-    paths = rlib.preview_views(out_dir, asset_id, lods + cols, views=views)
+    # always add two fitted overview views (whole asset in frame, front-left and back-right, 50 mm lens)
+    c = (lo + hi) / 2
+    rad = (hi - lo).length / 2
+    dist = rad / math.sin(math.atan(13.5 / 50)) * 1.08
+    fit = [("overview_front", c + Vector((-.55, 1.0, .5)).normalized() * dist, c, 50),
+           ("overview_back", c + Vector((.55, -1.0, .5)).normalized() * dist, c, 50)]
+    paths = rlib.preview_views(out_dir, asset_id, lods + cols, views=list(views or []) + fit if views else None)
+    if not views:
+        paths += rlib.preview_views(out_dir, asset_id, lods + cols, views=fit)
     print("ASSET %s size=%s diag=%.3f tris=%s problems=%s" % (asset_id, size, dg, [rlib.triangles(o) for o in lods], problems))
     print("PREVIEWS", paths)
     if problems:

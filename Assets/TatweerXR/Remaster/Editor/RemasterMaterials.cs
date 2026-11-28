@@ -24,7 +24,14 @@ namespace TatweerXR.Remaster.EditorTools
         {
             { "concrete", new Color32(166, 162, 152, 255) },
             { "concrete_kerb", new Color32(170, 166, 156, 255) },
+            // metals reflect the HDR sky: physically bright albedos clipped to white in the stream grade
+            { "aluminium_cladding", new Color32(176, 178, 181, 255) },
+            { "galvanized_steel", new Color32(168, 171, 171, 255) },
+            { "brushed_steel", new Color32(178, 179, 182, 255) },
         };
+        // smoothness multipliers (rougher, broader highlights)
+        static readonly Dictionary<string, float> Smooth = new Dictionary<string, float>
+        { { "aluminium_cladding", .62f }, { "galvanized_steel", .75f }, { "brushed_steel", .82f } };
 
         // Painted variants share the painted_steel texture set; colours are sRGB targets for the mean albedo.
         static readonly Dictionary<string, Color> Paints = new Dictionary<string, Color>
@@ -62,6 +69,7 @@ namespace TatweerXR.Remaster.EditorTools
                 var mat = Lit(id);
                 Apply(mat, texDir, id, meta.tile_size_m, Targets.TryGetValue(id, out var target0) ? TintFor(target0, MeanAlbedo(Path.Combine(dir, id + "_BaseColor.png"))) : Color.white);
                 ApplyDetail(mat, texDir, id, meta.tile_size_m, meta.detail_tile_m);
+                if (Smooth.TryGetValue(id, out var smoothScale)) { mat.SetFloat("_Smoothness", smoothScale); EditorUtility.SetDirty(mat); }
                 built.Add(id + " tile " + meta.tile_size_m + " m");
                 if (id == "painted_steel")
                 {
@@ -149,7 +157,7 @@ namespace TatweerXR.Remaster.EditorTools
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailNormal.png");
             if (!albedo || detailTile <= 0) { mat.DisableKeyword("_DETAIL_MULX2"); return; }
             mat.SetTexture("_DetailAlbedoMap", albedo); mat.SetFloat("_DetailAlbedoMapScale", 1f);
-            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1f); }
+            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1.6f); }
             // _DetailAlbedoMap_ST applies to UV0 directly (not on top of the base tiling)
             mat.SetTextureScale("_DetailAlbedoMap", Vector2.one / detailTile);
             mat.EnableKeyword("_DETAIL_MULX2");

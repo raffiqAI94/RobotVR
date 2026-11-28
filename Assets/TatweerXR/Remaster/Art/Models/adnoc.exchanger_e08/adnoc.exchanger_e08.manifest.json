@@ -1,0 +1,148 @@
+{
+ "semantic": "heat_exchanger",
+ "name": "Heat exchanger E-08 (A/B)",
+ "scenario": "adnoc",
+ "orientation": "shells along X, channel heads at -X, rear covers at +X; E-08A at -Y, E-08B (insulated) at +Y",
+ "pivot_offset_applied_m": [
+  0.1075,
+  -0.0,
+  0
+ ],
+ "notes": "Two AES-style shell-and-tube exchangers in series on saddles and concrete piers; bolted channel covers with davits; crossovers on a sleeper; risers to grade; gauges and thermometers.",
+ "geometry_sha256": {
+  "adnoc.exchanger_e08_LOD0": "8617439c22aca366",
+  "adnoc.exchanger_e08_LOD1": "58067ba31c5e4f7d",
+  "adnoc.exchanger_e08_LOD2": "dd17e759485ac240"
+ },
+ "dimensions_m": {
+  "x": 8.741,
+  "y": 3.6331,
+  "z": 2.5331
+ },
+ "diagonal_m": 9.799,
+ "limits": {
+  "box_max_m": [
+   9.4,
+   3.8,
+   2.7
+  ],
+  "diagonal_range_m": [
+   9.2,
+   10.6
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "adnoc.exchanger_e08_LOD0": 83412,
+  "adnoc.exchanger_e08_LOD1": 37534,
+  "adnoc.exchanger_e08_LOD2": 15013
+ },
+ "materials": [
+  "painted_steel_green",
+  "black_plastic",
+  "galvanized_steel",
+  "brushed_steel",
+  "painted_steel",
+  "concrete",
+  "painted_steel_grey",
+  "copper",
+  "aluminium_cladding",
+  "emissive_white"
+ ],
+ "colliders": [
+  "adnoc.exchanger_e08_unit_a_COL",
+  "adnoc.exchanger_e08_unit_b_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1322,
+  "floating_groups": []
+ },
+ "recipe": "recipes/adnoc/exchanger_e08.py",
+ "id": "adnoc.exchanger_e08",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3328198709,
+ "files": [
+  "adnoc.exchanger_e08.fbx",
+  "adnoc.exchanger_e08.blend"
+ ],
+ "objects": {
+  "adnoc.exchanger_e08_LOD0": {
+   "triangles": 83412,
+   "materials": [
+    "painted_steel_green",
+    "black_plastic",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel",
+    "concrete",
+    "painted_steel_grey",
+    "copper",
+    "aluminium_cladding",
+    "emissive_white"
+   ]
+  },
+  "adnoc.exchanger_e08_LOD1": {
+   "triangles": 37534,
+   "materials": [
+    "painted_steel_green",
+    "black_plastic",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel",
+    "concrete",
+    "painted_steel_grey",
+    "copper",
+    "aluminium_cladding",
+    "emissive_white"
+   ]
+  },
+  "adnoc.exchanger_e08_LOD2": {
+   "triangles": 15013,
+   "materials": [
+    "painted_steel_green",
+    "black_plastic",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel",
+    "concrete",
+    "painted_steel_grey",
+    "copper",
+    "aluminium_cladding",
+    "emissive_white"
+   ]
+  },
+  "adnoc.exchanger_e08_unit_a_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "adnoc.exchanger_e08_unit_b_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -4.3705,
+  -1.8166,
+  -0.05
+ ],
+ "bounds_max": [
+  4.3705,
+  1.8166,
+  2.4831
+ ],
+ "size": [
+  8.741,
+  3.6331,
+  2.5331
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

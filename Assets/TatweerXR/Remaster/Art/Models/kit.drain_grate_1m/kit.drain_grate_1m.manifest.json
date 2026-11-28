@@ -1,0 +1,108 @@
+{
+ "semantic": "drain_grate",
+ "name": "Trench drain 1 m",
+ "scenario": "kit",
+ "orientation": "channel along X; chain modules end to end along X",
+ "notes": "Top flush with grade at z=0.003; channel body is below grade (z down to -0.30).",
+ "geometry_sha256": {
+  "kit.drain_grate_1m_LOD0": "1ec94b399630a1da",
+  "kit.drain_grate_1m_LOD1": "95b3e346a70b0d04",
+  "kit.drain_grate_1m_LOD2": "09d915cacbbca64f"
+ },
+ "dimensions_m": {
+  "x": 1.0,
+  "y": 0.5,
+  "z": 0.305
+ },
+ "diagonal_m": 1.159,
+ "limits": {
+  "box_max_m": [
+   1.01,
+   0.52,
+   0.31
+  ],
+  "diagonal_range_m": [
+   1.0,
+   1.25
+  ],
+  "lod0_triangles_range": [
+   500,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.drain_grate_1m_LOD0": 944,
+  "kit.drain_grate_1m_LOD1": 424,
+  "kit.drain_grate_1m_LOD2": 168
+ },
+ "materials": [
+  "concrete",
+  "concrete_kerb",
+  "galvanized_steel"
+ ],
+ "colliders": [
+  "kit.drain_grate_1m_top_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 54,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/drain_grate_1m.py",
+ "id": "kit.drain_grate_1m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2525228068,
+ "files": [
+  "kit.drain_grate_1m.fbx",
+  "kit.drain_grate_1m.blend"
+ ],
+ "objects": {
+  "kit.drain_grate_1m_LOD0": {
+   "triangles": 944,
+   "materials": [
+    "concrete",
+    "concrete_kerb",
+    "galvanized_steel"
+   ]
+  },
+  "kit.drain_grate_1m_LOD1": {
+   "triangles": 424,
+   "materials": [
+    "concrete",
+    "concrete_kerb",
+    "galvanized_steel"
+   ]
+  },
+  "kit.drain_grate_1m_LOD2": {
+   "triangles": 168,
+   "materials": [
+    "concrete",
+    "concrete_kerb",
+    "galvanized_steel"
+   ]
+  },
+  "kit.drain_grate_1m_top_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.5,
+  -0.25,
+  -0.3
+ ],
+ "bounds_max": [
+  0.5,
+  0.25,
+  0.005
+ ],
+ "size": [
+  1.0,
+  0.5,
+  0.305
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

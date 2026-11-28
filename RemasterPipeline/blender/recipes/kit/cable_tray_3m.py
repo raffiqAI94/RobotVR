@@ -20,14 +20,14 @@ ZT = .70                       # tray bottom (top of cross arms)
 # side rails: C100 x 25 x 2.5, toes outward
 for s in (-1, 1):
     a, c = (-L / 2, s * W / 2, ZT + HR / 2), (L / 2, s * W / 2, ZT + HR / 2)
-    if s < 0:
+    if s > 0:                  # profile toes point to d x up: run +Y rail towards -X so both toe out
         a, c = c, a
     b.channel(a, c, HR, .025, .0025, GALV)
     for x in (-L / 2 + .07, L / 2 - .07):                                    # splice plates + bolts
-        b.box((x, s * (W / 2 + .027), ZT + HR / 2), (.14, .003, .07), GALV, bevel=.001)
+        b.box((x, s * (W / 2 + .004), ZT + HR / 2), (.14, .003, .07), GALV, bevel=.001)
         for dx in (-.035, .035):
             for dz in (-.02, .02):
-                b.cylinder((x + dx, s * (W / 2 + .0285), ZT + HR / 2 + dz), (x + dx, s * (W / 2 + .034), ZT + HR / 2 + dz), .006, GALV, segments=6)
+                b.cylinder((x + dx, s * (W / 2 + .0055), ZT + HR / 2 + dz), (x + dx, s * (W / 2 + .011), ZT + HR / 2 + dz), .006, GALV, segments=6)
 # rungs: small C channels every 300 mm sitting on the bottom flanges
 for i in range(10):
     x = -L / 2 + .15 + i * .3
@@ -35,8 +35,6 @@ for i in range(10):
 # cable bundles laid on the rungs
 for y, r in ((-.21, .028), (-.13, .022), (-.06, .02), (.03, .03), (.12, .018), (.18, .018)):
     b.cylinder((-L / 2 + .004, y, ZT + .022 + r), (L / 2 - .004, y, ZT + .022 + r), r, "black_plastic", segments=12)
-for x in (-.9, 0, .9):                                                         # cable ties
-    b.box((x, -.065, ZT + .055), (.008, .28, .07), "black_plastic") if False else None
 # T-stands
 for x in (-1.0, 1.0):
     P.pedestal(b, x, 0, .4, .4, .1)

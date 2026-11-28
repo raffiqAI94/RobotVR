@@ -1,0 +1,122 @@
+{
+ "semantic": "cable_tray",
+ "name": "Cable tray 3 m on stands",
+ "scenario": "kit",
+ "orientation": "tray along X; chain modules end to end (splice plates at the ends)",
+ "notes": "Ladder tray with cables on two T-stands; tray bottom 0.70 m.",
+ "geometry_sha256": {
+  "kit.cable_tray_3m_LOD0": "23d40a20de8f472e",
+  "kit.cable_tray_3m_LOD1": "86af188f6dcb3d22",
+  "kit.cable_tray_3m_LOD2": "e84295a4f307f531"
+ },
+ "dimensions_m": {
+  "x": 3.0,
+  "y": 0.76,
+  "z": 0.85
+ },
+ "diagonal_m": 3.209,
+ "limits": {
+  "box_max_m": [
+   3.05,
+   0.85,
+   0.9
+  ],
+  "diagonal_range_m": [
+   3.0,
+   3.3
+  ],
+  "lod0_triangles_range": [
+   2000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.cable_tray_3m_LOD0": 4104,
+  "kit.cable_tray_3m_LOD1": 1846,
+  "kit.cable_tray_3m_LOD2": 738
+ },
+ "materials": [
+  "galvanized_steel",
+  "black_plastic",
+  "concrete"
+ ],
+ "colliders": [
+  "kit.cable_tray_3m_tray_COL",
+  "kit.cable_tray_3m_stand_a_COL",
+  "kit.cable_tray_3m_stand_b_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 86,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/cable_tray_3m.py",
+ "id": "kit.cable_tray_3m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 651441080,
+ "files": [
+  "kit.cable_tray_3m.fbx",
+  "kit.cable_tray_3m.blend"
+ ],
+ "objects": {
+  "kit.cable_tray_3m_LOD0": {
+   "triangles": 4104,
+   "materials": [
+    "galvanized_steel",
+    "black_plastic",
+    "concrete"
+   ]
+  },
+  "kit.cable_tray_3m_LOD1": {
+   "triangles": 1846,
+   "materials": [
+    "galvanized_steel",
+    "black_plastic",
+    "concrete"
+   ]
+  },
+  "kit.cable_tray_3m_LOD2": {
+   "triangles": 738,
+   "materials": [
+    "galvanized_steel",
+    "black_plastic",
+    "concrete"
+   ]
+  },
+  "kit.cable_tray_3m_tray_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.cable_tray_3m_stand_a_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "kit.cable_tray_3m_stand_b_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.5,
+  -0.38,
+  -0.05
+ ],
+ "bounds_max": [
+  1.5,
+  0.38,
+  0.8
+ ],
+ "size": [
+  3.0,
+  0.76,
+  0.85
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

@@ -1,0 +1,128 @@
+{
+ "semantic": "fire_extinguisher_stand",
+ "name": "Fire extinguisher stand",
+ "scenario": "kit",
+ "orientation": "access side +Y",
+ "notes": "Red SHS stand with canopy, two 9 kg extinguishers with valves, gauges, hoses.",
+ "geometry_sha256": {
+  "kit.fire_extinguisher_stand_LOD0": "a5a50a2ff1e41d64",
+  "kit.fire_extinguisher_stand_LOD1": "9ebdc38cce86dad4",
+  "kit.fire_extinguisher_stand_LOD2": "35fe3f2671cd6a5c"
+ },
+ "dimensions_m": {
+  "x": 1.154,
+  "y": 0.65,
+  "z": 1.903
+ },
+ "diagonal_m": 2.319,
+ "limits": {
+  "box_max_m": [
+   1.2,
+   0.7,
+   1.95
+  ],
+  "diagonal_range_m": [
+   2.1,
+   2.4
+  ],
+  "lod0_triangles_range": [
+   3000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.fire_extinguisher_stand_LOD0": 6424,
+  "kit.fire_extinguisher_stand_LOD1": 2889,
+  "kit.fire_extinguisher_stand_LOD2": 1156
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_red",
+  "galvanized_steel",
+  "painted_steel",
+  "brushed_steel",
+  "black_plastic",
+  "painted_steel_yellow",
+  "emissive_white"
+ ],
+ "colliders": [
+  "kit.fire_extinguisher_stand_stand_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 107,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/fire_extinguisher_stand.py",
+ "id": "kit.fire_extinguisher_stand",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 720427170,
+ "files": [
+  "kit.fire_extinguisher_stand.fbx",
+  "kit.fire_extinguisher_stand.blend"
+ ],
+ "objects": {
+  "kit.fire_extinguisher_stand_LOD0": {
+   "triangles": 6424,
+   "materials": [
+    "concrete",
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.fire_extinguisher_stand_LOD1": {
+   "triangles": 2889,
+   "materials": [
+    "concrete",
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.fire_extinguisher_stand_LOD2": {
+   "triangles": 1156,
+   "materials": [
+    "concrete",
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "emissive_white"
+   ]
+  },
+  "kit.fire_extinguisher_stand_stand_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.577,
+  -0.325,
+  -0.05
+ ],
+ "bounds_max": [
+  0.577,
+  0.325,
+  1.853
+ ],
+ "size": [
+  1.154,
+  0.65,
+  1.903
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

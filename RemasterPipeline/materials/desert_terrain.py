@@ -37,20 +37,20 @@ def fbm(n, base, octaves, rng):
     return (acc - acc.min()) / (acc.max() - acc.min())
 
 
-tone = fbm(N, 4, 5, rng)          # broad tone (30 m features at 120 m per tile)
+tone = fbm(N, 4, 3, rng)          # broad tone only: features of 7.5 m and up (finer octaves read as dirt blotches up close)
 patch = fbm(N, 8, 4, rng)         # gravel / compacted patches
 streak = periodic_noise(N, 128, rng)
 streak = sum(np.roll(streak, k * 6, axis=1) for k in range(24)) / 24          # wind streaks: smeared along x, seamless
 streak = (streak - streak.min()) / (streak.max() - streak.min())
 
-light_sand = np.array([214, 192, 152], np.float32)
-warm_sand = np.array([196, 168, 124], np.float32)
-gravel = np.array([168, 152, 128], np.float32)
+light_sand = np.array([222, 203, 166], np.float32)
+warm_sand = np.array([208, 184, 142], np.float32)
+gravel = np.array([186, 170, 146], np.float32)
 t = tone[..., None]
 col = light_sand * (1 - t) + warm_sand * t
-g = np.clip((patch - .62) * 4, 0, 1)[..., None] * .55
+g = np.clip((patch - .66) * 4, 0, 1)[..., None] * .3
 col = col * (1 - g) + gravel * g
-col *= (0.97 + 0.06 * streak[..., None])
+col *= (0.985 + 0.03 * streak[..., None])
 base = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), "RGB")
 base.save(out / "desert_terrain_BaseColor.png")
 
@@ -62,7 +62,10 @@ Image.fromarray(ms, "RGBA").save(out / "desert_terrain_MetallicSmoothness.png")
 # Detail albedo from the CC0 sand: luminance, mean moved to 128 (URP detail x2 in linear expects sRGB 0.5 = neutral)
 sand = np.asarray(Image.open(src / "desert_sand_BaseColor.png").convert("RGB"), np.float32)
 lum = sand @ np.array([.2126, .7152, .0722], np.float32)
-lum = np.clip(128 + (lum - lum.mean()) * 1.1, 0, 255).astype(np.uint8)
+# High-pass: keep the grain (features under ~10 cm), drop the source's darker metre-scale patches (they read as dirt).
+from scipy.ndimage import gaussian_filter
+low = gaussian_filter(lum.astype(np.float32), sigma=48, mode="wrap")   # wrap keeps the tile seamless
+lum = np.clip(128 + (lum - low) * 1.8, 0, 255).astype(np.uint8)
 Image.fromarray(np.stack([lum] * 3, -1), "RGB").save(out / "desert_terrain_DetailAlbedo.png")
 Image.open(src / "desert_sand_Normal.png").save(out / "desert_terrain_DetailNormal.png")
 

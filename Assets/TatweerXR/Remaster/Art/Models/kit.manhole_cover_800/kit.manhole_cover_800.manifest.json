@@ -1,0 +1,107 @@
+{
+ "semantic": "manhole_cover",
+ "name": "Manhole cover 800",
+ "scenario": "kit",
+ "notes": "Flush with grade; frame neck and collar below grade (to -0.15).",
+ "geometry_sha256": {
+  "kit.manhole_cover_800_LOD0": "1c257ec3690a40f8",
+  "kit.manhole_cover_800_LOD1": "98be97c3517e2fff",
+  "kit.manhole_cover_800_LOD2": "2c112fca2b008d16"
+ },
+ "dimensions_m": {
+  "x": 1.28,
+  "y": 1.28,
+  "z": 0.162
+ },
+ "diagonal_m": 1.817,
+ "limits": {
+  "box_max_m": [
+   1.3,
+   1.3,
+   0.17
+  ],
+  "diagonal_range_m": [
+   1.75,
+   1.9
+  ],
+  "lod0_triangles_range": [
+   1000,
+   12000
+  ]
+ },
+ "triangles": {
+  "kit.manhole_cover_800_LOD0": 5304,
+  "kit.manhole_cover_800_LOD1": 2386,
+  "kit.manhole_cover_800_LOD2": 954
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_grey",
+  "black_plastic"
+ ],
+ "colliders": [
+  "kit.manhole_cover_800_top_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 186,
+  "floating_groups": []
+ },
+ "recipe": "recipes/kit/manhole_cover_800.py",
+ "id": "kit.manhole_cover_800",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1822110479,
+ "files": [
+  "kit.manhole_cover_800.fbx",
+  "kit.manhole_cover_800.blend"
+ ],
+ "objects": {
+  "kit.manhole_cover_800_LOD0": {
+   "triangles": 5304,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.manhole_cover_800_LOD1": {
+   "triangles": 2386,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.manhole_cover_800_LOD2": {
+   "triangles": 954,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "black_plastic"
+   ]
+  },
+  "kit.manhole_cover_800_top_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.64,
+  -0.64,
+  -0.15
+ ],
+ "bounds_max": [
+  0.64,
+  0.64,
+  0.012
+ ],
+ "size": [
+  1.28,
+  1.28,
+  0.162
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}
