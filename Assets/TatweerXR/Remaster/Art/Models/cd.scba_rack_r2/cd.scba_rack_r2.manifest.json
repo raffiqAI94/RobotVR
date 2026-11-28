@@ -61,16 +61,16 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.scba_rack_r2_LOD0": "1ea2aa91c575106c",
-  "cd.scba_rack_r2_LOD1": "e2319cd16b1c2eca",
-  "cd.scba_rack_r2_LOD2": "f8e37bf98a039c61"
+  "cd.scba_rack_r2_LOD0": "692632902fae804e",
+  "cd.scba_rack_r2_LOD1": "c30ebefccfbc6545",
+  "cd.scba_rack_r2_LOD2": "eab1b2efa11315ec"
  },
  "dimensions_m": {
   "x": 4.72,
   "y": 1.17,
-  "z": 2.68
+  "z": 2.69
  },
- "diagonal_m": 5.552,
+ "diagonal_m": 5.557,
  "limits": {
   "box_max_m": [
    4.75,
@@ -87,9 +87,9 @@
   ]
  },
  "triangles": {
-  "cd.scba_rack_r2_LOD0": 90624,
-  "cd.scba_rack_r2_LOD1": 40779,
-  "cd.scba_rack_r2_LOD2": 16312
+  "cd.scba_rack_r2_LOD0": 90354,
+  "cd.scba_rack_r2_LOD1": 40659,
+  "cd.scba_rack_r2_LOD2": 16263
  },
  "materials": [
   "painted_steel_red",
@@ -100,14 +100,23 @@
   "painted_steel",
   "brushed_steel",
   "emissive_white",
-  "glass"
+  "glass",
+  "sign.S-C30_SET1",
+  "sign.S-C30_SET2",
+  "sign.S-C30_SET3",
+  "sign.S-C30_SET4",
+  "sign.S-C30_SET5",
+  "sign.S-C30_SET6",
+  "sign.S-C30_SET7",
+  "sign.S-C30_SET8",
+  "sign.S-C30_SCBA-R2"
  ],
  "colliders": [
   "cd.scba_rack_r2_rack_COL"
  ],
  "checks": {
   "problems": [],
-  "islands": 1101,
+  "islands": 1086,
   "floating_groups": []
  },
  "recipe": "recipes/civildefence/scba_rack_r2.py",
@@ -121,7 +130,7 @@
  ],
  "objects": {
   "cd.scba_rack_r2_LOD0": {
-   "triangles": 90624,
+   "triangles": 90354,
    "materials": [
     "painted_steel_red",
     "galvanized_steel",
@@ -131,12 +140,21 @@
     "painted_steel",
     "brushed_steel",
     "emissive_white",
-    "glass"
+    "glass",
+    "sign.S-C30_SET1",
+    "sign.S-C30_SET2",
+    "sign.S-C30_SET3",
+    "sign.S-C30_SET4",
+    "sign.S-C30_SET5",
+    "sign.S-C30_SET6",
+    "sign.S-C30_SET7",
+    "sign.S-C30_SET8",
+    "sign.S-C30_SCBA-R2"
    ],
-   "uv_stretched_area": 0.0
+   "uv_stretched_area": 0.00083
   },
   "cd.scba_rack_r2_LOD1": {
-   "triangles": 40779,
+   "triangles": 40659,
    "materials": [
     "painted_steel_red",
     "galvanized_steel",
@@ -146,12 +164,21 @@
     "painted_steel",
     "brushed_steel",
     "emissive_white",
-    "glass"
+    "glass",
+    "sign.S-C30_SET1",
+    "sign.S-C30_SET2",
+    "sign.S-C30_SET3",
+    "sign.S-C30_SET4",
+    "sign.S-C30_SET5",
+    "sign.S-C30_SET6",
+    "sign.S-C30_SET7",
+    "sign.S-C30_SET8",
+    "sign.S-C30_SCBA-R2"
    ],
-   "uv_stretched_area": 0.00043
+   "uv_stretched_area": 0.00127
   },
   "cd.scba_rack_r2_LOD2": {
-   "triangles": 16312,
+   "triangles": 16263,
    "materials": [
     "painted_steel_red",
     "galvanized_steel",
@@ -161,9 +188,18 @@
     "painted_steel",
     "brushed_steel",
     "emissive_white",
-    "glass"
+    "glass",
+    "sign.S-C30_SET1",
+    "sign.S-C30_SET2",
+    "sign.S-C30_SET3",
+    "sign.S-C30_SET4",
+    "sign.S-C30_SET5",
+    "sign.S-C30_SET6",
+    "sign.S-C30_SET7",
+    "sign.S-C30_SET8",
+    "sign.S-C30_SCBA-R2"
    ],
-   "uv_stretched_area": 0.00101
+   "uv_stretched_area": 0.00187
   },
   "cd.scba_rack_r2_rack_COL": {
    "triangles": 12,
@@ -180,12 +216,12 @@
  "bounds_max": [
   2.36,
   0.585,
-  2.68
+  2.69
  ],
  "size": [
   4.72,
   1.17,
-  2.68
+  2.69
  ],
  "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
 }

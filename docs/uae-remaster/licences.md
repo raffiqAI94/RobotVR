@@ -68,3 +68,12 @@ Notes:
 | Asset ID | Source/recipe | Licence | Author/URL if third party | Version/hash | Notes |
 |---|---|---|---|---|---|
 | signs (93 faces, 76 spec signs) | `RemasterPipeline/signs/{build_strings,render_signs,pictograms}.py` from `docs/uae-remaster/design/signage.md` via `RemasterPipeline/signs/strings.json` | original project work; text rasterised with the fonts above | — | per-file SHA-256 in `RemasterPipeline/out/signs/manifest.json` | pictograms are original procedural drawings in ISO 7010 *style* (no copied artwork). No real agency names or logos (checked by `check_signs.py`). Arabic: **needs fluent reviewer** before shipping |
+
+## Vehicles: heavy fire appliances (Blender, 2026-11-28)
+
+CC0 search first (user approved CC0 vehicle models on 2026-11-28): the Poly Haven model API (522 models, queried 2026-11-28) has no truck or fire appliance; Kenney and Quaternius vehicle packs are stylised low-poly. Nothing was downloaded, so both appliances are procedural.
+
+| Asset ID | Source/recipe | Licence | Author/URL if third party | Version/hash | Notes |
+|---|---|---|---|---|---|
+| veh.fire_engine_7m | `RemasterPipeline/blender/recipes/vehicles/fire_engine_7m.py` + `_heavy.py` (Blender 4.5.17) | original project work | — | geometry_sha256 LOD0 `e4f45f269939c731` (two builds identical); FBX SHA-256 `79c0d085a2f7d0112c829327008e9ac4cbd3c73f37bbe96e3f11b107a8ac12fd` | Latin lettering "FIRE RESCUE" is geometry from Blender's bundled font (part of the pinned Blender build). No agency name, crest, plate or real livery |
+| veh.aerial_rescue_r01 | `RemasterPipeline/blender/recipes/vehicles/aerial_rescue_r01.py` + `_heavy.py` (Blender 4.5.17) | original project work | — | geometry_sha256 LOD0 `1a5f37b54aa9ab96` (two builds identical); FBX SHA-256 `a09f4def78351941384a094b238b2ee85fb3e1fed08fddb7062c425d71d6e9b5` | "R-01" (frozen quiz fact) and "FIRE RESCUE" as Latin geometry (same font). Both appliances use the shared `vehicle_taillight_red` lamp set (original work by the light-vehicle recipes, `make_taillight_material.py`; its own row is not in this ledger yet) |

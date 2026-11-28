@@ -1,0 +1,217 @@
+{
+ "semantic": "fire_appliance_pump_rescue",
+ "name": "Fire engine 7 m (pump / rescue appliance)",
+ "scenario": "civildefence",
+ "catalogue_id": null,
+ "scene_objects": [
+  "Fire_Engine_7m (-24.5, 0.235, 14.0) yaw 90",
+  "Fire_Engine_7m (-6.5, 0.235, 24.0) yaw 90"
+ ],
+ "placement": {
+  "upgrade_in_place": "Fire_Engine_7m (both instances)",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 90,
+  "frame": "original Fire_Engine_7m mesh frame: Blender +X = local +x (cab / front), +Y = local +z (vehicle left), +Z = local +y"
+ },
+ "orientation": "cab and front at +X (scene south at yaw 90); driver side / open locker G1 at +Y (scene east); pump bay, hose reel, roof ladder access and chevrons at the rear (-X)",
+ "original_bounds_m": [
+  [
+   -3.89,
+   -1.445,
+   0.0
+  ],
+  [
+   3.7385,
+   1.445,
+   3.307
+  ]
+ ],
+ "markings": "generic Latin 'FIRE RESCUE' on both front doors (geometry); no agency name, crest, plate or unit number",
+ "sources": "procedural (original work); no third-party mesh. CC0 search: Poly Haven API (522 models, no trucks); Kenney / Quaternius vehicles are stylised",
+ "notes": "Keep the original mesh as the nav proxy; the heat/vehicle keyword comes from the object name, which is kept.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -3.89,
+    -1.445,
+    0.0
+   ],
+   [
+    3.7385,
+    1.445,
+    3.307
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -3.89,
+   -1.445,
+   3.7385,
+   1.445
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "veh.fire_engine_7m_LOD0": "e4f45f269939c731",
+  "veh.fire_engine_7m_LOD1": "3b4d79bb6e56b789",
+  "veh.fire_engine_7m_LOD2": "14b36681d08a7c73"
+ },
+ "dimensions_m": {
+  "x": 7.6,
+  "y": 2.85,
+  "z": 3.22
+ },
+ "diagonal_m": 8.732,
+ "limits": {
+  "box_max_m": [
+   7.6285,
+   2.89,
+   3.307
+  ],
+  "diagonal_range_m": [
+   4.5,
+   9.0
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "veh.fire_engine_7m_LOD0": 94608,
+  "veh.fire_engine_7m_LOD1": 42572,
+  "veh.fire_engine_7m_LOD2": 17029
+ },
+ "materials": [
+  "rubber",
+  "painted_steel",
+  "brushed_steel",
+  "black_plastic",
+  "galvanized_steel",
+  "car_paint_dark",
+  "car_paint_red",
+  "painted_steel_grey",
+  "glass",
+  "painted_steel_blue",
+  "emissive_white",
+  "painted_steel_yellow",
+  "steel_grating",
+  "car_paint_white",
+  "vehicle_taillight_red",
+  "painted_steel_red"
+ ],
+ "colliders": [
+  "veh.fire_engine_7m_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1501,
+  "floating_groups": []
+ },
+ "recipe": "recipes/vehicles/fire_engine_7m.py",
+ "id": "veh.fire_engine_7m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 355551700,
+ "files": [
+  "veh.fire_engine_7m.fbx",
+  "veh.fire_engine_7m.blend"
+ ],
+ "objects": {
+  "veh.fire_engine_7m_LOD0": {
+   "triangles": 94608,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "car_paint_white",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00176
+  },
+  "veh.fire_engine_7m_LOD1": {
+   "triangles": 42572,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "car_paint_white",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00203
+  },
+  "veh.fire_engine_7m_LOD2": {
+   "triangles": 17029,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "car_paint_white",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00382
+  },
+  "veh.fire_engine_7m_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -3.888,
+  -1.425,
+  0.0
+ ],
+ "bounds_max": [
+  3.712,
+  1.425,
+  3.22
+ ],
+ "size": [
+  7.6,
+  2.85,
+  3.22
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

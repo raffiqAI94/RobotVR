@@ -44,7 +44,7 @@ echo "== library self-test"
   > "$OUT/_build/test_lib.log" 2>&1 && echo "OK    test_lib.py" || { echo "FAIL  test_lib.py"; exit 1; }
 echo "== recipes (sequential, low priority)"
 FAILED=0
-for r in recipes/adnoc/*.py recipes/civildefence/*.py recipes/police/*.py recipes/kit/[!_]*.py; do
+for r in recipes/adnoc/*.py recipes/civildefence/*.py recipes/police/*.py recipes/kit/[!_]*.py recipes/vehicles/[!_]*.py recipes/people/[!_]*.py; do
   run_recipe "$r" || FAILED=1
 done
 

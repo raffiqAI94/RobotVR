@@ -5,7 +5,9 @@
  "proxies": [
   "HoseTrolley@-21.23,7.4",
   "HoseTrolley@11.6,17.29",
-  "HoseTrolley@14.2,17.5"
+  "HoseTrolley@14.2,17.5",
+  "RescueApplianceMarkings",
+  "RescueCabGlazing"
  ],
  "placements": [
   {
@@ -100,6 +102,39 @@
     0
    ],
    "yaw": 0
+  },
+  {
+   "id": "Fire_Engine_7m@-24.5,14.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.fire_engine_7m/veh.fire_engine_7m.fbx",
+   "mesh": "veh.fire_engine_7m_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0
+  },
+  {
+   "id": "Fire_Engine_7m@-6.5,24.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.fire_engine_7m/veh.fire_engine_7m.fbx",
+   "mesh": "veh.fire_engine_7m_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0
+  },
+  {
+   "id": "RESCUE-UNIT-01",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.aerial_rescue_r01/veh.aerial_rescue_r01.fbx",
+   "mesh": "veh.aerial_rescue_r01_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 78.0
   }
  ]
 }

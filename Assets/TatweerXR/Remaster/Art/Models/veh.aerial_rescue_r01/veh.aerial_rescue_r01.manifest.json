@@ -1,0 +1,236 @@
+{
+ "semantic": "fire_appliance_aerial_ladder",
+ "name": "Aerial rescue appliance R-01 (turntable ladder with cage)",
+ "scenario": "civildefence",
+ "catalogue_id": "RESCUE-UNIT-01",
+ "placement": {
+  "upgrade_in_place": "RESCUE-UNIT-01",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 78,
+  "frame": "original AerialRescueAppliance mesh frame: Blender +X = local +x (cab / front), +Y = local +z (vehicle left), +Z = local +y",
+  "hide_overlays": [
+   "RescueCabGlazing",
+   "RescueApplianceMarkings"
+  ]
+ },
+ "orientation": "cab and front at +X (scene south at yaw 78, towards EngineTag); driver side +Y (the robot side: landing local (3.68, 7.70)); turntable at x -1.85, ladder stowed forward over the cab, cage over the cab front; rear access ladder at -X",
+ "frozen_facts": {
+  "R-01": "white 0.22 m 'R-01' on both front doors (x 3.56, z 1.70), 0.10 m on the cab front (z 1.70), black-on-white unit plate on both rear cab quarters at the aim point (x 1.39, z 2.03), and 0.14 m on the rear"
+ },
+ "aim_local_m": [
+  1.3259999752044678,
+  1.1890000104904175,
+  2.0290000438690186
+ ],
+ "landing_local_m": [
+  3.680000066757202,
+  7.699999809265137
+ ],
+ "original_bounds_m": [
+  [
+   -4.58,
+   -1.52,
+   0.0
+  ],
+  [
+   4.93,
+   1.52,
+   5.36
+  ]
+ ],
+ "markings": "Latin geometry only: 'R-01' (frozen quiz fact) and generic 'FIRE RESCUE'; no agency name or crest",
+ "sources": "procedural (original work); no third-party mesh. CC0 search: Poly Haven API (522 models, no trucks); Kenney / Quaternius vehicles are stylised",
+ "notes": "Diagonal must stay in the 9-30 m class (vision bounds rule). Keep the original mesh as the nav proxy.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -4.58,
+    -1.52,
+    0.0
+   ],
+   [
+    4.93,
+    1.52,
+    5.36
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -4.58,
+   -1.52,
+   4.93,
+   1.52
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "veh.aerial_rescue_r01_LOD0": "1a5f37b54aa9ab96",
+  "veh.aerial_rescue_r01_LOD1": "ee4a8a72ce4429e1",
+  "veh.aerial_rescue_r01_LOD2": "cabac1cb3a547856"
+ },
+ "dimensions_m": {
+  "x": 9.49,
+  "y": 2.86,
+  "z": 4.41
+ },
+ "diagonal_m": 10.848,
+ "limits": {
+  "box_max_m": [
+   9.51,
+   3.04,
+   5.36
+  ],
+  "diagonal_range_m": [
+   9.0,
+   30.0
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "veh.aerial_rescue_r01_LOD0": 103210,
+  "veh.aerial_rescue_r01_LOD1": 46444,
+  "veh.aerial_rescue_r01_LOD2": 18577
+ },
+ "materials": [
+  "rubber",
+  "painted_steel",
+  "brushed_steel",
+  "black_plastic",
+  "galvanized_steel",
+  "car_paint_dark",
+  "car_paint_red",
+  "painted_steel_grey",
+  "glass",
+  "painted_steel_blue",
+  "car_paint_white",
+  "emissive_white",
+  "painted_steel_yellow",
+  "steel_grating",
+  "vehicle_taillight_red",
+  "painted_steel_red"
+ ],
+ "colliders": [
+  "veh.aerial_rescue_r01_body_COL",
+  "veh.aerial_rescue_r01_ladder_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1783,
+  "floating_groups": []
+ },
+ "recipe": "recipes/vehicles/aerial_rescue_r01.py",
+ "id": "veh.aerial_rescue_r01",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3138711165,
+ "files": [
+  "veh.aerial_rescue_r01.fbx",
+  "veh.aerial_rescue_r01.blend"
+ ],
+ "objects": {
+  "veh.aerial_rescue_r01_LOD0": {
+   "triangles": 103210,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0013
+  },
+  "veh.aerial_rescue_r01_LOD1": {
+   "triangles": 46444,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00165
+  },
+  "veh.aerial_rescue_r01_LOD2": {
+   "triangles": 18577,
+   "materials": [
+    "rubber",
+    "painted_steel",
+    "brushed_steel",
+    "black_plastic",
+    "galvanized_steel",
+    "car_paint_dark",
+    "car_paint_red",
+    "painted_steel_grey",
+    "glass",
+    "painted_steel_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_yellow",
+    "steel_grating",
+    "vehicle_taillight_red",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00419
+  },
+  "veh.aerial_rescue_r01_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "veh.aerial_rescue_r01_ladder_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -4.578,
+  -1.43,
+  0.0
+ ],
+ "bounds_max": [
+  4.912,
+  1.43,
+  4.41
+ ],
+ "size": [
+  9.49,
+  2.86,
+  4.41
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}
