@@ -212,6 +212,24 @@ namespace TatweerXR.LiveOps
             var bounds = new Bounds(new Vector3(area.center.x, 5f, area.center.z), new Vector3(area.size.x + 40f, 14f, area.size.z + 40f));
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(bounds, 1, NavMeshCollectGeometry.RenderMeshes, 0, new List<NavMeshBuildMarkup>(), sources);
+            // Remastered scenes: originals whose look was replaced keep their triangles as navigation proxies (renderer
+            // off, see TatweerXR.Remaster.NavProxy). They are added here, so the walkable space is the original one.
+            int proxies = 0;
+            foreach (var proxy in FindObjectsByType<TatweerXR.Remaster.NavProxy>(FindObjectsSortMode.InstanceID))
+            {
+                var filter = proxy.GetComponent<MeshFilter>();
+                if (!filter || !filter.sharedMesh || proxy.gameObject.layer != 0) continue;
+                var renderer = proxy.GetComponent<Renderer>();
+                if (renderer && renderer.enabled) continue;   // an enabled renderer is already collected above
+                var world = filter.sharedMesh.bounds; var m = filter.transform.localToWorldMatrix;
+                var box = new Bounds(m.MultiplyPoint3x4(world.center), Vector3.zero);
+                for (int corner = 0; corner < 8; corner++)
+                    box.Encapsulate(m.MultiplyPoint3x4(world.center + Vector3.Scale(world.extents, new Vector3((corner & 1) == 0 ? -1 : 1, (corner & 2) == 0 ? -1 : 1, (corner & 4) == 0 ? -1 : 1))));
+                if (!box.Intersects(bounds)) continue;
+                sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = filter.sharedMesh, transform = m, area = 0, component = filter });
+                proxies++;
+            }
+            if (proxies > 0) Debug.Log("Live Ops navigation: " + sources.Count + " sources, of which " + proxies + " remaster proxies");
             navigation = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
             if (!navigation) throw new InvalidOperationException("Navigation mesh could not be built for this site.");
             navigationInstance = NavMesh.AddNavMeshData(navigation);
@@ -246,7 +264,7 @@ namespace TatweerXR.LiveOps
             var camera = holder.AddComponent<Camera>();
             if (template) camera.CopyFrom(template);
             camera.enabled = false; camera.orthographic = true; camera.orthographicSize = span * .5f;
-            camera.nearClipPlane = 1; camera.farClipPlane = 400; camera.cullingMask = 1; camera.rect = new Rect(0, 0, 1, 1);
+            camera.nearClipPlane = 1; camera.farClipPlane = 400; camera.cullingMask = 1 | (1 << TatweerXR.Remaster.RemasterLayers.Scenery); camera.rect = new Rect(0, 0, 1, 1);
             camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.05f, .07f, .09f);
             holder.transform.position = new Vector3(area.center.x, 180, area.center.z);
             holder.transform.rotation = Quaternion.Euler(90, 0, 0);
@@ -297,7 +315,7 @@ namespace TatweerXR.LiveOps
             {
                 string name = filter.name;
                 var renderer = filter.GetComponent<Renderer>();
-                if (!renderer) continue;
+                if (!renderer || !renderer.enabled) continue;   // remaster navigation proxies are invisible originals
                 if (name.Contains("Technician") || name.Contains("Specialist") || name.Contains("Officer"))
                     Cameras.AddHeat(renderer.bounds.center + Vector3.up * renderer.bounds.extents.y * .25f, renderer.bounds.extents.y * .8f, .5f);
                 else if (name.StartsWith("PATROL-UNIT") || name.StartsWith("RESCUE-UNIT") || name.StartsWith("Fire_Engine"))

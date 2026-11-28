@@ -21,6 +21,8 @@ namespace TatweerXR.Showcase8
             internal Renderer renderer;
             internal Instrument profile;
             internal Renderer primary;
+            internal MeshFilter test;      // triangles used for the hit test: the original mesh (remaster proxy) when there is one
+            internal bool proxy;           // an original whose look was replaced: invisible, but still picked by its triangles
         }
         sealed class Geometry { internal Vector3[] vertices; internal int[] indices; }
         struct Candidate { internal Entry entry; internal float near; }
@@ -37,12 +39,26 @@ namespace TatweerXR.Showcase8
             foreach(var f in district.GetComponentsInChildren<MeshFilter>(true))
             {
                 var r=f.GetComponent<Renderer>(); if(!r||!f.sharedMesh)continue;
+                // Remaster: an equipment's own original-mesh proxy is tested through its equipment entry, and decorative
+                // Scenery is not pickable (selection keeps testing the original triangles, as before the remaster).
+                bool isProxy=f.GetComponent<TatweerXR.Remaster.NavProxy>()!=null;
+                if(isProxy && f.transform.parent!=district)continue;
                 profiled.TryGetValue(f.name,out var p);
+                if(p==null && !isProxy && f.gameObject.layer==TatweerXR.Remaster.RemasterLayers.Scenery)continue;
                 if(p!=null && f.name==p.id)main.Add(p.id,r);
-                var entry = new Entry {filter=f, renderer=r, profile=p};
+                MeshFilter test=f;
+                if(p!=null)
+                    foreach(var child in f.GetComponentsInChildren<TatweerXR.Remaster.NavProxy>(true))
+                    {
+                        var proxyFilter=child.GetComponent<MeshFilter>();
+                        if(child.transform.parent==f.transform && proxyFilter && proxyFilter.sharedMesh){test=proxyFilter;break;}
+                    }
+                var entry = new Entry {filter=f, renderer=r, profile=p, test=test, proxy=isProxy};
                 if(p==null)
                 {
-                    string id="VIS-"+f.transform.GetSiblingIndex().ToString("D4");
+                    string id=f.transform.parent==district
+                        ? "VIS-"+f.transform.GetSiblingIndex().ToString("D4")
+                        : "VIS-"+f.transform.parent.GetSiblingIndex().ToString("D4")+"."+f.transform.GetSiblingIndex().ToString("D3");
                     entry.profile=new Instrument{id=id,label=f.name.Replace("_"," "),check="Review the visible condition and capture the inspected viewpoint.",prior="Scenery item. Visual findings can be documented.",task="Record visual follow-up."};
                 }
                 entries.Add(entry);
@@ -60,7 +76,7 @@ namespace TatweerXR.Showcase8
             if (fieldPlates.TryGetValue(instrument.id, out var previous))
                 entries.Remove(previous);
             var plate = new Entry {
-                filter = face, renderer = face.GetComponent<MeshRenderer>(), profile = instrument, primary = equipment
+                filter = face, renderer = face.GetComponent<MeshRenderer>(), profile = instrument, primary = equipment, test = face
             };
             entries.Add(plate);
             fieldPlates[instrument.id] = plate;
@@ -79,7 +95,7 @@ namespace TatweerXR.Showcase8
                     index--;
                     continue;
                 }
-                if(e.renderer.enabled && e.renderer.gameObject.activeInHierarchy && e.renderer.bounds.IntersectRay(ray,out float t) && t<=limit)
+                if((e.renderer.enabled || e.proxy) && !e.renderer.isPartOfStaticBatch && e.renderer.gameObject.activeInHierarchy && e.renderer.bounds.IntersectRay(ray,out float t) && t<=limit)
                     candidates.Add(new Candidate{entry=e,near=t});
             }
             candidates.Sort((a,b)=>a.near.CompareTo(b.near));
@@ -87,14 +103,15 @@ namespace TatweerXR.Showcase8
             foreach(var c in candidates)
             {
                 if(c.near>limit)break;
-                var mesh=c.entry.filter.sharedMesh;
+                var tested=c.entry.test?c.entry.test:c.entry.filter;
+                var mesh=tested.sharedMesh;
                 if(!mesh)continue;
                 if(!geometry.TryGetValue(mesh,out var g))
                 {
                     if(!mesh.isReadable)continue;
                     g=new Geometry{vertices=mesh.vertices,indices=mesh.triangles};geometry.Add(mesh,g);
                 }
-                var matrix=c.entry.filter.transform.worldToLocalMatrix;
+                var matrix=tested.transform.worldToLocalMatrix;
                 var origin=matrix.MultiplyPoint3x4(ray.origin);var direction=matrix.MultiplyVector(ray.direction);
                 var v=g.vertices;var indices=g.indices;
                 for(int i=0;i<indices.Length;i+=3)

@@ -289,7 +289,8 @@ namespace TatweerXR.LiveOps
             thermalPlain = Target(sideWidth, sideH, 0);
             thermalFeed = Target(sideWidth, sideH, 0);
             meter = Target(64, 36, 0);
-            heatMap = new RenderTexture(sideWidth / 2, sideH / 2, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "LiveOps heat" };
+            // URP needs a depth buffer on a camera's output target (without one it warns on every render).
+            heatMap = new RenderTexture(sideWidth / 2, sideH / 2, 16, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear) { name = "LiveOps heat" };
             heatMap.Create();
             uavRaw = Scene(sideWidth, sideH, Mathf.Min(2, TileSamples));
             uavPlain = Target(sideWidth, sideH, 0);

@@ -57,6 +57,7 @@ namespace TatweerXR.Showcase8
             foreach(var filter in environment.GetComponentsInChildren<MeshFilter>(true))
             {
                 if(!filter.sharedMesh || !map.TryGetValue(filter.sharedMesh,out var low))continue;
+                if(filter.GetComponent<TatweerXR.Remaster.NavProxy>())continue;   // remaster proxy: stays invisible
                 var r=filter.GetComponent<MeshRenderer>();
                 if(!r)continue;
                 list.Add(new Entry{filter=filter,renderer=r,full=filter.sharedMesh,distant=low,

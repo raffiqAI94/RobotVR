@@ -3,7 +3,16 @@ Shader "TatweerXR/LiveOps/Sky"
     // The site's own cloud panorama as a physically plausible sky: brighter than the ground it lights, hazing to the
     // fog colour at the horizon so distant structures sink into it, with the sun where the sun light comes from.
     // Everything depends on the view direction only, so every camera of the surround rig draws the same sky.
-    Properties { _MainTex ("Cloud panorama", 2D) = "white" {} }
+    // The look values are set by SiteLook at run time; declared here as well so a saved material (used to bake
+    // reflection probes and lighting in remastered scenes) keeps them.
+    Properties
+    {
+        _MainTex ("Cloud panorama", 2D) = "white" {}
+        _Haze ("Haze colour (rgb), band (a)", Vector) = (0.72, 0.8, 0.88, 0.12)
+        _SunDir ("Towards the sun", Vector) = (0.4, 0.6, 0.4, 0)
+        _SunColor ("Sun colour x strength", Vector) = (2.15, 2.06, 1.9, 0)
+        _SkyLook ("Exposure, deepen, disc, glow", Vector) = (1.1, 0.5, 6, 1)
+    }
     SubShader
     {
         Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" }

@@ -23,6 +23,11 @@ namespace TatweerXR.LiveOps
         readonly RobotCameras cameras;
         readonly Light sun;
         readonly Material sky;
+        readonly bool ownSky = true;
+        // A remastered scene carries baked indirect light (lightmaps and probes) made with this same sun and sky.
+        // Its ambient and sky are then left as baked; the sun, haze, shadows and grade are still set here.
+        public static bool SceneIsBaked => LightmapSettings.lightmaps != null && LightmapSettings.lightmaps.Length > 0;
+        readonly bool baked;
         readonly Action undo;
         ScriptableRendererFeature occlusionFeature;
         object occlusionSettings;
@@ -61,11 +66,22 @@ namespace TatweerXR.LiveOps
                 + " intensity " + sunIntensity.ToString("F2", CultureInfo.InvariantCulture) + " · shadow distance " + shadowDistance + " · occlusion feature " + (occlusionFeature ? "found" : "not found"));
             SunAzimuth = sceneAzimuth;
             Defaults(site, sceneElevation);
+            baked = SceneIsBaked;
 
-            if (skyBefore && skyBefore.mainTexture)
+            if (baked && skyBefore && skyBefore.shader == LiveOpsFx.Shader("Sky"))
+            {
+                sky = skyBefore; ownSky = false;   // the sky the lighting was baked with
+            }
+            else if (skyBefore && skyBefore.mainTexture)
             {
                 sky = new Material(LiveOpsFx.Shader("Sky")) { hideFlags = HideFlags.HideAndDontSave };
                 sky.mainTexture = skyBefore.mainTexture;
+            }
+            if (baked)
+            {
+                float drift = sun ? Quaternion.Angle(sun.transform.rotation, Quaternion.Euler(SunElevation, SunAzimuth + 180f, 0)) : 0;
+                Debug.Log("Live Ops look · baked lighting present (" + LightmapSettings.lightmaps.Length + " lightmaps) · ambient and sky kept as baked"
+                    + (drift > .5f ? " · WARNING the sun differs from the bake by " + drift.ToString("F1", CultureInfo.InvariantCulture) + "°: rebake" : ""));
             }
             if (pipeline) pipeline.supportsHDR = true;
             cameras.Prepare = PrepareCamera;
@@ -107,8 +123,11 @@ namespace TatweerXR.LiveOps
                 var data = sun.GetUniversalAdditionalLightData();
                 if (data) data.softShadowQuality = SoftShadowQuality.High;
             }
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = AmbientSky; RenderSettings.ambientEquatorColor = AmbientEquator; RenderSettings.ambientGroundColor = AmbientGround;
+            if (!baked)
+            {
+                RenderSettings.ambientMode = AmbientMode.Trilight;
+                RenderSettings.ambientSkyColor = AmbientSky; RenderSettings.ambientEquatorColor = AmbientEquator; RenderSettings.ambientGroundColor = AmbientGround;
+            }
             RenderSettings.fog = HazeDensity > 0; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = HazeDensity;
             // Haze is lit by the same sky that the tone curve will see: bring it to the sky's exposure so the two meet.
             RenderSettings.fogColor = Haze * SkyExposure;
@@ -214,7 +233,22 @@ namespace TatweerXR.LiveOps
         {
             if (cameras) cameras.Prepare = null;
             undo?.Invoke();
-            if (sky) UnityEngine.Object.Destroy(sky);
+            if (sky && ownSky) UnityEngine.Object.Destroy(sky);
         }
+
+        // The values this class would apply to a scene, without touching anything: used by the remaster bake tool so
+        // the baked sun, sky and haze are exactly the ones the robot cameras will show.
+        public static SiteLook Preview(string site, Light sceneSun) => new SiteLook(site, sceneSun);
+
+        SiteLook(string site, Light sceneSun)
+        {
+            sun = sceneSun;
+            Vector3 authored = sun ? -sun.transform.forward : new Vector3(.4f, .7f, .4f);
+            float sceneElevation = Mathf.Asin(Mathf.Clamp(authored.y, -1, 1)) * Mathf.Rad2Deg;
+            SunAzimuth = Mathf.Atan2(authored.x, authored.z) * Mathf.Rad2Deg;
+            Defaults(site, sceneElevation);
+        }
+
+        public Quaternion SunRotation => Quaternion.Euler(SunElevation, SunAzimuth + 180f, 0);
     }
 }
