@@ -1052,7 +1052,7 @@ def side_frame(p, n, along=(1, 0, 0)):
     return rlib.frame_matrix(V(p), z=n, x=a)
 
 
-def livery(body, tex, x_c, z_c, w, h, side, off=.003, nx=20, ny=4, back_mat=None):
+def livery(body, tex, x_c, z_c, w, h, side, off=.003, nx=20, ny=16, back_mat=None):
     """Closed 1 mm livery slab on the body side (S portion), front face mapped UV 0..1: u left -> right as read from
     outside, v bottom -> top. Returns the front faces."""
     grid, nrm = [], []
@@ -1278,15 +1278,21 @@ def text_on_surface(b, surf, s, x_c, z_c, cap, side, mat, off=.003, depth=.0015)
     w_est = em * .64 * len(s)
     pa, _ = surf(x_c + side * w_est / 2, z_c)          # reading starts at the reader's left
     pb, _ = surf(x_c - side * w_est / 2, z_c)
+    pu, _ = surf(x_c, z_c + .55 * cap)                  # up follows the surface (tumblehome), not world Z
+    pd, _ = surf(x_c, z_c - .55 * cap)
     p, n = surf(x_c, z_c)
-    right = (pb - pa).normalized()
-    up = V((0, 0, 1))
+    up = (pu - pd).normalized()
+    right = (pb - pa)
+    right = (right - up * right.dot(up)).normalized()
     nn = right.cross(up).normalized()
     if nn.dot(n) < 0:
         nn = -nn
-    mid = (pa + pb) / 2
-    lift = max(0.0, (p - mid).dot(nn))
-    M = text_frame(mid + nn * (off + lift), right, up)
+    lift = 0.0                                          # clear the surface over the whole text box (creases, crowns)
+    for fx in (-.5, -.25, 0, .25, .5):
+        for fz in (-.55, 0, .55):
+            q, _ = surf(x_c - side * fx * w_est, z_c + fz * cap)
+            lift = max(lift, (q - (p + up * (fz * cap) + right * (fx * w_est))).dot(nn))
+    M = text_frame(p + nn * (off + lift), right, up)
     return text(b, s, em, M, mat, depth=depth)
 
 
@@ -1310,7 +1316,7 @@ def gh_side_point(gh, x, z, side=1, off=0.0):
     return V((p.x, side * p.y, p.z)), V((n.x, side * n.y, n.z))
 
 
-def livery_on(surf, x_c, z_c, w, h, side, nx=20, ny=4):
+def livery_on(surf, x_c, z_c, w, h, side, nx=20, ny=8):
     """Like livery() for any side surface surf(x, z) -> (point, normal) already on the requested side."""
     grid, nrm = [], []
     for r in range(ny + 1):

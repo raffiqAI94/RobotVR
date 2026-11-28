@@ -1,0 +1,265 @@
+{
+ "semantic": "vehicle_patrol_suv",
+ "name": "Electric traffic-patrol SUV P-12 (PATROL-UNIT-01)",
+ "scenario": "police",
+ "catalogue_id": "PATROL-UNIT-01",
+ "placement": {
+  "upgrade_in_place": "PATROL-UNIT-01",
+  "mesh": "ElectricPatrolSUV.asset",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": -79,
+  "hide": "PatrolDoorGraphics (overlay at the same transform; its door graphics are in this mesh as sign.S-P14)",
+  "frame": "original ElectricPatrolSUV mesh frame: Blender +X = local +x (front), +Y = local +z (left side), +Z = up"
+ },
+ "frozen_facts": {
+  "P-12": "geometry text on the roof (cap 0.26 m), both rear quarters (0.11 m) and the tailgate (0.09 m), material car_paint_blue on white; plus S-P14 'TRAFFIC PATROL 12' livery faces on both doors"
+ },
+ "livery": {
+  "sign_faces": {
+   "sign.S-P14": {
+    "size_m": [
+     1.4,
+     0.3
+    ],
+    "count": 2,
+    "centre_local_m": [
+     -0.06,
+     "+-y side",
+     0.855
+    ],
+    "uv": "0..1 over the face, u left->right as read from outside, v bottom->top"
+   }
+  },
+  "colours": "car_paint_white body, car_paint_blue band (z ~0.52-0.63) with painted_steel_green pinstripe, black cladding and arch flares; fictional, no emblems"
+ },
+ "front": "+X (headlamps), as the original",
+ "plates": "fictional geometry text 'TX 1207'",
+ "aim_local_m": [
+  -0.201,
+  0.885,
+  1.257
+ ],
+ "landing_local_m": [
+  -2.786,
+  4.542
+ ],
+ "original_bounds_m": [
+  [
+   -2.431,
+   -1.238,
+   0
+  ],
+  [
+   2.455,
+   1.238,
+   1.901
+  ]
+ ],
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -2.431,
+    -1.238,
+    0.0
+   ],
+   [
+    2.455,
+    1.238,
+    1.901
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -2.431,
+   -1.238,
+   2.455,
+   1.238
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "veh.patrol_suv_p12_LOD0": "da077378a5bff6e5",
+  "veh.patrol_suv_p12_LOD1": "ac90647912b2a8f7",
+  "veh.patrol_suv_p12_LOD2": "87fcd9e6f6a3ca8d"
+ },
+ "dimensions_m": {
+  "x": 4.8421,
+  "y": 2.3232,
+  "z": 1.8178
+ },
+ "diagonal_m": 5.67,
+ "limits": {
+  "box_max_m": [
+   4.886,
+   2.476,
+   1.901
+  ],
+  "diagonal_range_m": [
+   4.5,
+   9.0
+  ],
+  "lod0_triangles_range": [
+   30000,
+   90000
+  ]
+ },
+ "triangles": {
+  "veh.patrol_suv_p12_LOD0": 88012,
+  "veh.patrol_suv_p12_LOD1": 39604,
+  "veh.patrol_suv_p12_LOD2": 15842
+ },
+ "materials": [
+  "black_plastic",
+  "brushed_steel",
+  "car_paint_blue",
+  "car_paint_white",
+  "emissive_white",
+  "painted_steel_green",
+  "painted_steel_grey",
+  "vehicle_taillight_red",
+  "glass",
+  "rubber",
+  "galvanized_steel",
+  "sign.S-P14",
+  "painted_steel"
+ ],
+ "colliders": [
+  "veh.patrol_suv_p12_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1443,
+  "floating_groups": []
+ },
+ "recipe": "recipes/vehicles/patrol_suv_p12.py",
+ "id": "veh.patrol_suv_p12",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1585198353,
+ "files": [
+  "veh.patrol_suv_p12.fbx",
+  "veh.patrol_suv_p12.blend"
+ ],
+ "objects": {
+  "veh.patrol_suv_p12_LOD0": {
+   "triangles": 88012,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "sign.S-P14",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00927
+  },
+  "veh.patrol_suv_p12_LOD1": {
+   "triangles": 39604,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "sign.S-P14",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.01374
+  },
+  "veh.patrol_suv_p12_LOD2": {
+   "triangles": 15842,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "sign.S-P14",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.01727
+  },
+  "veh.patrol_suv_p12_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -2.4021,
+  -1.1616,
+  0.0
+ ],
+ "bounds_max": [
+  2.44,
+  1.1616,
+  1.8178
+ ],
+ "size": [
+  4.8421,
+  2.3232,
+  1.8178
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked",
+ "post_checks": {
+  "sign_area_LOD0": {
+   "sign.S-P14": 0.855
+  },
+  "sign_area_LOD1": {
+   "sign.S-P14": 0.855
+  },
+  "sign_area_LOD2": {
+   "sign.S-P14": 0.855
+  },
+  "sign_faces_outward_area_fraction": 1.0,
+  "paint_faces_outward_area_fraction": 0.8437,
+  "uv_stretched_area_lod0_excluding_sign_faces": 0.0004,
+  "material_area_m2": {
+   "black_plastic": 45.884,
+   "brushed_steel": 0.122,
+   "car_paint_blue": 0.899,
+   "car_paint_white": 14.031,
+   "emissive_white": 0.084,
+   "galvanized_steel": 1.204,
+   "glass": 9.477,
+   "painted_steel": 0.531,
+   "painted_steel_green": 0.113,
+   "painted_steel_grey": 9.58,
+   "rubber": 13.038,
+   "sign.S-P14": 0.855,
+   "vehicle_taillight_red": 0.471
+  },
+  "livery_previews_textured": [
+   "veh.patrol_suv_p12_livery_left.png",
+   "veh.patrol_suv_p12_livery_right.png",
+   "veh.patrol_suv_p12_livery_robot_landing.png"
+  ]
+ }
+}

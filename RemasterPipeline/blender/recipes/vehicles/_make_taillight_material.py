@@ -1,6 +1,6 @@
 """Generate the `vehicle_taillight_red` texture set (original work, procedural, deterministic) for the vehicle recipes.
 
-    python3 RemasterPipeline/blender/recipes/vehicles/make_taillight_material.py [out_root]
+    python3 RemasterPipeline/blender/recipes/vehicles/_make_taillight_material.py [out_root]
 
 Writes <out_root>/vehicle_taillight_red/ (default out_root: RemasterPipeline/out/materials):
   vehicle_taillight_red_BaseColor.png         sRGB, deep red lens with pillow-optic cells
@@ -58,7 +58,7 @@ def main():
         data = open(p, "rb").read()
         files[suffix] = {"file": fn, "colour_space": space, "channels": chans, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
     meta = {"id": ID, "spec_material": False,
-            "source": {"provider": "original work (procedural, RemasterPipeline/blender/recipes/vehicles/make_taillight_material.py)",
+            "source": {"provider": "original work (procedural, RemasterPipeline/blender/recipes/vehicles/_make_taillight_material.py)",
                        "licence": "original work, owned by the project (no third-party content)", "generated": "2026-11-28"},
             "why_selected": "red rear-lamp lens with pillow optics for the vehicle recipes (veh.sedan_a, veh.patrol_suv_p12, veh.incident_van_c1)",
             "tile_size_m": TILE, "tile_size_basis": "design: 7.5 mm optic cells", "resolution": [N, N], "power_of_two": True,

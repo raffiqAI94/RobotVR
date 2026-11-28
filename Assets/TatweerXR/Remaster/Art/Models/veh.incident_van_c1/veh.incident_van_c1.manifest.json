@@ -1,0 +1,275 @@
+{
+ "semantic": "vehicle_incident_van",
+ "name": "Mobile incident office van (VAN-C1)",
+ "scenario": "police",
+ "catalogue_id": "VAN-C1",
+ "placement": {
+  "upgrade_in_place": "VAN-C1",
+  "mesh": "MobileIncidentOffice.asset",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": -85,
+  "frame": "original MobileIncidentOffice mesh frame: Blender +X = local +x (front), +Y = local +z (left side), +Z = up"
+ },
+ "bounds_class": "inside the original local bounds (no allowance): world AABB at yaw -85 <= original 4.91 x 3.0 x 6.76, diag <= 8.877 < 9",
+ "livery": {
+  "sign_faces": {
+   "sign.S-P13": {
+    "size_m": [
+     2.0,
+     0.4
+    ],
+    "count": 1,
+    "centre_local_m": [
+     -1.55,
+     "right side (-y)",
+     1.85
+    ],
+    "uv": "0..1 over the face, u left->right as read from outside, v bottom->top"
+   }
+  },
+  "colours": "car_paint_white body, car_paint_blue band and valance, painted_steel_green pinstripe; fictional"
+ },
+ "front": "+X (headlamps), as the original",
+ "plates": "fictional geometry text 'TX 3315'",
+ "aim_local_m": [
+  -0.835,
+  -1.071,
+  1.529
+ ],
+ "landing_local_m": [
+  -6.312,
+  -2.29
+ ],
+ "plate_foot_local_m": [
+  -1.388,
+  -1.809
+ ],
+ "original_bounds_m": [
+  [
+   -3.195,
+   -3.103,
+   0
+  ],
+  [
+   3.21,
+   1.265,
+   3.0
+  ]
+ ],
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -3.195,
+    -3.103,
+    0.0
+   ],
+   [
+    3.21,
+    1.265,
+    3.0
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -3.195,
+   -3.103,
+   3.21,
+   1.265
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "veh.incident_van_c1_LOD0": "edaad99e779b90ad",
+  "veh.incident_van_c1_LOD1": "a34e28564d00d99d",
+  "veh.incident_van_c1_LOD2": "1590cb5cace38a77"
+ },
+ "dimensions_m": {
+  "x": 6.355,
+  "y": 4.3347,
+  "z": 2.9356
+ },
+ "diagonal_m": 8.234,
+ "limits": {
+  "box_max_m": [
+   6.405,
+   4.368,
+   3.0
+  ],
+  "diagonal_range_m": [
+   4.5,
+   8.9
+  ],
+  "lod0_triangles_range": [
+   30000,
+   90000
+  ]
+ },
+ "triangles": {
+  "veh.incident_van_c1_LOD0": 86610,
+  "veh.incident_van_c1_LOD1": 38974,
+  "veh.incident_van_c1_LOD2": 15588
+ },
+ "materials": [
+  "black_plastic",
+  "brushed_steel",
+  "car_paint_blue",
+  "car_paint_white",
+  "emissive_white",
+  "painted_steel_green",
+  "painted_steel_grey",
+  "vehicle_taillight_red",
+  "glass",
+  "rubber",
+  "galvanized_steel",
+  "painted_steel",
+  "sign.S-P13",
+  "aluminium_cladding",
+  "painted_steel_blue"
+ ],
+ "colliders": [
+  "veh.incident_van_c1_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1366,
+  "floating_groups": []
+ },
+ "recipe": "recipes/vehicles/incident_van_c1.py",
+ "id": "veh.incident_van_c1",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3631715880,
+ "files": [
+  "veh.incident_van_c1.fbx",
+  "veh.incident_van_c1.blend"
+ ],
+ "objects": {
+  "veh.incident_van_c1_LOD0": {
+   "triangles": 86610,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "painted_steel",
+    "sign.S-P13",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.00447
+  },
+  "veh.incident_van_c1_LOD1": {
+   "triangles": 38974,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "painted_steel",
+    "sign.S-P13",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.00616
+  },
+  "veh.incident_van_c1_LOD2": {
+   "triangles": 15588,
+   "materials": [
+    "black_plastic",
+    "brushed_steel",
+    "car_paint_blue",
+    "car_paint_white",
+    "emissive_white",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "vehicle_taillight_red",
+    "glass",
+    "rubber",
+    "galvanized_steel",
+    "painted_steel",
+    "sign.S-P13",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.01038
+  },
+  "veh.incident_van_c1_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -3.185,
+  -3.095,
+  0.0
+ ],
+ "bounds_max": [
+  3.17,
+  1.2397,
+  2.9356
+ ],
+ "size": [
+  6.355,
+  4.3347,
+  2.9356
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked",
+ "post_checks": {
+  "sign_area_LOD0": {
+   "sign.S-P13": 0.8
+  },
+  "sign_area_LOD1": {
+   "sign.S-P13": 0.8
+  },
+  "sign_area_LOD2": {
+   "sign.S-P13": 0.8
+  },
+  "sign_faces_outward_area_fraction": 1.0,
+  "paint_faces_outward_area_fraction": 0.8917,
+  "uv_stretched_area_lod0_excluding_sign_faces": 0.00023,
+  "material_area_m2": {
+   "aluminium_cladding": 3.204,
+   "black_plastic": 36.269,
+   "brushed_steel": 1.013,
+   "car_paint_blue": 1.938,
+   "car_paint_white": 33.941,
+   "emissive_white": 0.145,
+   "galvanized_steel": 0.806,
+   "glass": 10.577,
+   "painted_steel": 3.661,
+   "painted_steel_blue": 0.947,
+   "painted_steel_green": 0.23,
+   "painted_steel_grey": 77.072,
+   "rubber": 17.887,
+   "sign.S-P13": 0.8,
+   "vehicle_taillight_red": 0.27
+  },
+  "livery_previews_textured": [
+   "veh.incident_van_c1_livery_right.png",
+   "veh.incident_van_c1_livery_robot_landing.png"
+  ]
+ }
+}

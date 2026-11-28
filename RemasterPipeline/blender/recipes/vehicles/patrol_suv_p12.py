@@ -12,7 +12,7 @@ x 1.46 / -1.44), 255/50 R20 tyres, track 1.63 m. Inside the original bounds; rea
 CallSign stand (local x -2.98..-2.23, base slab only 0.18 m high where x > -2.40) stays clear.
 
 Frozen quiz fact: "P-12" is on the vehicle - geometry text (Latin, DejaVu Sans Bold) on the roof (0.26 m cap height, read
-from the left / from above), on both rear quarters (0.12 m) and on the tailgate (0.09 m); the S-P14 livery face
+from the left / from above), on both rear quarters (0.11 m) and on the tailgate (0.09 m); the S-P14 livery face
 ("TRAFFIC PATROL 12" + Arabic, rendered by the signage pipeline) is on both doors as a 1.4 x 0.3 m slab mapped UV 0..1
 (slot sign.S-P14). Arabic is only ever in that texture, never geometry.
 Fictional livery: white body, car_paint_blue band with a painted_steel_green pinstripe, black arch flares and cladding,
@@ -130,7 +130,7 @@ def build():
     for s in (1, -1):
         grid, nrm, uvf = VL.livery(body, SIGN, -.06, .855, 1.4, .3, s, off=.003)
         VL.slab_grid(b, grid, nrm, 0.0, .001, SIGN, mat_back=PAINT, uv_front=uvf)
-        VL.text_on_side(b, body, "P-12", -1.86, .96, .12, s, BLUE)
+        VL.text_on_side(b, body, "P-12", -1.86, 1.0, .11, s, BLUE)
     zr = roof_z(-1.25, 0) + .014
     VL.text(b, "P-12", .26 / .73, VL.text_frame((-1.25, 0, zr + .002), (-1, 0, 0), (0, -1, 0)), BLUE, depth=.0015)
     x_tg = XR + .03 * VL.smooth(.8, 1.1, .92)
@@ -183,8 +183,9 @@ def build():
         b.tube_path([p0, p0 + d * L * .5 + V((-.02, 0, .01)), p0 + d * L + V((-.03, 0, .015))], .006, BLK, bend_radius=.05, segments=6)
         b.box(p0 + d * L * .6 + V((-.03, 0, .02)), (.025, L * .8, .008), BLK, rot=Matrix.Rotation(math.atan2(d.y, d.x) - math.pi / 2, 3, "Z"))
         b.cylinder(p0 - V((0, 0, .015)), p0 + V((0, 0, .01)), .014, BLK, segments=12)
-    b.box((-2.21, 0, 1.58), (.04, .5, .03), BLK, bevel=.008)                  # tailgate spoiler lip / third lamp
-    VL.rbox(b, (-2.225, 0, 1.585), (.012, .3, .015), RED, r=.004)
+    zsp = roof_z(-1.99, 0) + .004
+    VL.rbox(b, (-2.03, 0, zsp), (.13, 1.05, .035), BLK, r=.015)                # roof spoiler on the tailgate top edge
+    VL.rbox(b, (-2.095, 0, zsp - .004), (.012, .32, .018), RED, r=.004)        # third brake lamp
     cp["details"] = nf()
     # --- interior (LHD: driver +Y), equipment in the boot
     zi = body.z_in
@@ -250,7 +251,7 @@ if __name__ == "__main__":
         "placement": {"upgrade_in_place": "PATROL-UNIT-01", "mesh": "ElectricPatrolSUV.asset", "offset": [0, 0, 0], "yaw_deg": -79,
                       "hide": "PatrolDoorGraphics (overlay at the same transform; its door graphics are in this mesh as sign.S-P14)",
                       "frame": "original ElectricPatrolSUV mesh frame: Blender +X = local +x (front), +Y = local +z (left side), +Z = up"},
-        "frozen_facts": {"P-12": "geometry text on the roof (cap 0.26 m), both rear quarters (0.12 m) and the tailgate (0.09 m), "
+        "frozen_facts": {"P-12": "geometry text on the roof (cap 0.26 m), both rear quarters (0.11 m) and the tailgate (0.09 m), "
                                  "material car_paint_blue on white; plus S-P14 'TRAFFIC PATROL 12' livery faces on both doors"},
         "livery": {"sign_faces": {SIGN: {"size_m": [1.4, .3], "count": 2, "centre_local_m": [-.06, "+-y side", .855],
                                          "uv": "0..1 over the face, u left->right as read from outside, v bottom->top"}},

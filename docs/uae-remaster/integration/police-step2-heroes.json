@@ -2,7 +2,9 @@
  "site": "police",
  "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
  "group": "UAE Remaster",
- "proxies": [],
+ "proxies": [
+  "PatrolDoorGraphics"
+ ],
  "placements": [],
  "upgrades": [
   {
@@ -59,6 +61,108 @@
     0
    ],
    "yaw": -37.0
+  },
+  {
+   "id": "PATROL-UNIT-01",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.patrol_suv_p12/veh.patrol_suv_p12.fbx",
+   "mesh": "veh.patrol_suv_p12_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -79.0
+  },
+  {
+   "id": "VEHICLE-A01",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -55.0,
+   "swap": [
+    "car_paint_white=car_paint_blue"
+   ]
+  },
+  {
+   "id": "TouringSedan@3.8,17.9",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 27.0,
+   "swap": []
+  },
+  {
+   "id": "TouringSedan@6.0,-35.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0,
+   "swap": [
+    "car_paint_white=car_paint_silver"
+   ]
+  },
+  {
+   "id": "TouringSedan@6.0,-43.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0,
+   "swap": [
+    "car_paint_white=car_paint_dark"
+   ]
+  },
+  {
+   "id": "TouringSedan@6.0,-51.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0,
+   "swap": []
+  },
+  {
+   "id": "TouringSedan@6.0,-59.0",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.sedan_a/veh.sedan_a.fbx",
+   "mesh": "veh.sedan_a_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90.0,
+   "swap": [
+    "car_paint_white=car_paint_silver"
+   ]
+  },
+  {
+   "id": "VAN-C1",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/veh.incident_van_c1/veh.incident_van_c1.fbx",
+   "mesh": "veh.incident_van_c1_LOD0",
+   "offset": [
+    0.02,
+    0,
+    0.08
+   ],
+   "yaw": -85.0
   }
  ]
 }

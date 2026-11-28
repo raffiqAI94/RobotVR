@@ -57,7 +57,7 @@ def build():
         Lf=.40, pf=2.2, Lr=.12, pr=4.0, r_sh=.025, cabin=(-3.07, 2.16), z_in=.62,
         wheels=[(XWF, ZW, ARCH, DROP), (XWR, ZW, ARCH, DROP)], y_in=YW - TW * .53 - .035,
         nose=(.6, .70, .10, 1.05, .06, .48), tail=(.12, .7, 0.0, 1.0, .03, .48),
-        step=.08, fine=.045, face_step=.06, t_rows=t_base, n_d=6, paint=PAINT, inner=GREY, arch_flare=.006)
+        step=.10, fine=.045, face_step=.06, t_rows=t_base, n_d=6, paint=PAINT, inner=GREY, arch_flare=.006)
     sg = body.sigma_of_x
     S_END = body.total
     # --- panel gaps: cab door (cut round the front arch), sliding door, door bottoms
@@ -92,7 +92,7 @@ def build():
     ry = VL.Curve([(1.4, .87), (1.0, .905), (-3.0, .925)])
     roof_z = lambda x, y: rz_edge(x) + .035 * (1 - min(abs(y) / ry(x), 1) ** 2)
     rows = [0, .03, .04, .08, .16, .26, .36, .46, .5, .53, .55, .58, .62, .7, .73, .78, .86, .93, .95, .97, 1.0]
-    knots = [(2.02, 1.34, 2), (1.95, 1.28, 9), (1.05, 1.08, 1), (.99, 1.02, 1), (.86, .88, 10), (-.24, -.22, 2), (-.40, -.38, 26),
+    knots = [(2.02, 1.34, 2), (1.95, 1.28, 9), (1.05, 1.08, 1), (.99, 1.02, 1), (.86, .88, 10), (-.24, -.22, 2), (-.40, -.38, 11),
              (-3.07, -3.07, 0)]
     rules = [dict(seg="side", r=(1, 2), t=(0, .04), mat=BLK), dict(seg="side", r=(1, 2), t=(.70, .73), mat=BLK),
              dict(seg="side", r=(4, 5), t=(.04, .08), mat=BLK), dict(seg="side", r=(4, 5), t=(.55, .58), mat=BLK),
@@ -117,12 +117,12 @@ def build():
             b.sweep(pts, .004, BLK, segments=6)
         pts = [surf(x, 2.3)[0] + surf(x, 2.3)[1] * .001 for x in (.96, .5, 0, -.36)]
         b.sweep(pts, .004, BLK, segments=6)
-    pts = [surf_r(x, 1.42)[0] + surf_r(x, 1.42)[1] * .012 for x in (-.36, -.8, -1.3, -1.7)]
+    pts = [surf_r(x, 1.30)[0] + surf_r(x, 1.30)[1] * .012 for x in (-.36, -.8, -1.3, -1.7)]
     b.sweep(pts, .012, BLK, segments=8)
     # --- wheels (steel, hub caps)
     for xw in (XWF, XWR):
         for s in (1, -1):
-            VL.wheel(b, (xw, s * YW, ZW), s, RT, TW, .2032, rim_mat=GREY, style="steel", nuts=6, cap_mat=CHROME)
+            VL.wheel(b, (xw, s * YW, ZW), s, RT, TW, .2032, rim_mat=GREY, style="steel", nuts=6, cap_mat=CHROME, n=64, lip_seg=40)
     cp["wheels"] = nf()
     # --- mirrors (large van mirrors), handles, plates, wipers
     for s in (1, -1):
@@ -189,8 +189,9 @@ def build():
         b.cylinder((xx, ya_out - .03, 0.012), (xx, ya_out - .03, za_out - .01), .022, ALU, segments=16)   # legs
         b.cylinder((xx, ya_out - .03, 0.0), (xx, ya_out - .03, .012), .045, GREY, segments=16)            # foot plates
         b.cylinder((xx, ya_out - .03, .9), (xx, ya_out - .03, 1.0), .026, BLK, segments=16)              # height clamps
-        b.cylinder((xx, ya_in - .1, za_in - .55), (xx, ya_out + .05, za_out - .04), .016, ALU, segments=10)  # rafter arms
-        b.box((xx, ya_in - .07, za_in - .56), (.06, .04, .08), BLK, bevel=.005)                           # wall brackets
+        pw, nw = VL.gh_side_point(gh, xx, za_in - .56, -1)                                                # wall bracket on the side
+        b.box(pw + V((0, -.02, 0)), (.06, .05, .08), BLK, bevel=.005)
+        b.cylinder(pw + V((0, -.04, 0)), (xx, ya_out - .02, za_out - .005), .016, ALU, segments=10)       # rafter arm to the bar
     # --- roof: beacons, folded mast in cradles, radome, antennas, vents
     zr = lambda x, y: roof_z(x, y) + .014
     for s, mat in ((1, BLUE), (-1, RED)):

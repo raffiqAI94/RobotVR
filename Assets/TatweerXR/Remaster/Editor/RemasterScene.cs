@@ -531,11 +531,42 @@ namespace TatweerXR.Remaster.EditorTools
                 else report.Error("navigation differs from baseline (" + hash.Substring(0, 12) + " vs " + (want.Length >= 12 ? want.Substring(0, 12) : want) + ")");
             }
 
-            // sample walkable points on a 0.5 m grid inside nav triangles near the route (where the robot actually drives)
+            // sample walkable points on a 0.5 m grid inside nav triangles near the route (where the robot actually drives).
+            // Only triangles the robot can be on count: the builder also makes unreachable islands on top of vehicles,
+            // roofs and tanks. The robot starts at home (rover foot) and is placed (Warp) only at catalogue stop points,
+            // both snapped as RobotSite.OnNavMesh does; it drives from there (CalculatePath = the run-time query).
             var samples = new List<Vector3>();
+            var seeds = new List<Vector3>();
+            Vector3? Snap(Vector3 p, float reach)
+            {
+                var g = new Vector3(p.x, Mathf.Min(p.y, .4f), p.z);
+                if (NavMesh.SamplePosition(g, out var h, 1.2f, NavMesh.AllAreas) || NavMesh.SamplePosition(g, out h, reach, NavMesh.AllAreas)) return h.position;
+                return null;
+            }
+            if (rover)
+            {
+                var rr = rover.GetComponent<Renderer>();
+                var foot = rr ? new Vector3(rr.bounds.center.x, rr.bounds.min.y, rr.bounds.center.z) : rover.position;
+                if (Snap(foot, 4f) is Vector3 home) seeds.Add(home);
+            }
+            foreach (var ins in JsonUtility.FromJson<TatweerXR.Showcase8.ScenarioDefinition>(AssetDatabase.LoadAssetAtPath<TextAsset>(Missions[site]).text).instruments)
+                if (Snap(ins.landing, 5f) is Vector3 stop) seeds.Add(stop);
+            bool haveDock = seeds.Count > 0;
+            float groundY = haveDock ? seeds[0].y : 0;
+            var path = new NavMeshPath(); int islandTriangles = 0, islandSamples = 0; var groundIslands = new List<string>();
             for (int i = 0; i + 2 < tri.indices.Length; i += 3)
             {
                 Vector3 a = tri.vertices[tri.indices[i]], b = tri.vertices[tri.indices[i + 1]], c = tri.vertices[tri.indices[i + 2]];
+                if (haveDock)
+                {
+                    var centre = (a + b + c) / 3f;
+                    bool reachable = false;
+                    if (NavMesh.SamplePosition(centre, out var ch, .3f, NavMesh.AllAreas))
+                        foreach (var seed in seeds)
+                            if (NavMesh.CalculatePath(seed, ch.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) { reachable = true; break; }
+                    if (!reachable && centre.y < groundY + .6f && groundIslands.Count < 12) groundIslands.Add(centre.ToString("F1"));
+                    if (!reachable) { islandTriangles++; islandSamples += Mathf.Clamp(Mathf.CeilToInt(Vector3.Cross(b - a, c - a).magnitude * .5f / .25f), 1, 400); continue; }
+                }
                 float area = Vector3.Cross(b - a, c - a).magnitude * .5f;
                 int n = Mathf.Clamp(Mathf.CeilToInt(area / .25f), 1, 400);
                 var rand = new System.Random(i);
@@ -573,6 +604,8 @@ namespace TatweerXR.Remaster.EditorTools
                 }
             }
             report.Note("walkable samples", samples.Count.ToString());
+            report.Note("unreachable nav islands skipped", haveDock ? islandTriangles + " triangles, " + islandSamples + " samples (reachability from home + " + (seeds.Count - 1) + " stop points)" : "none (no home or stop point on the NavMesh: all triangles sampled)");
+            report.Note("unreachable islands near ground level", groundIslands.Count == 0 ? "none" : string.Join(" ", groundIslands));
             report.Note("corridor intrusions", intrusions.ToString());
             // ground height: new ground vs original ground under each sample
             var grounds = env.GetComponentsInChildren<RemasterGround>(true);
