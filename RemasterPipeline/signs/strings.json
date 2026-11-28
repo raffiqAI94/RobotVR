@@ -839,10 +839,10 @@
      ],
      "derived": null,
      "size_m": [
-      4.8,
-      3.35
+      4.64,
+      1.19
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-049: real board face 4.64 × 1.19 m (4.8 × 1.35 incl. frame)",
      "size_rule": null,
      "shape": "rect",
      "layout": "monument",
@@ -1013,10 +1013,10 @@
      ],
      "derived": null,
      "size_m": [
-      1.2,
-      0.4
+      0.8,
+      0.27
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-049: hangs on 0.25 m rack flanges (1.2 m read as a flag)",
      "size_rule": null,
      "shape": "rect",
      "layout": "auto",
@@ -2162,19 +2162,16 @@
    "review_status": "needs fluent reviewer",
    "status_note": null,
    "style": "wayfinding",
-   "pictograms": [
-    {
-     "name": "parking_p",
-     "source": "inferred from style (spec names no pictogram)"
-    }
-   ],
+   "pictograms": [],
    "paint": null,
    "illuminated": false,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
    "quiz_link": false,
-   "notes": [],
+   "notes": [
+    "V-049: inferred P pictogram dropped so the text can meet the 18 % cap target"
+   ],
    "faces": [
     {
      "variant": null,
@@ -2192,7 +2189,7 @@
      "size_basis": "spec",
      "size_rule": null,
      "shape": "rect",
-     "layout": "symbol_left",
+     "layout": "auto",
      "palette": null,
      "notes": []
     }
@@ -2480,10 +2477,10 @@
      ],
      "derived": null,
      "size_m": [
-      4.8,
-      3.35
+      4.64,
+      1.19
      ],
-     "size_basis": "spec",
+     "size_basis": "V-049: StationIDBoard mesh is identical to PlantIDBoard / TrafficIDBoard (ShowcaseV8 mesh AABB 4.8 × 3.345 m), so the same 4.64 × 1.19 m face",
      "size_rule": null,
      "shape": "rect",
      "layout": "monument",
@@ -2532,13 +2529,13 @@
      ],
      "derived": "range '1 … 4' expanded to 1",
      "size_m": [
-      1.4,
-      0.5
+      2.12,
+      0.65
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-050: exactly covers the hall's existing 2.12 × 0.65 m bay-number tile",
      "size_rule": null,
      "shape": "rect",
-     "layout": "auto",
+     "layout": "bay",
      "palette": null,
      "notes": []
     },
@@ -2552,13 +2549,13 @@
      ],
      "derived": "range '1 … 4' expanded to 2",
      "size_m": [
-      1.4,
-      0.5
+      2.12,
+      0.65
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-050: exactly covers the hall's existing 2.12 × 0.65 m bay-number tile",
      "size_rule": null,
      "shape": "rect",
-     "layout": "auto",
+     "layout": "bay",
      "palette": null,
      "notes": []
     },
@@ -2572,13 +2569,13 @@
      ],
      "derived": "range '1 … 4' expanded to 3",
      "size_m": [
-      1.4,
-      0.5
+      2.12,
+      0.65
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-050: exactly covers the hall's existing 2.12 × 0.65 m bay-number tile",
      "size_rule": null,
      "shape": "rect",
-     "layout": "auto",
+     "layout": "bay",
      "palette": null,
      "notes": []
     },
@@ -2592,13 +2589,13 @@
      ],
      "derived": "range '1 … 4' expanded to 4",
      "size_m": [
-      1.4,
-      0.5
+      2.12,
+      0.65
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-050: exactly covers the hall's existing 2.12 × 0.65 m bay-number tile",
      "size_rule": null,
      "shape": "rect",
-     "layout": "auto",
+     "layout": "bay",
      "palette": null,
      "notes": []
     }
@@ -4053,19 +4050,16 @@
    "review_status": "needs fluent reviewer",
    "status_note": null,
    "style": "wayfinding",
-   "pictograms": [
-    {
-     "name": "parking_p",
-     "source": "inferred from style (spec names no pictogram)"
-    }
-   ],
+   "pictograms": [],
    "paint": null,
    "illuminated": false,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
    "quiz_link": false,
-   "notes": [],
+   "notes": [
+    "V-049: inferred P pictogram dropped so the text can meet the 18 % cap target"
+   ],
    "faces": [
     {
      "variant": null,
@@ -4083,7 +4077,7 @@
      "size_basis": "spec",
      "size_rule": null,
      "shape": "rect",
-     "layout": "symbol_left",
+     "layout": "auto",
      "palette": null,
      "notes": []
     }
@@ -4239,10 +4233,10 @@
      ],
      "derived": null,
      "size_m": [
-      4.8,
-      3.35
+      4.64,
+      1.19
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-049: real board face 4.64 × 1.19 m (4.8 × 1.35 incl. frame)",
      "size_rule": null,
      "shape": "rect",
      "layout": "monument",

@@ -76,6 +76,7 @@ namespace TatweerXR.Remaster.EditorTools
             if (assetPath.StartsWith(ArtRoot + "Signs/"))
             {   // one sign face per texture: no tiling, exact px/m (out/signs face JSON hints), up to 4096 px
                 t.wrapMode = TextureWrapMode.Clamp; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.anisoLevel = 16;
+                t.mipMapBias = -.5f;   // V-049: text strokes are thin; keep a sharper mip at robot-camera distances
                 if (name.EndsWith("_Emission")) { t.textureType = TextureImporterType.Default; t.sRGBTexture = true; }
             }
             if (assetPath.EndsWith(".hdr") || assetPath.EndsWith(".exr"))

@@ -209,20 +209,33 @@
    "host": "Signal@-8.9,24.4",
    "replaces": null,
    "note": "symbol plate clamped to the NW signal pole (r 0.123), lower edge 2.00 m above the sidewalk (0.24), below the pole-mounted head (starts 3.06); faces southbound traffic at the north zebra (z 25..28). Zebras exist in PolicePaint31/25."
+  },
+  {
+   "tex": "S-P03",
+   "kind": "face",
+   "pos": [
+    15.5,
+    2.92,
+    24.899
+   ],
+   "yaw": 180.0,
+   "size": [
+    4.64,
+    1.19
+   ],
+   "host": "TrafficIDBoard@15.5,24.9",
+   "replaces": null,
+   "note": "covers the board's printed south face (4.64 x 1.19); no new footprint on the walkable sidewalk"
   }
  ],
  "deferred": [
   {
    "tex": "S-P01",
-   "reason": "integration_gate: replaces the PoliceID.jpg place-name prefix (§4) - waits for the user's decision"
+   "reason": "integration_gate: replaces the PoliceID.jpg place-name prefix (\u00a74) - waits for the user's decision"
   },
   {
    "tex": "S-P02",
-   "reason": "integration_gate: replaces PoliceID.jpg lines (§4) - waits for the user's decision; also no entrance canopy on the current CivicHeadquarters mesh"
-  },
-  {
-   "tex": "S-P03",
-   "reason": "SIZE/GEOMETRY CONFLICT: TrafficIDBoard is a 4.8 x 1.35 board (y 2.235..3.585) on two posts standing on the walkable north sidewalk, not a 4.8 x 3.35 monument; its printed south face is 4.64 x 1.19 (centre 15.500, 2.920, 24.899, yaw 180). A ground-standing 4.8 x 3.35 panel would block the walkable gap between the posts (police rule: no new free-standing objects on sidewalks inside the volume). Re-render at 4.64 x 1.19 or 4.8 x 1.35 (board face centre 15.500, 2.910, 24.905, yaw 180) and place as 'face'"
+   "reason": "integration_gate: replaces PoliceID.jpg lines (\u00a74) - waits for the user's decision; also no entrance canopy on the current CivicHeadquarters mesh"
   },
   {
    "tex": "S-P05",

@@ -43,11 +43,13 @@ AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
 P_SPEC, P_INF = "spec", "inferred from style (spec names no pictogram)"
 RENDER = {
     # ------------------------------------------------------------------ ADNOC
-    "S-A01": {"style": "monument", "layout": "monument"},
+    "S-A01": {"style": "monument", "layout": "monument", "faces": [{"variant": None, "size": "4.64 × 1.19", "size_basis": "coordinator V-049: real board face 4.64 × 1.19 m (4.8 × 1.35 incl. frame)"}]},
     "S-A02": {"style": "mandatory", "layout": "symbol_row",
               "picto": [("helmet", P_SPEC), ("glasses", P_SPEC), ("safety_shoe", P_SPEC)]},
     "S-A03": {"style": "prohibition", "layout": "symbol_top", "picto": [("no_smoking", P_INF)]},
-    "S-A04": {"style": "wayfinding", "count": 2},
+    "S-A04": {"style": "wayfinding", "count": 2,
+              "faces": [{"variant": None, "size": "0.8 × 0.27",
+                         "size_basis": "coordinator V-049: hangs on 0.25 m rack flanges (1.2 m read as a flag)"}]},
     "S-A05": {"style": "id_stencil", "paint": "black"},
     "S-A06": {"style": "id_tag", "faces": [{"variant": v, "text": f"split:{i}"} for i, v in
                                            enumerate(["V-107", "P-14", "P-15", "E-08", "M-01", "D-01"])]},
@@ -74,7 +76,8 @@ RENDER = {
               "faces": [{"variant": None, "size_rule": {"type": "letters", "cap_height_m": 0.5, "length_m": None}}]},
     "S-A22": {"style": "wayfinding"},
     "S-A23": {"style": "prohibition", "layout": "symbol_left", "picto": [("no_entry_person", P_INF)]},
-    "S-A24": {"style": "wayfinding", "layout": "symbol_left", "picto": [("parking_p", P_INF)]},
+    "S-A24": {"style": "wayfinding",
+              "notes": ["V-049: inferred P pictogram dropped so the text can meet the 18 % cap target"]},
     "S-A25": {"style": "regulatory",
               "faces": [{"variant": "disc", "size": "0.6 × 0.6", "size_basis": "spec (Ø0.6)", "shape": "disc", "layout": "speed_disc",
                          "text": {"en": "15", "ar": "١٥", "derived": "number of G25 (substring of both lines)"}},
@@ -90,8 +93,14 @@ RENDER = {
     "S-C01": {"style": "fascia_letters", "gate": "replaces RescueHallCrest (real-agency graphic, §4): integrate only "
                                                  "after the user's decision"},
     "S-C02": {"style": "monument", "layout": "monument",
+              "faces": [{"variant": None, "size": "4.64 × 1.19",
+                         "size_basis": "V-049: StationIDBoard mesh is identical to PlantIDBoard / TrafficIDBoard "
+                                       "(ShowcaseV8 mesh AABB 4.8 × 3.345 m), so the same 4.64 × 1.19 m face"}],
               "gate": "replaces StationIDBoard / StationID.jpg (real-agency name, §4): integrate only after the user's decision"},
-    "S-C03": {"style": "wayfinding", "faces": [{"variant": f"BAY{n}", "text": f"expand:{n}"} for n in (1, 2, 3, 4)]},
+    "S-C03": {"style": "wayfinding",
+              "faces": [{"variant": f"BAY{n}", "text": f"expand:{n}", "size": "2.12 × 0.65", "layout": "bay",
+                         "size_basis": "coordinator V-050: exactly covers the hall's existing 2.12 × 0.65 m bay-number tile"}
+                        for n in (1, 2, 3, 4)]},
     "S-C04": {"style": "floor_stencil", "paint": "yellow", "count": 4},
     "S-C05": {"style": "floor_stencil", "paint": "yellow"},
     "S-C06": {"style": "fascia_panel", "palette": "slate"},
@@ -120,12 +129,13 @@ RENDER = {
               "faces": [{"variant": v, "text": f"split:{i}", "palette": p} for i, (v, p) in
                         enumerate([("PHARMACY", "green"), ("CAFE", "brown"), ("BAKERY", "terracotta"),
                                    ("LAUNDRY", "steel")])]},
-    "S-C29": {"style": "wayfinding", "layout": "symbol_left", "picto": [("parking_p", P_INF)]},
+    "S-C29": {"style": "wayfinding",
+              "notes": ["V-049: inferred P pictogram dropped so the text can meet the 18 % cap target"]},
     # ------------------------------------------------------------------ Police
     "S-P01": {"style": "fascia_letters", "gate": "replaces the PoliceID.jpg place-name prefix (§4): integrate only "
                                                  "after the user's decision"},
     "S-P02": {"style": "wayfinding", "gate": "replaces PoliceID.jpg lines (§4, needs user decision)"},
-    "S-P03": {"style": "monument", "layout": "monument"},
+    "S-P03": {"style": "monument", "layout": "monument", "faces": [{"variant": None, "size": "4.64 × 1.19", "size_basis": "coordinator V-049: real board face 4.64 × 1.19 m (4.8 × 1.35 incl. frame)"}]},
     "S-P04": {"style": "road_guide", "faces": [{"variant": "AL-SAHIL", "text": "split:0"},
                                                {"variant": "AL-WAHA", "text": "split:1"}]},
     "S-P05": {"style": "road_guide", "layout": "pairs"},

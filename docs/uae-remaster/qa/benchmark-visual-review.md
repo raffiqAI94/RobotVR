@@ -595,3 +595,138 @@ Motion and LOD pops, Quest 3 in person, source-against-decoded PSNR, Arabic word
 - `full1-3.png`: full-frame pairs.
 - `v008.png`, `hs7.png`, `times.png`, `sel_cdpo.png`, `cd_wall_hist.png`: V-008, dock-sel and browser.
 - Scripts: `stack.py`, `crop.py`, `sheet.py`, `light.py`, `shcore.py`.
+
+---
+
+## 13. Re-review of `all-step9` (commit `6be2e88`), 2026-11-28
+
+**Verdict: the best build so far.**
+- **The sand problem is solved.** V-004 and V-047 are both fixed: real wind-ripple grain at 100 %, and no blotches.
+- **Contrast is back**, so V-021 is fixed again.
+- **V-008 is fixed in the robot-side evidence.** The browser-reproduction view now lists MET-M01 at 0.95.
+- **Most new signs read well.** The tags, the assembly-point, PPE, EV-charging and street signs, and the "Control Room" lettering all integrate well.
+
+**But the sign phase adds two clear defects:**
+- **The new sign template for large identification signs has faint, thin grey lettering.** This makes the ADNOC gantry sign worse than the green original it replaced (V-049).
+- **The Civil Defence bay headers sit behind the louvre slats** (V-050).
+
+**ADNOC is close, but not ready for approval yet** (§13.5).
+
+**Counts after this pass:**
+
+| Status | Count | Defects |
+|---|---|---|
+| Fixed this round | 5 | V-004, V-047, V-021, V-048, V-008 (robot side; browser retest pending) |
+| Major, open | 4 | V-010, V-045 (Civil Defence), **V-049 (new)**, **V-050 (new, Civil Defence)** |
+| Minor, open | 15 | V-002, V-006, V-007, V-009, V-011, V-012, V-013, V-015, V-016, V-017, V-018 (improved), V-020, **V-051**, **V-052**, **V-053** (new) |
+| Blockers | 0 | |
+
+### 13.1 Inputs and checks
+
+| Item | Result |
+|---|---|
+| Candidate | `Captures/all-step9/unity/*` (44 images). `BUILD_INFO`: commit `6be2e88`, dirty 0. |
+| Sign isolation | `all-step8` (commit `97e43ce`) is the same build without signs. A step8-against-step9 difference mask (\|Δ\| > 24, opened and dilated) located every sign in every view. Elsewhere, mean \|Δ\| is 0.03–1.8, so all other changes between step 8 and step 9 are negligible. |
+| Navigation | For all three sites, `nav.json` is identical to `baseline2` apart from `paths`, including after the `PlantIDBoard` collider change. |
+| Vision | **ADNOC-R0-dock-sel:** `RACK-P203:0.58` (step7) → `MET-M01:0.95, VALVE-V107:0.71, PERSON-1:0.66, RACK-P203:0.58` (step8 and step9). Other lists are within ±0.02 of step7, except PO-R1 BARRIER-ZONE-02, which went 0.76 → 0.97. |
+| PTZ gain | **Not exposure-matched** with step7 for PO-R0 (0.923 → 0.988), PO-R0-dock-sel (0.977 → 1.083) and PO-R1 (0.957 → 1.04). |
+| Browser | No step 8 or step 9 browser captures exist. Browser-only items (V-008 labels, V-020) were judged from the dock-sel capture and step7 evidence only. |
+| Method | • `all-step7` against `all-step9` sheets.<br>• `all-step8` against `all-step9` sign crops at 1–4×.<br>• The §12 region statistics, the shadow-core metric and `shadow_ratio.py`.<br>• Sign-text contrast as p5/p95 grey levels. |
+
+### 13.2 Status per item
+
+| ID | Was (§12) | Now | Evidence (`all-step9` unless stated) |
+|---|---|---|---|
+| V-004 sand at 100 % | major | **fixed** | **V1 sand (200–900, 780–1080):** Laplacian 1.44 → **12.69**, now equal to the adjacent asphalt (12.09).<br>**Near sand (300–800, 980–1080):** mean \|dy\| 0.88 → **6.47** (asphalt 5.72).<br>**Visually:** fine wind ripples and grain at 100 % in V1 and V3b (0–700, 820–1010), V3 verge (0–450, 600–1080) and V7. |
+| V-047 sand blotches | minor | **fixed** | **V1 32-px block σ:** 15.6 → **1.0**. The camouflage mottling is gone.<br>The other extreme, a sand surface that is now too uniform, is logged as V-053. |
+| V-021 sun and shadow contrast | minor | **fixed** | **Shadow core p5/p75, linear (step7 → step9; baseline in brackets):**<br>• V4: 0.33 → **0.27** (0.74)<br>• V2: 0.38 → **0.32** (0.30)<br>• CD-V7: 0.34 → **0.26** (0.16)<br>• CD-V2: 0.29 → **0.21** (0.18)<br>• PO-V1: 0.28 → **0.22** (0.29)<br>**Median frame luminance** is back down: V4 122 → 111; CD-V7 172 → 161.<br>`shadow_ratio.py` gives V1 0.52 → 0.64, but the V1 ground band is mostly sand whose texture changed, so this is not a lighting change. |
+| V-008 mast label | major | **fixed robot-side; browser retest pending** | `ADNOC-R0-dock-sel` (the browser test pose and selection) now detects **MET-M01 0.95**. Before the board's box collider was swapped for its own mesh it detected nothing. The mast and its logger cabinet are in frame at dock-sel PTZ (≈ 40–200, 470–660), with the new "M-01" tag on the cabinet.<br>**Still needed:** re-run `browser_shots.py`. The wall at 0:21 and the headset must show "Environmental mast". |
+| V-048 dock-sel fidelity | minor | **fixed** | The dock-sel list now matches the step7 wall labels:<br>• V-107: 0.71 against 72 %<br>• P-203: 0.58 against 57 %<br>• technician: 0.66 against 60 %<br>It now also includes the mast. |
+| V-002 dark foundations | minor | **unchanged** | **Mean sRGB (baseline → step7 → step9):**<br>• V4 E-08 piers (1150–1550, 460–600): (105, 109, 108) → (62, 64, 65) → **(62, 63, 63)**<br>• V4 drum piers (215–440, 370–450): 94 → 76 → **70**<br>• V3b plinth (950–1125, 695–785): (91, 88, 82) → (76, 78, 81) → **(81, 82, 85)**<br>The claimed lift of the `concrete_formed` albedo to (182, 177, 168) has **no measurable effect on the V4 piers**. Check which slot those faces actually use. |
+| V-045 TOWER-T2 | major (Civil Defence) | **improved, still major** | **The sign now has real text** (S-C07, CD-V4 (245–300, 170–195); CD-R0 PTZ (320–400, 80–110)). But its thin grey lettering on cream is barely readable (V-049).<br>**The walls are still flat:** the wall patch (62–95, 150–240) has Laplacian 0.49 (baseline 5.86). |
+| V-018 tags and plates | minor | **improved, still open** | **Now legible:**<br>• E-08: V4 (794–830, 278–313); the placeholder lines are replaced<br>• P-14: V3 (868–923, 627–661) and R2 PTZ (551–604, 533–563)<br>• V-107: V3b (995–1061, 726–768)<br>• M-01: dock-sel PTZ<br>• P-203 pedestal tag: R0 atlas (727–797, 432–479)<br>**Still open:**<br>• the SCBA-R2 header plates are unchanged placeholders: CD-V3 (≈ 520–1330, 240–290)<br>• the D-01 tag is too small to read from any capture: dock-sel (≈ 594–602, 603–627) |
+| V-014 tree belt | fixed | still fixed | V7 (0–768, 250–300): saturation 10.0 (step7 10.4). |
+| V-001, V-003, V-030, V-040, V-042, V-043, V-044, V-046 | fixed | still fixed | Same regions as §12.<br>• V-030 wet patch: 10 levels darker than the apron, CD-V7 (450–560, 690–760) against (600–700, 690–760).<br>• No decal artefacts were seen. |
+| V-007 pump | minor | unchanged | R2 PTZ (440–720, 400–630): (73, 79, 82). The post is still in front. |
+| V-006, V-009, V-011, V-012, V-013, V-015, V-016, V-017 | minor | unchanged | Same crops as §12.<br>• V-011, frame B−R: V5 +25, V1 +13; still cooler than the baseline.<br>• V-009: the road-to-sand edge is still hard. |
+| V-010 worker | major | unchanged | Waiting for the user's decision. |
+| V-020 sky banding | minor | not assessable | No browser capture. |
+
+### 13.3 Signs, phase 1 (placement, scale, integration, legibility; Arabic wording not judged)
+
+| Sign | Seen in (region) | Result |
+|---|---|---|
+| S-A06 tags (P-14, V-107, E-08, M-01) | V3, R2 PTZ, V3b, V4, dock-sel (see V-018) | **Good.** Flush, correctly scaled, bold dark-on-white, legible in the PTZ. |
+| S-A06_D-01 (dock tag) | dock-sel PTZ (≈ 594–602, 603–627) | **Acceptable.** Flush, but illegible at robot range. Not a defect, because the dock is never inspected. |
+| S-A05 (P-203 pedestal) | R0 atlas (727–797, 432–479) | **Good.** |
+| S-A08 (assembly point, on poles) | V1 (0–80, 450–570); R0 PTZ (403–449, 268–337); V3b (933–983, 418–488); V7 (1486–1515, 504–538) | **Good.** Green pictogram plates, clamped and legible. |
+| S-A02 (PPE, rear of the board) | V3b (153–346, 190–387); R1 atlas (598–728, 307–448) | **Good.** Strong blue and white, and the Arabic looks joined. |
+| S-A26 (extinguisher) | V2 (767–809, 487–544); R0 atlas | **Good.** |
+| **S-A11 (gantry sign) and S-A22 (plate)** | V1 (984–1074, 423–456); V2 (1017–1201, 444–486); V7 (779–880, 352–386); R0 atlas (306–425, 403–436); R2 atlas (2149–2349, 1078–1122) | **Defect V-049.** The legible green "Transfer gallery" sign became a white board with thin light-grey text. Text contrast at V2 (1020–1130, 455–478): p5 182 / p95 242, against 81 / 232 before. The **old "B" box is kept** beside the new "…GALLERY B…" text, so the B is duplicated. The other gantry, seen in V3, still has the green original, so the two styles are mixed. |
+| S-A04 (rack plates) | V3b (1425–1463, 251–348); R1 PTZ (715–772, 299–367); R0 atlas (1218–1261, 463–519) | **Defect V-052.** A 1.2 m plate on a 0.25 m flange with no visible frame reads as a loose flag beside the column, and it uses the same faint text. |
+| S-A12 (Control Room on the glazing) | V5 (783–875, 358–441) | **Mostly good.** Legible, the Arabic is joined, and the scale is right. But a lighter rectangle shows behind the letters (panel p75 62 against glazing 55): **V-051**. |
+| S-A09 (dock floor marking) | V1 (929–996, 647–684); R0 atlas overwatch | **Good.** Flush, no z-fighting, reads as yellow paint. |
+| S-A07 (tank shell) | — | **Not visible** in any capture (wrong side of T-101 for V7). Cannot be assessed. |
+| S-A10, S-A13, S-A21, S-A25 | — | **Not in any fixed or robot view** (diff mask empty). Cannot be assessed. |
+| **S-C03 (bay headers ×4)** | CD-V2 (331–394, 373–408), (683–758, 349–387), (1132–1227, 318–360), (1728–1852, 276–325); CD-V1 (699–1311, 401–433) | **Defect V-050.** Every header sits **behind the louvre slats**, which run across the sign face. Text on the header is p5 90 / p95 167. |
+| S-C04, S-C05 (floor stencils) | CD-V2 (297–481, 688–710) | **Good.** Bilingual yellow stencil, flush, replacing the old one cleanly. Fainter than the old stencil, which is acceptable. |
+| **S-C07 (tower)** | CD-V4 (245–300, 170–195); CD-R0 PTZ (320–400, 80–110) | Real text now, but thin grey on cream and borderless, so it reads as a faded patch (V-049). |
+| S-C14 (hose-reel cabinets) | CD-R2 PTZ (13–48, 163–189) | Red plate on a red cabinet. Low contrast but plausible. Not a defect. |
+| S-C26 (post sign on the verge) | CD-V1 (225–313, 443–780) | **Good.** Grounded in the sand, with a cast shadow. |
+| S-C06, S-C15, S-C17, S-C18 | — | Not resolvable in any view. |
+| S-P11 (EV charging plate) | PO-R2 PTZ (556–719, 120–194) | **Good.** Legible bilingual plate, though it sits proud of the charger's top bezel. |
+| S-P04 (street-name blades) | PO-V2 (1764–1887, 231–305); PO-R0 PTZ (978–1050, 96–153); PO-R1 PTZ (817–868, 114–163) | **Good.** Blue blades clamped to the signal poles, legible. |
+| S-P19 (crossing sign) | PO-V4 (1588–1678, 183–267); PO-R0 PTZ | **Good.** |
+| S-P12 (pavilion band) | PO-V7 (267–417, 807–977) | **Plausible.** A teal band along the curved roof edge, legible from V7. No close view exists to rule out a gap or overhang. |
+| S-P15 (barrier boards) | — | Not resolvable. |
+
+### 13.4 New defects
+
+| ID | Severity | View | Region | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| **V-049** | **major** | `ADNOC-V1-entry`, `ADNOC-V2-process`, `ADNOC-V7-elevated`, `ADNOC-R0-dock_atlas`, `ADNOC-R2-pump_atlas`; `CD-V4-parking`, `CD-R0-dock_ptz` | S-A11: V2 (1017–1201, 444–486), V1 (984–1074, 423–456), V7 (779–880, 352–386). S-C07: CD-V4 (245–300, 170–195). | **The large identification-sign template (white or cream field, thin light-grey text) is illegible at route distances.**<br>The ADNOC gantry sign is a **legibility regression**: the old green sign read "Transfer gallery" in V1, V2, V7 and both atlases. The new one reads as a blank white board. V2 text contrast: p5 182 against p95 242 (old sign 81 / 232).<br>The kept "B" box duplicates the "B" in the new text.<br>The tower sign has the same faint style. | **Template:** dark text (≤ 40 sRGB) at a bold weight, cap height ≥ 1/5 of the board, with a coloured header band or border. Or keep the site's green style for the gallery signs.<br>**Gantry:** hide the old "B" box (or drop the B from the text), and restyle both gantries the same way.<br>**Retest:** V1, V2, V7, CD-V4, CD-R0. |
+| **V-050** | **major** (Civil Defence) | `CD-V2-bays`, `CD-V1-approach` | CD-V2 (331–394, 373–408), (683–758, 349–387), (1132–1227, 318–360), (1728–1852, 276–325) | **The S-C03 bay headers ("APPLIANCE BAY 1–4") are placed behind the louvre band over the bay openings.** The slats cross each sign face, so the sign looks like a glitch and the text is broken up. The plan places them on the "charcoal lintel" at z 18.81, but the louvres are in front of that plane in the render. | Move the headers in front of the louvre front plane (about 2 cm proud), or onto a solid fascia above or below the louvres. Or cut the louvre band behind a backing plate. Re-capture CD-V2. |
+| **V-051** | minor | `ADNOC-V5-maintenance` | (783–875, 358–441) | S-A12's lettering has a visible lighter rectangular backing on the glazing (panel p75 62 against glazing 55). It reads as a sticker card rather than cut vinyl. | Use an alpha-cut letter mask (transparent between letters), or a deliberate frosted band across the full pane width. |
+| **V-052** | minor | `ADNOC-V3b-valve`, `ADNOC-R1-valve_ptz`, `ADNOC-R0-dock_atlas` | V3b (1425–1463, 251–348); R1 PTZ (715–772, 299–367) | The S-A04 rack plates (1.2 × 0.4 m) overhang a 0.25 m flange by about 0.47 m each side, with no visible frame, so they read as loose flags. They also use the faint template (V-049). | Shrink them to about 0.6 × 0.3 m, or add a visible channel frame and clamp. Use the V-049 template fix. |
+| **V-053** | minor | `ADNOC-V7-elevated`, `ADNOC-V3-pump` | V7 verges (1000–1900, 650–1000); V3 verge (0–450, 600–1080) | Over-correction of V-047: with the macro variation removed (V1 block σ 1.0), the sand verges read as a uniform tan carpet from height and in mid-range. | Add back a low-amplitude macro tint at a 20–50 m scale (block σ about 4–6 at V1), keeping the new fine grain. |
+
+### 13.5 Per-site verdict
+
+| Site | vs original (`baseline2`) | vs `all-step7` | Note |
+|---|---|---|---|
+| **ADNOC** | **Better** visually. The interaction is pending the browser retest of V-008. | **Better:** sand, contrast, legible tags, mast detected. **One sign worse** (V-049, gantry). | See below. |
+| **Civil Defence** | **Better** | **Mixed:** better light, the floor stencils and post sign are good, but the bay headers are new artefacts (V-050). | V-050, V-045 |
+| **Police** | **Better** | **Better:** street, crossing and EV signs are all good. | No new issues. |
+
+**What still blocks ADNOC approval (strict):**
+1. **V-008 browser confirmation.** Re-run `browser_shots.py`; the wall at 0:21 and the headset at 0:30 must show "Environmental mast". The robot-side evidence now passes.
+2. **V-049.** The gantry sign over the main road (V1, V2, V7) is now illegible where the original was legible. A visible regression on the showcase route.
+3. **V-010.** The user's decision on the worker model (can be asked in parallel).
+
+**Should be fixed before showing, not blocking on their own:**
+- V-002: the V4 foundations are still about 40 % darker than the baseline.
+- V-052: the rack plates.
+- V-053: the uniform sand.
+
+### 13.6 Top 8 fixes
+
+1. **V-049:** the large-sign template: dark bold text, a band or border. Restyle the gantry and hide its old "B" box. One template fix repairs S-A11, S-A04, S-C07 and S-C03.
+2. **V-008:** re-capture the browser (wall and headset) to confirm the mast label.
+3. **V-050:** move the four bay headers in front of the louvres, or onto solid fascia.
+4. **V-002:** find which slot the V4 E-08 and drum pier faces use (the formed-concrete lift did not reach them), and get the shaded faces to ≥ 85 sRGB.
+5. **V-052 and V-051:** smaller, framed rack plates; alpha-cut glazing letters.
+6. **V-045:** texture and grime on the TOWER-T2 walls (Laplacian 0.49 against the baseline's 5.9).
+7. **V-053:** a subtle macro tint on the sand.
+8. **V-018 residue:** real SCBA-R2 header plates; plus the V-006 and V-007 residue on P-14.
+
+### 13.7 Not assessed
+
+- Browser and stream (no step 8 or step 9 browser captures): V-008 labels, V-020.
+- Signs not in any view: S-A07, S-A10, S-A13, S-A21, S-A25, S-C06, S-C15, S-C17, S-C18.
+- Arabic wording and shaping. At this resolution I cannot tell whether the S-C03 Arabic line is correctly shaped; give it to the fluent reviewer first.
+- Motion and LOD pops; Quest 3.
+
+**Scratch images (session scratchpad, not durable):** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review5/`
+- `ad_signs1-5.png`, `cd_signs1-3.png`, `po_signs1.png`, `misc_signs.png`, `floors.png`: sign crops, step8 against step9.
+- `sand.png`, `sand2.png`, `full_ad.png`: step7 against step9.
+- Scripts: `signdiff.py`, `signdiff_atlas.py` (sign location masks), `rsheet.py`, `shcore.py`, `light.py`.

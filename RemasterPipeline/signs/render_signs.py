@@ -93,7 +93,12 @@ C = {
     "road_blue": (20, 72, 140), "stainless": (176, 178, 180), "screw": (150, 152, 154),
     "letters": (54, 51, 48), "livery": (24, 46, 92), "pipe_green": (36, 118, 70), "sand": (196, 170, 130),
     "paint_yellow": (232, 182, 22), "paint_white": (236, 236, 228), "paint_black": (26, 26, 26),
+    # V-049: ADNOC gantry green measured from ShowcaseV8/Surfaces/GraphicsAtlas.jpg (uniform 20,66,63)
+    "adnoc_green": (20, 66, 63), "police_blue": (24, 52, 104), "near_black": (18, 20, 24),
 }
+BAND_F = 0.07                   # header band height / panel height (Civil Defence, Police, monuments)
+PANEL_STYLES = {"wayfinding", "fascia_panel", "monument", "road_guide"}
+CAP_TARGET = {1: 0.18, 2: 0.14}  # V-049: Latin cap >= 18 % (one phrase) / 14 % (two or more) of the panel height
 PALETTES = {  # fascia panels: (background, text)
     "slate": ((62, 74, 86), (240, 238, 230)), "teal": ((24, 92, 98), (240, 240, 234)),
     "green": ((38, 104, 72), (242, 242, 236)), "brown": ((104, 74, 52), (244, 232, 210)),
@@ -224,6 +229,8 @@ class TextEngine:
             b = f.getbbox("ي", anchor="ls", **self.kw("ar"))
             self.ar_desc[role] = b[3] / 1000.0            # nominal Arabic descent / em
         self.ar_role = "arabic"
+        self.ppm_ss = None          # canvas px per metre of the face being drawn (enables size-based tracking)
+        self._mcache = {}
 
     def set_title(self, title):
         self.ar_role = "arabic_title" if title else "arabic"
@@ -249,22 +256,53 @@ class TextEngine:
         cm = self.cmaps[self.role(lang)]
         return sorted({ch for ch in text if ord(ch) not in cm and ch != " "})
 
+    def track_px(self, lang, cap, size):
+        """Latin letter spacing (never Arabic: it is cursive). Generous at small physical sizes, none when large."""
+        if lang == "ar" or not self.ppm_ss:
+            return 0.0
+        cap_m = cap / self.ppm_ss
+        em = TRACK_SMALL if cap_m < TRACK_SMALL_CAP_M else (TRACK_MID if cap_m < TRACK_MID_CAP_M else 0.0)
+        return round(em * size, 2)
+
+    def _glyph_pos(self, f, text, lang, track):
+        """x offset of every character (cumulative advances incl. kerning + tracking)."""
+        kw = self.kw(lang)
+        return [f.getlength(text[:i], **kw) + i * track for i in range(len(text))]
+
     def measure(self, text, lang, cap):
         size = self.size_for(lang, cap)
-        f = self.font(self.role(lang), size)
-        b = f.getbbox(text, anchor="ls", **self.kw(lang))
-        nom_top = AR_TO_CAP * cap if lang == "ar" else cap
-        nom_bot = self.ar_desc[self.ar_role] * size if lang == "ar" else 0.0
-        return {"size": size, "x0": b[0], "x1": b[2], "w": b[2] - b[0], "top": max(-b[1], nom_top),
-                "bottom": max(b[3], nom_bot)}
+        track = self.track_px(lang, cap, size)
+        key = (text, lang, self.role(lang), size, track)
+        b = self._mcache.get(key)
+        if b is None:
+            f = self.font(self.role(lang), size)
+            if track:
+                xs = self._glyph_pos(f, text, lang, track)
+                bbs = [(x, f.getbbox(ch, anchor="ls", **self.kw(lang))) for x, ch in zip(xs, text) if ch != " "]
+                b = (min(x + bb[0] for x, bb in bbs), min(bb[1] for _, bb in bbs),
+                     max(x + bb[2] for x, bb in bbs), max(bb[3] for _, bb in bbs))
+            else:
+                b = f.getbbox(text, anchor="ls", **self.kw(lang))
+            self._mcache[key] = b
+        # vertical extents from the ink, with floors so lines without tall letters keep a steady rhythm
+        top_min = AR_TO_CAP * cap if lang == "ar" else cap
+        bot_min = 0.15 * cap if lang == "ar" else 0.0
+        return {"size": size, "track": track, "x0": b[0], "x1": b[2], "w": b[2] - b[0],
+                "top": max(-b[1], top_min), "bottom": max(b[3], bot_min)}
 
     def draw(self, draws, text, lang, cap, cx, baseline, fills):
-        """Draw centred on cx at baseline into every (ImageDraw, fill) pair; returns the measure dict."""
+        """Draw centred on cx at baseline into every (ImageDraw, fill) pair; returns the measure dict.
+        A whole line is always one raqm call, except tracked Latin, drawn glyph by glyph at the measured advances."""
         m = self.measure(text, lang, cap)
         f = self.font(self.role(lang), m["size"])
         x = cx - (m["x0"] + m["x1"]) / 2.0
         for d, fill in zip(draws, fills):
-            d.text((x, baseline), text, font=f, fill=fill, anchor="ls", **self.kw(lang))
+            if m["track"]:
+                for gx, ch in zip(self._glyph_pos(f, text, lang, m["track"]), text):
+                    if ch != " ":
+                        d.text((x + gx, baseline), ch, font=f, fill=fill, anchor="ls", **self.kw(lang))
+            else:
+                d.text((x, baseline), text, font=f, fill=fill, anchor="ls", **self.kw(lang))
         return m
 
     def actual_caps(self, lang, size):
@@ -280,7 +318,9 @@ TE = None
 
 
 # ================================================================================================ layout
-GAP_WRAP, GAP_AR_EN, GAP_PHRASE, MID_SBS = 0.32, 0.50, 0.95, 1.6
+GAP_WRAP, GAP_AR_EN, GAP_PHRASE, MID_SBS, COL_GAP = 0.30, 0.45, 0.95, 1.6, 0.8
+TRACK_SMALL, TRACK_SMALL_CAP_M = 0.08, 0.04     # Latin letter spacing (em) below a 4 cm cap
+TRACK_MID, TRACK_MID_CAP_M = 0.05, 0.08         # ... below an 8 cm cap; none above
 
 
 GLUE_RE = re.compile(r"^([0-9٠-٩]+([.,٫][0-9٠-٩]+)?|[A-Z]{1,2}-?[0-9]+|m|م|.)$")
@@ -359,9 +399,10 @@ def candidates(face, modes, scales_fn, sep, kmax=3):
                     continue
             ga = groups_for(ar_parts, ar, "ar", ka) if ar else []
             ge = groups_for(en_parts, en, "en", ke) if en else []
-            if ka not in (None, "joined") and any(len(g) < ka for g in ga) and ka > 1:
-                continue                                  # wrap not possible -> same as a smaller k
-            if ke not in (None, "joined") and any(len(g) < ke for g in ge) and ke > 1:
+            # a phrase that cannot wrap (e.g. 'GATE 1') keeps fewer lines; skip only exact duplicates of a smaller k
+            if ka not in (None, "joined") and ka > 1 and not any(len(g) == ka for g in ga):
+                continue
+            if ke not in (None, "joined") and ke > 1 and not any(len(g) == ke for g in ge):
                 continue
             joined = "joined" in (ka, ke) or n == 1
             sc = scales_fn(1 if (joined and n > 1) else max(len(ga), len(ge)))
@@ -381,6 +422,9 @@ def candidates(face, modes, scales_fn, sep, kmax=3):
                 cands.append({"kind": "stack", "lines": rows, "tag": f"pairs ar{ka} en{ke}"})
             if "sbs" in modes and ar and en and (joined or n == 1):
                 cands.append({"kind": "sbs", "rows": [{"left": le, "right": la}], "tag": f"sbs ar{ka} en{ke}"})
+            if "columns" in modes and not joined and n > 1:
+                cols = [[l for l in la if l["group"] == gi] + [l for l in le if l["group"] == gi] for gi in range(n)]
+                cands.append({"kind": "cols", "cols": cols, "tag": f"columns ar{ka} en{ke}"})
             if "pairs_sbs" in modes and ar and en and not joined and n > 1:
                 rows = [{"left": [l for l in le if l["group"] == gi], "right": [l for l in la if l["group"] == gi]}
                         for gi in range(n)]
@@ -404,10 +448,33 @@ def measure_col(lines, c):
     return w, h, ms
 
 
+def col_blocks(arr, c):
+    """Columns: every column's Arabic lines share one Arabic block and its English lines one English block,
+    so English baselines line up across columns even when a phrase wraps and its neighbour does not."""
+    out = []
+    for col in arr["cols"]:
+        parts = []
+        for lang in ("ar", "en"):
+            ls = [l for l in col if l["lang"] == lang]
+            ms = [TE.measure(l["text"], l["lang"], c * l["scale"]) for l in ls]
+            h = sum(m["top"] + m["bottom"] for m in ms) + sum(_gap(a, b) * c for a, b in zip(ls, ls[1:]))
+            parts.append((ls, ms, h))
+        out.append(parts)
+    A = max(p[0][2] for p in out)
+    E = max(p[1][2] for p in out)
+    gap = GAP_AR_EN * c if A and E else 0.0
+    colw = max(max([m["w"] for m in p[0][1] + p[1][1]] or [0]) for p in out)
+    return out, A, E, gap, colw
+
+
 def measure_arr(arr, c):
     if arr["kind"] == "stack":
         w, h, _ = measure_col(arr["lines"], c)
         return w, h
+    if arr["kind"] == "cols":
+        _, A, E, gap, colw = col_blocks(arr, c)
+        n = len(arr["cols"])
+        return n * colw + (n - 1) * COL_GAP * c, A + gap + E
     W, Hs = 0, []
     for r in arr["rows"]:
         wl, hl, _ = measure_col(r["left"], c)
@@ -435,6 +502,8 @@ def fit(arr, bw, bh, cmax=None):
 def n_rows(arr):
     if arr["kind"] == "stack":
         return len(arr["lines"])
+    if arr["kind"] == "cols":
+        return max(len(c) for c in arr["cols"])
     return sum(max(len(r["left"]), len(r["right"])) for r in arr["rows"])
 
 
@@ -462,6 +531,26 @@ def draw_arr(ctx, arr, c, box, fills, rule=None, valign="center"):
     W, H = measure_arr(arr, c)
     y = y0 + ((y1 - y0) - H) / 2.0 if valign == "center" else y0
     recs = []
+    if arr["kind"] == "cols":
+        blocks, A, E, gap, colw = col_blocks(arr, c)
+        n = len(arr["cols"])
+        cw = (x1 - x0) / n                                # columns spread over the whole box
+        for ci, parts in enumerate(blocks):
+            ccx = x0 + (ci + 0.5) * cw
+            for k, ((ls, ms, h), (b0, bh)) in enumerate(zip(parts, ((y, A), (y + A + gap, E)))):
+                yy = b0 + (bh - h) if k == 0 else b0      # Arabic sits on the English block, English hangs below it
+                for i, (l, m) in enumerate(zip(ls, ms)):
+                    if i:
+                        yy += _gap(ls[i - 1], l) * c
+                    base = yy + m["top"]
+                    ctx.text(l, c * l["scale"], ccx, base, fills)
+                    yy = base + m["bottom"]
+            if ci:                                        # thin divider between columns
+                dw = max(1.0, 0.05 * c)
+                xd = x0 + ci * cw
+                for d, f in zip(ctx.draws(), fills):
+                    d.rectangle([xd - dw / 2, y + 0.04 * H, xd + dw / 2, y + 0.96 * H], fill=f)
+        return recs
     if arr["kind"] == "stack":
         _, _, ms = measure_col(arr["lines"], c)
         for i, (l, m) in enumerate(zip(arr["lines"], ms)):
@@ -542,16 +631,23 @@ def pen(ctx, x0, y0, s, fill):
 
 
 # ================================================================================================ painters
-def panel_frame(ctx, bg, line_col, radius_f=0.05, line_f=0.012, inset_f=0.035, screws=True):
-    """Panel with inset rounded border line; returns the inner text box (ss px)."""
+def panel_frame(ctx, bg, line_col, radius_f=0.05, line_f=0.012, inset_f=0.035, screws=True, band=None, pad_f=0.06):
+    """Panel background, optional header band (BAND_F of the height), inset border line, screws.
+    Returns the text box (ss px)."""
     W, H = ctx.Ws, ctx.Hs
     mn = min(W, H)
+    ctx.dc.rectangle([0, 0, W, H], fill=col(bg))
+    bh = 0.0
+    if band:
+        bh = BAND_F * H
+        ctx.dc.rectangle([0, 0, W, bh], fill=col(band))
     inset, lw = max(ctx.m(0.008), inset_f * mn), max(ctx.m(0.003), line_f * mn)
-    ctx.dc.rounded_rectangle([inset, inset, W - inset, H - inset], radius=radius_f * mn, outline=col(line_col),
-                             width=round(lw))
-    pad = inset + lw + 0.06 * mn
-    padx = pad
-    if screws and min(ctx.face["size_m"]) >= 0.25:
+    if line_col is not None:
+        ctx.dc.rounded_rectangle([inset, inset, W - inset, H - inset], radius=radius_f * mn, outline=col(line_col),
+                                 width=round(lw))
+    pad = inset + lw + pad_f * mn
+    padx, top = pad, max(pad, bh + pad_f * mn)
+    if screws and min(ctx.face["size_m"]) >= 0.4:      # smaller panels: bonded / rivets behind, no face screws
         sx = ctx.m(0.035)
         xs = [sx, W - sx]
         long_m = ctx.face["size_m"][0]
@@ -560,8 +656,8 @@ def panel_frame(ctx, bg, line_col, radius_f=0.05, line_f=0.012, inset_f=0.035, s
         for x in xs:
             for y in (sx, H - sx):
                 ctx.screws.append((x / ctx.ss, y / ctx.ss))
-        padx = max(pad, sx + ctx.m(0.03))
-    return (padx, pad, W - padx, H - pad)
+        padx = max(pad, sx + ctx.m(0.025))
+    return (padx, top, W - padx, H - pad)
 
 
 def text_block(ctx, box, fill, modes=("stack", "sbs"), sep=" · ", scales_fn=lambda n: [1.0] * n, cmax=None,
@@ -575,20 +671,56 @@ def text_block(ctx, box, fill, modes=("stack", "sbs"), sep=" · ", scales_fn=lam
     return c
 
 
+def site_panel(ctx):
+    """(background, text, border line, header band) for wayfinding / monument faces (V-049 legibility pass)."""
+    site, st = ctx.sign["site"], ctx.sign["style"]
+    if site == "adnoc" and st == "wayfinding":
+        return C["adnoc_green"], C["white"], C["white"], None
+    band = {"adnoc": C["adnoc_green"], "civildefence": C["red"], "police": C["police_blue"]}[site]
+    return C["panel_white"], C["near_black"], band, band
+
+
+def n_phrases(face):
+    return max(1, len(face["phrases"])) if face["derived"] is None else 1
+
+
+def bay_layout(ctx, box, fg):
+    """S-C03: bay number split off each line (at its last space) and shown large, Arabic-Indic above Western,
+    beside 'موقف الآليات' / 'APPLIANCE BAY'. The recorded lines still re-join to the unchanged strings."""
+    face = ctx.face
+    ar_w, ar_n = face["ar"].rsplit(" ", 1)
+    en_w, en_n = face["en"].rsplit(" ", 1)
+    L = lambda lang, t, sep: {"lang": lang, "text": t, "scale": 1.0, "group": 0, "sep_after": sep}
+    x0, y0, x1, y1 = box
+    badge = {"kind": "stack", "lines": [L("ar", ar_n, None), L("en", en_n, None)], "tag": "bay number"}
+    cn = fit(badge, (x1 - x0) * 0.3, y1 - y0)
+    bw, _ = measure_arr(badge, cn)
+    bw += 0.9 * cn
+    text = {"kind": "stack", "lines": [L("ar", ar_w, " "), L("en", en_w, " ")], "tag": "bay text"}
+    tbox = (x0 + bw + 0.35 * cn, y0, x1, y1)
+    ct = fit(text, tbox[2] - tbox[0], y1 - y0)
+    draw_arr(ctx, text, ct, tbox, [col(fg)])
+    draw_arr(ctx, badge, cn, (x0, y0, x0 + bw, y1), [col(fg)])
+    dw = max(2.0, 0.035 * cn)
+    xd = x0 + bw + 0.175 * cn
+    ctx.dc.rectangle([xd - dw / 2, y0 + 0.04 * (y1 - y0), xd + dw / 2, y1 - 0.04 * (y1 - y0)], fill=C["red"])
+    ctx.arrangement = f"bay: number cap x{cn / ct:.2f} of text cap"
+
+
 def p_wayfinding(ctx):
     st = ctx.sign["style"]
+    road = st == "road_guide"
     if st == "fascia_panel":
         bg, fg = PALETTES[ctx.face["palette"] or "slate"]
-        ctx.dc.rectangle([0, 0, ctx.Ws, ctx.Hs], fill=bg)
         lt = tuple(min(255, int(v * 0.55 + fg[i] * 0.45)) for i, v in enumerate(bg))
-        box = panel_frame(ctx, bg, lt, radius_f=0.0, line_f=0.008, inset_f=0.05, screws=False)
-    elif st == "road_guide":
+        box = panel_frame(ctx, bg, lt, radius_f=0.0, line_f=0.008, inset_f=0.04, screws=False, pad_f=0.035)
+    elif road:
         bg, fg = C["road_blue"], C["white"]
-        ctx.dc.rectangle([0, 0, ctx.Ws, ctx.Hs], fill=bg)
-        box = panel_frame(ctx, bg, fg, radius_f=0.07, line_f=0.022, inset_f=0.03, screws=False)
+        box = panel_frame(ctx, bg, fg, radius_f=0.07, line_f=0.022, inset_f=0.03, screws=False, pad_f=0.04)
     else:
-        bg, fg = C["panel_white"], C["ink"]
-        box = panel_frame(ctx, bg, fg, screws=ctx.sign["style"] != "monument")
+        bg, fg, line, band = site_panel(ctx)
+        mono = st == "monument"
+        box = panel_frame(ctx, bg, line, line_f=0.010, inset_f=0.025, screws=not mono, band=band, pad_f=0.025)
     picto = [p["name"] for p in ctx.sign["pictograms"]]
     if "parking_p" in picto:
         x0, y0, x1, y1 = box
@@ -596,16 +728,13 @@ def p_wayfinding(ctx):
         p = pen(ctx, x0, y0, s, C["white"])
         PG.parking_p(p, C["white"], C["blue"], lambda sz: TE.font("latin", sz))
         ctx.di.rectangle([x0, y0, x0 + s, y1], fill=255)
-        box = (x0 + s + 0.25 * s, y0, x1, y1)
-    if ctx.sign["style"] == "monument":
-        text_block(ctx, box, fg, modes=("pairs_stack",), scales_fn=lambda n: [1.0] + [0.72] * (n - 1), rule=0.05,
-                   kmax=2)
-    elif ctx.face["layout"] == "pairs":
-        text_block(ctx, box, fg, modes=("pairs_stack", "pairs_sbs"), sbs_bonus=0.95, kmax=1)
-    elif st == "road_guide":
-        text_block(ctx, box, fg, kmax=1)          # destination names are never wrapped
+        box = (x0 + s + 0.2 * s, y0, x1, y1)
+    if ctx.face["layout"] == "bay":
+        bay_layout(ctx, box, fg)
+    elif n_phrases(ctx.face) > 1:          # legibility first: one phrase per column, Arabic above English
+        text_block(ctx, box, fg, modes=("columns",), kmax=2 if road else 3)
     else:
-        text_block(ctx, box, fg)
+        text_block(ctx, box, fg, modes=("stack", "sbs"), sbs_bonus=0.97, kmax=1 if road else 3)
 
 
 def safety_symbol(ctx, style, name, x0, y0, s):
@@ -1024,9 +1153,11 @@ def legibility(ctx):
         size = TE.size_for(l["lang"], l["cap_req_ss"])
         px_ss = TE.actual_caps(l["lang"], size)
         h_m = px_ss / ctx.ss / ctx.ppm[1]
+        tr = TE.measure(l["text"], l["lang"], l["cap_req_ss"])["track"]
         recs.append({"lang": l["lang"], "text": l["text"], "sep_after": l["sep_after"], "group": l["group"],
                      ("latin_cap_height_m" if l["lang"] == "en" else "arabic_alef_height_m"): round(h_m, 4),
-                     "texture_px": round(px_ss / ctx.ss, 1), "font_size_px": round(size / ctx.ss, 1)})
+                     "texture_px": round(px_ss / ctx.ss, 1), "font_size_px": round(size / ctx.ss, 1),
+                     "letter_spacing_em": round(tr / size, 3)})
     en = [r["latin_cap_height_m"] for r in recs if r["lang"] == "en"]
     if not en:
         return recs, None
@@ -1034,7 +1165,13 @@ def legibility(ctx):
     tp = math.tan(math.radians(MIN_CAP_PX / PTZ_PX_PER_DEG))
     tsur = math.tan(math.radians(MIN_CAP_PX / SURROUND_PX_PER_DEG))
     ar = [r["arabic_alef_height_m"] for r in recs if r["lang"] == "ar"]
-    return recs, {
+    panel = {}
+    if ctx.sign["style"] in PANEL_STYLES:
+        n = min(2, n_phrases(ctx.face))
+        pct = cap / ctx.face["size_m"][1]
+        panel = {"cap_pct_of_panel_height": round(100 * pct, 1), "cap_target_pct": round(100 * CAP_TARGET[n], 1),
+                 "meets_panel_target": pct >= CAP_TARGET[n] - 1e-9, "phrases": n_phrases(ctx.face)}
+    return recs, {**panel,
         "latin_cap_height_m": round(cap, 4), "latin_cap_height_max_m": round(max(en), 4),
         "arabic_alef_height_m": round(min(ar), 4) if ar else None,
         "arabic_to_latin_ratio": round(min(ar) / cap, 3) if ar else None,
@@ -1130,11 +1267,13 @@ def render_face(sign, face, out_root):
     bg = "panel_white"
     ctx = Ctx(sign, f, W, H, ppm_xy, ss, bg, st in DECAL_STYLES)
     ctx.cmax_ss = (cmax_m * ppm_xy[1] * ss) if cmax_m else None
+    TE.ppm_ss = ppm_xy[1] * ss                         # enables size-based Latin letter spacing for this face
     ctx.arrangement = None
     ctx.out_dir = out_root / sign["site"] / sign["id"]
     PAINTERS[st](ctx)
     files, has_alpha = finish(ctx)
     lines, leg = legibility(ctx)
+    TE.ppm_ss = None
     meta = {
         "tex_id": f["tex_id"], "sign_id": sign["id"], "variant": f["variant"], "site": sign["site"],
         "style": st, "surface": SURFACE_NOTE[st], "shape": f["shape"], "layout": f["layout"],

@@ -76,6 +76,9 @@ namespace TatweerXR.Remaster.EditorTools
                     m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0); m.SetFloat("_AlphaClip", 0); m.SetFloat("_ZWrite", 0);
                     m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
                     m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+                    // URP keeps specular at full strength where alpha is 0 by default: the whole quad showed as a lighter
+                    // rectangle on glazing (V-051). Paint and letters must vanish entirely outside their coverage.
+                    m.SetFloat("_BlendModePreserveSpecular", 0); m.DisableKeyword("_ALPHAMODULATE_ON");
                     m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.DisableKeyword("_ALPHATEST_ON"); m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
                     m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)RenderQueue.Transparent - 40;   // paint under other transparents
                     m.SetShaderPassEnabled("ShadowCaster", false);

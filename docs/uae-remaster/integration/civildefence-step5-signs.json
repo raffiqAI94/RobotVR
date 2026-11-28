@@ -11,68 +11,68 @@
    "kind": "face",
    "pos": [
     -24.5,
-    5.835,
-    18.81
+    6.835,
+    18.46
    ],
    "yaw": 180.0,
    "size": [
-    1.4,
-    0.5
+    2.12,
+    0.65
    ],
    "host": "ApplianceHall@-11,27",
    "replaces": null,
-   "note": "bay 1: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+   "note": "V-050: covers the hall's bay-number tile (submesh BayN: x \u00b11.06 about the bay centre, y 6.51..7.16, face z 18.460, in front of the shutter slats at z 18.717..18.802); was on the lintel behind the slats"
   },
   {
    "tex": "S-C03_BAY2",
    "kind": "face",
    "pos": [
     -15.5,
-    5.835,
-    18.81
+    6.835,
+    18.46
    ],
    "yaw": 180.0,
    "size": [
-    1.4,
-    0.5
+    2.12,
+    0.65
    ],
    "host": "ApplianceHall@-11,27",
    "replaces": null,
-   "note": "bay 2: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+   "note": "V-050: covers the hall's bay-number tile (submesh BayN: x \u00b11.06 about the bay centre, y 6.51..7.16, face z 18.460, in front of the shutter slats at z 18.717..18.802); was on the lintel behind the slats"
   },
   {
    "tex": "S-C03_BAY3",
    "kind": "face",
    "pos": [
     -6.5,
-    5.835,
-    18.81
+    6.835,
+    18.46
    ],
    "yaw": 180.0,
    "size": [
-    1.4,
-    0.5
+    2.12,
+    0.65
    ],
    "host": "ApplianceHall@-11,27",
    "replaces": null,
-   "note": "bay 3: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+   "note": "V-050: covers the hall's bay-number tile (submesh BayN: x \u00b11.06 about the bay centre, y 6.51..7.16, face z 18.460, in front of the shutter slats at z 18.717..18.802); was on the lintel behind the slats"
   },
   {
    "tex": "S-C03_BAY4",
    "kind": "face",
    "pos": [
     2.5,
-    5.835,
-    18.81
+    6.835,
+    18.46
    ],
    "yaw": 180.0,
    "size": [
-    1.4,
-    0.5
+    2.12,
+    0.65
    ],
    "host": "ApplianceHall@-11,27",
    "replaces": null,
-   "note": "bay 4: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+   "note": "V-050: covers the hall's bay-number tile (submesh BayN: x \u00b11.06 about the bay centre, y 6.51..7.16, face z 18.460, in front of the shutter slats at z 18.717..18.802); was on the lintel behind the slats"
   },
   {
    "tex": "S-C04",

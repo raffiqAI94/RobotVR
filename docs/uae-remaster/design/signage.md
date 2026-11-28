@@ -268,7 +268,7 @@ These are found in `ShowcaseV8/Surfaces/GraphicsAtlas.jpg`, `PlantID.jpg`, `Stat
 - **Not rendered.** The §4 real-name graphics and replacement proposals (pending your decision) are not rendered. Neither is the "+ plate" of S-A07, read as the existing frozen `TankTag`.
 - **Integration gate.** S-C01, S-C02, S-P01 and S-P02 replace real-name graphics. Integrate them only after the user's decision.
 - **Fonts.** Arabic uses Noto Sans Arabic Bold 2.013 on signs and Noto Kufi Arabic Bold 2.110 on titles (OFL 1.1). Latin uses DejaVu Sans Bold. See `licences.md`.
-- **Legibility (rule 7).** 42 faces meet a Latin cap ≥ 8 cm. 49 are below; most are close-range safety, door and ID signs at their spec sizes, flagged per face in the JSON with the maximum PTZ reading distance.
+- **Legibility (rule 7).** After the V-049 re-render (one phrase per column on multi-phrase panels), 44 faces meet a Latin cap ≥ 8 cm. 47 are below; most are close-range safety, door and ID signs at their spec sizes, flagged per face in the JSON with the maximum PTZ reading distance.
 - **Reviewer additions.**
   - In G63 / G64 the arrows are neutral characters, so the right-to-left line shows "← →" as "→ ←" (arrows facing inward). Decide whether to keep, swap the order in the Arabic source, or draw the arrows as graphics.
   - The proof shows bidi placement of A2, G-02 and M4 as correct.

@@ -28,34 +28,34 @@
    "kind": "panel",
    "pos": [
     -7.25,
-    2.83,
+    2.765,
     -24.02
    ],
    "yaw": 180.0,
    "size": [
-    1.2,
-    0.4
+    0.8,
+    0.27
    ],
    "host": "RACK-P203@0,-22",
    "replaces": null,
-   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. WEST end bent column (-7.5,-23.875): centre shifted +0.25 m east so the plate clears the rack ladder rungs at x -7.92 (ladder stringers x -7.96..-7.89, z -24.21..-23.74); valve skid top is 2.16 so the plate is above it. Future A-01 risers (x -9..-3, z -24.6..-24.0, y 3.4+) pass just above: re-check when they are built."
+   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. WEST end bent column (-7.5,-23.875): centre shifted +0.25 m east so the plate clears the rack ladder rungs at x -7.92 (ladder stringers x -7.96..-7.89, z -24.21..-23.74); valve skid top is 2.16 so the plate is above it. Future A-01 risers (x -9..-3, z -24.6..-24.0, y 3.4+) pass just above: re-check when they are built. | V-052: re-rendered 0.8 x 0.27 (was 1.2 x 0.4, read as a flag); lower edge kept"
   },
   {
    "tex": "S-A04",
    "kind": "panel",
    "pos": [
     7.5,
-    2.83,
+    2.765,
     -24.02
    ],
    "yaw": 180.0,
    "size": [
-    1.2,
-    0.4
+    0.8,
+    0.27
    ],
    "host": "RACK-P203@0,-22",
    "replaces": null,
-   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. EAST end bent column (7.5,-23.875), centred on the flange."
+   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. EAST end bent column (7.5,-23.875), centred on the flange. | V-052: re-rendered 0.8 x 0.27 (was 1.2 x 0.4, read as a flag); lower edge kept"
   },
   {
    "tex": "S-A05",
@@ -306,7 +306,7 @@
    "yaw": 6.0,
    "size": [
     3.5,
-    1.062
+    0.986
    ],
    "host": "ControlGallery@21,-45",
    "replaces": null,
@@ -340,7 +340,7 @@
    "yaw": 270.0,
    "size": [
     4.628,
-    1.857
+    1.653
    ],
    "host": "Workshop@65,2",
    "replaces": null,
@@ -413,13 +413,26 @@
    "host": "RACK-P203@0,-22",
    "replaces": null,
    "note": "hero rack: south flange (0.25 wide) of the middle bent column, centre 1.90 m above the slab; 3.3 m from the VALVE-V107 stop. No extinguisher is modelled yet (zone doc \u00a73.4 option b: wall-mount on rack columns) - add kit.fire_extinguisher_stand or a wall unit below it, or hold this sign until then."
+  },
+  {
+   "tex": "S-A01",
+   "kind": "face",
+   "pos": [
+    -4.0,
+    2.69,
+    -31.101
+   ],
+   "yaw": 180.0,
+   "size": [
+    4.64,
+    1.19
+   ],
+   "host": "PlantIDBoard@-4,-31",
+   "replaces": null,
+   "note": "covers the board's printed front face (4.64 x 1.19 inside the frame); the board keeps its posts and the mesh collider (V-008)"
   }
  ],
  "deferred": [
-  {
-   "tex": "S-A01",
-   "reason": "SIZE/GEOMETRY CONFLICT: PlantIDBoard is not a 4.8 x 3.35 monument but a 4.8 x 1.35 board (y 2.005..3.355) on two 0.13 m posts; its printed front face is 4.64 x 1.19 (centre -4.000, 2.690, -31.101, yaw 180). The MET-M01 stop (-2.967, -31.053) is UNDER the board between the posts, and the dock->mast view passes under it (V-008), so a ground-standing 4.8 x 3.35 face/panel would stand in the robot's stop and hide the mast. Re-render S-A01 at 4.64 x 1.19 (covers the print) or 4.8 x 1.35 (whole board face, centre -4.000, 2.680, -31.095) and place as 'face' yaw 180; or build sign.monument.site_id with a nav decision first."
-  },
   {
    "tex": "S-A14",
    "reason": "host not built: the current OperationsWing mesh has no entrance canopy (stone box with a south curtain wall); canopy comes with arch.bldg.ops_wing"
