@@ -31,7 +31,13 @@ ALLOWED = ("galvanized_steel", "brushed_steel", "painted_steel", "painted_steel_
            # 2026-11-28: rlib assigns vertical "concrete" faces to the formed-concrete slot automatically
            "concrete_formed",
            # model decals (GroundDecal shader in Unity, see RemasterMaterials.ModelDecals)
-           "decal.soot_decal.plaster_render", "decal.soot_decal.concrete_formed")
+           "decal.soot_decal.plaster_render", "decal.soot_decal.concrete_formed",
+           # vehicle paints (RemasterMaterials Variants)
+           "car_paint_white", "car_paint_silver", "car_paint_blue", "car_paint_red", "car_paint_dark")
+# Material slots with these prefixes are also allowed: "sign.<TEX-ID>" (bilingual sign/livery faces from RemasterPipeline/
+# signs, UV 0..1 over the face) and library sets produced by the people/vehicle pipelines ("skin_", "hair_", "fabric_",
+# "eye_", "car_") whose texture sets live in RemasterPipeline/out/materials/<id>/ with a licence record.
+ALLOWED_PREFIXES = ("sign.", "skin_", "hair_", "fabric_", "eye_", "car_", "vehicle_")
 
 IN = .0254
 OD = {.25: .0137, .5: .0213, .75: .0267, 1: .0334, 1.5: .0483, 2: .0603, 3: .0889, 4: .1143, 6: .1683, 8: .2191,

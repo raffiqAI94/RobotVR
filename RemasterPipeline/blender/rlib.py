@@ -20,7 +20,7 @@ PREVIEW = {   # Blender viewport/preview colours only (sRGB-ish), metallic, roug
     "painted_steel": ((.78, .79, .78), 0.0, .5), "painted_steel_yellow": ((.85, .65, .1), 0.0, .5),
     "painted_steel_green": ((.18, .36, .3), 0.0, .5), "painted_steel_red": ((.6, .09, .07), 0.0, .5),
     "painted_steel_grey": ((.45, .47, .48), 0.0, .5), "painted_steel_blue": ((.14, .25, .42), 0.0, .5),
-    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82), "concrete_formed": ((.6, .58, .55), 0.0, .85), "decal.soot_decal.plaster_render": ((.16, .14, .13), 0.0, .9), "decal.soot_decal.concrete_formed": ((.16, .14, .13), 0.0, .9),
+    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82), "concrete_formed": ((.6, .58, .55), 0.0, .85), "car_paint_white": ((.88, .89, .89), 0.0, .2), "car_paint_silver": ((.66, .67, .69), 0.3, .2), "car_paint_blue": ((.15, .28, .52), 0.0, .2), "car_paint_red": ((.69, .09, .09), 0.0, .2), "car_paint_dark": ((.14, .16, .17), 0.0, .2), "decal.soot_decal.plaster_render": ((.16, .14, .13), 0.0, .9), "decal.soot_decal.concrete_formed": ((.16, .14, .13), 0.0, .9),
     "concrete_kerb": ((.66, .64, .6), 0.0, .8), "asphalt": ((.18, .18, .18), 0.0, .88), "glass": ((.2, .25, .28), 0.0, .1),
     "aluminium_cladding": ((.75, .76, .77), 1.0, .4), "plaster_render": ((.86, .82, .74), 0.0, .85), "sandstone": ((.8, .72, .58), 0.0, .75),
     "steel_grating": ((.55, .56, .55), 1.0, .5), "desert_sand": ((.78, .66, .48), 0.0, .92), "gravel": ((.6, .55, .48), 0.0, .9),

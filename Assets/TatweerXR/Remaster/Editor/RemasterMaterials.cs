@@ -42,6 +42,12 @@ namespace TatweerXR.Remaster.EditorTools
             // vertical cast faces of generated models (rlib VERTICAL_VARIANT): isotropic granular scan in the slab tone;
             // the brushed slab scan shows its broom lines as horizontal streaks on piers and plinths
             { "concrete_formed", ("concrete_kerb", new Color32(182, 177, 168, 255), -1f) },   // V-002: lifted from 160,156,148 (shaded foundation faces) instead of global bounce
+            // vehicle paints (clear-coated: constant high smoothness instead of the worn scan's gloss map)
+            { "car_paint_white", ("painted_steel", new Color32(226, 228, 228, 255), .86f) },
+            { "car_paint_silver", ("painted_steel", new Color32(168, 172, 176, 255), .86f) },
+            { "car_paint_blue", ("painted_steel", new Color32(38, 72, 132, 255), .86f) },     // VEHICLE-A01 stays blue (frozen fact)
+            { "car_paint_red", ("painted_steel", new Color32(176, 24, 22, 255), .82f) },      // fire appliances
+            { "car_paint_dark", ("painted_steel", new Color32(36, 40, 44, 255), .84f) },
         };
         // smoothness multipliers (rougher, broader highlights)
         static readonly Dictionary<string, float> Smooth = new Dictionary<string, float>
