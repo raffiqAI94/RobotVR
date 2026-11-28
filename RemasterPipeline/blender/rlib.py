@@ -607,15 +607,23 @@ def collider_box(name, center, size):
 
 # ---------------------------------------------------------------------------------------------------------- export
 
+# Textures that are not square: U is measured in texel-square units (u * width/height) so a mapping that keeps the texels
+# square on the surface is not counted as stretch. Prefix of the material slot name -> width/height.
+UV_ASPECT = {"decal.streak_decal": 4.0}       # streak_decal: 2048 x 512
+
+
 def uv_stretch(obj, limit=.25):
     """Fraction of surface area whose UV0 mapping is degenerate or strongly anisotropic: per triangle, the ratio of the
     smaller to the larger singular value of the surface->UV Jacobian is below `limit` (a metric box projection is never
-    below cos 54.7 deg = .58; uniform scaling, e.g. a 0-1 mapped sign, is not penalised). V-003 check, 2026-11-28."""
+    below cos 54.7 deg = .58; uniform scaling, e.g. a 0-1 mapped sign, is not penalised). V-003 check, 2026-11-28.
+    Non-square textures (UV_ASPECT) are judged in texel space."""
     me = obj.data
     if not me.uv_layers:
         return 1.0
     me.calc_loop_triangles()
     uv = me.uv_layers[0].data
+    slots = [s.material.name if s.material else "" for s in obj.material_slots]
+    aspect_of = [next((a for pre, a in UV_ASPECT.items() if n.startswith(pre)), 1.0) for n in slots]
     total = bad = 0.0
     for t in me.loop_triangles:
         p = [me.vertices[i].co for i in t.vertices]
@@ -627,6 +635,9 @@ def uv_stretch(obj, limit=.25):
         x = e1.normalized(); y = e1.cross(e2).cross(e1).normalized()
         a, b, c, d = e1.dot(x), e2.dot(x), e1.dot(y), e2.dot(y)        # 3D edges in the triangle plane: [[a, b], [c, d]]
         u1, u2 = q[1] - q[0], q[2] - q[0]
+        k = aspect_of[t.material_index] if t.material_index < len(aspect_of) else 1.0
+        if k != 1.0:
+            u1, u2 = u1.copy(), u2.copy(); u1.x *= k; u2.x *= k
         det = a * d - b * c
         if abs(det) < 1e-12:
             continue

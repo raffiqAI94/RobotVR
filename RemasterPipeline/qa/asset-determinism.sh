@@ -15,14 +15,15 @@ models = dev / "Assets/TatweerXR/Remaster/Art/Models"
 def man(p):
     return json.loads(p.read_text()) if p.is_file() else None
 rows, bad = [], []
+summary_problems = {r["id"]: r["problems"] for r in json.loads((a / "_build/build_summary.json").read_text())} if (a / "_build/build_summary.json").is_file() else {}
 ids = sorted({p.parent.name for p in a.glob("*/manifest.json") if not p.parent.name.startswith("_")} |
-             {p.name for p in models.iterdir() if p.is_dir()})
+             {p.name for p in models.iterdir() if p.is_dir() and not p.name.startswith("_")})   # _calibration: library self-test (_test/)
 for i in ids:
     ma, mb, mu = man(a / i / "manifest.json"), man(b / i / "manifest.json"), man(models / i / (i + ".manifest.json"))
     ga = ma and ma.get("geometry_sha256"); gb = mb and mb.get("geometry_sha256"); gu = mu and mu.get("geometry_sha256")
     det = "identical" if ga and ga == gb else ("missing" if not ga or not gb else "DIFFERENT")
     uni = "not in Unity" if not gu else ("matches" if gu == ga else "DIFFERS")
-    probs = (ma or {}).get("checks", {}).get("problems", [])
+    probs = list(dict.fromkeys((ma or {}).get("checks", {}).get("problems", []) + summary_problems.get(i, [])))
     tris = [((ma or {}).get("triangles") or {}).get(i + "_LOD%d" % k) for k in range(3)]
     rows.append((i, det, uni, tris, probs))
     if det != "identical" or uni == "DIFFERS" or probs: bad.append(i)
@@ -34,7 +35,7 @@ L = ["# P2 asset pipeline: clean double build (%s)" % label, "",
      "hard limits per recipe (box, diagonal, triangle range, material library, floating parts), UV stretch on LOD0 (> 1 %% fails)."
      % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), label, a.relative_to(dev), ea, b.relative_to(dev), eb), "",
      "Determinism compares `geometry_sha256` per LOD (FBX/.blend files carry timestamps). Unity column compares the build "
-     "with the manifest synced next to the FBX the scenes use.", "",
+     "with the manifest synced next to the FBX the scenes use (geometry only: problem lists come from the current build).", "",
      "| asset | two builds | Unity copy | LOD0/1/2 triangles | problems |", "|---|---|---|---|---|"]
 for i, det, uni, tris, probs in rows:
     L.append("| %s | %s | %s | %s | %s |" % (i, det, uni, " / ".join(str(t) for t in tris), "; ".join(probs) or "—"))
