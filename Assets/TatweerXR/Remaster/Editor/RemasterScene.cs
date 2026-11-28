@@ -144,6 +144,40 @@ namespace TatweerXR.Remaster.EditorTools
                 Undo.RecordObject(renderer, "remaster upgrade"); renderer.sharedMaterials = sourceMaterials;
                 Undo.RecordObject(t.gameObject, "remaster upgrade"); t.gameObject.layer = RemasterLayers.Scenery;
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+                // Level of detail and cheap shadows: the catalogue renderer stays LOD0 (contract: its own MeshFilter);
+                // LOD1/LOD2 are children; every visual LOD casts no shadow, a hidden LOD2 copy casts them instead.
+                var lodRenderers = new List<Renderer> { renderer };
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                foreach (var lod in new[] { "_LOD1", "_LOD2" })
+                {
+                    var lm = LoadMesh(u.model, (u.mesh ?? "").Replace("_LOD0", lod), out var lodMats);
+                    if (!lm) { report.Warn(u.id + ": no " + lod + " mesh"); continue; }
+                    var bakedLod = BakeMesh(lm, toLocal, plan.site, u.id + lod);
+                    string lodPath = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + u.id + lod + ".asset";
+                    var existingLod = AssetDatabase.LoadAssetAtPath<Mesh>(lodPath);
+                    if (existingLod) { EditorUtility.CopySerialized(bakedLod, existingLod); bakedLod = existingLod; } else AssetDatabase.CreateAsset(bakedLod, lodPath);
+                    var child = t.Find(u.id + lod.ToLowerInvariant());
+                    if (!child) { child = new GameObject(u.id + lod.ToLowerInvariant()).transform; Undo.RegisterCreatedObjectUndo(child.gameObject, "remaster lod"); child.SetParent(t, false); }
+                    child.gameObject.layer = RemasterLayers.Scenery;
+                    var cf = child.GetComponent<MeshFilter>() ?? child.gameObject.AddComponent<MeshFilter>(); cf.sharedMesh = bakedLod;
+                    var cr = child.GetComponent<MeshRenderer>() ?? child.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterials = lodMats;
+                    cr.shadowCastingMode = ShadowCastingMode.Off; cr.receiveGI = ReceiveGI.LightProbes;
+                    lodRenderers.Add(cr);
+                    if (lod == "_LOD2")
+                    {
+                        var sh = t.Find(u.id + ".shadow");
+                        if (!sh) { sh = new GameObject(u.id + ".shadow").transform; Undo.RegisterCreatedObjectUndo(sh.gameObject, "remaster shadow"); sh.SetParent(t, false); }
+                        sh.gameObject.layer = RemasterLayers.Scenery;
+                        var sf = sh.GetComponent<MeshFilter>() ?? sh.gameObject.AddComponent<MeshFilter>(); sf.sharedMesh = bakedLod;
+                        var sr = sh.GetComponent<MeshRenderer>() ?? sh.gameObject.AddComponent<MeshRenderer>(); sr.sharedMaterials = lodMats;
+                        sr.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                    }
+                }
+                var group = t.GetComponent<LODGroup>() ?? Undo.AddComponent<LODGroup>(t.gameObject);
+                var levels = new List<LOD> { new LOD(.30f, new[] { lodRenderers[0] }) };
+                if (lodRenderers.Count > 1) levels.Add(new LOD(.10f, new[] { lodRenderers[1] }));
+                if (lodRenderers.Count > 2) levels.Add(new LOD(.012f, new[] { lodRenderers[2] }));
+                group.SetLODs(levels.ToArray()); group.RecalculateBounds();
             }
 
             // 3. new Scenery: rebuilt from the plan under one group under the environment root

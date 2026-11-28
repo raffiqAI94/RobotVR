@@ -161,7 +161,13 @@ namespace TatweerXR.LiveOps
             if (occlusionFeature) occlusionFeature.SetActive(occlusion);
             if (!occlusion) Shader.DisableKeyword("_SCREEN_SPACE_OCCLUSION");
             var pipeline = UniversalRenderPipeline.asset;
-            if (pipeline) pipeline.shadowDistance = kind == 2 ? Mathf.Min(ShadowDistance, 55f) : ShadowDistance;
+            if (!pipeline) return;
+            // Shadows per camera. The wide surround cameras (and the overwatch) see the robot's surroundings at low pixel
+            // density: two cascades out to 60 m are enough there and halve their shadow passes; the inspection camera
+            // keeps four cascades to the full distance. (Remaster P5: shadow passes outnumbered colour passes ~4:1.)
+            if (kind == 0) { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .25f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 60f); }
+            else if (kind == 2) { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .3f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 55f); }
+            else { pipeline.shadowCascadeCount = 4; pipeline.cascade4Split = new Vector3(.09f, .24f, .52f); pipeline.shadowDistance = ShadowDistance; }
         }
 
         // Live adjustment while looking at the stream: {"cmd":"tune","s":"<name>","a":<value>}. Colours take a, b, c.
