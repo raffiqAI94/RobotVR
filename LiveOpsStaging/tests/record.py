@@ -8,7 +8,7 @@ async def main():
     n = 0; last_state = 0; done_at = None
     with open(out, "w") as f:
         async with aiohttp.ClientSession() as s:
-            async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+            async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
                 for c in commands: await ws.send_str(c); await asyncio.sleep(0.4)
                 end = time.time() + limit
                 while time.time() < end and (done_at is None or time.time() < done_at):

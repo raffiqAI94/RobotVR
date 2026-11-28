@@ -1,0 +1,314 @@
+{
+ "width": 1920,
+ "height": 1080,
+ "warmupFrames": 240,
+ "settleFrames": 240,
+ "sites": [
+  {
+   "site": "adnoc",
+   "views": [
+    {
+     "id": "ADNOC-V1-entry",
+     "label": "entry road",
+     "pos": [
+      2.5,
+      1.75,
+      -47.0
+     ],
+     "yaw": -5,
+     "pitch": 1,
+     "fov": 55
+    },
+    {
+     "id": "ADNOC-V2-process",
+     "label": "process overview",
+     "pos": [
+      2.0,
+      1.75,
+      -30.0
+     ],
+     "yaw": -8,
+     "pitch": -2,
+     "fov": 60
+    },
+    {
+     "id": "ADNOC-V3-pump",
+     "label": "pump close-up (P-14)",
+     "pos": [
+      8.0,
+      1.7,
+      -9.0
+     ],
+     "yaw": 12,
+     "pitch": 3,
+     "fov": 40
+    },
+    {
+     "id": "ADNOC-V3b-valve",
+     "label": "valve manifold close-up",
+     "pos": [
+      1.5,
+      1.6,
+      -25.0
+     ],
+     "yaw": -106,
+     "pitch": 3,
+     "fov": 50
+    },
+    {
+     "id": "ADNOC-V4-foundation",
+     "label": "foundation and gravel",
+     "pos": [
+      -9.5,
+      0.9,
+      -18.0
+     ],
+     "yaw": -48,
+     "pitch": 6,
+     "fov": 50
+    },
+    {
+     "id": "ADNOC-V5-maintenance",
+     "label": "control / maintenance area",
+     "pos": [
+      6.0,
+      1.75,
+      -32.0
+     ],
+     "yaw": 130,
+     "pitch": 0,
+     "fov": 55
+    },
+    {
+     "id": "ADNOC-V7-elevated",
+     "label": "elevated overview (extra)",
+     "pos": [
+      -30.0,
+      14.0,
+      -45.0
+     ],
+     "yaw": 40,
+     "pitch": 18,
+     "fov": 60
+    }
+   ],
+   "robot": [
+    {
+     "id": "ADNOC-R0-dock",
+     "stop": "dock",
+     "label": "robot camera at the dock"
+    },
+    {
+     "id": "ADNOC-R1-valve",
+     "stop": "VALVE-V107",
+     "label": "robot camera at valve manifold V-107"
+    },
+    {
+     "id": "ADNOC-R2-pump",
+     "stop": "PUMP-P14",
+     "label": "robot camera at transfer pump P-14"
+    }
+   ]
+  },
+  {
+   "site": "civildefence",
+   "views": [
+    {
+     "id": "CD-V1-approach",
+     "label": "campus approach",
+     "pos": [
+      -5.0,
+      1.75,
+      -24.0
+     ],
+     "yaw": -10,
+     "pitch": 2,
+     "fov": 60
+    },
+    {
+     "id": "CD-V2-bays",
+     "label": "vehicle bay overview",
+     "pos": [
+      -6.0,
+      1.75,
+      2.0
+     ],
+     "yaw": -15,
+     "pitch": -2,
+     "fov": 60
+    },
+    {
+     "id": "CD-V3-scba",
+     "label": "breathing apparatus rack close-up",
+     "pos": [
+      -4.0,
+      1.65,
+      16.5
+     ],
+     "yaw": 14,
+     "pitch": 1,
+     "fov": 50
+    },
+    {
+     "id": "CD-V3b-hose",
+     "label": "hose trolley close-up",
+     "pos": [
+      -17.8,
+      1.4,
+      5.3
+     ],
+     "yaw": -37,
+     "pitch": 9,
+     "fov": 50
+    },
+    {
+     "id": "CD-V4-parking",
+     "label": "parking floor and curb",
+     "pos": [
+      -20.0,
+      1.2,
+      -10.0
+     ],
+     "yaw": 90,
+     "pitch": 6,
+     "fov": 55
+    },
+    {
+     "id": "CD-V5-service",
+     "label": "service yard (generator)",
+     "pos": [
+      19.5,
+      1.7,
+      -3.5
+     ],
+     "yaw": -38,
+     "pitch": 4,
+     "fov": 45
+    },
+    {
+     "id": "CD-V7-elevated",
+     "label": "elevated overview (extra)",
+     "pos": [
+      -30.0,
+      14.0,
+      -25.0
+     ],
+     "yaw": 45,
+     "pitch": 18,
+     "fov": 60
+    }
+   ],
+   "robot": [
+    {
+     "id": "CD-R0-dock",
+     "stop": "dock",
+     "label": "robot camera at the dock"
+    },
+    {
+     "id": "CD-R1-engine",
+     "stop": "RESCUE-UNIT-01",
+     "label": "robot camera at aerial rescue appliance"
+    },
+    {
+     "id": "CD-R2-gen",
+     "stop": "GEN-G02",
+     "label": "robot camera at standby generator G-02"
+    }
+   ]
+  },
+  {
+   "site": "police",
+   "views": [
+    {
+     "id": "PO-V1-boulevard",
+     "label": "boulevard approach",
+     "pos": [
+      0.5,
+      1.75,
+      -38.0
+     ],
+     "yaw": 0,
+     "pitch": 1,
+     "fov": 55
+    },
+    {
+     "id": "PO-V2-district",
+     "label": "district overview",
+     "pos": [
+      10.0,
+      1.75,
+      26.0
+     ],
+     "yaw": -140,
+     "pitch": 3,
+     "fov": 65
+    },
+    {
+     "id": "PO-V3-curb",
+     "label": "curb and paver close-up",
+     "pos": [
+      -11.0,
+      1.2,
+      -14.0
+     ],
+     "yaw": 27,
+     "pitch": 17,
+     "fov": 50
+    },
+    {
+     "id": "PO-V4-road",
+     "label": "road surface and markings",
+     "pos": [
+      3.0,
+      1.4,
+      -2.0
+     ],
+     "yaw": 0,
+     "pitch": 10,
+     "fov": 55
+    },
+    {
+     "id": "PO-V5-office",
+     "label": "mobile incident office (no interior in scene)",
+     "pos": [
+      -1.0,
+      1.65,
+      -1.0
+     ],
+     "yaw": -105,
+     "pitch": 2,
+     "fov": 50
+    },
+    {
+     "id": "PO-V7-elevated",
+     "label": "elevated overview (extra)",
+     "pos": [
+      0.0,
+      16.0,
+      -42.0
+     ],
+     "yaw": 0,
+     "pitch": 20,
+     "fov": 60
+    }
+   ],
+   "robot": [
+    {
+     "id": "PO-R0-dock",
+     "stop": "dock",
+     "label": "robot camera at the dock"
+    },
+    {
+     "id": "PO-R1-incident",
+     "stop": "VEHICLE-A01",
+     "label": "robot camera at incident vehicle A01"
+    },
+    {
+     "id": "PO-R2-charge",
+     "stop": "CHARGE-E3",
+     "label": "robot camera at charging point E3"
+    }
+   ]
+  }
+ ]
+}

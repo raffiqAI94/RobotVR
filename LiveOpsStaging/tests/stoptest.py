@@ -3,7 +3,7 @@
    stoptest.py manual | auto | errand | alert | link"""
 import asyncio, json, math, sys, time, aiohttp
 
-URL = "http://127.0.0.1:8600/ws"
+URL = "http://127.0.0.1:8700/ws"
 latest = {}; log = []; events = []
 
 async def main(what):

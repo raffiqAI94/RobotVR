@@ -6,7 +6,7 @@ INCIDENT = {"adnoc": "PUMP-P14", "civildefence": "GEN-G02", "police": "VEHICLE-A
 site = sys.argv[1]; limit = float(sys.argv[2]) if len(sys.argv) > 2 else 420; ack = float(sys.argv[3]) if len(sys.argv) > 3 else 5
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             send = lambda **k: ws.send_str(json.dumps(k))
             state = {}; events = []; report = None
             async def pump(seconds, until=None):

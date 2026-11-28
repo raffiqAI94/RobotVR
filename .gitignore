@@ -41,3 +41,6 @@ __pycache__/
 # Large intermediate outputs (regenerable from recipes)
 /RemasterPipeline/out/
 /RemasterPipeline/cache/
+
+# Pose-finding trial captures (not evidence)
+/Captures/probe*/

@@ -86,7 +86,7 @@ namespace TatweerXR.LiveOps
 
         public void Build(Transform robotRoot, Camera template, Vector3 bodySize)
         {
-            robot = robotRoot;
+            robot = robotRoot; templateCamera = template;
             float bodyTop = bodySize.y;
             float top = Mathf.Clamp(bodyTop + .28f, 1.0f, 1.65f);
             float forward = bodySize.z * .2f;   // the rover's sensor tower stands a fifth of its length ahead of centre
@@ -539,6 +539,52 @@ namespace TatweerXR.LiveOps
             return jpg;
         }
 
+        // ---------------------------------------------------------------- remaster QA captures (dev checkout)
+        Camera templateCamera, captureCamera;
+
+        // A fixed view rendered exactly like a surround camera (same pipeline settings, same grade, no bloom) and saved
+        // as a PNG. Used for baseline/candidate comparisons at fixed camera ids; never part of the stream.
+        public bool CaptureView(Vector3 position, Quaternion rotation, float verticalFov, int width, int height, string path)
+        {
+            if (!grade) return false;
+            if (!captureCamera) captureCamera = MakeCamera("Remaster capture camera", null, Vector3.zero, templateCamera, true);
+            captureCamera.transform.SetPositionAndRotation(position, rotation);
+            captureCamera.fieldOfView = verticalFov;
+            var shot = RenderTexture.GetTemporary(new RenderTextureDescriptor(width, height, hdr, 24) { msaaSamples = 4, sRGB = false });
+            var plain = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            captureCamera.targetTexture = shot; captureCamera.ResetAspect();
+            Prepare?.Invoke(0);
+            captureCamera.Render();
+            Prepare?.Invoke(-1);
+            captureCamera.targetTexture = null;
+            Develop(shot, plain, null);
+            bool ok = SavePng(plain, path);
+            RenderTexture.ReleaseTemporary(shot); RenderTexture.ReleaseTemporary(plain);
+            return ok;
+        }
+
+        // The source frame as it leaves for the encoder (before NV12 and H.264), and the ptz tile at its stream size.
+        public bool SaveAtlas(string path) => atlas && SavePng(atlas, path);
+        public bool SavePtzTile(string path) => ptzPlain && SavePng(ptzPlain, path);
+
+        static bool SavePng(RenderTexture source, string path)
+        {
+            var previous = RenderTexture.active;
+            RenderTexture.active = source;
+            var picture = new Texture2D(source.width, source.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0, false);
+            picture.Apply(false);
+            RenderTexture.active = previous;
+            try
+            {
+                System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path));
+                System.IO.File.WriteAllBytes(path, picture.EncodeToPNG());
+                return true;
+            }
+            catch (System.Exception error) { Debug.LogWarning("Remaster capture: could not write " + path + " · " + error.Message); return false; }
+            finally { Destroy(picture); }
+        }
+
         // The `layout` object of the video message: where each view sits in the frame.
         public string LayoutJson()
         {
@@ -553,6 +599,7 @@ namespace TatweerXR.LiveOps
             Release();
             if (savedMsaa >= 0 && UniversalRenderPipeline.asset) UniversalRenderPipeline.asset.msaaSampleCount = savedMsaa;
             if (uav) Destroy(uav.gameObject);
+            if (captureCamera) Destroy(captureCamera.gameObject);
             if (thermal) Destroy(thermal);
             if (atlasMaterial) Destroy(atlasMaterial);
             if (nv12Material) Destroy(nv12Material);

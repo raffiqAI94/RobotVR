@@ -4,7 +4,7 @@ import asyncio, json, sys, time, aiohttp
 secs = float(sys.argv[1]) if len(sys.argv) > 1 else 60
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             await ws.send_str(json.dumps({"cmd": "mode", "s": "auto"})); await ws.send_str(json.dumps({"cmd": "mission", "s": "restart"}))
             end = time.time() + secs; last = 0
             while time.time() < end:

@@ -2,7 +2,7 @@
 """Measure what the robot node holds for each stream preset.  measure.py [preset ...]  (default: std ultra low std)"""
 import asyncio, json, subprocess, sys, time, urllib.request, aiohttp
 presets = [a for a in sys.argv[1:] if not a.startswith("-")] or ["std", "ultra", "low", "std"]
-def status(): return json.load(urllib.request.urlopen("http://127.0.0.1:8600/api/status"))
+def status(): return json.load(urllib.request.urlopen("http://127.0.0.1:8700/api/status"))
 def gpu():
     out = subprocess.run(["nvidia-smi", "--query-compute-apps=used_memory,name", "--format=csv,noheader"], capture_output=True, text=True).stdout
     mem = {("player" if "TatweerRobotNode" in l else "ffmpeg" if "ffmpeg" in l else None): l.split(",")[0].strip() for l in out.splitlines()}
@@ -10,7 +10,7 @@ def gpu():
     return mem.get("player"), mem.get("ffmpeg"), util
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             for preset in presets:
                 await ws.send_str(json.dumps({"cmd": "quality", "s": preset}))
                 end = time.time() + 12

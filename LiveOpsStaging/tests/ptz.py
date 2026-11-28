@@ -9,7 +9,7 @@ async def reader(ws):
             if d.get("t") == "state": latest.clear(); latest.update(d)
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             task = asyncio.ensure_future(reader(ws))
             send = lambda **k: ws.send_str(json.dumps(k))
             async def hold(seconds, **cmd):

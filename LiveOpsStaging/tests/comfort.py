@@ -7,7 +7,7 @@ Heading and position come from the robot state (10 a second); a build that repor
 peakYawAccel, peakAccel) adds those."""
 import asyncio, json, math, sys, time, aiohttp
 
-URL = "http://127.0.0.1:8600/ws"
+URL = "http://127.0.0.1:8700/ws"
 
 async def record(kind, seconds, script):
     rows, marks = [], []

@@ -3,7 +3,7 @@
 import asyncio, json, sys, aiohttp
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             for c in sys.argv[1:]: await ws.send_str(c)
             if sys.argv[1:]: await asyncio.sleep(0.6)
             async for m in ws:

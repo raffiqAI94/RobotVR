@@ -1,0 +1,18 @@
+#!/bin/bash
+# Run one Unity batch method on the remaster dev checkout (never on production). One Unity process per checkout.
+#   unity-batch.sh <Method> [extra Unity args...]
+#   e.g. unity-batch.sh TatweerXR.Remaster.EditorTools.RemasterBuild.BuildStaging -liveopsOutput "$DEV/Staging/player/TatweerRobotNode.x86_64"
+DEV="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
+case "$DEV" in */TatweerXR_Remaster) ;; *) echo "refusing: $DEV is not the remaster dev checkout"; exit 2 ;; esac
+METHOD="$1"; shift
+VERSION="$(sed -n 's/^m_EditorVersion: //p' "$DEV/ProjectSettings/ProjectVersion.txt")"
+UNITY="${UNITY_EDITOR:-$HOME/Unity/Hub/Editor/$VERSION/Editor/Unity}"
+[ -e "$DEV/Temp/UnityLockfile" ] && pgrep -f -- "-projectPath $DEV" >/dev/null && { echo "A Unity process already has the dev checkout open."; exit 1; }
+mkdir -p "$DEV/Staging/logs"
+LOG="$DEV/Staging/logs/unity-$(date +%Y%m%d-%H%M%S)-${METHOD##*.}.log"
+echo "Unity $VERSION · $METHOD · log $LOG"
+DISPLAY="${DISPLAY:-:1}" "$UNITY" -batchmode -projectPath "$DEV" -executeMethod "$METHOD" "$@" -quit -logFile "$LOG"
+code=$?
+grep -E "error CS|Exception|Remaster:|Live Ops robot node built|Build Finished|Refusing" "$LOG" | head -40
+echo "exit $code"
+exit $code

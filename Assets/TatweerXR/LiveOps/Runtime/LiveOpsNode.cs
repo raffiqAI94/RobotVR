@@ -45,6 +45,17 @@ namespace TatweerXR.LiveOps
         GUIStyle label;
 
         public int EvidenceCount => evidence;
+        // Remaster QA (dev checkout): capture and benchmark runs drive the node without a control room.
+        public bool QaMode;                       // the robot does not hold for a missing control room
+        public float LastWorkMs { get; private set; }
+        public RobotSite Site => site;
+        public RobotCameras Cams => cameras;
+        public string Quality => quality;
+        public int Fps => fps;
+        public bool Streaming => pump != null && pump.Open;
+        public bool Throttled => throttled;
+        public long FrameNumber => frameNumber;
+        public void LoadSiteForQa(string id) => LoadSite(id);
         public static double UnixMs() => (DateTime.UtcNow - Epoch).TotalMilliseconds;
 
         void Awake()
@@ -70,6 +81,7 @@ namespace TatweerXR.LiveOps
                     case "-liveopsAttract": attract = loop = true; break;   // unattended: patrol, handle the incident, repeat
                     case "-liveopsTour": tour = true; break;
                     case "-liveopsDeferredReadback": deferredReadback = true; break;
+                    case "-liveopsCapture": case "-liveopsBench": QaMode = true; break;
                 }
             }
             fpsCap = Mathf.Clamp(fpsCap, 10, 60);
@@ -79,6 +91,7 @@ namespace TatweerXR.LiveOps
             QualitySettings.vSyncCount = 0;
             ApplyRate();
             link = new GatewayLink(host, controlPort);
+            if (QaMode) gameObject.AddComponent<RemasterCapture>();
             if (!Application.isBatchMode)
             {
                 var screen = new GameObject("LiveOps local display").AddComponent<Camera>();
@@ -172,7 +185,7 @@ namespace TatweerXR.LiveOps
                 catch (Exception error) { Debug.LogWarning("Live Ops command ignored: " + line + " · " + error.Message); }
             }
             // No control room: under manual control the robot holds position until an operator is back (see RobotSite.Safety).
-            if (site) site.LinkLost = !link.Connected || !clientsKnown || clients <= 0;
+            if (site) site.LinkLost = !QaMode && (!link.Connected || !clientsKnown || clients <= 0);
             if (!link.Connected || !site || !site.Ready) return;
 
             if (!siteSent)
@@ -231,7 +244,8 @@ namespace TatweerXR.LiveOps
                 cameras.Capture(pump, frameNumber, UnixMs(), site.Heading, site.Position.x, site.Position.z);
             frameNumber++;
             // What a frame costs: every camera, the atlas and the read-back, which waits for the GPU.
-            workMs = Mathf.Lerp(workMs, (float)((Time.realtimeSinceStartupAsDouble - began) * 1000.0), .05f);
+            LastWorkMs = (float)((Time.realtimeSinceStartupAsDouble - began) * 1000.0);
+            workMs = Mathf.Lerp(workMs, LastWorkMs, .05f);
 
             if (pendingCaption != null)
             {

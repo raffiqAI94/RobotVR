@@ -9,7 +9,7 @@
 import asyncio, json, struct, subprocess, sys
 import aiohttp
 
-URL = "http://127.0.0.1:8600/ws"
+URL = "http://127.0.0.1:8700/ws"
 
 async def main():
     args = sys.argv[1:]

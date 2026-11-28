@@ -42,8 +42,12 @@ namespace TatweerXR.LiveOps.Editor
         {
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-liveopsOutput");
+            // Remaster dev checkout: builds go to this checkout's own Staging/player unless a path is given.
+            // Writing into the live Live Ops package needs the explicit -liveopsAllowProduction flag (release only).
             string destination = index >= 0 && index + 1 < args.Length ? Path.GetFullPath(args[index + 1])
-                : Path.GetFullPath(Path.Combine(Application.dataPath, "../../TatweerXR_LiveOps/player/TatweerRobotNode.x86_64"));
+                : Path.GetFullPath(Path.Combine(Application.dataPath, "../Staging/player/TatweerRobotNode.x86_64"));
+            if (destination.Replace('\\', '/').Contains("/TatweerXR_LiveOps/player/") && Array.IndexOf(args, "-liveopsAllowProduction") < 0)
+                throw new BuildFailedException("Refusing to overwrite the production robot node at " + destination + " (pass -liveopsAllowProduction for an approved release).");
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

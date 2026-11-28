@@ -24,7 +24,7 @@ async def main():
     typed = [a for i, a in enumerate(args) if not a.startswith("--") and (i == 0 or args[i - 1] not in ("--say", "--listen", "--free"))]
     clips = [(t, free, await pcm_of(t)) for t, free in spoken]
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             async def reply(since, want_user=False, limit=14):
                 end = time.time() + limit
                 while time.time() < end:

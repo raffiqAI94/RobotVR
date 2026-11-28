@@ -8,7 +8,7 @@ A watcher stays connected as a viewer (reconnecting by itself) and notes when st
 import asyncio, json, os, signal, subprocess, sys, time, aiohttp
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = "http://127.0.0.1:8600/ws?view=1"
+URL = "http://127.0.0.1:8700/ws?view=1"
 
 class Watch:
     def __init__(self):

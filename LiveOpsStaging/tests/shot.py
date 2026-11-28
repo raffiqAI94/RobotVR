@@ -15,7 +15,7 @@ with sync_playwright() as p:
     logs = []
     page.on("console", lambda m: logs.append(m.type + ": " + m.text) if m.type in ("error", "warning") else None)
     page.on("pageerror", lambda e: logs.append("pageerror: " + str(e)))
-    page.goto(os.environ.get("LIVEOPS_URL", "http://127.0.0.1:8600/") + path)
+    page.goto(os.environ.get("LIVEOPS_URL", "http://127.0.0.1:8700/") + path)
     time.sleep(wait)
     for k in keys:
         if k.startswith("click:"):

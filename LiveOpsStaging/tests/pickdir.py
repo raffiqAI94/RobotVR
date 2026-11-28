@@ -24,7 +24,7 @@ async def state(ws, wait=0.0):
 
 async def main():
     async with aiohttp.ClientSession() as s:
-        async with s.ws_connect("http://127.0.0.1:8600/ws", max_msg_size=0) as ws:
+        async with s.ws_connect("http://127.0.0.1:8700/ws", max_msg_size=0) as ws:
             st = await state(ws)
             print("site", st["site"], "heading %.1f" % st["hdg"])
             ok = seen = 0

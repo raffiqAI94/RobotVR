@@ -589,6 +589,7 @@ async def main():
     parser.add_argument("--control-port", type=int, default=9610)
     parser.add_argument("--frame-port", type=int, default=9611)
     parser.add_argument("--bind", default="", help="extra address to listen on; default is loopback plus Tailscale")
+    parser.add_argument("--local-only", action="store_true", help="listen on loopback only (staging): no Tailscale address, no HTTPS")
     parser.add_argument("--kbps", type=int, default=0, help="override the bitrate requested by the robot node")
     parser.add_argument("--software", action="store_true", help="encode on the CPU instead of NVENC")
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "ffmpeg")
@@ -599,7 +600,7 @@ async def main():
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     logging.getLogger("aiohttp.access").setLevel(logging.WARNING)
 
-    tail = tailscale_ip()
+    tail = None if args.local_only else tailscale_ip()
     args.advertise = args.bind or tail or "127.0.0.1"
     hub = Hub(args)
     hub.loop = loop = asyncio.get_running_loop()
