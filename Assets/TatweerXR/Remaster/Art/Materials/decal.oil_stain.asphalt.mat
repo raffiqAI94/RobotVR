@@ -30,9 +30,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _Contrast: 1
+    - _Cull: 2
     - _EdgeFade: 0.35
     - _Shape: 0
     - _Strength: 1
+    - _UseQuad: 1
     m_Colors:
     - _Reference: {r: 0.38899004, g: 0.38693896, b: 0.37091914, a: 1}
   m_BuildTextureStacks: []

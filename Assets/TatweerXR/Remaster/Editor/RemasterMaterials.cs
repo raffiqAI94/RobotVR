@@ -142,40 +142,50 @@ namespace TatweerXR.Remaster.EditorTools
         static readonly Dictionary<string, (float fade, float shape, float contrast)> DecalSets = new Dictionary<string, (float, float, float)>
         {
             { "oil_stain", (.35f, 0, 1) },
-            { "cracked_asphalt_patch", (.12f, 1, 1) },
+            { "cracked_asphalt_patch", (.45f, 0, 1.2f) },    // V-044: a hard rectangle read as a sticker; worn area instead
             { "dirt_decal", (.6f, 0, .8f) },
-            { "sand_drift_decal", (.55f, 0, .9f) },
+            { "sand_drift_decal", (.75f, 0, 1.1f) },         // V-043: softer edges
         };
         static readonly string[] DecalGrounds = { "asphalt", "concrete", "concrete_kerb", "pavers" };
+        // Decals inside generated models (Blender slot "decal.<set>.<surface>"): UV1 is the model's lightmap UV, so no quad
+        // fade (_UseQuad 0); the texture alpha shapes them. (fade, shape, contrast) as above; surfaces they sit on.
+        static readonly Dictionary<string, (float fade, float shape, float contrast, string[] on)> ModelDecals = new Dictionary<string, (float, float, float, string[])>
+        {
+            { "soot_decal", (.5f, 0, 1f, new[] { "plaster_render", "concrete_formed" }) },     // V-045: fire-training soot above openings
+        };
 
         static void BuildDecals(string source, List<string> built)
         {
             var shader = Shader.Find(RemasterScene.DecalShader);
             if (!shader) { Debug.LogError("Remaster: GroundDecal shader not found"); return; }
-            foreach (var set in DecalSets)
+            var sets = new List<(string id, float fade, float shape, float contrast, string[] grounds, float useQuad)>();
+            foreach (var set in DecalSets) sets.Add((set.Key, set.Value.fade, set.Value.shape, set.Value.contrast, DecalGrounds, 1f));
+            foreach (var set in ModelDecals) sets.Add((set.Key, set.Value.fade, set.Value.shape, set.Value.contrast, set.Value.on, 0f));
+            foreach (var set in sets)
             {
-                string png = Path.Combine(source, set.Key, set.Key + "_BaseColor.png");
+                string png = Path.Combine(source, set.id, set.id + "_BaseColor.png");
                 if (!File.Exists(png)) { Debug.LogWarning("Remaster: decal set missing: " + png); continue; }
-                string texDir = TexRoot + set.Key + "/";
+                string texDir = TexRoot + set.id + "/";
                 Directory.CreateDirectory(texDir);
-                File.Copy(png, texDir + set.Key + "_BaseColor.png", true);
-                AssetDatabase.ImportAsset(texDir + set.Key + "_BaseColor.png", ImportAssetOptions.ForceSynchronousImport);
-                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + set.Key + "_BaseColor.png");
-                foreach (var ground in DecalGrounds)
+                File.Copy(png, texDir + set.id + "_BaseColor.png", true);
+                AssetDatabase.ImportAsset(texDir + set.id + "_BaseColor.png", ImportAssetOptions.ForceSynchronousImport);
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + set.id + "_BaseColor.png");
+                foreach (var ground in set.grounds)
                 {
                     string groundPng = Path.Combine(source, ground, ground + "_BaseColor.png");
-                    if (!Targets.TryGetValue(ground, out var groundSrgb))
+                    if (!Targets.TryGetValue(ground, out var groundSrgb) && Variants.TryGetValue(ground, out var variant)) groundSrgb = variant.target;
+                    else if (!Targets.ContainsKey(ground))
                     {
                         if (!File.Exists(groundPng)) continue;
                         groundSrgb = MeanAlbedo(groundPng);
                     }
-                    string id = "decal." + set.Key + "." + ground, path = RemasterImport.MaterialRoot + id + ".mat";
+                    string id = "decal." + set.id + "." + ground, path = RemasterImport.MaterialRoot + id + ".mat";
                     var m = AssetDatabase.LoadAssetAtPath<Material>(path);
                     if (!m) { m = new Material(shader) { name = id }; AssetDatabase.CreateAsset(m, path); }
                     m.shader = shader;
                     m.SetTexture("_BaseMap", tex);
                     m.SetColor("_Reference", groundSrgb);        // sRGB colour property: the shader receives it linear
-                    m.SetFloat("_EdgeFade", set.Value.fade); m.SetFloat("_Shape", set.Value.shape); m.SetFloat("_Contrast", set.Value.contrast);
+                    m.SetFloat("_EdgeFade", set.fade); m.SetFloat("_Shape", set.shape); m.SetFloat("_Contrast", set.contrast); m.SetFloat("_UseQuad", set.useQuad); m.SetFloat("_Cull", set.useQuad > 0 ? 2f : 0f);
                     m.SetFloat("_Strength", 1);
                     m.enableInstancing = false;
                     EditorUtility.SetDirty(m);
@@ -233,7 +243,7 @@ namespace TatweerXR.Remaster.EditorTools
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailNormal.png");
             if (!albedo || detailTile <= 0) { mat.DisableKeyword("_DETAIL_MULX2"); return; }
             mat.SetTexture("_DetailAlbedoMap", albedo); mat.SetFloat("_DetailAlbedoMapScale", 1f);
-            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", .8f); }
+            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1.5f); }   // V-004: grain must catch the low sun
             // _DetailAlbedoMap_ST applies to UV0 directly (not on top of the base tiling)
             mat.SetTextureScale("_DetailAlbedoMap", Vector2.one / detailTile);
             mat.EnableKeyword("_DETAIL_MULX2");

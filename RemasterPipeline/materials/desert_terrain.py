@@ -64,8 +64,10 @@ sand = np.asarray(Image.open(src / "desert_sand_BaseColor.png").convert("RGB"), 
 lum = sand @ np.array([.2126, .7152, .0722], np.float32)
 # High-pass: keep the grain (features under ~10 cm), drop the source's darker metre-scale patches (they read as dirt).
 from scipy.ndimage import gaussian_filter
-low = gaussian_filter(lum.astype(np.float32), sigma=48, mode="wrap")   # wrap keeps the tile seamless
-lum = np.clip(128 + (lum - low) * 1.8, 0, 255).astype(np.uint8)
+# V-004 (re-review all-step5): the 48 px / x1.8 version had a standard deviation of 6 grey levels and read as a blur at
+# 100 %: keep only the fine grain (sigma 16 px = ~1.2 cm at the 1.5 m tile) and lift its contrast.
+low = gaussian_filter(lum.astype(np.float32), sigma=16, mode="wrap")   # wrap keeps the tile seamless
+lum = np.clip(128 + (lum - low) * 3.4, 0, 255).astype(np.uint8)
 Image.fromarray(np.stack([lum] * 3, -1), "RGB").save(out / "desert_terrain_DetailAlbedo.png")
 Image.open(src / "desert_sand_Normal.png").save(out / "desert_terrain_DetailNormal.png")
 

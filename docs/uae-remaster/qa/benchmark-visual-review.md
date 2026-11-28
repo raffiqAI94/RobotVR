@@ -339,3 +339,155 @@ These are first impressions. The hero assets of these scenes are still being bui
 - The Civil Defence and Police robot atlases, which I only skimmed. Their PTZ tiles and kit views were reviewed.
 
 **Scratch images for this pass:** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review2/` (`s3_*.png` three-way stacks, `grid_*.png` for CD and PO, `br3_*.png` for the browser, crops; scripts `sbs3.py`, `crop3.py`, `grid.py`).
+
+---
+
+## 11. Re-review of `all-step5` (commit `b62d02f`), 2026-11-28
+
+**Verdict: better again on all three sites, but ADNOC is not yet ready for benchmark approval.**
+- **Real fixes:** UV streaks gone (V-003), sun and shadow contrast restored (V-021), Police façades and pavers back to warm tones (V-040, V-042), wet patch back (V-030), Civil Defence and Police trees desert-tinted (V-032).
+- **New problems:**
+  - The new ground decals add their own artefacts. Sand drifts lie along painted road lines, which puts pale smears in the carriageway (V-043, major). Repair patches read as square stickers (V-044).
+  - The new Civil Defence training tower has flat, untextured walls, and its sign is now placeholder bars (V-045, major).
+- **V-008 does not hold as "not a defect"** (see the table).
+
+**Counts after this pass:**
+
+| Status | Count | Defects |
+|---|---|---|
+| Fixed this round | 8 | V-003, V-021, V-030, V-031, V-032, V-040, V-041, V-042 |
+| Major, open | 5 | V-004, V-008 (re-opened), V-010, **V-043 (new)**, **V-045 (new)** |
+| Minor, open | 15 | V-002 (re-opened, partial regression), V-006, V-007, V-009 (down from major), V-011 to V-018 except V-019, V-020, **V-044 (new)**, **V-046 (new)** |
+| Blockers | 0 | |
+
+### 11.1 Inputs and checks
+
+| Item | Result |
+|---|---|
+| Candidate | `Captures/all-step5/unity/{adnoc,civildefence,police}/`. `BUILD_INFO`: commit `b62d02f`, dirty 0. |
+| Browser | `Captures/all-step5/browser/*`, captured 15:22–15:24: wall, headset and decoded atlas for all three sites. |
+| Navigation | For all three sites, `nav.json` is identical to `baseline2` apart from the added `paths` key. ADNOC HX-E08 and TANK-T101 are still `PathPartial` (F-005). |
+| Robot vision (`manifest.json`) | Identical to `all-step3`, except that GEN-G02 is 0.94 instead of 0.93. |
+| PTZ gain | **Not exposure-matched** with `all-step3` for:<br>• PO-R0: 0.923 → 1.015<br>• PO-R1: 0.923 → 1.017<br>• PO-R2: 1.316 → 1.749<br>• CD-R2: 1.193 → 0.923<br>These PTZ tiles were judged relatively. |
+| Method | • Three-way stacks (`baseline2` / `all-step3` / `all-step5`) for all 38 image ids.<br>• Crops at 100 % and 2–4×.<br>• Region statistics with numpy.<br>• `RemasterPipeline/qa/shadow_ratio.py`, plus a shadow-core metric of my own: linear luminance p5/p75 in a named ground region, plus the R/B of the darkest 8 %.<br>• Browser wall and headset compared with `baseline` and `all-step3`.<br>• Contrast-stretched decoded sky.<br>• Code read (read-only) of `RemasterScene.Decals.cs` `TryDecal` for V-043. |
+
+### 11.2 Status per previously open item
+
+| ID | Was | Now | Evidence (`all-step5` unless stated) |
+|---|---|---|---|
+| V-001 deck underside | fixed | **still fixed** | V3 (300–1500, 0–120): mean (94, 99, 104), against (111, 117, 124) in step3 and (79, 83, 80) in the baseline. Neutral, and darker than in step3. |
+| V-002 dark foundations | fixed | **partly regressed, re-opened as minor** | **Shaded faces, mean sRGB (baseline → step3 → step5):**<br>• V3b plinth (950–1125, 695–785): (91, 88, 82) → (102, 106, 112) → **(66, 67, 68)**<br>• V4 E-08 piers (1150–1550, 460–600): (105, 109, 108) → (71, 74, 77) → **(56, 57, 56)**<br>• V4 drum piers (215–440, 370–450): 94 → 84 → **64**<br>Not as bad as step4 (≈ 47), and the formed texture reads, but V4's subject is dark again. **Cause:** lower bounce plus the darker `concrete_formed` slot. |
+| V-003 UV streaks | major | **fixed** | No streaks on:<br>• the P-203 column, V2 (770–820, 0–650);<br>• the pedestal, V2 (734–822, 754–816);<br>• the R1 atlas column (2427–2489, 8–740);<br>• the E-08 pier sides, V4 (1060–1420, 380–640);<br>• the V3b plinths.<br>All now show a non-directional texture. |
+| V-004 sand at 100 % | major | **unchanged** | V1 (300–900, 780–1080) is still a soft blur with no grain.<br>Laplacian high-frequency (step3 → step5): V1 (200–900, 780–1080) 1.16 → 1.11; V3 verge 4.82 → 4.86.<br>32-px block standard deviation: V1 9.1 → 9.6. |
+| V-005 rack continuity | fixed | still fixed | No rack geometry change in round 4. The V1 line is continuous. |
+| V-006 P-14 piping | minor | **unchanged** | V3 (1087–1112, 248–322): the overhead line still ends at a flange by the column. The riser valve still has the 4-way body. |
+| V-007 pump value | minor | **unchanged (slightly darker)** | **R2 PTZ (440–720, 400–630):** (84, 92, 99) → (70, 75, 77). Green motor still readable. The post is still in front, at R2 PTZ (663–688, 240–630).<br>**V3 (730–1030, 480–700):** (98, 105, 113) → (83, 86, 89). |
+| V-008 mast label | major, closed in `defects.md` as "not a defect" | **re-opened, major** | **The closure reasoning does not match the evidence:**<br>• **The mast is in frame.** In `all-step5/browser/adnoc_wall.png` at mission 0:21, the new M-01 (PV panel and junction boxes, the same object R1 PTZ labels MET-M01) is **in the inspection camera at (≈ 317–512, 419–689)**. That is the spot where `baseline/browser/adnoc_wall.png` labels "Environmental mast · 12.1 V 85%" at the same mission time and the same framing (same board, worker and vessel positions).<br>• **No mast label is shown there.** The labels are V-107 72 %, Process technician 59 % and Transfer gallery 57 %.<br>• **The headset label is too late for checkpoint 1.** The headset at 0:30 does show the mast label (86 %), so the label is intermittent and late at the first checkpoint.<br>• **"5 m to your left" does not prove the mast is out of frame.** It is the assistant's distance to the mast's *stop* (−2.97, −31.05), not the mast's position.<br>• **The empty R0 detection list is not evidence either.** It comes from the capture PTZ at heading 086, which looks east down the road (R0 PTZ), not from the panned inspection framing in the wall. |
+| V-009 ground too clean | major | **improved, now minor** | **Present now:**<br>• oil stains (CD-V2 (1480–1640, 953–1007); V1 (575–595, 695–705));<br>• kerb drifts placed correctly (V2 at the right kerb);<br>• repair patches.<br>**Still missing:**<br>• the road-to-sand edge is still a hard line: V1 (0–1920, 740–790) and CD-V1 (0–1920, 690–770);<br>• no tyre polish.<br>The decal artefacts are tracked separately as V-043 and V-044. |
+| V-010 low-poly worker | major | unchanged | Wall inspection camera, V3b. Waiting for the user's decision. |
+| V-011 cool cast | minor | **improved, still open** | **Mean B−R of the frame (baseline → step3 → step5):**<br>• V1 +7 → +19 → +12<br>• V2 +2 → +17 → +11<br>• V5 +14 → +31 → +24<br>• V7 −2 → +8 → +0<br>ADNOC V5 is still cooler than the baseline. |
+| V-012 plain sky | minor | unchanged | Gradient only, in every view. |
+| V-013 dune ripples | minor | unchanged (visual check only) | V7 horizon. |
+| V-014 ADNOC green belt | minor | **unchanged** | **V7 (0–768, 250–300):** green-dominant pixels 10,424 → 10,209, and saturation (G − (R+B)/2) 23.3 → 19.4. The greenbelt cards are not covered by the recolour rule. |
+| V-015 pipe seam | minor | unchanged | V1 (1840–1920, 300–330): the dark band is still on the lower half of the top pipe. |
+| V-016 V-107 box in the sky | minor | unchanged | R1 PTZ (500–590, 245–320). |
+| V-017 cooler legs | minor | unchanged | V3 (459–507, 197–574): a pale, blotchy, plaster-like leg. |
+| V-018 tags | minor | **unchanged, and wider** | **Placeholder lines remain:**<br>• E-08 plate, V4 (800–830, 278–310).<br>**New hero assets repeat it:**<br>• SCBA-R2 header plates, CD-V3 (≈ 520–1330, 240–290);<br>• the TOWER-T2 sign (V-045). |
+| V-020 sky banding | minor | unchanged | `all-step5/browser/adnoc_decoded_atlas.png` (1800–2880, 0–300), stretched: the same contour bands, with 96 distinct levels in both captures. |
+| V-021 / V-031 flat lighting | major | **fixed** | **Shadow core p5/p75, linear (baseline → step3 → step5):**<br>• V4 slab (0–1920, 700–1080): 0.74 → 0.45 → **0.23**<br>• V2 road (300–1300, 800–1080): 0.30 → 0.50 → **0.28**<br>• V3 slab (450–1920, 700–1080): 0.19 → 0.28 → **0.19**<br>• PO-V1 (0–1920, 650–1080): 0.29 → 0.39 → **0.21**<br>• PO-V4: 0.31 → 0.28 → **0.17**<br>• CD-V7 (0–700, 850–1080): 0.16 → 0.37 → **0.26**<br>• CD-V2 (0–700, 700–1080): 0.18 → 0.33 → **0.21**<br>**`shadow_ratio.py` (step3 → step5):** V4 0.534 → 0.313; V3b 0.367 → 0.218; PO-V4 0.302 → 0.183.<br>**Median frame luminance:** V4 147 → 106 (baseline 98); V5 161 → 135 (baseline 94).<br>CD is still slightly flatter than its baseline, but within a plausible clear-sky range. |
+| V-030 wet patch | minor | **fixed** | The patch is back at CD-V7 (≈ 440–600, 650–780) and CD-V2 (≈ 800–1000, 700–780). At close range (CD-V3b) it reads as darker concrete without sheen, which is acceptable. |
+| V-032 CD trees | minor | **fixed** | **Green-dominant pixels (step3 → step5):**<br>• CD-V4 skyline (380–1920, 250–450): 32,800 → 1,321<br>• PO-V2 ghaf (1550–1800, 300–420): 4,364 → 35<br>• PO-R0 PTZ tree: saturation 27.2 → 8.0 |
+| V-040 Police façades | major | **fixed** | PO-V7 left building (20–450, 450–700): (223, 219, 215) → (214, 200, 176), against (191, 182, 162) in the baseline. Cream and sand tones vary by building (PO-V1, PO-R0 PTZ). |
+| V-041 lavender shadow | minor | **fixed** | PO-V2 (1100–1700, 600–760): R/B of the darkest 10 % went from 0.98 to 1.05. Neutral grey. |
+| V-042 pavers | minor | **fixed** | PO-V3 (0–1100, 600–1080): (226, 214, 205) → (187, 172, 156); the baseline was (188, 180, 165). Joints read well. There is still no per-paver tone variation or joint dirt (not ledgered). |
+
+### 11.3 New defects
+
+| ID | Severity | View / screenshot id | Region (x0–x1, y0–y1) | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| **V-043** | **major** | **ADNOC:**<br>• `ADNOC-V1-entry`<br>• `ADNOC-V5-maintenance`<br>• `ADNOC-R0-dock_ptz`<br>• `browser/adnoc_headset.png`<br>**Police:**<br>• `PO-V1-boulevard`<br>• `PO-V7-elevated`<br>**Civil Defence:**<br>• `CD-V1-approach` | **ADNOC:**<br>• V1: (190–600, 640–675)<br>• V5: (1320–1600, 895–950)<br>• R0 PTZ: (841–896, 475–530)<br>• headset surround: (1173–1220, 739–805)<br>**Police:**<br>• PO-V1: (858–898, 640–667) and (958–1100, 657–700)<br>• PO-V7: (925–990, 900–1050)<br>**Civil Defence:**<br>• CD-V1: (175–750, 825–870) and (1570–1920, 905–985) | **Sand-drift edge decals are placed along painted road markings instead of kerbs.**<br>They form pale grey rectangular smears in the middle of the carriageway, beside the yellow centre lines, white lane dashes and edge lines. Where the far side lies on open asphalt, the straight edge of the quad shows (PO-V7 x ≈ 980–986; PO-V1 (958–1100, 657–700)).<br>They are on the main Police boulevard view, and in the ADNOC dock PTZ and headset surround, the first image the user sees.<br>**Likely cause (code read, not run):** in `TryDecal` the edge search accepts any neighbour of another material that is "not lower" (`he.point.y >= h0.point.y - .01`). A flush paint mesh qualifies, and real verges are rejected because the sand terrain sits lower than the road. That is why no drift lies along the V1 road-to-sand edge. | **Edge test:**<br>• Accept only kerb, verge or plinth materials (for example `concrete_kerb`, `pavers` and plinth concrete) with a rise of at least 0.05 m.<br>• Treat road-paint materials as allowed ground.<br>• For asphalt next to lower sand, allow the edge when the neighbour is the terrain, and place the drift on the asphalt side.<br>**Shader:** feather the mask (uv1) by about 15–20 % on all four sides, so that no straight edge can show.<br>**Retest:** re-capture PO-V1, PO-V7, ADNOC V1, V5 and R0, and the headset. |
+| **V-044** | minor | `PO-V2-district`; `ADNOC-V7-elevated`; `ADNOC-V5-maintenance`; `ADNOC-R0-dock_ptz`; `browser/adnoc_headset.png` | PO-V2 (320–690, 750–865); V7 (906–1039, 987–1080) and (1483–1578, 820–844); V5 (960–1590, 935–1080); R0 PTZ (621–796, 465–505); headset (980–1067, 739–779) | **`cracked_asphalt_patch` reads as a square sticker,** not as a repair. The decal is lighter and warmer (a grey-brown "cracked mud" texture) than the surrounding asphalt, with a crisp square outline set diagonally to the lane (PO-V2). A real repair patch is darker and smoother, with a sealed saw-cut border aligned to the lane. It sits in the R0 inspection frame. | Make the patch albedo about 0.8× the road, with finer aggregate, a thin dark sealant border and a few crack-seal lines. Align the yaw to the lane axis. Keep patches out of the first R0 PTZ framing, or use fewer there. |
+| **V-045** | **major** (Civil Defence) | `CD-V4-parking`; `CD-R0-dock_ptz`; `CD-R0-dock_atlas` | CD-V4 tower (0–380, 0–560), flat wall patch (62–95, 150–240). CD-R0 PTZ tower (180–460, 0–380), sign (300–400, 75–150). | **The TOWER-T2 walls render as a flat, uniform cream.**<br>• On the wall patch: σ 0.3 levels and Laplacian 0.73. For comparison, the baseline tower face was 64 / 27, and the apron 18.8 / 26.<br>• There is no render texture, no grime and no window streaking, and it reads as a CG box at 100 % in the dock PTZ.<br>• The manifest says soot "is left to Unity decals", but the CD ground plan has none on walls.<br>**Signage regression:** the tower sign showed legible "TOWER" text in the baseline and step3. It is now black placeholder bars. TOWER-T2 is a route checkpoint (0.61 at the dock). | **Façade:**<br>• Check the `plaster_render` slot's UV scale and mip on this mesh (world box, 1–2 m tile).<br>• Add macro variation and vertical grime under the openings and the parapet, plus the planned soot at the south openings (as a texture layer or a wall decal set).<br>**Sign:** bake a bilingual sign texture, as for S-A*.<br>**Retest:** CD-V4 and CD-R0. |
+| **V-046** | minor | `CD-V3b-hose` | Original trolley (255–725, 330–690) beside HOSE-H4 (710–1235, 360–820) | The new hose reel trolley (galvanised drum, pneumatic wheel, red frame; credible and grounded) stands next to the unchanged, flat-shaded toy trolley in the hero close-up. The clash is stronger than before. | Use HOSE-H4 for the second `HoseTrolley` too (same yaw rule), or move the second one out of the V3b frame. |
+
+**Other checks:**
+- **Decals on wrong surfaces:** none, apart from V-043.
+- **Floating decals:** none found.
+- **Tiling:** not visible.
+- **Oil stains:** they read as fresh black splats, for example CD-V2 (1480–1640, 953–1007). That is acceptable, but they are uniformly high-contrast.
+
+### 11.4 New hero assets (Civil Defence and Police)
+
+| Asset | Where seen | Scale and grounding | Material read | Verdict |
+|---|---|---|---|---|
+| GEN-G02 | CD-V5 (880–1370, 360–690); CD-R2 PTZ (464–884, 30–560) | Plausible containerised genset on a skid, with a contact shadow. | Louvres, control panel and dirty white enclosure all hold at 100 %. | **Good.** It replaces the yellow toy block. |
+| SCBA-R2 | CD-V3 (480–1360, 200–1000) | Feet on the floor; spacing plausible. | Sets, cylinders, masks and helmets read. The header plates are placeholder (V-018). | **Good.** |
+| HOSE-H4 | CD-V3b (710–1235, 360–820) | The wheel and the foot touch the ground, with shadows. | Galvanised drum and red frame read. | **Good**, apart from the neighbour clash (V-046). |
+| TOWER-T2 | CD-V4, CD-R0 | Height and footprint as the original. | Flat walls; the sign is a placeholder. | **Needs work** (V-045). |
+| HYDRANT-H3 | CD-V1 (1780–1900, 500–590) | — | — | **Not assessable.** It is mostly hidden behind the console, and no fixed view frames it. Add a view or a stop PTZ. |
+| BARRIER-ZONE-02 | PO-V2 (1500–1610, 510–685) | Water-filled barriers, mesh panels and lamps, grounded and in line. | Reads well. | **Good.** |
+| CHARGE-E3 | PO-R2 PTZ (485–780, 95–720); PO-V1 (1560–1720, 480–640) | Plinth, bollards and holstered cables, grounded. | The screen does not clip (0.000 of pixels ≥ 250). | **Good.** Clearly better than the white slab. |
+| MAST-S3 | PO-V7 (367–502, 715–1050) | Base plate on the pavers; the cast shadow is present. | PV panel, luminaire, CCTV pod and battery box read. | **Good.** |
+
+LOD pops and shadow mismatch with the LOD2 casters cannot be judged from stills (not assessed).
+
+### 11.5 Lighting balance across sites (`all-step5`)
+
+| Site | Median frame luminance (V views) | Mean B−R (V views) | Shadow core p5/p75 | Read |
+|---|---|---|---|---|
+| ADNOC | 106–169 | −2 to +24 | 0.13–0.28 | Natural contrast. Slightly cool on V5. |
+| Civil Defence | 122–170 | −39 to +7 | 0.21–0.26 | Warm. The apron is the brightest surface, and slightly flatter than its baseline. |
+| Police | 95–170 | −19 to +11 | 0.17–0.21 | Natural. |
+
+The three sites now sit in one consistent exposure range. No clipping problems were seen.
+
+### 11.6 Per-site verdict
+
+| Site | vs original (`baseline2`) | vs `all-step3` | Open items that matter most |
+|---|---|---|---|
+| **ADNOC** | **Better** in every fixed view and robot view | **Better**: streaks gone, real contrast, ground detail | V-043, V-044 (dock PTZ and headset), V-008, V-004, V-002 (V4 dark again), V-010, V-014 |
+| **Civil Defence** | **Better**: GEN-G02, SCBA-R2, HOSE-H4, desert trees, wet patch | **Better** | V-045 (tower), V-046, V-043 (CD-V1) |
+| **Police** | **Better**: warm façades, pavers, EV charger, mast, cordon | **Better** | V-043 on the main boulevard (PO-V1, PO-V7), V-044 (PO-V2) |
+
+**Is ADNOC ready to show the user for benchmark approval? No, not yet.** This is a strict call.
+
+**What still blocks it:**
+1. **V-043:** smears in the road in V1, V5, the R0 PTZ and the headset surround. These are visible in the first stream frame.
+2. **V-008:** the checkpoint-1 label is missing at 0:21, where the baseline showed it. It needs a per-frame detection log, not a "not a defect" closure.
+3. **V-004:** the sand is still blurred at 100 %, and it is the dominant surface in V1, V3b, R0 and R1 (major for the third round running).
+4. **V-044:** the sticker patches in the R0 PTZ.
+5. **V-002:** the V4 foundations are dark again.
+
+**Can be decided in parallel:** V-010 (person source). Present V-014 and V-012 as known minor items.
+
+### 11.7 Top 10 fixes (visual impact per effort)
+
+1. **V-043:** restrict edge decals to kerbs, verges and plinths with a rise of at least 5 cm, and feather the quad edges. One rule change and a rebuild; it clears 8 frames on all three sites.
+2. **V-044:** a darker, smoother repair-patch material aligned to the lane. Material only.
+3. **V-008:** log MET-M01 detections per frame at the dock, 0–40 s, for the baseline and the candidate in the wall framing. If the sparse open-frame mesh lowers the visible share behind the board, sample the line of sight against the kept original collider box. The robot contract stays unchanged.
+4. **V-045:** texture scale and grime on the TOWER-T2 render, plus a real bilingual sign.
+5. **V-002:** raise the `concrete_formed` albedo towards the slab value, and check the V3b and V4 faces at about 90–110 sRGB in shadow.
+6. **V-014:** extend the `recolor` rule to the ADNOC greenbelt cards and trees in V7, V3 and V3b.
+7. **V-046:** use HOSE-H4 for the second hose trolley.
+8. **V-004:** a visible grain and pebble detail layer (albedo plus normal, 1–2 m tile) at eye and robot height. The effort is higher, but it is the dominant surface.
+9. **V-018:** stencilled ID tags and plates (E-08, SCBA-R2 headers, TOWER-T2), baked like the S-A signs.
+10. **V-006 and V-007 residue:** show where the overhead line goes, fix the riser valve body, lighten the baseplate, and move the R2 post.
+
+**Not visual, still present:** the Police wall's AI assistant panel still shows Civil Defence text ("Water point H-3…"), as noted in §10.4.
+
+### 11.8 Not assessed in this pass
+
+- Motion and LOD pops.
+- Quest 3 in person.
+- HYDRANT-H3 (occluded).
+- Source-against-decoded PSNR. It was not recomputed. The UI header reads ADNOC 59 fps / 17.8 Mbps and Police 59 fps / 17.3 Mbps.
+- Arabic wording.
+
+**Scratch images (session scratchpad, not durable):** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review3/`
+- `s5_*.png`: three-way stacks.
+- `d5_*.png`: step3 against step5 difference maps.
+- `c_*.png`: crops.
+- `sheet1.png`, `sheet_decals*.png`: contact sheets.
+- `br5_*.png`, `hs5.png`, `wall_mast5.png`: browser.
+- `sky5.png`: the stretched decoded sky.
+- Scripts: `stack.py`, `crop.py`, `sandstat.py`, `light.py`, `shcore.py`.

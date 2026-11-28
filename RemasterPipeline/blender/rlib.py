@@ -20,7 +20,7 @@ PREVIEW = {   # Blender viewport/preview colours only (sRGB-ish), metallic, roug
     "painted_steel": ((.78, .79, .78), 0.0, .5), "painted_steel_yellow": ((.85, .65, .1), 0.0, .5),
     "painted_steel_green": ((.18, .36, .3), 0.0, .5), "painted_steel_red": ((.6, .09, .07), 0.0, .5),
     "painted_steel_grey": ((.45, .47, .48), 0.0, .5), "painted_steel_blue": ((.14, .25, .42), 0.0, .5),
-    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82), "concrete_formed": ((.6, .58, .55), 0.0, .85),
+    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82), "concrete_formed": ((.6, .58, .55), 0.0, .85), "decal.soot_decal.plaster_render": ((.16, .14, .13), 0.0, .9), "decal.soot_decal.concrete_formed": ((.16, .14, .13), 0.0, .9),
     "concrete_kerb": ((.66, .64, .6), 0.0, .8), "asphalt": ((.18, .18, .18), 0.0, .88), "glass": ((.2, .25, .28), 0.0, .1),
     "aluminium_cladding": ((.75, .76, .77), 1.0, .4), "plaster_render": ((.86, .82, .74), 0.0, .85), "sandstone": ((.8, .72, .58), 0.0, .75),
     "steel_grating": ((.55, .56, .55), 1.0, .5), "desert_sand": ((.78, .66, .48), 0.0, .92), "gravel": ((.6, .55, .48), 0.0, .9),
@@ -500,6 +500,13 @@ class Builder:
         return faces
 
     # --- internals ---
+
+    def quad(self, corners, mat, uvs=((0, 0), (1, 0), (1, 1), (0, 1))):
+        """One quad (counter-clockwise seen from its front) with explicit UVs: stamps, signs, model decals."""
+        f = self.bm.faces.new([self.bm.verts.new(Vector(c)) for c in corners])
+        self._uv_quad(f, list(uvs))
+        self._finish([f], mat, uv_done=True)
+        return f
 
     def _planar_uv(self, f):
         """Metric UVs in the face's own plane (caps of pipes/elbows facing any direction)."""

@@ -34,7 +34,8 @@ namespace TatweerXR.Remaster.EditorTools
             public float[] size;                 // scatter length range (m), default 1..2
             public float[] aspect;               // width / length range, default 0.6..1
             public float[] strength;             // per-decal strength range, default 0.7..1
-            public bool edge;                    // sand along kerbs and verges
+            public bool edge;                    // sand against kerbs and plinths (a rise of >= 5 cm)
+            public bool axisAligned;             // yaw 0/90/180/270 (repairs follow the lane)
             public string zone = "ground detail";
         }
 
@@ -86,7 +87,8 @@ namespace TatweerXR.Remaster.EditorTools
                             float x = Mathf.Lerp(set.area[0], set.area[2], (float)rand.NextDouble());
                             float z = Mathf.Lerp(set.area[1], set.area[3], (float)rand.NextDouble());
                             float len = R(set.size, 1f, 2f), wid = len * R(set.aspect, .6f, 1f);
-                            var q = TryDecal(set, allowed, probes, x, z, (float)rand.NextDouble() * 360f, len, wid, rand, report, false);
+                            float yaw0 = set.axisAligned ? 90f * rand.Next(4) : (float)rand.NextDouble() * 360f;
+                            var q = TryDecal(set, allowed, probes, x, z, yaw0, len, wid, rand, report, false);
                             if (q == null) continue;
                             // keep decals of one set apart (no stacked blotches)
                             if (placedHere.Any(p => (p.c - q.c).magnitude < .6f * (p.len + q.len) * .5f)) continue;
@@ -174,7 +176,9 @@ namespace TatweerXR.Remaster.EditorTools
                     {
                         if (!GroundAt(probes, x + dir.x * d, z + dir.z * d, out var he, out var me)) break;
                         if (Allowed(me, allowed) && Mathf.Abs(he.point.y - h0.point.y) < .03f) continue;
-                        if (he.point.y >= h0.point.y - .01f && d < bestDist) { bestDist = d; best = dir; }
+                        // an edge is a rise of at least 5 cm (kerb, plinth, slab): flush road paint is a different material
+                        // at the same level and put drifts along lane lines (V-043); lower verges would leave an overhang
+                        if (he.point.y >= h0.point.y + .05f && d < bestDist) { bestDist = d; best = dir; }
                         break;
                     }
                 }

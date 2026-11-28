@@ -2,8 +2,49 @@
  "site": "civildefence",
  "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
  "group": "UAE Remaster",
- "proxies": [],
- "placements": [],
+ "proxies": [
+  "HoseTrolley@-21.23,7.4",
+  "HoseTrolley@11.6,17.29",
+  "HoseTrolley@14.2,17.5"
+ ],
+ "placements": [
+  {
+   "name": "Hose service trolley (remaster)",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.hose_trolley_h4/cd.hose_trolley_h4.fbx",
+   "zone": "yard",
+   "pos": [
+    -21.23,
+    0.23,
+    7.4
+   ],
+   "yaw": 0.0,
+   "collider": "none"
+  },
+  {
+   "name": "Hose service trolley (remaster)",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.hose_trolley_h4/cd.hose_trolley_h4.fbx",
+   "zone": "yard",
+   "pos": [
+    11.6,
+    0.23,
+    17.29
+   ],
+   "yaw": -26.0,
+   "collider": "none"
+  },
+  {
+   "name": "Hose service trolley (remaster)",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.hose_trolley_h4/cd.hose_trolley_h4.fbx",
+   "zone": "yard",
+   "pos": [
+    14.2,
+    0.23,
+    17.5
+   ],
+   "yaw": -39.0,
+   "collider": "none"
+  }
+ ],
  "upgrades": [
   {
    "id": "HYDRANT-H3",

@@ -16,6 +16,8 @@ Shader "TatweerXR/Remaster/GroundDecal"
         _EdgeFade ("Edge fade (fraction of the radius)", Range(0.02, 1)) = 0.45
         _Contrast ("Coverage exponent", Range(0.25, 4)) = 1
         _Shape ("Edge shape: 0 ellipse, 1 rectangle", Range(0, 1)) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull (Off for decals inside imported models)", Float) = 2
+        _UseQuad ("Quad fade and vertex strength (0 for decals inside imported models: UV1 is their lightmap UV)", Range(0, 1)) = 1
     }
     SubShader
     {
@@ -27,7 +29,7 @@ Shader "TatweerXR/Remaster/GroundDecal"
             Blend DstColor SrcColor
             ZWrite Off
             ZTest LEqual
-            Cull Back
+            Cull [_Cull]
             Offset -1, -1
 
             HLSLPROGRAM
@@ -40,7 +42,7 @@ Shader "TatweerXR/Remaster/GroundDecal"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _Reference;
-                half _Strength, _EdgeFade, _Contrast, _Shape;
+                half _Strength, _EdgeFade, _Contrast, _Shape, _UseQuad;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; float2 quad : TEXCOORD1; half4 color : COLOR; };
@@ -53,7 +55,7 @@ Shader "TatweerXR/Remaster/GroundDecal"
                 o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
                 o.quad = i.quad;
                 o.fog = ComputeFogFactor(o.positionCS.z);
-                o.strength = i.color.a * _Strength;
+                o.strength = lerp(1.0h, i.color.a, _UseQuad) * _Strength;
                 return o;
             }
 
@@ -62,7 +64,7 @@ Shader "TatweerXR/Remaster/GroundDecal"
                 half4 t = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half2 q = abs((half2(i.quad) - 0.5h) * 2.0h);
                 half r = lerp(length(q), max(q.x, q.y), _Shape);
-                half edge = 1.0h - smoothstep(1.0h - _EdgeFade, 1.0h, r);
+                half edge = lerp(1.0h, 1.0h - smoothstep(1.0h - _EdgeFade, 1.0h, r), _UseQuad);
                 half coverage = saturate(pow(max(t.a, 0.0h), _Contrast) * edge * i.strength);
                 half3 multiplier = saturate(0.5h * t.rgb / max(_Reference.rgb, 0.005h));
                 half3 c = lerp(half3(0.5h, 0.5h, 0.5h), multiplier, coverage);

@@ -23,7 +23,7 @@ namespace TatweerXR.LiveOps
     public sealed class RemasterCapture : MonoBehaviour
     {
         [Serializable] public sealed class ViewSpec { public string id, label; public float[] pos; public float yaw, pitch, fov = 60; }
-        [Serializable] public sealed class RobotSpec { public string id, stop, label; }
+        [Serializable] public sealed class RobotSpec { public string id, stop, label, select; }   // select: operator selection (as the browser test)
         [Serializable] public sealed class SiteSpec { public string site; public ViewSpec[] views; public RobotSpec[] robot; }
         [Serializable] public sealed class CaptureSpec { public int width = 1920, height = 1080, warmupFrames = 180, settleFrames = 180; public SiteSpec[] sites; }
 
@@ -127,8 +127,10 @@ namespace TatweerXR.LiveOps
                     var robots = spec.sites[siteIndex].robot;
                     if (robots == null || ++robotIndex >= robots.Length) { Go("nextSite"); break; }
                     var r = robots[robotIndex];
+                    site.Deselect();      // each robot view starts without an operator selection
                     bool placed = r.stop == "dock" ? Dock(site) : site.PlaceForCapture(r.stop);
                     if (!placed) { Debug.LogWarning("Remaster QA: unknown stop " + r.stop); Go("robot"); break; }
+                    if (!string.IsNullOrEmpty(r.select)) site.SelectById(r.select);
                     Go("robotSettle");
                     break;
 

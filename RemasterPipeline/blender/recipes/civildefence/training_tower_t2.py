@@ -184,6 +184,23 @@ for (i, L) in enumerate(LV):
         for side in (-1, 1):
             shutter(ua, ub, L, side, state[ci])
 
+# ---------------------------------------------------------------------------------------------- fire-training soot
+# V-045 (re-review all-step5): the cream walls read as a CG box. A drill tower is recognisable by the soot above the
+# openings used for live-fire training: multiply decals 4 mm off the wall (GroundDecal shader, no quad fade), darkest at
+# the lintel. Fixed, irregular pattern; mirrored every other one.
+SOOT = "decal.soot_decal.plaster_render"
+for (ci, li, k) in ((0, 1, .9), (0, 2, 1.0), (0, 3, .8), (1, 1, .75), (1, 4, 1.0)):                   # south columns
+    ua, ub = SOUTH_COLS[ci]; L = LV[li]
+    x0, x1, z0 = ua - .18, ub + .18, L + 2.13
+    z1 = min(z0 + 1.3 * k, (L + 3.5 - .24) if li + 1 < len(LV) else (ZR - .26))   # stops under the next floor band / red roof band
+    uv = ((0, 0), (1, 0), (1, 1), (0, 1)) if (ci + li) % 2 == 0 else ((1, 0), (0, 0), (0, 1), (1, 1))
+    b.quad([(x0, YS - .004, z0), (x1, YS - .004, z0), (x1, YS - .004, z1), (x0, YS - .004, z1)], SOOT, uv)
+for (li, k) in ((1, 1.0), (3, .85)):                                                                    # west windows
+    ua, ub, za, zb = west_open[li]
+    y0, y1, z0 = ua - .15, ub + .15, zb
+    z1 = min(z0 + 1.25 * k, (LV[li] + 3.5 - .24) if li + 1 < len(LV) else (ZR - .26))
+    b.quad([(XW - .004, y1, z0), (XW - .004, y0, z0), (XW - .004, y0, z1), (XW - .004, y1, z1)], SOOT)
+
 # ---------------------------------------------------------------------------------------------- north vents, roof
 for (ua, ub, za, zb) in north_open:
     P.louvre(b, ((ua + ub) / 2, YN, (za + zb) / 2), (0, 1, 0), ub - ua + .1, zb - za + .1, mat=GREY, pitch=.05, depth=.04, frame=.04)

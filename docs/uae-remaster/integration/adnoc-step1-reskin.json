@@ -154,6 +154,15 @@
     0.9755,
     1.0301
    ]
+  },
+  {
+   "from": "GhafSilhouette",
+   "to": "veg_ghafsilhouette_desert",
+   "tint": [
+    1.1172,
+    0.9907,
+    1.2745
+   ]
   }
  ]
 }

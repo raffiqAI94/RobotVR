@@ -29,10 +29,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Contrast: 1
-    - _EdgeFade: 0.12
-    - _Shape: 1
+    - _Contrast: 1.2
+    - _Cull: 2
+    - _EdgeFade: 0.45
+    - _Shape: 0
     - _Strength: 1
+    - _UseQuad: 1
     m_Colors:
     - _Reference: {r: 0.6431373, g: 0.59607846, b: 0.5411765, a: 1}
   m_BuildTextureStacks: []

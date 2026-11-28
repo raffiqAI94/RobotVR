@@ -92,7 +92,8 @@
    "uv": "stamp",
    "tile": 1.0,
    "edge": false,
-   "zone": "ground detail"
+   "zone": "ground detail",
+   "axisAligned": true
   },
   {
    "decal": "dirt_decal",

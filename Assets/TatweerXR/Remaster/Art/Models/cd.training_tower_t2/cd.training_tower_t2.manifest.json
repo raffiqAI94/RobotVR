@@ -62,9 +62,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.training_tower_t2_LOD0": "1a5b48f2b0f42ff5",
-  "cd.training_tower_t2_LOD1": "0d3d304b4e68087f",
-  "cd.training_tower_t2_LOD2": "73c4f3cabb9be302"
+  "cd.training_tower_t2_LOD0": "3abc4f542eab1290",
+  "cd.training_tower_t2_LOD1": "3acf22f7e7538241",
+  "cd.training_tower_t2_LOD2": "72aeb752be50aefc"
  },
  "dimensions_m": {
   "x": 10.15,
@@ -88,9 +88,9 @@
   ]
  },
  "triangles": {
-  "cd.training_tower_t2_LOD0": 66362,
-  "cd.training_tower_t2_LOD1": 29862,
-  "cd.training_tower_t2_LOD2": 11944
+  "cd.training_tower_t2_LOD0": 66376,
+  "cd.training_tower_t2_LOD1": 29868,
+  "cd.training_tower_t2_LOD2": 11946
  },
  "materials": [
   "concrete",
@@ -100,6 +100,7 @@
   "painted_steel_red",
   "concrete_kerb",
   "galvanized_steel",
+  "decal.soot_decal.plaster_render",
   "black_plastic",
   "painted_steel",
   "brushed_steel",
@@ -114,7 +115,7 @@
  ],
  "checks": {
   "problems": [],
-  "islands": 1584,
+  "islands": 1591,
   "floating_groups": []
  },
  "recipe": "recipes/civildefence/training_tower_t2.py",
@@ -128,7 +129,7 @@
  ],
  "objects": {
   "cd.training_tower_t2_LOD0": {
-   "triangles": 66362,
+   "triangles": 66376,
    "materials": [
     "concrete",
     "concrete_formed",
@@ -137,6 +138,7 @@
     "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
+    "decal.soot_decal.plaster_render",
     "black_plastic",
     "painted_steel",
     "brushed_steel",
@@ -145,10 +147,10 @@
     "emissive_white",
     "steel_grating"
    ],
-   "uv_stretched_area": 0.0
+   "uv_stretched_area": 0.00022
   },
   "cd.training_tower_t2_LOD1": {
-   "triangles": 29862,
+   "triangles": 29868,
    "materials": [
     "concrete",
     "concrete_formed",
@@ -157,6 +159,7 @@
     "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
+    "decal.soot_decal.plaster_render",
     "black_plastic",
     "painted_steel",
     "brushed_steel",
@@ -165,10 +168,10 @@
     "emissive_white",
     "steel_grating"
    ],
-   "uv_stretched_area": 6e-05
+   "uv_stretched_area": 0.00028
   },
   "cd.training_tower_t2_LOD2": {
-   "triangles": 11944,
+   "triangles": 11946,
    "materials": [
     "concrete",
     "concrete_formed",
@@ -177,6 +180,7 @@
     "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
+    "decal.soot_decal.plaster_render",
     "black_plastic",
     "painted_steel",
     "brushed_steel",
@@ -185,7 +189,7 @@
     "emissive_white",
     "steel_grating"
    ],
-   "uv_stretched_area": 6e-05
+   "uv_stretched_area": 0.00028
   },
   "cd.training_tower_t2_core_COL": {
    "triangles": 12,

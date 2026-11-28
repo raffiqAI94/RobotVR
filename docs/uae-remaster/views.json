@@ -99,6 +99,12 @@
      "label": "robot camera at the dock"
     },
     {
+     "id": "ADNOC-R0-dock-sel",
+     "stop": "dock",
+     "select": "VALVE-V107",
+     "label": "robot camera at the dock, VALVE-V107 selected (as the browser test)"
+    },
+    {
      "id": "ADNOC-R1-valve",
      "stop": "VALVE-V107",
      "label": "robot camera at valve manifold V-107"
@@ -205,6 +211,12 @@
      "label": "robot camera at the dock"
     },
     {
+     "id": "CD-R0-dock-sel",
+     "stop": "dock",
+     "select": "HYDRANT-H3",
+     "label": "robot camera at the dock, HYDRANT-H3 selected (as the browser test)"
+    },
+    {
      "id": "CD-R1-engine",
      "stop": "RESCUE-UNIT-01",
      "label": "robot camera at aerial rescue appliance"
@@ -297,6 +309,12 @@
      "id": "PO-R0-dock",
      "stop": "dock",
      "label": "robot camera at the dock"
+    },
+    {
+     "id": "PO-R0-dock-sel",
+     "stop": "dock",
+     "select": "VAN-C1",
+     "label": "robot camera at the dock, VAN-C1 selected (as the browser test)"
     },
     {
      "id": "PO-R1-incident",
