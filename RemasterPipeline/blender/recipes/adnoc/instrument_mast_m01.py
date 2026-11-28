@@ -274,6 +274,32 @@ with b.frame(rlib.frame_matrix(pc, z=n, x=(1, 0, 0))):
 pj = pc + yl * .03 + n * -.045
 SOLAR_CABLE_TOP = [pj, pj + Vector((0, .0, -.04)), Vector((0, -.07, 1.42)), Vector((0, -RP - .0055, 1.36))]
 
+# ---------------------------------------------------------------------------------------------- logger / battery cabinet (back, -Y)
+# V-008 (re-review all-step5): from the dock the robot sees this side; the slender mast left its vision rays nothing to
+# land on (the original was a 1.5 m cabinet), so the mast was no longer labelled there. A solar-powered station carries its
+# battery and data-logger cabinet under the panel: stainless body on stand-off rails from a pole clamp, inside the
+# original footprint.
+CW_, CH_, CD_ = .62, .78, .22
+cz = .89
+cy0 = -RP - .03                     # cabinet back face
+cy = cy0 - CD_ / 2
+b.box((0, -(PY0 + PY1) / 2, cz), (.14, .008, .66), GALV, bevel=.002)                                  # pole clamp plate
+for z in (cz - .27, cz + .27):
+    pole_ubolt(z, front=False, plate_y=-PY1, d=.009)
+    b.box((0, (-PY1 + cy0) / 2, z), (.5, abs(cy0 + PY1) + .002, .04), GALV)                          # stand-off rails
+b.box((0, cy, cz), (CW_, CD_, CH_), SS, bevel=.008)                                                      # body
+yd = cy - CD_ / 2
+b.box((0, yd - .006, cz), (CW_ - .04, .012, CH_ - .04), SS, bevel=.004)                                 # door
+for z in (cz - CH_ / 2 + .12, cz + CH_ / 2 - .12):
+    P.hinge(b, (-CW_ / 2 + .02, yd - .012, z), length=.08, r=.007, axis=(0, 0, 1), mat=SS)
+b.box((CW_ / 2 - .07, yd - .02, cz), (.025, .02, .12), BLK, bevel=.004)                                # handle
+for k in range(6):
+    b.box((0, yd - .013, cz - .25 + k * .03), (.3, .004, .012), SS)                                    # louvre slots
+P.text_plate(b, (0, yd - .013, cz + .22), (0, -1, 0), .22, .07, lines=2)                               # station label
+b.box((0, cy - .02, cz + CH_ / 2 + .012), (CW_ + .04, CD_ + .06, .012), SS, bevel=.003)                 # rain hood
+for x in (-.15, -.05, .05):
+    b.cylinder((x, cy, cz - CH_ / 2), (x, cy, cz - CH_ / 2 - .03), .012, BLK, segments=12)            # cable glands
+
 # ---------------------------------------------------------------------------------------------- junction box (front)
 JX0, JX1, JZ0, JZ1 = -.15, .15, .85, 1.15
 b.box((0, (PY0 + PY1) / 2, 1.0), (.36, .008, .34), GALV, bevel=.002)                    # backplate
@@ -389,7 +415,7 @@ P.finish(ASSET, b, {
     "semantic": "instrument_mast", "name": "Environmental mast", "scenario": "adnoc",
     "orientation": "crossarm along X (anemometer +X, wind vane -X), JB and detector windows face +Y, solar panel faces -Y (tilt 30 deg)",
     "pivot_offset_applied_m": [round(o.x, 4), round(o.y, 4), 0],
-    "notes": "Galvanized pole on concrete base with anchor bolts and gussets; ultrasonic anemometer, wind vane, two gas detectors with splash guards, solar panel, stainless JB with glands, strapped cables, field conduit, beacon."},
+    "notes": "Galvanized pole on concrete base with anchor bolts and gussets; ultrasonic anemometer, wind vane, two gas detectors with splash guards, solar panel with battery/data-logger cabinet under it, stainless JB with glands, strapped cables, field conduit, beacon."},
     box=(1.5, .7, 2.1), diag=(0.0, 4.0), tris=(40000, 120000),
     colliders=[("base", (o.x, o.y, .075), (.5, .5, .25)), ("pole", (o.x, o.y, 1.1), (.12, .12, 1.8))],
     views=[("hero", Vector((o.x + 2.2, o.y + 3.0, 2.4)), Vector((o.x, o.y, 1.1)), 40),
