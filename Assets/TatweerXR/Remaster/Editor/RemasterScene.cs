@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using TatweerXR.Remaster;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace TatweerXR.Remaster.EditorTools
+{
+    // Scene integration for the remaster, driven by docs/uae-remaster/integration/<site>.json.
+    //   RemasterScene.DryRun  -remasterPlan <plan.json> -remasterReport <out.json>   (default; changes nothing)
+    //   RemasterScene.Apply   -remasterPlan <plan.json> -remasterReport <out.json>   (Undo-recorded, explicit save)
+    //   RemasterScene.Validate -remasterSite <site> -remasterReport <out.json>         (contract checks only)
+    // Apply is idempotent: the remaster group is rebuilt from the plan; proxies and upgrades are only made once.
+    public static class RemasterScene
+    {
+        [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; }
+        [Serializable] public sealed class Placement { public string name, model, zone; public float[] pos; public float yaw; public float[] scale; public bool ground, noShadows; public string collider = "none"; }
+        [Serializable] public sealed class Plan
+        {
+            public string site, scene, group = "UAE Remaster";
+            public string[] proxies;
+            public Upgrade[] upgrades;
+            public Placement[] placements;
+            public string skyMaterial;
+        }
+
+        static readonly string[] Keywords = { "Technician", "Specialist", "Officer", "Sedan", "Fire_Engine", "GaugeReadout", "PATROL-UNIT", "RESCUE-UNIT" };
+        static readonly Dictionary<string, string> Scenes = new Dictionary<string, string>
+        {
+            { "adnoc", RemasterBuild.SceneRoot + "ADNOC_InspectionV8.unity" },
+            { "civildefence", RemasterBuild.SceneRoot + "CivilDefence_InspectionV8.unity" },
+            { "police", RemasterBuild.SceneRoot + "Police_InspectionV8.unity" },
+        };
+        static readonly Dictionary<string, string> Missions = new Dictionary<string, string>
+        {
+            { "adnoc", "Assets/TatweerXR/ShowcaseV8/Missions/ADNOC.json" },
+            { "civildefence", "Assets/TatweerXR/ShowcaseV8/Missions/CivilDefence.json" },
+            { "police", "Assets/TatweerXR/ShowcaseV8/Missions/Police.json" },
+        };
+
+        static string Arg(string name, string fallback = null)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, name);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
+        }
+
+        public static void DryRun() => Run(false);
+        public static void Apply() => Run(true);
+
+        static void Run(bool apply)
+        {
+            var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(Arg("-remasterPlan")));
+            string reportPath = Arg("-remasterReport");
+            var report = new Report(plan.site, apply ? "apply" : "dry-run");
+            var scene = EditorSceneManager.OpenScene(Scenes[plan.site], OpenSceneMode.Single);
+            var env = EnvironmentRoot(scene, report);
+            if (env == null) { report.Write(reportPath); throw new Exception("No environment root"); }
+            var catalogue = CatalogueIds(plan.site);
+
+            // 1. originals whose look is replaced: renderer off, NavProxy marker (name, mesh, collider kept)
+            foreach (string name in plan.proxies ?? new string[0])
+            {
+                var found = FindAll(env, name);
+                if (found.Count == 0) { report.Error("proxy target not found: " + name); continue; }
+                foreach (var t in found)
+                {
+                    if (catalogue.Contains(t.name)) { report.Error("catalogue object cannot be proxied (use an upgrade): " + t.name); continue; }
+                    if (IsRover(plan.site, t.name)) { report.Error("the rover is never modified: " + t.name); continue; }
+                    var r = t.GetComponent<MeshRenderer>();
+                    if (!r) { report.Warn("no renderer on " + t.name); continue; }
+                    report.Change("proxy", t.name, r.enabled ? "renderer off + NavProxy" : "already proxy");
+                    if (!apply || t.GetComponent<NavProxy>()) continue;
+                    Undo.RecordObject(r, "remaster proxy"); r.enabled = false;
+                    Undo.AddComponent<NavProxy>(t.gameObject);
+                }
+            }
+
+            // 2. catalogue equipment upgraded in place: same object, new detailed mesh, original kept as <id>.nav child
+            foreach (var u in plan.upgrades ?? new Upgrade[0])
+            {
+                var t = env.Find(u.id);
+                if (!t) { report.Error("upgrade target not found: " + u.id); continue; }
+                var source = LoadMesh(u.model, u.mesh, out var sourceMaterials);
+                if (!source) { report.Error("model mesh not found for " + u.id + ": " + u.model + " / " + u.mesh); continue; }
+                var filter = t.GetComponent<MeshFilter>(); var renderer = t.GetComponent<MeshRenderer>();
+                var original = t.Find(u.id + ".nav") ? t.Find(u.id + ".nav").GetComponent<MeshFilter>().sharedMesh : filter.sharedMesh;
+                var originalMaterials = t.Find(u.id + ".nav") ? t.Find(u.id + ".nav").GetComponent<MeshRenderer>().sharedMaterials : renderer.sharedMaterials;
+                // Real-world mesh placed at the object's position (+offset, yaw), expressed in the object's local frame.
+                var world = Matrix4x4.TRS(t.position + V(u.offset), Quaternion.Euler(0, u.yaw, 0), Vector3.one);
+                var toLocal = t.worldToLocalMatrix * world;
+                var oldBounds = renderer.bounds;
+                var baked = BakeMesh(source, toLocal, plan.site, u.id);
+                var newBounds = TransformBounds(baked.bounds, t.localToWorldMatrix);
+                string cls(Bounds b) { float d = b.size.magnitude; return (d < 4.5f ? "<4.5" : d < 9 ? "<9" : d < 30 ? "<30" : ">=30"); }
+                if (cls(oldBounds) != cls(newBounds)) report.Error(u.id + ": bounds class changes " + cls(oldBounds) + " -> " + cls(newBounds) + " (diag " + oldBounds.size.magnitude.ToString("0.00") + " -> " + newBounds.size.magnitude.ToString("0.00") + ")");
+                report.Change("upgrade", u.id, "mesh " + source.name + " · tris " + Tris(original) + " -> " + Tris(baked) + " · diag " + oldBounds.size.magnitude.ToString("0.00") + " -> " + newBounds.size.magnitude.ToString("0.00"));
+                if (!apply) continue;
+                string path = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + u.id + ".asset";
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (existing) { EditorUtility.CopySerialized(baked, existing); baked = existing; } else AssetDatabase.CreateAsset(baked, path);
+                if (!t.Find(u.id + ".nav"))
+                {
+                    var nav = new GameObject(u.id + ".nav");
+                    Undo.RegisterCreatedObjectUndo(nav, "remaster nav proxy");
+                    nav.transform.SetParent(t, false); nav.layer = 0;
+                    nav.AddComponent<MeshFilter>().sharedMesh = original;
+                    var nr = nav.AddComponent<MeshRenderer>(); nr.sharedMaterials = originalMaterials; nr.enabled = false;
+                    nav.AddComponent<NavProxy>();
+                }
+                Undo.RecordObject(filter, "remaster upgrade"); filter.sharedMesh = baked;
+                Undo.RecordObject(renderer, "remaster upgrade"); renderer.sharedMaterials = sourceMaterials;
+                Undo.RecordObject(t.gameObject, "remaster upgrade"); t.gameObject.layer = RemasterLayers.Scenery;
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+            }
+
+            // 3. new Scenery: rebuilt from the plan under one group under the environment root
+            var group = env.Find(plan.group);
+            if (apply)
+            {
+                if (group) Undo.DestroyObjectImmediate(group.gameObject);
+                group = new GameObject(plan.group).transform;
+                Undo.RegisterCreatedObjectUndo(group.gameObject, "remaster group");
+                group.SetParent(env, false); group.gameObject.layer = RemasterLayers.Scenery;
+            }
+            int placed = 0;
+            foreach (var p in plan.placements ?? new Placement[0])
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(p.model);
+                if (!model) { report.Error("placement model missing: " + p.model); continue; }
+                foreach (var k in Keywords) if ((p.name ?? model.name).Contains(k)) report.Error("placement name contains runtime keyword '" + k + "': " + p.name);
+                placed++;
+                if (!apply) continue;
+                var zone = group.Find(p.zone ?? "misc");
+                if (!zone) { zone = new GameObject(p.zone ?? "misc").transform; zone.SetParent(group, false); zone.gameObject.layer = RemasterLayers.Scenery; }
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(model, scene);
+                go.name = string.IsNullOrEmpty(p.name) ? model.name : p.name;
+                go.transform.SetParent(zone, false);
+                go.transform.SetPositionAndRotation(V(p.pos), Quaternion.Euler(0, p.yaw, 0));
+                if (p.scale != null && p.scale.Length == 3) go.transform.localScale = V(p.scale);
+                foreach (var tr in go.GetComponentsInChildren<Transform>(true)) tr.gameObject.layer = RemasterLayers.Scenery;
+                var flags = StaticEditorFlags.ContributeGI | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.ReflectionProbeStatic;
+                foreach (var tr in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(tr.gameObject, flags);
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true))
+                    if (p.noShadows) r.shadowCastingMode = ShadowCastingMode.Off;
+                if (p.collider == "none") foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+                if (p.ground) go.AddComponent<RemasterGround>();
+            }
+            report.Change("placements", plan.group, placed + " placements" + (apply ? " instantiated" : " planned"));
+
+            // sky material the lighting is baked with (equirect HDRI through the Live Ops Sky shader)
+            if (!string.IsNullOrEmpty(plan.skyMaterial))
+            {
+                var sky = AssetDatabase.LoadAssetAtPath<Material>(plan.skyMaterial);
+                if (!sky) report.Error("sky material missing: " + plan.skyMaterial);
+                else { report.Change("sky", plan.skyMaterial, "RenderSettings.skybox"); if (apply) RenderSettings.skybox = sky; }
+            }
+
+            if (apply)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene)) report.Error("scene could not be saved");
+                AssetDatabase.SaveAssets();
+            }
+            Validate(scene, plan.site, report, apply);
+            report.Write(reportPath);
+            if (report.Errors > 0 && apply) throw new Exception("Remaster apply finished with " + report.Errors + " errors: see " + reportPath);
+        }
+
+        public static void Validate()
+        {
+            string site = Arg("-remasterSite");
+            var scene = EditorSceneManager.OpenScene(Scenes[site], OpenSceneMode.Single);
+            var report = new Report(site, "validate");
+            Validate(scene, site, report, true);
+            report.Write(Arg("-remasterReport"));
+        }
+
+        // ------------------------------------------------------------------------------------------- contract checks
+
+        static void Validate(Scene scene, string site, Report report, bool applied)
+        {
+            var env = EnvironmentRoot(scene, report);
+            if (!env) return;
+            var catalogue = CatalogueIds(site);
+            foreach (string id in catalogue)
+            {
+                var all = FindAll(env, id).Where(t => t.gameObject.activeInHierarchy).ToList();
+                if (all.Count != 1) { report.Error("catalogue id " + id + " present " + all.Count + " times (must be exactly 1)"); continue; }
+                var f = all[0].GetComponent<MeshFilter>(); var r = all[0].GetComponent<MeshRenderer>();
+                if (!f || !r || !f.sharedMesh) report.Error(id + ": needs its own MeshFilter and MeshRenderer");
+                else if (!f.sharedMesh.isReadable) report.Error(id + ": mesh not readable");
+            }
+            int scenery = 0, missingBase = 0;
+            foreach (var r in env.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.gameObject.layer == RemasterCameras.HeatLayerGuard) report.Error("renderer on heat layer 31: " + r.name);
+                if (r.gameObject.layer != RemasterLayers.Scenery) continue;
+                scenery++;
+                foreach (var k in Keywords) if (r.name.Contains(k) && !catalogue.Contains(r.name)) report.Warn("Scenery name contains runtime keyword '" + k + "': " + r.name);
+                foreach (var m in r.sharedMaterials)
+                {
+                    if (!m) { report.Error("null material on " + r.name); continue; }
+                    if (m.HasProperty("_BaseMap") && !m.GetTexture("_BaseMap")) missingBase++;
+                    if (m.shader && m.shader.name == "Hidden/InternalErrorShader") report.Error("pink (error) shader on " + r.name);
+                }
+                var mf = r.GetComponent<MeshFilter>();
+                if (mf && mf.sharedMesh && !mf.sharedMesh.isReadable) report.Warn("Scenery mesh not readable (picker/nav ignore it): " + r.name);
+            }
+            if (missingBase > 0) report.Error(missingBase + " Scenery material slots without a _BaseMap texture (V8 validator rule)");
+            foreach (var go in scene.GetRootGameObjects())
+                foreach (var c in go.GetComponentsInChildren<Component>(true))
+                    if (c == null) { report.Error("missing script on " + go.name); break; }
+            report.Note("scenery renderers", scenery.ToString());
+            if (applied) CorridorAndGround(scene, site, env, report);
+        }
+
+        // Rebuild the navigation exactly like the robot node (layer-0 render meshes + NavProxy meshes), then check that no
+        // Scenery solid enters the walkable space (0.1-1.8 m above it, inflated by the agent radius) and that ground
+        // visuals lie within 3 cm of the original ground.
+        static void CorridorAndGround(Scene scene, string site, Transform env, Report report)
+        {
+            // Same settings and volume as RobotSite.BuildNavigation: route area (rover + route landing/aim points) +40 m.
+            var settings = NavMesh.CreateSettings();
+            settings.agentRadius = .42f; settings.agentHeight = 1.8f; settings.agentClimb = .3f; settings.agentSlope = 28f;
+            var bounds = RouteVolume(site, env, out var rover, out var hidden);
+            // As at run time: the rover and the site script's hidden objects are inactive while navigation is built.
+            var restore = new List<GameObject>();
+            foreach (var g in hidden.Append(rover ? rover.gameObject : null)) if (g && g.activeSelf) { g.SetActive(false); restore.Add(g); }
+            var sources = new List<NavMeshBuildSource>();
+            NavMeshBuilder.CollectSources(bounds, 1, NavMeshCollectGeometry.RenderMeshes, 0, new List<NavMeshBuildMarkup>(), sources);
+            foreach (var proxy in Object.FindObjectsByType<NavProxy>(FindObjectsSortMode.InstanceID))
+            {
+                var f = proxy.GetComponent<MeshFilter>(); var pr = proxy.GetComponent<Renderer>();
+                if (!f || !f.sharedMesh || proxy.gameObject.layer != 0 || (pr && pr.enabled)) continue;
+                sources.Add(new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Mesh, sourceObject = f.sharedMesh, transform = f.transform.localToWorldMatrix, area = 0 });
+            }
+            var data = NavMeshBuilder.BuildNavMeshData(settings, sources, bounds, Vector3.zero, Quaternion.identity);
+            foreach (var g in restore) g.SetActive(true);
+            var instance = NavMesh.AddNavMeshData(data);
+            var tri = NavMesh.CalculateTriangulation();
+            report.Note("editor navmesh", tri.vertices.Length + " vertices, " + tri.indices.Length / 3 + " triangles");
+            string hash = NavHash(tri);
+            report.Note("editor navmesh sha256", hash);
+            string baseline = Arg("-remasterNavBaseline", "Captures/baseline/unity/" + site + "/nav.json");
+            if (File.Exists(baseline))
+            {
+                string want = File.ReadAllText(baseline);
+                int i0 = want.IndexOf("\"sha256\":\"") + 10;
+                want = i0 >= 10 ? want.Substring(i0, 64) : "";
+                if (want == hash) report.Note("navigation", "IDENTICAL to baseline " + baseline);
+                else report.Error("navigation differs from baseline (" + hash.Substring(0, 12) + " vs " + (want.Length >= 12 ? want.Substring(0, 12) : want) + ")");
+            }
+            NavMesh.RemoveSettings(settings.agentTypeID);
+            // sample walkable points on a 0.5 m grid inside nav triangles near the route (where the robot actually drives)
+            var samples = new List<Vector3>();
+            for (int i = 0; i + 2 < tri.indices.Length; i += 3)
+            {
+                Vector3 a = tri.vertices[tri.indices[i]], b = tri.vertices[tri.indices[i + 1]], c = tri.vertices[tri.indices[i + 2]];
+                float area = Vector3.Cross(b - a, c - a).magnitude * .5f;
+                int n = Mathf.Clamp(Mathf.CeilToInt(area / .25f), 1, 400);
+                var rand = new System.Random(i);
+                for (int k = 0; k < n; k++)
+                {
+                    float u = (float)rand.NextDouble(), v = (float)rand.NextDouble();
+                    if (u + v > 1) { u = 1 - u; v = 1 - v; }
+                    samples.Add(a + (b - a) * u + (c - a) * v);
+                }
+            }
+            int intrusions = 0;
+            var solids = env.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == RemasterLayers.Scenery && r.enabled && !r.GetComponentInParent<RemasterGround>()).ToList();
+            var listed = new HashSet<string>();
+            foreach (var r in solids)
+            {
+                var bb = r.bounds; bb.Expand(new Vector3(.84f, 0, .84f));
+                foreach (var s in samples)
+                {
+                    if (s.x < bb.min.x || s.x > bb.max.x || s.z < bb.min.z || s.z > bb.max.z) continue;
+                    if (bb.max.y < s.y + .1f || bb.min.y > s.y + 1.8f) continue;
+                    // bounds overlap: confirm with the actual triangles (a vertical ray band through the sample)
+                    if (!Blocks(r, s)) continue;
+                    intrusions++;
+                    if (listed.Add(r.name) && listed.Count <= 40) report.Error("Scenery intrudes into walkable space: " + HierarchyPath(r.transform) + " near " + s.ToString("F1"));
+                    break;
+                }
+            }
+            report.Note("walkable samples", samples.Count.ToString());
+            report.Note("corridor intrusions", intrusions.ToString());
+            // ground height: new ground vs original ground under each sample
+            var grounds = env.GetComponentsInChildren<RemasterGround>(true);
+            if (grounds.Length > 0)
+            {
+                var temp = new List<Object>();
+                var groundColliders = new List<Collider>();
+                foreach (var g in grounds) foreach (var f in g.GetComponentsInChildren<MeshFilter>()) { var mc = f.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = f.sharedMesh; temp.Add(mc); groundColliders.Add(mc); }
+                var originals = new List<Collider>();
+                foreach (var p in Object.FindObjectsByType<NavProxy>(FindObjectsSortMode.None))
+                { var f = p.GetComponent<MeshFilter>(); if (!f) continue; var mc = p.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = f.sharedMesh; temp.Add(mc); originals.Add(mc); }
+                Physics.SyncTransforms();
+                float worst = 0; int compared = 0, over = 0;
+                foreach (var s in samples)
+                {
+                    var ray = new Ray(s + Vector3.up * 2f, Vector3.down);
+                    float gy = float.NaN, oy = float.NaN;
+                    // the surface nearest to the navigation height on each side (ignores plinths and overhead parts)
+                    foreach (var c in groundColliders) if (c.Raycast(ray, out var h, 4f) && (float.IsNaN(gy) || Mathf.Abs(h.point.y - s.y) < Mathf.Abs(gy - s.y))) gy = h.point.y;
+                    foreach (var c in originals) if (c.Raycast(ray, out var h, 4f) && (float.IsNaN(oy) || Mathf.Abs(h.point.y - s.y) < Mathf.Abs(oy - s.y))) oy = h.point.y;
+                    if (float.IsNaN(gy) || float.IsNaN(oy)) continue;
+                    compared++; float d = Mathf.Abs(gy - oy); worst = Mathf.Max(worst, d); if (d > .03f) over++;
+                }
+                foreach (var o in temp) Object.DestroyImmediate(o);
+                report.Note("ground height compared", compared + " samples, worst " + (worst * 100).ToString("0.0") + " cm, over 3 cm: " + over);
+                if (over > 0) report.Error("new ground differs from the original walkable ground by more than 3 cm at " + over + " samples (worst " + (worst * 100).ToString("0.0") + " cm)");
+            }
+            instance.Remove(); Object.DestroyImmediate(data);
+        }
+
+        static Bounds RouteVolume(string site, Transform env, out Transform rover, out List<GameObject> hidden)
+        {
+            string scene = System.IO.Path.GetFileNameWithoutExtension(Scenes[site]);
+            var script = JsonUtility.FromJson<TatweerXR.LiveOps.SiteScript>(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/TatweerXR/LiveOps/Resources/LiveOps/" + scene + ".json").text);
+            var catalogue = JsonUtility.FromJson<TatweerXR.Showcase8.ScenarioDefinition>(AssetDatabase.LoadAssetAtPath<TextAsset>(Missions[site]).text);
+            var byId = catalogue.instruments.ToDictionary(i => i.id);
+            Vector3 near = byId.TryGetValue(script.dockId ?? "", out var dock) ? dock.aim : Vector3.zero;
+            rover = null; float best = float.MaxValue;
+            hidden = new List<GameObject>();
+            if (script.hide != null) foreach (string name in script.hide) { var h = GameObject.Find(name); if (h) hidden.Add(h); }
+            foreach (var f in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                if (f.name == script.robotObject && (f.transform.position - near).sqrMagnitude < best) { best = (f.transform.position - near).sqrMagnitude; rover = f.transform; }
+            var area = new Bounds(rover ? rover.position : Vector3.zero, Vector3.zero);
+            foreach (string id in script.route) if (byId.TryGetValue(id, out var ins)) { area.Encapsulate(ins.landing); area.Encapsulate(ins.aim); }
+            return new Bounds(new Vector3(area.center.x, 5f, area.center.z), new Vector3(area.size.x + 40f, 14f, area.size.z + 40f));
+        }
+
+        // Same hash as RobotSite.NavFingerprint: vertices rounded to a millimetre, then indices, SHA-256.
+        static string NavHash(NavMeshTriangulation tri)
+        {
+            var bytes = new List<byte>(tri.vertices.Length * 12 + tri.indices.Length * 4);
+            foreach (var v in tri.vertices)
+            {
+                bytes.AddRange(BitConverter.GetBytes(Mathf.RoundToInt(v.x * 1000)));
+                bytes.AddRange(BitConverter.GetBytes(Mathf.RoundToInt(v.y * 1000)));
+                bytes.AddRange(BitConverter.GetBytes(Mathf.RoundToInt(v.z * 1000)));
+            }
+            foreach (int i in tri.indices) bytes.AddRange(BitConverter.GetBytes(i));
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+                return string.Concat(sha.ComputeHash(bytes.ToArray()).Select(b => b.ToString("x2")));
+        }
+
+        static bool Blocks(MeshRenderer r, Vector3 s)
+        {
+            var f = r.GetComponent<MeshFilter>();
+            if (!f || !f.sharedMesh || !f.sharedMesh.isReadable) return true;   // cannot prove otherwise: report
+            var m = r.transform.localToWorldMatrix; var v = f.sharedMesh.vertices; var idx = f.sharedMesh.triangles;
+            // any triangle with a vertex inside the agent cylinder (radius 0.42 + margin) and 0.1-1.8 m above the sample
+            for (int i = 0; i < idx.Length; i += 3)
+                for (int k = 0; k < 3; k++)
+                {
+                    var p = m.MultiplyPoint3x4(v[idx[i + k]]);
+                    float dy = p.y - s.y;
+                    if (dy < .1f || dy > 1.8f) continue;
+                    if ((new Vector2(p.x - s.x, p.z - s.z)).sqrMagnitude < .42f * .42f) return true;
+                }
+            return false;
+        }
+
+        // ------------------------------------------------------------------------------------------- helpers
+
+        static Transform EnvironmentRoot(Scene scene, Report report)
+        {
+            var roots = scene.GetRootGameObjects().Where(g => g.name.EndsWith(" environment")).ToList();
+            if (roots.Count != 1) { report.Error("expected exactly one root ending in ' environment', found " + roots.Count); return null; }
+            return roots[0].transform;
+        }
+
+        static HashSet<string> CatalogueIds(string site)
+        {
+            var text = AssetDatabase.LoadAssetAtPath<TextAsset>(Missions[site]).text;
+            var instruments = new HashSet<string>();
+            var catalogue = JsonUtility.FromJson<TatweerXR.Showcase8.ScenarioDefinition>(text);
+            foreach (var i in catalogue.instruments) instruments.Add(i.id);
+            return instruments;
+        }
+
+        static bool IsRover(string site, string name) => name == "InspectionRover" || name == "ROVER-R2" || name == "ROVER-P2";
+
+        static List<Transform> FindAll(Transform env, string name) => env.GetComponentsInChildren<Transform>(true).Where(t => t.name == name).ToList();
+
+        static Vector3 V(float[] a) => a == null || a.Length < 3 ? Vector3.zero : new Vector3(a[0], a[1], a[2]);
+
+        static string HierarchyPath(Transform t) => t.parent ? HierarchyPath(t.parent) + "/" + t.name : t.name;
+
+        static long Tris(Mesh m) { long n = 0; for (int i = 0; i < m.subMeshCount; i++) n += m.GetIndexCount(i) / 3; return n; }
+
+        static Mesh LoadMesh(string modelPath, string meshName, out Material[] materials)
+        {
+            materials = null;
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (!model) return null;
+            foreach (var f in model.GetComponentsInChildren<MeshFilter>(true))
+                if (f.sharedMesh && (string.IsNullOrEmpty(meshName) || f.name == meshName || f.sharedMesh.name == meshName))
+                {
+                    materials = f.GetComponent<MeshRenderer>().sharedMaterials;
+                    return f.sharedMesh;
+                }
+            return null;
+        }
+
+        // A copy of the mesh with vertices, normals and tangents transformed (lightmap UVs and submeshes kept), readable.
+        static Mesh BakeMesh(Mesh source, Matrix4x4 m, string site, string id)
+        {
+            var mesh = Object.Instantiate(source);
+            mesh.name = id + " (remaster " + site + ")";
+            var nm = m.inverse.transpose;
+            var v = mesh.vertices; var n = mesh.normals; var t = mesh.tangents;
+            for (int i = 0; i < v.Length; i++) v[i] = m.MultiplyPoint3x4(v[i]);
+            for (int i = 0; i < n.Length; i++) n[i] = nm.MultiplyVector(n[i]).normalized;
+            for (int i = 0; i < t.Length; i++) { var d = m.MultiplyVector(new Vector3(t[i].x, t[i].y, t[i].z)).normalized; t[i] = new Vector4(d.x, d.y, d.z, t[i].w * Mathf.Sign(m.determinant)); }
+            mesh.vertices = v; if (n.Length > 0) mesh.normals = n; if (t.Length > 0) mesh.tangents = t;
+            if (m.determinant < 0)
+                for (int s = 0; s < mesh.subMeshCount; s++) { var tri = mesh.GetTriangles(s); for (int i = 0; i < tri.Length; i += 3) (tri[i + 1], tri[i + 2]) = (tri[i + 2], tri[i + 1]); mesh.SetTriangles(tri, s); }
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(false);
+            return mesh;
+        }
+
+        static Bounds TransformBounds(Bounds b, Matrix4x4 m)
+        {
+            var r = new Bounds(m.MultiplyPoint3x4(b.center), Vector3.zero);
+            for (int i = 0; i < 8; i++)
+                r.Encapsulate(m.MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1))));
+            return r;
+        }
+
+        sealed class Report
+        {
+            readonly StringBuilder changes = new StringBuilder(), errors = new StringBuilder(), warnings = new StringBuilder(), notes = new StringBuilder();
+            readonly string site, mode;
+            public int Errors, Warnings, Changes;
+            public Report(string site, string mode) { this.site = site; this.mode = mode; }
+            static string Q(string s) => "\"" + (s ?? "").Replace("\\", "/").Replace("\"", "'") + "\"";
+            public void Change(string kind, string target, string what) { changes.Append(Changes++ > 0 ? "," : "").Append("{\"kind\":" + Q(kind) + ",\"target\":" + Q(target) + ",\"what\":" + Q(what) + "}"); }
+            public void Error(string s) { errors.Append(Errors++ > 0 ? "," : "").Append(Q(s)); Debug.LogError("Remaster: " + s); }
+            public void Warn(string s) { warnings.Append(Warnings++ > 0 ? "," : "").Append(Q(s)); Debug.LogWarning("Remaster: " + s); }
+            public void Note(string k, string v) { notes.Append(notes.Length > 0 ? "," : "").Append(Q(k) + ":" + Q(v)); }
+            public void Write(string path)
+            {
+                string json = "{\"site\":" + Q(site) + ",\"mode\":" + Q(mode) + ",\"when\":" + Q(DateTime.UtcNow.ToString("o")) + ",\"errors\":[" + errors + "],\"warnings\":[" + warnings + "],\"notes\":{" + notes + "},\"changes\":[" + changes + "]}";
+                if (!string.IsNullOrEmpty(path)) { Directory.CreateDirectory(System.IO.Path.GetDirectoryName(path)); File.WriteAllText(path, json); }
+                Debug.Log("Remaster " + mode + " " + site + ": " + Changes + " changes, " + Errors + " errors, " + Warnings + " warnings");
+            }
+        }
+    }
+
+    static class RemasterCameras { public const int HeatLayerGuard = 31; }
+}

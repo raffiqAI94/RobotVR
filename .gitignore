@@ -44,3 +44,4 @@ __pycache__/
 
 # Pose-finding trial captures (not evidence)
 /Captures/probe*/
+/RemasterPipeline/out/blender/_test/
