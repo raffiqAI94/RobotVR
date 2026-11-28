@@ -40,6 +40,7 @@ namespace TatweerXR.Remaster.EditorTools
             public Upgrade[] upgrades;
             public Placement[] placements;
             public DecalSet[] decals;      // ground detail (RemasterScene.Decals.cs)
+            public SignSpec[] signs;       // bilingual signs (RemasterScene.Signs.cs)
             public string skyMaterial;
         }
 
@@ -284,6 +285,7 @@ namespace TatweerXR.Remaster.EditorTools
             }
             report.Change("placements", plan.group, placed + " placements" + (apply ? " instantiated" : " planned"));
             if (plan.decals != null && plan.decals.Length > 0) PlaceDecals(plan, env, group, report, apply);
+            if (plan.signs != null && plan.signs.Length > 0) PlaceSigns(plan, env, group, report, apply);
 
             // sky material the lighting is baked with (equirect HDRI through the Live Ops Sky shader)
             if (!string.IsNullOrEmpty(plan.skyMaterial))
@@ -524,7 +526,7 @@ namespace TatweerXR.Remaster.EditorTools
                 }
             }
             int intrusions = 0;
-            var solids = env.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == RemasterLayers.Scenery && r.enabled && !r.GetComponentInParent<RemasterGround>() && !IsDecal(r)).ToList();
+            var solids = env.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == RemasterLayers.Scenery && r.enabled && !r.GetComponentInParent<RemasterGround>() && !IsDecal(r) && !IsFlushSign(r)).ToList();
             var listed = new HashSet<string>();
             var clusters = new Dictionary<MeshRenderer, HashSet<(int, int, int)>>();
             foreach (var r in solids)

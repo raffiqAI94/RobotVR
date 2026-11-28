@@ -73,6 +73,11 @@ namespace TatweerXR.Remaster.EditorTools
             else if (name.EndsWith("_BaseColor") || name.EndsWith("_Albedo") || name.Contains("_Sign")) { t.textureType = TextureImporterType.Default; t.sRGBTexture = true; t.alphaIsTransparency = true; }
             else if (name.EndsWith("_MetallicSmoothness") || name.EndsWith("_Occlusion") || name.EndsWith("_Height") || name.EndsWith("_Mask") || name.EndsWith("_PaintMask"))
             { t.textureType = TextureImporterType.Default; t.sRGBTexture = false; }
+            if (assetPath.StartsWith(ArtRoot + "Signs/"))
+            {   // one sign face per texture: no tiling, exact px/m (out/signs face JSON hints), up to 4096 px
+                t.wrapMode = TextureWrapMode.Clamp; t.npotScale = TextureImporterNPOTScale.None; t.maxTextureSize = 4096; t.anisoLevel = 16;
+                if (name.EndsWith("_Emission")) { t.textureType = TextureImporterType.Default; t.sRGBTexture = true; }
+            }
             if (assetPath.EndsWith(".hdr") || assetPath.EndsWith(".exr"))
             { t.textureShape = TextureImporterShape.Texture2D; t.sRGBTexture = false; t.textureCompression = TextureImporterCompression.Uncompressed; t.maxTextureSize = 4096; t.mipmapEnabled = false; t.wrapModeU = TextureWrapMode.Repeat; t.wrapModeV = TextureWrapMode.Clamp; }
         }

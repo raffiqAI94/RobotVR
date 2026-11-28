@@ -132,6 +132,7 @@ namespace TatweerXR.Remaster.EditorTools
                 built.Add(plain.Item1 + " (plain)");
             }
             BuildDecals(source, built);
+            RemasterSigns.BuildMaterials();
             AssetDatabase.SaveAssets();
             // Models map their Blender slots to library materials at import: a model synced before a new material existed
             // kept an unmapped slot (all-step6 run 1: the tower's soot slot). Re-import every model against the final library.
