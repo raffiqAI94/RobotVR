@@ -44,6 +44,7 @@ NOTO = HERE / "fonts"
 DV_LIC = "Bitstream Vera Fonts licence (permissive) + DejaVu changes public domain"
 OFL = "SIL Open Font License 1.1 (RemasterPipeline/signs/fonts/OFL.txt)"
 ARABIC_SET = "noto"             # "noto" (default) | "dejavu" (documented fallback)
+ENGLISH_ONLY = False            # --english-only: textures without the Arabic lines (production until the Arabic review)
 FONT_SETS = {
     "noto": {
         "arabic": {"file": NOTO / "NotoSansArabic-Bold.ttf", "family": "Noto Sans Arabic Bold", "version": "2.013",
@@ -696,15 +697,15 @@ def bay_layout(ctx, box, fg):
     """S-C03: bay number split off each line (at its last space) and shown large, Arabic-Indic above Western,
     beside 'موقف الآليات' / 'APPLIANCE BAY'. The recorded lines still re-join to the unchanged strings."""
     face = ctx.face
-    ar_w, ar_n = face["ar"].rsplit(" ", 1)
+    ar_w, ar_n = face["ar"].rsplit(" ", 1) if face["ar"] else ("", "")
     en_w, en_n = face["en"].rsplit(" ", 1)
     L = lambda lang, t, sep: {"lang": lang, "text": t, "scale": 1.0, "group": 0, "sep_after": sep}
     x0, y0, x1, y1 = box
-    badge = {"kind": "stack", "lines": [L("ar", ar_n, None), L("en", en_n, None)], "tag": "bay number"}
+    badge = {"kind": "stack", "lines": ([L("ar", ar_n, None)] if ar_n else []) + [L("en", en_n, None)], "tag": "bay number"}
     cn = fit(badge, (x1 - x0) * 0.3, y1 - y0)
     bw, _ = measure_arr(badge, cn)
     bw += 0.9 * cn
-    text = {"kind": "stack", "lines": [L("ar", ar_w, " "), L("en", en_w, " ")], "tag": "bay text"}
+    text = {"kind": "stack", "lines": ([L("ar", ar_w, " ")] if ar_w else []) + [L("en", en_w, " ")], "tag": "bay text"}
     tbox = (x0 + bw + 0.35 * cn, y0, x1, y1)
     ct = fit(text, tbox[2] - tbox[0], y1 - y0)
     draw_arr(ctx, text, ct, tbox, [col(fg)])
@@ -1284,6 +1285,10 @@ def render_face(sign, face, out_root):
     cmax_m = None
     if f["size_rule"] and f["size_rule"]["type"] == "letters":
         f["size_m"], cmax_m, size_note = letters_size(f)
+    if ENGLISH_ONLY:
+        # Until the fluent reviewer approves the Arabic (proof_sheet_ar.pdf), production textures carry English only.
+        # Sizes are decided above from the bilingual text, so every texture keeps its dimensions and placement.
+        f["ar"] = ""
     W, H, target, ppm = tex_dims(f["size_m"])
     ppm_xy = (W / f["size_m"][0], H / f["size_m"][1])
     ss = 4 if max(W, H) <= 1300 else (3 if max(W, H) <= 2100 else 2)
@@ -1486,7 +1491,11 @@ def main():
     ap.add_argument("--out", default=str(OUT_DEFAULT))
     ap.add_argument("--only", default="")
     ap.add_argument("--no-sheets", action="store_true")
+    ap.add_argument("--english-only", action="store_true", help="omit Arabic lines (sizes unchanged); implies --no-sheets")
     a = ap.parse_args()
+    global ENGLISH_ONLY
+    ENGLISH_ONLY = a.english_only
+    a.no_sheets = a.no_sheets or a.english_only
     out = Path(a.out).resolve()
     TE = TextEngine()
     raw = STRINGS.read_bytes()

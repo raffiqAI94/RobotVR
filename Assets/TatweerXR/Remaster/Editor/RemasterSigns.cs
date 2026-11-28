@@ -25,7 +25,11 @@ namespace TatweerXR.Remaster.EditorTools
         {
             var args = Environment.GetCommandLineArgs();
             int ai = Array.IndexOf(args, "-signsSource");
-            string source = ai >= 0 ? args[ai + 1] : Path.GetFullPath(Path.Combine(Application.dataPath, "../RemasterPipeline/out/signs"));
+            // Production uses the English-only renders (render_signs.py --english-only -> out/signs_en) until the fluent
+            // reviewer approves the Arabic proof sheet; delete or rename out/signs_en to build the bilingual faces.
+            string english = Path.GetFullPath(Path.Combine(Application.dataPath, "../RemasterPipeline/out/signs_en"));
+            string source = ai >= 0 ? args[ai + 1] : Directory.Exists(english) ? english : Path.GetFullPath(Path.Combine(Application.dataPath, "../RemasterPipeline/out/signs"));
+            Debug.Log("Remaster signs: source " + source);
             if (!Directory.Exists(source)) { Debug.LogWarning("Remaster signs: no sign outputs at " + source); return; }
             var faces = new List<(Face face, string dir)>();
             foreach (var json in Directory.GetFiles(source, "*.json", SearchOption.AllDirectories))
