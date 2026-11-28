@@ -4,7 +4,7 @@
 - **Baseline:** commit `8595562` (copy of production). Snapshot at `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_remaster/`; restore-tested, see `rollback.md`.
 - **Unity / pipeline:** 6000.3.28f1, URP 17.3 (Forward+, render graph), Linear colour. Robot node on Vulkan, headless.
 - **Delivery mode:** server-rendered H.264 atlas (NVENC) to the browser (WebCodecs). The Quest 3 shows a mono surround of that video. See `architecture.md`.
-- **Current phase:** P3 ADNOC benchmark under iteration (independent visual review: 0 blockers, 10 major, 10 minor; fixes being applied), and at your request (2026-11-28) Civil Defence and Police brought onto the same pipeline in parallel (re-skin, desert terrain + HDRI sky, baked light; hero assets in Blender).
+- **Current phase:** P5–P7 (benchmark approved 2026-11-28; all three sites built to all-step11 with people and vehicles). Release candidate, rollback rehearsal and evidence ledger in progress; production switch awaits explicit approval.
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
@@ -24,7 +24,14 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
-### State at all-step9 (2026-11-28 evening) — resume here
+### State at all-step11 (2026-11-28 night) — resume here
+- **Latest build:** commit `588e333` (player `Staging/player`, clean), `Captures/all-step11` (Unity + browser). People (CC0 MakeHuman data, procedural PPE), CD heavy vehicles and Police light vehicles are all integrated as upgrades; navigation identical to step10/baseline on all sites (hash, dock, stops, paths); 0 intrusions.
+- **Validator change (48ea622):** the corridor check samples only NavMesh triangles reachable from home or a catalogue stop point (unreachable roof/vehicle islands were false errors); control run proved a real 6 cm VAN-C1 hit is still caught.
+- **Detections vs step10:** stable; two explained changes (PO-R1 BARRIER-ZONE-02 is behind the sedans, step10's 0.96 was a stale cached score; ADNOC-R1 PERSON-1 was a bounds-edge false positive outside the PTZ frame).
+- **Running / to finish (P5–P7):** `run-evidence11.sh` chain = `SKIP_BROWSER=1 evidence-all.sh all-step11` (interleaved std perf) → `p5-profiles.sh all-step11` (low/ultra) → `p6-regression.sh p6-step11`; summaries with `RemasterPipeline/qa/perf_summary.py <label>`. Asset double build: `asset-determinism.sh blender_rc2` → `qa/asset-pipeline.md`. Visual re-review §15. Then `release/make-rc.sh rc-<date>`, `release/rehearse.sh Staging/rc-<date>` → `qa/rollback-rehearsal.md`, licence coverage `qa/licence_coverage.py` (0 uncovered), `evidence.json` gates + `check_evidence.py`.
+- **Production switch:** only with the user's explicit approval: `TATWEER_RELEASE_APPROVED=yes release.sh --target /data/Raffiq/TatweerXR_LiveOps --rc Staging/rc-<date> --snapshots <dir> --production`.
+
+### State at all-step9 (2026-11-28 evening)
 - **Latest build:** commit 6be2e88, `Captures/all-step9`. All three sites:
   - navigation identical (hash, dock, stops, paths);
   - 0 intrusions;
