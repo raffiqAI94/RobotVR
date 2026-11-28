@@ -1,0 +1,12 @@
+{
+ "site": "police",
+ "hdri": "quarry_03",
+ "texelsPerUnit": 2,
+ "probeSpacing": 3,
+ "reflectionSpacing": 25,
+ "bounces": 2,
+ "directSamples": 32,
+ "indirectSamples": 512,
+ "environmentSamples": 512,
+ "maxLightmapSize": 2048
+}

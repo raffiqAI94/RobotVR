@@ -1,0 +1,229 @@
+{
+ "site": "civildefence",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+ "group": "UAE Remaster",
+ "reskin": {
+  "map": [
+   {
+    "from": "Ivory",
+    "to": "plaster_render",
+    "objects": [
+     "ApplianceHall",
+     "CoveredWalk",
+     "EquipmentAnnex",
+     "HallRoofDetails",
+     "OperationsWing",
+     "Workshop"
+    ]
+   },
+   {
+    "from": "WarmWhite",
+    "to": "plaster_render",
+    "objects": [
+     "ApplianceHall",
+     "CoveredWalk",
+     "EquipmentAnnex",
+     "HallRoofDetails",
+     "OperationsWing",
+     "Workshop"
+    ]
+   },
+   {
+    "from": "Structure",
+    "to": "aluminium_cladding",
+    "objects": [
+     "ApplianceHall",
+     "CoveredWalk",
+     "EquipmentAnnex",
+     "HallRoofDetails",
+     "OperationsWing",
+     "Workshop"
+    ]
+   },
+   {
+    "from": "Ivory",
+    "to": "concrete_kerb",
+    "objects": [
+     "ApronWetPatch",
+     "CivilDefencePaint18",
+     "CivilDefencePaint19",
+     "CivilDefencePaint20",
+     "CivilDefencePaint21",
+     "CivilDefencePaint22",
+     "CivilDefencePaint23",
+     "CivilDefencePaint24",
+     "CivilDefencePaint25",
+     "CivilDefencePaint26",
+     "CivilDefencePaint27",
+     "CivilDefencePaint28",
+     "CivilDefencePaint29",
+     "CivilDefencePaint30",
+     "CivilDefencePaint31",
+     "CivilDefencePaint32",
+     "CivilDefencePaint33",
+     "Landscape",
+     "TrenchDrain",
+     "UnitSlab",
+     "UnitTar"
+    ]
+   },
+   {
+    "from": "Ocher",
+    "to": "desert_terrain",
+    "objects": [
+     "ApronWetPatch",
+     "CivilDefencePaint18",
+     "CivilDefencePaint19",
+     "CivilDefencePaint20",
+     "CivilDefencePaint21",
+     "CivilDefencePaint22",
+     "CivilDefencePaint23",
+     "CivilDefencePaint24",
+     "CivilDefencePaint25",
+     "CivilDefencePaint26",
+     "CivilDefencePaint27",
+     "CivilDefencePaint28",
+     "CivilDefencePaint29",
+     "CivilDefencePaint30",
+     "CivilDefencePaint31",
+     "CivilDefencePaint32",
+     "CivilDefencePaint33",
+     "Landscape",
+     "TrenchDrain",
+     "UnitSlab",
+     "UnitTar"
+    ]
+   },
+   {
+    "from": "Slab",
+    "to": "concrete"
+   },
+   {
+    "from": "Tar",
+    "to": "asphalt"
+   },
+   {
+    "from": "WetConcrete",
+    "to": "concrete"
+   },
+   {
+    "from": "Greenbelt",
+    "to": "desert_terrain"
+   },
+   {
+    "from": "Earth",
+    "to": "desert_terrain"
+   },
+   {
+    "from": "Zinc",
+    "to": "galvanized_steel"
+   },
+   {
+    "from": "Alloy",
+    "to": "aluminium_cladding"
+   },
+   {
+    "from": "Titanium",
+    "to": "brushed_steel"
+   },
+   {
+    "from": "Structure",
+    "to": "painted_steel_grey"
+   },
+   {
+    "from": "Oxide",
+    "to": "painted_steel_oxide"
+   },
+   {
+    "from": "Ivory",
+    "to": "painted_steel_ivory"
+   },
+   {
+    "from": "Midnight",
+    "to": "painted_steel_navy"
+   },
+   {
+    "from": "Charcoal",
+    "to": "painted_steel_charcoal"
+   },
+   {
+    "from": "Red",
+    "to": "painted_steel_red"
+   },
+   {
+    "from": "Ocher",
+    "to": "painted_steel_yellow"
+   },
+   {
+    "from": "Enamel",
+    "to": "painted_steel"
+   },
+   {
+    "from": "Cobalt",
+    "to": "painted_steel_blue"
+   },
+   {
+    "from": "Sage",
+    "to": "painted_steel_green"
+   },
+   {
+    "from": "Stone",
+    "to": "sandstone"
+   },
+   {
+    "from": "Pave",
+    "to": "pavers"
+   },
+   {
+    "from": "Rubber",
+    "to": "rubber"
+   }
+  ],
+  "exclude": [
+   "ApronClearStencil",
+   "BayApronStencil",
+   "Briefing console",
+   "CivilDefenceGreenbelt0",
+   "CivilDefenceGreenbelt1",
+   "CivilDefenceGreenbelt10",
+   "CivilDefenceGreenbelt11",
+   "CivilDefenceGreenbelt12",
+   "CivilDefenceGreenbelt13",
+   "CivilDefenceGreenbelt14",
+   "CivilDefenceGreenbelt15",
+   "CivilDefenceGreenbelt16",
+   "CivilDefenceGreenbelt17",
+   "CivilDefenceGreenbelt2",
+   "CivilDefenceGreenbelt3",
+   "CivilDefenceGreenbelt4",
+   "CivilDefenceGreenbelt5",
+   "CivilDefenceGreenbelt6",
+   "CivilDefenceGreenbelt7",
+   "CivilDefenceGreenbelt8",
+   "CivilDefenceGreenbelt9",
+   "CivilDefenceReliefMap",
+   "ClimatePlanter",
+   "DatePalm",
+   "EngineTag",
+   "Fire_Engine_7m",
+   "GenLamp",
+   "GhafTree",
+   "HydrantTag",
+   "Overview console",
+   "RESCUE-UNIT-01",
+   "ROVER-R2",
+   "RescueApplianceMarkings",
+   "RescueCabGlazing",
+   "RescueHallCrest",
+   "RescueSpecialist",
+   "RobotServiceCradle",
+   "Station 1",
+   "Station 2",
+   "Station 3",
+   "StationIDBoard"
+  ]
+ },
+ "proxies": [],
+ "upgrades": [],
+ "placements": []
+}
