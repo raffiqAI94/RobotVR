@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "gates": {
+    "audit": {
+      "status": "not_run",
+      "artifacts": [
+        "docs/uae-remaster/plan.md",
+        "docs/uae-remaster/architecture.md",
+        "docs/uae-remaster/baseline.md",
+        "docs/uae-remaster/rollback.md",
+        "docs/uae-remaster/preflight.json",
+        "Captures/baseline/perf/bench.json",
+        "Captures/baseline/unity/adnoc/nav.json",
+        "Captures/baseline/unity/civildefence/nav.json",
+        "Captures/baseline/unity/police/nav.json",
+        "Captures/resave/compare_vs_baseline.json"
+      ],
+      "note": "P0 work complete; awaiting independent QA review and user look.",
+      "reviewer": ""
+    },
+    "asset_pipeline": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "benchmark": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "adnoc": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "civil_defence": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "police": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "rendering": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "browser": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "headset": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "regression": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "licences": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
+    "release_candidate": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""}
+  }
+}

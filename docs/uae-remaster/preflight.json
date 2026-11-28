@@ -1,0 +1,42 @@
+{
+  "unity_version": "m_EditorVersion: 6000.3.28f1",
+  "relevant_package_names": [
+    "com.unity.inputsystem",
+    "com.unity.render-pipelines.universal",
+    "com.unity.xr.management",
+    "com.unity.xr.openxr"
+  ],
+  "scenes": [
+    "Assets/Scenes/SampleScene.unity",
+    "Assets/TatweerXR/Scenes/ADNOC.unity",
+    "Assets/TatweerXR/Scenes/CivilDefence.unity",
+    "Assets/TatweerXR/Scenes/Police.unity",
+    "Assets/TatweerXR/Showcase/Scenes/ADNOC_Showcase.unity",
+    "Assets/TatweerXR/Showcase/Scenes/CivilDefence_Showcase.unity",
+    "Assets/TatweerXR/Showcase/Scenes/Police_Showcase.unity",
+    "Assets/TatweerXR/ShowcaseV7/Scenes/ADNOC_Showcase.unity",
+    "Assets/TatweerXR/ShowcaseV7/Scenes/CivilDefence_Showcase.unity",
+    "Assets/TatweerXR/ShowcaseV7/Scenes/Police_Showcase.unity",
+    "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+    "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+    "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
+    "Assets/_Recovery/0.unity"
+  ],
+  "git_repository": true,
+  "git_dirty": true,
+  "tools": {
+    "git": true,
+    "blender": true,
+    "claude": false,
+    "nvidia-smi": true,
+    "tailscale": true,
+    "Unity": false,
+    "unity": true
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 580.178.04",
+  "limitations": [
+    "No active render pipeline or streaming mode inferred from package names.",
+    "Ignored/untracked essential assets require independent backup review.",
+    "No network calls, scene edits, live commands or external uploads performed."
+  ]
+}
