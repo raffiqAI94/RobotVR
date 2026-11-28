@@ -4,7 +4,7 @@
 - **Baseline:** commit `8595562` (copy of production). Snapshot at `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_remaster/`; restore-tested, see `rollback.md`.
 - **Unity / pipeline:** 6000.3.28f1, URP 17.3 (Forward+, render graph), Linear colour. Robot node on Vulkan, headless.
 - **Delivery mode:** server-rendered H.264 atlas (NVENC) to the browser (WebCodecs). The Quest 3 shows a mono surround of that video. See `architecture.md`.
-- **Current phase:** P0 gate passed (independent QA; issues fixed). P1 zone design and P2 pipeline in progress: Blender 4.5.17 LTS installed, library and calibration verified, Unity import/material/integration tools written, CC0 materials and benchmark hero assets being produced.
+- **Current phase:** P3 ADNOC benchmark under iteration (independent visual review: 0 blockers, 10 major, 10 minor; fixes being applied), and at your request (2026-11-28) Civil Defence and Police brought onto the same pipeline in parallel (re-skin, desert terrain + HDRI sky, baked light; hero assets in Blender).
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
@@ -13,24 +13,19 @@
 
 | Task | Owner | Status | Evidence path | Blocker / next action |
 |---|---|---|---|---|
-| Read-only audit | lead | done | `plan.md` §1, `architecture.md` | — |
-| Rollback snapshot + restore test | lead | done | `rollback.md` | — |
-| Dev checkout, git + LFS, secrets excluded | lead | done | commit `8595562`, `.gitignore` | — |
-| Dev safety edits (build guard, legacy API neutralised, loopback staging) | lead | done | `change-map.md` | — |
-| Kit preflight + unit tests + templates | lead | done | `preflight.json`; 6/6 tests OK; `CLAUDE.md`, `.claude/` | — |
-| Capture / benchmark mode in the robot node | lead | done | `RemasterCapture.cs`, `RobotSite.Capture.cs` | — |
-| Baseline Unity captures (20 views + 9 robot sets), repeatable | lead | done | `Captures/baseline2/unity/` (+ repeat) | — |
-| Baseline browser captures | lead | done | `Captures/baseline/browser/` | — |
-| Baseline performance (frozen `player-baseline`, production watched) | lead | done | `Captures/baseline2/perf/`, `baseline.md` | Budget proposal pending user approval |
-| Editor re-save of V8 scenes, verified neutral | lead | done | commit `a97e1b7`, `Captures/resave/compare_vs_baseline.json` | — |
-| Independent QA review of P0 | qa-engineer | done: PASS WITH ISSUES; issues fixed (see `qa/P0-review.md` + commit log) | `qa/P0-review.md` | user look |
-| P1 zone maps and asset lists per scene | uae-architect | not_run | | |
-| P2 Unity runtime changes (nav proxy, Scenery layer, picker, bake-aware SiteLook, thermal fix) | integrator | done, verified neutral | `Captures/p2code`, commit `07d7306` | — |
-| P2 Blender 4.5.17 LTS + rlib + calibration (axes/scale verified in Unity) | integrator | done | `licences.md`, `Staging/logs/calibration.txt` | — |
-| P2 Unity tools: import rules, material builder, scene integration + validator (editor nav hash == runtime) | integrator | done | `integration/reports/*-validate-baseline.json` | — |
-| P2 CC0 materials + HDRIs | material-specialist | in progress | `RemasterPipeline/out/materials/` | |
-| P2/P3 ADNOC benchmark hero assets | blender-engineer | in progress | `RemasterPipeline/out/blender/` | |
+| P0 audit gate | lead + qa-engineer | **pass** (independent QA) | `evidence.json`, `qa/P0-review.md` | — |
+| P1 zone design (3 sites), asset catalogue (213 ids), signage (76, Arabic needs fluent review) | uae-architect | done | `design/` | your decisions: real agency names on existing signs; people/vehicle model source |
+| P2 runtime contract code (nav proxies, Scenery layer, picker/LOS on visuals, bake-aware SiteLook, thermal fix) | integrator | done, nav hashes identical on all three sites | commits; `integration/reports/` | — |
+| P2 CC0 materials (23) + 3 HDRIs, URP library (31 materials), desert terrain macro | material-specialist + integrator | done | `licences.md`, `Captures/materials/` | — |
+| P2 Blender pipeline: Blender 4.5.17 LTS, rlib/parts, 18 ADNOC/kit assets, deterministic rebuild (18/18 identical) | blender-engineer | done | `RemasterPipeline/out/blender_final/` | — |
+| P2 Unity integration: rebuild-from-baseline, re-skin, upgrades with LODs + LOD2 shadows/colliders, placements, validator (nav hash, corridor intrusions vs originals, ground height), CPU bake | integrator | done | `RemasterScene.cs`, `RemasterLighting.cs` | — |
+| P3 ADNOC benchmark | integrator | iterating | `Captures/adnoc-step*`, `qa/benchmark-visual-review.md` | fix review items; re-review; interleaved perf in a quiet GPU window; then your visual approval |
+| P4 Civil Defence + Police first pass (re-skin, desert, sky, bake) | integrator | first pass captured, fixes running | `Captures/all-step1`, `all-step2` | hero assets in Blender (8 non-vehicle) |
 
+## Notes and incidents
+- 2026-11-28 12:45 production stepped down to 30 fps for 4.5 min during a dev bake + build at normal priority (F-006); all dev jobs now run at nice 19 / ionice idle.
+- Captures/adnoc-step5 measured the step-4 player (rebuild had failed on a compile error, pipeline continued): **void**. Pipelines now stop on any Unity exception, commit before building, and evidence refuses players not built from a clean HEAD.
+- Performance on the shared GPU is noisy (other users' jobs): candidate vs baseline is always measured interleaved; step-4 result before optimisations: -1.1 fps, +9 % work p95 (ADNOC).
 ## Commands actually run (P0)
 
 - Snapshot: `tar --zstd`, `sha256sum`; restore test with `diff -r` (identical).
