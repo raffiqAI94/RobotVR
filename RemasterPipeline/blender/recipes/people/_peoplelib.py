@@ -508,6 +508,36 @@ def make_vest(obj, core, Wg, select, out=.011, clear=.008, smooth=6, mat="fabric
             gap = (v.co - loc).dot(n)
             if gap < clear:
                 v.co += n * (clear - gap)
+    # V-056: the open edges (armholes, neck, hem) stood `out` off the garment with nothing between, so a shaded hollow
+    # showed at the shoulders. A rim closes the gap: from each edge down to the garment surface (+ rim_lift), facing out
+    # of the opening (away from the vest face it borders); rim vertices take their edge vertex's skin weights.
+    rim_lift = .002
+    dl = bm.verts.layers.deform.active
+    nvset = set(nv)
+    bnd_edges = [(e, e.link_faces[0]) for e in bm.edges if e.is_boundary and e.link_faces and all(v in nvset for v in e.verts)]
+    inner = {}
+    for e, _ in bnd_edges:
+        for v in e.verts:
+            if v in inner:
+                continue
+            loc, n, idx, d = tree.find_nearest(v.co)
+            if loc is None:
+                continue
+            r = bm.verts.new(loc + n * rim_lift)
+            if dl is not None:
+                for g, w in v[dl].items():
+                    r[dl][g] = w
+            inner[v] = r
+    for e, border in bnd_edges:
+        a, b = e.verts
+        if a not in inner or b not in inner:
+            continue
+        f = bm.faces.new((a, b, inner[b], inner[a]))
+        f.material_index = iv; f.smooth = True
+        f.normal_update()
+        outward = (a.co + b.co) / 2 - border.calc_center_median()             # away from the bordering vest face
+        if f.normal.dot(outward) < 0:
+            f.normal_flip()
     bm.normal_update()
     out_idx = [f.index for f in bm.faces if f.material_index == iv]
     bm.to_mesh(obj.data); bm.free(); obj.data.update()

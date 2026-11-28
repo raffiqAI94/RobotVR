@@ -859,3 +859,141 @@ The coordinator is right: my V4 box was not like-for-like with the baseline.
 - `v4_boxes.png`, `v3b_pl.png`: the V-002 analysis.
 - `sky9.png`: the decoded sky.
 - Scripts: `signdiff.py`, `rsheet.py`.
+
+---
+
+## 15. Re-review of `all-step11` (commit `588e333`), 2026-11-28
+
+**Verdict: a clear step up on all three sites, with one new major defect in the shared person asset.**
+- **V-010 closes.** The six toy-proportioned originals are gone. The new CC0 people are correctly scaled, lit like their surroundings, and natural at stream resolution. No face is uncanny at the PTZ distances.
+- **The new vehicles read well.**
+  - Civil Defence: two 7 m pumpers and R-01, an aerial appliance with "R-01" on the door.
+  - Police: blue VEHICLE-A01, white and silver sedans, P-12 with "P-12" and "TRAFFIC PATROL 12" plus Arabic, and VAN-C1 with "MOBILE INCIDENT OFFICE" plus Arabic.
+  - All the frozen facts hold.
+- **Fixed this round:** V-054, V-055 and V-018. V-045 improves enough to drop to minor (a judgement call; see §15.2).
+- **New major, V-056:** the procedural hi-vis vest has open armholes. A dark hollow shows where the shoulder should be. The worst case is the Police browser-test pose (VAN-C1 selected): the traffic officer fills the right of the inspection camera, and the hole is plain on the wall through the stream.
+- **Five new minors:**
+  - V-057: jagged reflective tape.
+  - V-058: the officers' A-pose.
+  - V-059: people's shadows detached from their feet.
+  - V-060: Civil Defence lettering.
+  - V-061: mottled vehicle paint.
+
+**Counts after this pass:**
+
+| Status | Count | Defects |
+|---|---|---|
+| Fixed or closed this round | 4 | V-010 (closed: replaced on all sites; residue logged as V-056 to V-059), V-018, V-054, V-055 |
+| Downgraded | 1 | V-045, major → minor (still open) |
+| Major, open | 1 | **V-056 (new)** |
+| Minor, open | 17 | V-006, V-007, V-009, V-011, V-012, V-013, V-015, V-016, V-017, V-020, V-045, V-053, **V-057**, **V-058**, **V-059**, **V-060**, **V-061** (new) |
+| Blockers | 0 | |
+
+### 15.1 Inputs and checks
+
+| Item | Result |
+|---|---|
+| Candidate (Unity) | `Captures/all-step11/unity/*`.<br>`BUILD_INFO`: commit `588e333`, dirty 0, built 16:40:32Z (20:40 local).<br>`manifest.json`: run 16:40:33Z to 16:41:42Z. |
+| Candidate (browser) | `Captures/all-step11/browser/*`, written 20:45:31 to 20:46:49 local. That is after the step 11 build, so the captures show step 11. |
+| Previous | `Captures/all-step10/unity/*`.<br>`Captures/all-step10/browser/*` (19:04 to 19:05 local, after the step 10 build at 18:57). |
+| Original | `Captures/baseline2/unity/*`, `Captures/baseline/browser/*` |
+| Navigation | For all three sites, `nav.json` is identical to `baseline2` apart from `paths`: hash, dock, stops, triangles, vertices and area. |
+| Isolation | **Step 10 → step 11 difference** (\|Δ\| > 24, opened and dilated):<br>• Fixed views: mean \|Δ\| 0.05 (ADNOC-V4, unchanged) to 9.0 (CD-V3). Every large region is a person, a vehicle, the vehicle's shadow, the tower weathering, the glazing letters or the gantry box.<br>• Elsewhere: small bake differences. The ADNOC P-14 canopy underside is 15 levels darker (V3 (100–800, 90–180): 108.6 → 93.0). This is plausible occlusion, not a defect.<br>• PTZ frames: up to 47.9 on CD-R1, where the new appliance fills the frame. |
+| PTZ exposure | **Not exposure-matched** with step 10 for Police: PO-R1 PTZ gain 1.042 → 0.955; PO-R0-dock-sel 1.082 → 1.037; PO-R0 0.993 → 0.988.<br>Brightness comparisons on those PTZ frames are therefore not like for like. Hue-based checks are unaffected. |
+| Vision | **Changes from step 10:**<br>• PO-R1: BARRIER-ZONE-02 0.96 → absent; VEHICLE-1 0.73 → 0.63.<br>• PO-R0: VEHICLE-A01 0.96 → 0.91; VEHICLE-1 0.71 → 0.59.<br>• ADNOC-R1: PERSON-1 0.50 → absent.<br>• CD-R1: RESCUE-UNIT-01 0.76 → 0.80, and HOSE-H4 0.62 is new.<br>• CD-R0-dock-sel: PERSON-2 0.87 → 0.84.<br>**Unchanged:** `ADNOC-R0-dock-sel` (MET-M01 0.95, VALVE-V107 0.71, PERSON-1 0.66, RACK-P203 0.58). All other lists are within ±0.01.<br>See §15.4. |
+| Method | • Step10-against-step11 sheets and crops at 1–8× (nearest-neighbour for pixel-level checks).<br>• An HSV hi-vis detector: hue 55–80°, S > 110, V > 90.<br>• Glyph and background means; Weber contrast (p95 − p5)/p95.<br>• For the sand, 32-px block σ and a sand-masked low-pass (Gaussian 20 px) σ.<br>• For the tower wall, σ and mean \|Laplacian\| (same patch as §11–§14).<br>• Feet-contact row profiles.<br>• PSNR of the decoded atlas against the Unity atlas. |
+
+### 15.2 Status per item
+
+| ID | Was (§14) | Now | Evidence (`all-step11` unless stated) |
+|---|---|---|---|
+| V-010 worker model | major (user decision) | **closed (replaced)** | **All six originals are replaced:**<br>• ADNOC ×2: V1 (≈ 707–760, 510–640), V3b (≈ 290–440, 410–720), dock-sel PTZ (≈ 365–506, 373–600), R1 surround.<br>• Civil Defence ×2: CD-V4 (≈ 110–170, 400–470), CD-V5 (≈ 1370–1440, 430–560), CD-R1 PTZ (0–180, 300–720), CD-V7.<br>• Police ×2: PO-V4 (≈ 905–975, 305–495), PO-V5 (≈ 740–880, 470–890), PO-V3, dock-sel PTZ (≈ 860–1060, 270–720).<br>Proportions, PPE and shading now match the hero equipment. The browser labels still attach: ADNOC "Process technician 68 %" (69 % in step 10); CD "Rescue specialist 85 %" (88 %); Police "Traffic officer 83 %" (83 %).<br>**Residual issues are new IDs:** V-056 to V-059. |
+| V-054 glazing letters | minor | **fixed** | V5 (790–870, 365–435): p5 47, p50 53, **p95 107**. Weber contrast **0.56** (step 10: 0.35, dark letters). "CONTROL ROOM" and the Arabic are now light letters on dark glazing, with no backing rectangle. |
+| V-055 gantry "B" box | minor | **fixed** | V2 (1128–1150, 456–474): mean (189, 191, 188), the cream box, in step 10 → (110, 140, 136), background, in step 11.<br>The box is gone in V1 (≈ 1065–1090, 428–445), V2 and V7. The green panel extent is unchanged (V2 x 1021–1193, y 451–477). |
+| V-018 tags and plates | minor | **fixed** | **SCBA-R2 header plates,** CD-V3 (≈ 515–1260, 255–325): the placeholder bars are now seven plates numbered 1–7 on red squares.<br>Numeral contrast on plates 5–7, at (1006–1025, 295–304), (1105–1124, 299–314) and (1201–1219, 304–317): Weber ≈ 0.33. Readable at 1.6×; plate 4 is at (881–949, 283–310).<br>The D-01 dock tag was already accepted in §13. |
+| V-045 TOWER-T2 | major (Civil Defence) | **improved → minor** | **New weathering:** vertical run-off streaks under the sills, dirt lines at each floor joint, and the soot kept. CD-R0 PTZ (180–420, 0–230) at 2× now reads as a used training tower, not a CG box.<br>**The plain wall is still smooth:** wall patch CD-V4 (62–95, 150–240) σ 0.28 → **2.14**, mean \|Laplacian\| 0.47 → **1.40** (baseline 25.5 / 5.80). The σ ≥ 10 target is **not met**, because the patch sits between streak bands.<br>**New residue:** diagonal X- and V-shaped stains repeat at the same place on each floor. See CD-V4 left face (≈ 70–190, 110–330), three instances, and CD-R0-dock-sel PTZ (290–340, 120–200). Run-off is vertical, so these read as a stamp.<br>**The downgrade is my judgement** that the "flat CG box" read is gone at robot range. **Ask for a human look** at CD-R0 and CD-V4. |
+| V-053 uniform sand | minor | **slightly improved, still open** | **V1 (200–900, 780–1080):** 32-px block σ **0.96** (step 10: 0.96). The target was 4–6, so it is unchanged at V1. The mean is 8 levels darker (165 → 157).<br>**Sand-masked low-pass σ** (step 10 → step 11):<br>• V7 right verge (1350–1920, 700–1080): 0.75 → 1.05<br>• V7 far band (0–1920, 250–330): 1.39 → 3.02<br>• V3 verge (0–450, 600–1080): 2.66 → 3.64<br>The tint registers only at long range. From V7 the sand still reads as a uniform tan, now slightly darker. |
+| V-020 sky banding | minor (stream) | **unchanged** | `all-step11/browser/adnoc_decoded_atlas.png` (1800–2880, 0–300): 96 distinct grey levels, identical to step 9 and step 10. |
+| V-002, V-004, V-008, V-021, V-047 to V-052, and all earlier fixes | fixed or closed | still fixed | No step10→step11 change outside the regions listed in §15.1. ADNOC-V4 mean \|Δ\| is 0.05. The `ADNOC-R0-dock-sel` vision list is identical. |
+| V-006, V-007, V-009, V-011, V-012, V-013, V-015 to V-017 | minor | unchanged | As in §13 and §14. |
+
+### 15.3 People and vehicles: the questions asked
+
+| Question | Answer, with evidence |
+|---|---|
+| **Natural and correctly scaled?** | **Yes.**<br>• In PO-V4 the officer's head clears the blue sedan's roof by about a head.<br>• The CD specialists match the bay doors and the hose trolleys (CD-V4, CD-V5).<br>• The ADNOC technician matches the V-107 skid (V3b) and the mast cabinet (dock-sel PTZ).<br>• Faces: PO dock-sel profile (900–990, 270–360); ADNOC dock-sel (≈ 400–520, 385–470). Both are plausible at 1:1, and nothing is uncanny at stream size.<br>• **Exceptions:** the officers' hands (V-058) and the vest armholes (V-056). |
+| **Grounded?** | **Soles sit at ground level; nothing sinks or floats in geometry.**<br>• Vehicles have dark tyre contact and under-body shadow: PO-V2, PO-V3, PO-R1 PTZ, CD-R1 PTZ, CD-V2.<br>• **People in direct sun lack a contact shadow** (V-059). In the ADNOC-R1 surround the sand under the soles equals the sand beside them (155.7 against 155.4). The torso's shadow starts about 40 px below the soles (row minimum 134 at y 875; rows 835–865 are 148–164). Step 10 is the same, so this is not new, but it shows more on a realistic figure. |
+| **Correctly oriented?** | **Yes.**<br>• The vehicles follow the original yaws: lane-aligned sedans, nose-out appliances in the bays, P-12 at the kerb, the van alongside the dock.<br>• Wheels are vertical, and no body intersects a kerb or another vehicle in any view. |
+| **Lighting consistent?** | **Yes.**<br>• People and vehicles take the baked and probe light of their spot. Examples: the ADNOC technician in V3b sits in the slab shade; the CD-V4 specialist is in bay shade; the PO-V5 officer is in the van's shade.<br>• The new appliances' apron shadow is deeper than the old trucks'. CD-V2 apron (0–600, 760–1080) shadow core p5 0.081 → 0.053 linear. This is correct for a taller body.<br>• Car paint has no clear-coat sheen and is heavily mottled (V-061). |
+| **Livery and text (frozen facts)** | **All frozen facts are correct:**<br>• **"R-01"** on the R-01 cab door: CD-R1 PTZ (178–283, 386–430).<br>• **"P-12"** on the rear quarter of P-12: PO-V3 (≈ 1600–1650, 205–225); "TRAFFIC PATROL 12" plus Arabic on the doors.<br>• **VEHICLE-A01 is blue:** PO-R1 PTZ (260–1080, 250–580); PO-V4, next to the "BLUE" station board.<br>• VAN-C1 shows "MOBILE INCIDENT OFFICE" with "مكتب الحوادث المتنقل": PO-R0-dock-sel PTZ (300–860, 230–420).<br>**Weak points (V-060):**<br>• On R-01 the hyphen and the "FI" of "FIRE" are rendered dark: hyphen (86, 76, 81) and "F" (81, 67, 72), against "R" (170, 167, 168) on red (124, 50, 59). At half size it reads "R 01".<br>• The 7 m pumpers' "FIRE RESCUE" is grey on red: CD-V3b (812–884, 280–304), text (80, 68, 67) on (92, 32, 32).<br>• No Civil Defence appliance carries Arabic. The hidden overlay had "الدفاع المدني". |
+| **Old overlays** | The Civil Defence rescue overlay graphics are gone; no remnant shows in CD-R1 PTZ, CD-V1, CD-V5 or CD-V7. The step 10 "Incident survey" board seen on the van side in PO-R0-dock-sel is not in the step 11 frame. No part of it pokes through the new van body. |
+
+### 15.4 The coordinator's vision notes, checked against the images
+
+| Note | Image evidence | Finding |
+|---|---|---|
+| **PO-R1-incident: BARRIER-ZONE-02 is behind the sedans.** Step 10's 0.96 was a stale cached score. | `PO-R1-incident_ptz`. Barrier red (R > 140, G < 100, B < 100) in (860–1280, 200–420): **step9 1140 px, step10 1144 px, step11 1029 px**.<br>**Visible parts:** the left end of the red water-filled block (1017–1068, 304–374), beside the B-02 board post, and the top of the mesh panels above the white sedan's roof (to x 1158). The white sedan (TouringSedan @ 3.8, 17.9) covers the rest, with the blue A01 in front. | **Confirmed as far as stills allow.** The barrier is mostly hidden from this pose, and it was **equally hidden in step 10** (visible area −10 %). The image therefore gives no support for a 0.96 score in step 10, which fits the stale-cache explanation. I cannot verify ray counts from stills. |
+| **ADNOC-R1-valve: PERSON-1 was outside the PTZ frame in both builds.** | Hi-vis detector on `ADNOC-R1-valve_ptz`: **0 px in step10 and 0 px in step11**.<br>On the technician in `ADNOC-R0-dock-sel_ptz` it finds 1,095 px (step 10) and at least 2,058 px (step 11), so the detector works.<br>In the R1 surround the technician stands at (≈ 734–800, 600–830), outside the PTZ field.<br>The largest step10→11 change in the R1 PTZ is a shading change on a rack ladder strip (690–725, 157–265). | **Confirmed.** No part of the technician is in either PTZ frame. The step 10 0.50 was a false positive from the bulkier bounds. |
+
+### 15.5 New defects
+
+| ID | Severity | View | Region | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| **V-056** | **major** | `PO-R0-dock-sel_ptz` (Police browser-test pose), `browser/police_wall.png`, `ADNOC-V3b-valve`, `ADNOC-R1-valve_atlas` | PO dock-sel PTZ shoulder (900–950, 375–420). Police wall ≈ (1160–1220, 415–475). ADNOC-V3b (≈ 340–385, 495–575). R1 surround (≈ 765–800, 600–640). | **The procedural hi-vis vest has open armholes.**<br>• On the traffic officer the armhole shows a **dark hollow** where the shoulder should be: mean (52, 47, 37), p10 L 30, against the vest front's (133, 135, 64). The tan sleeve emerges from the hole's lower rim. It is plain in the inspection camera of the Police test pose, through the stream.<br>• On the ADNOC technician (V3b, side view) the navy sleeve and inner body show through a large oval hole in the vest side, breaking the reflective band.<br>• Front views are clean: ADNOC dock-sel, PO-V5. | **Fix the shared PPE generator:**<br>• Close the armhole: inner faces in vest colour, or a double-sided vest material.<br>• Shrink-wrap the vest around the shoulder so the body's shoulder and sleeve fill the opening.<br>• Or cut the armhole smaller than the arm's cross-section.<br>**Retest:** PO-R0-dock-sel PTZ, `browser_shots.py` Police wall, ADNOC-V3b, ADNOC-R1 atlas. |
+| **V-057** | minor | `PO-V3-curb`, `CD-V5-service`, `CD-V4-parking`, `ADNOC-V3b-valve` | PO-V3 officer's back band (≈ 925–962, 172–194). CD-V5 knee (≈ 1395–1407, 513–523) and chest (≈ 1400–1413, 462–468). CD-V4 knees (≈ 128–146, 445–455). | **The reflective tape renders as jagged sawtooth fragments** instead of straight bands, on the vest's lower band and the coverall knee and chest bands. This looks like a position-threshold mask on a skinned or deformed mesh. It is only a few pixels at 1:1, but it reads as torn tape at the PTZ. | Make the tape a UV-straight band or separate strip geometry, generated in the garment's rest space, not from a world-space threshold. |
+| **V-058** | minor | `PO-V4-road`, `PO-V5-office`, `PO-R0-dock-sel_ptz`, `browser/police_wall.png` | PO-V4 officer (≈ 905–975, 305–495). PO dock-sel PTZ hand (≈ 940–1010, 520–640). | **Both traffic officers stand in a near-A-pose:** arms held visibly away from the body, fingers fully splayed. This reads as a mannequin. In the Police test pose, the splayed hand is in the middle of the inspection camera. The ADNOC technician (holding a tablet) and the CD specialists (arms down) read naturally. | Relax the pose: arms against the body, fingers curled. Or give one officer a radio or notepad, as the ADNOC technician has. |
+| **V-059** | minor (pre-existing, more visible now) | `ADNOC-R1-valve_atlas`; `PO-V4-road` | R1 surround: soles (734–796, 795–829); sand rows 830–870 below them. PO-V4: the crossing stripe below the officer. | **People in direct sun have no contact shadow, and their cast shadow starts about 40 px below the soles** (R1 surround; step 10 the same), so the figure looks slightly pasted on. Likely cause: the LOD2 shadow proxy's thin legs are lost to the shadow-map texel and bias. | For people only:<br>• cast shadows from LOD1 (they are small);<br>• and/or reduce the normal bias on their shadow renderer;<br>• or add a soft contact-blob decal under each person (flush ground decal, as in `RemasterScene.Decals`). |
+| **V-060** | minor | `CD-R1-engine_ptz`, `CD-V3b-hose`, `CD-V3-scba` | R-01 door (165–300, 375–475). 7 m pumper door, CD-V3b (812–884, 280–304). | **Civil Defence appliance lettering:**<br>• R-01's hyphen and "FI" are dark grey (L ≈ 80) beside white glyphs (L 150–170), so the ID reads "R 01" when downscaled.<br>• "FIRE RESCUE" on the 7 m pumpers is grey on red: text L ≈ 71 on red L ≈ 45, in shade.<br>• There is no Arabic on any appliance, although the hidden overlay had "الدفاع المدني". The Police vehicles are bilingual. | Make all glyphs one white or reflective tone (≥ 200 sRGB albedo). Add an Arabic "الدفاع المدني" line, as on the Police livery, and send it to the fluent reviewer. |
+| **V-061** | minor | `PO-V2-district`, `PO-V3-curb`, `PO-R0-dock-sel_ptz`, `PO-R1-incident_ptz` | White sedan front door, PO-V2 (860–905, 580–610). P-12 rear door, PO-V3 (1550–1644, 234–275). VAN-C1 upper side, PO dock-sel PTZ (≈ 0–240, 80–240). A01 door, PO-R1 PTZ (560–640, 350–400). | **The vehicle paint reads as weathered and matte, almost concrete-like,** on the white and silver bodies, the van and P-12.<br>• White-sedan door: high-pass σ 3.7 and p95 − p5 18, against 1.0 and 5 for step 10's teal sedan in the same box.<br>• P-12 rear door: p5 32 / p95 98, with grey blotches at 4×.<br>• No clear-coat reflection is visible.<br>Police service vehicles would be clean and glossy. | Cut the grime-mask amplitude on body panels by about half (keep it in the sills and arches), and raise smoothness to clear-coat values (≈ 0.8 to 0.9). |
+
+### 15.6 Browser and stream
+
+- **Fidelity:** PSNR of the decoded atlas against the Unity atlas at the same pose (dock-sel) is unchanged:
+  - ADNOC: surround 37.6 → 37.9 dB, PTZ 35.5 → 35.7 dB.
+  - Civil Defence: surround 37.8 → 37.9 dB, PTZ 35.2 → 35.6 dB.
+  - Police: surround 35.3 → 35.5 dB, PTZ 36.1 → 36.0 dB.
+- **No new stream artefacts** in the wall, headset or decoded-atlas stills. The new vehicles and people show no visible blocking or ringing at wall size.
+- **Through the stream:** the V-056 hollow is fully visible in `police_wall.png`, and the V-061 mottling on the van carries through the stream unchanged.
+- **Sky banding (V-020)** is unchanged (96 levels).
+- **Not assessable from stills:** shimmer of sign text and livery under motion (the −0.5 mip bias), and LOD pops on the new vehicles (82–88 k triangles at LOD0 for the Police ones). Check them in a live session.
+
+### 15.7 Per-site verdict and P4 gates ("full scene and visual evidence")
+
+| Site | vs original (`baseline2`) | vs `all-step10` | P4 gate |
+|---|---|---|---|
+| **ADNOC** | **Better** | **Better:** realistic technicians, legible glazing letters, the duplicate "B" gone. | **Pass once V-056 is fixed.**<br>• The scene is complete and the evidence is real (Unity and browser).<br>• V-056 shows on the V3b and R1 views. The browser-test pose shows the technician front-on and clean.<br>• Minors to disclose: V-053, V-057, V-059, plus those in §14.5. |
+| **Civil Defence** | **Better** | **Better:** convincing appliances (R-01 correct), real numbered SCBA plates, a weathered tower. | **Pass.**<br>• No open major.<br>• Get a human look at the tower (V-045, now minor) and at the appliance lettering (V-060).<br>• The Arabic signage review is still outstanding. |
+| **Police** | **Better** | **Better** for the vehicles: blue A01, P-12 and VAN-C1 liveries. **Worse** in one place: the officer in the test pose (V-056). | **Not yet.**<br>• V-056 is the most visible human artefact on the Police route, in the inspection camera at the browser-test pose.<br>• After the shared vest fix, re-capture `PO-R0-dock-sel` and the Police browser wall.<br>• Minors: V-058, V-061. |
+
+### 15.8 Top 8 fixes
+
+1. **V-056:** close or shrink-wrap the vest armholes in the shared PPE generator. One fix repairs Police and ADNOC. Retest PO-R0-dock-sel, the Police browser wall, ADNOC-V3b and the R1 atlas.
+2. **V-058:** a relaxed pose for the traffic officers, with fingers curled, or one holding a radio.
+3. **V-057:** reflective tape as straight UV bands or strip geometry.
+4. **V-060:** uniform white appliance lettering (fix the R-01 hyphen and "FI"), plus an Arabic "الدفاع المدني" line for the fluent reviewer.
+5. **V-061:** halve the grime on vehicle body panels and add clear-coat smoothness.
+6. **V-059:** contact shadows for people: LOD1 as the shadow caster, lower bias, or a contact-blob decal.
+7. **V-045 residue:** replace the repeated diagonal X and V stains with vertical run-off that varies per bay, and add a fine render grain.
+8. **V-053:** a sand macro tint visible at V1 (block σ 4–6; now 0.96).
+
+### 15.9 Not assessed
+
+- Motion: shimmer of signs and livery, LOD transitions on the new vehicles and people, and any animation (all are static).
+- Arabic wording and shaping on the vehicle liveries ("الدورية المرورية ١٢", "مكتب الحوادث المتنقل"). This goes to the fluent reviewer with the sign proof sheet.
+- Ray counts behind the vision changes (§15.4). Only visibility in the image is checked.
+- Quest 3 in person.
+- Police PTZ brightness against step 10 (gains not matched; §15.1).
+
+**Scratch images (session scratchpad, not durable):** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review7/`
+- **People:**
+  - `po_shoulder_nn.png`, `po_officer_ptz.png`, `br_po_officer.png`, `ad_v3b_arm_nn.png`, `arms.png`: V-056 and V-057.
+  - `po_face.png`, `po_hand.png`, `po_v4_officer.png`, `po_v5_officer.png`: V-058.
+  - `ad_r1_tech.png`, `ad_r1_shdiff.png`, `feet2.png`: V-059.
+  - `cd_v4p.png`, `cd_v5p_nn.png`, `cd_r1_p.png`: the Civil Defence specialists.
+- **Vehicles:**
+  - `cd_r1_small.png`, `cd_r1_text2.png`, `cd_v3b_text.png`, `cd_doors.png`: V-060.
+  - `po_v2_sedan.png`, `po_p12.png`, `po_p12_panel.png`, `po_r1_car.png`, `po_r0sel_small.png`, `po_misc.png`, `po_v7.png`: V-061 and the frozen facts.
+- **Vision:** `po_r1_bar.png`, `po_r1_bar2.png`, `ad_r1a.png`.
+- **Open items:** `cd_tower.png`, `cd_tower2.png`, `tower_left.png` (V-045); `v054.png`; `v055.png`; `scba_hdr.png`, `scba4.png` (V-018); `ad_v7.png` (V-053).
+- **Browser:** `br_adnoc_wall.png`, `br_civildefence_wall.png`, `br_police_wall.png`, `br_police_headset.png`, `headsets.png`.
+- **Scripts:** `diff.py` (step diff masks), `pair.py`, `rsheet.py`, `tex.py` (σ and Laplacian), `blk.py` (block σ).

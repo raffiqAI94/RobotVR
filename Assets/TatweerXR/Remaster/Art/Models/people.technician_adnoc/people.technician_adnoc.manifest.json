@@ -115,9 +115,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "people.technician_adnoc_LOD0": "43c5408724435db0",
-  "people.technician_adnoc_LOD1": "bd4dc3d745c8d948",
-  "people.technician_adnoc_LOD2": "5657fc5b91b22f1c"
+  "people.technician_adnoc_LOD0": "cfe61b30551c5531",
+  "people.technician_adnoc_LOD1": "bc51cf58bbbde8b9",
+  "people.technician_adnoc_LOD2": "2b5ac9918222c575"
  },
  "dimensions_m": {
   "x": 0.5732,
@@ -141,9 +141,9 @@
   ]
  },
  "triangles": {
-  "people.technician_adnoc_LOD0": 32046,
-  "people.technician_adnoc_LOD1": 14419,
-  "people.technician_adnoc_LOD2": 5768
+  "people.technician_adnoc_LOD0": 32414,
+  "people.technician_adnoc_LOD1": 14585,
+  "people.technician_adnoc_LOD2": 5834
  },
  "materials": [
   "skin_medium_a",
@@ -174,7 +174,7 @@
  ],
  "objects": {
   "people.technician_adnoc_LOD0": {
-   "triangles": 32046,
+   "triangles": 32414,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -187,10 +187,10 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00104
+   "uv_stretched_area": 0.00103
   },
   "people.technician_adnoc_LOD1": {
-   "triangles": 14419,
+   "triangles": 14585,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -203,10 +203,10 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00839
+   "uv_stretched_area": 0.00812
   },
   "people.technician_adnoc_LOD2": {
-   "triangles": 5768,
+   "triangles": 5834,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -219,7 +219,7 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.0172
+   "uv_stretched_area": 0.01707
   }
  },
  "bounds_min": [

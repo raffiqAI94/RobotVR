@@ -115,9 +115,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "people.traffic_officer_LOD0": "295fe6dee9f36669",
-  "people.traffic_officer_LOD1": "9660627cc1dbb6c7",
-  "people.traffic_officer_LOD2": "ed4db82e3b1f5468"
+  "people.traffic_officer_LOD0": "070d455c27dd012c",
+  "people.traffic_officer_LOD1": "0953e433aed77c05",
+  "people.traffic_officer_LOD2": "10cce5c43c2a258b"
  },
  "dimensions_m": {
   "x": 0.581,
@@ -141,9 +141,9 @@
   ]
  },
  "triangles": {
-  "people.traffic_officer_LOD0": 27362,
-  "people.traffic_officer_LOD1": 12311,
-  "people.traffic_officer_LOD2": 4924
+  "people.traffic_officer_LOD0": 27726,
+  "people.traffic_officer_LOD1": 12475,
+  "people.traffic_officer_LOD2": 4990
  },
  "materials": [
   "skin_tan_a",
@@ -174,7 +174,7 @@
  ],
  "objects": {
   "people.traffic_officer_LOD0": {
-   "triangles": 27362,
+   "triangles": 27726,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -187,10 +187,10 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.00207
+   "uv_stretched_area": 0.00205
   },
   "people.traffic_officer_LOD1": {
-   "triangles": 12311,
+   "triangles": 12475,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -203,10 +203,10 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.0025
+   "uv_stretched_area": 0.00248
   },
   "people.traffic_officer_LOD2": {
-   "triangles": 4924,
+   "triangles": 4990,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -219,7 +219,7 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.00616
+   "uv_stretched_area": 0.00653
   }
  },
  "bounds_min": [
