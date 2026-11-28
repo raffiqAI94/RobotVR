@@ -44,15 +44,20 @@ namespace TatweerXR.Showcase8
                 bool isProxy=f.GetComponent<TatweerXR.Remaster.NavProxy>()!=null;
                 if(isProxy && f.transform.parent!=district)continue;
                 profiled.TryGetValue(f.name,out var p);
-                if(p==null && !isProxy && f.gameObject.layer==TatweerXR.Remaster.RemasterLayers.Scenery)continue;
+                // An upgraded original (person, vehicle) keeps its name and an invisible "<name>.nav" child: still pickable.
+                bool upgraded=f.transform.Find(f.name+".nav")!=null;
+                if(p==null && !isProxy && !upgraded && f.gameObject.layer==TatweerXR.Remaster.RemasterLayers.Scenery)continue;
                 if(p!=null && f.name==p.id)main.Add(p.id,r);
                 MeshFilter test=f;
-                if(p!=null)
+                if(p!=null || upgraded)
                 {
                     // Remastered equipment: test its LOD2 visual (same silhouette as what the operator sees, few triangles);
-                    // without one, the original mesh kept as its navigation proxy.
-                    var lod2=f.transform.Find(f.name+"_lod2");
-                    var lodFilter=lod2?lod2.GetComponent<MeshFilter>():null;
+                    // without one, the original mesh kept as its navigation proxy. LOD2 is the LODGroup's last level
+                    // (children are named neutrally, never after the parent, so name keywords match only the parent).
+                    MeshFilter lodFilter=null;
+                    var group=f.GetComponent<LODGroup>();
+                    if(group){var lods=group.GetLODs(); if(lods.Length>1 && lods[lods.Length-1].renderers.Length>0 && lods[lods.Length-1].renderers[0]) lodFilter=lods[lods.Length-1].renderers[0].GetComponent<MeshFilter>();}
+                    if(!lodFilter){var lod2=f.transform.Find(f.name+"_lod2"); lodFilter=lod2?lod2.GetComponent<MeshFilter>():null;}
                     if(lodFilter && lodFilter.sharedMesh) test=lodFilter;
                     else
                         foreach(var child in f.GetComponentsInChildren<TatweerXR.Remaster.NavProxy>(true))

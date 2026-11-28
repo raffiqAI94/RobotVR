@@ -21,7 +21,8 @@ namespace TatweerXR.Remaster.EditorTools
     // Apply is idempotent: the remaster group is rebuilt from the plan; proxies and upgrades are only made once.
     public static partial class RemasterScene
     {
-        [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; }
+        // id: catalogue id, or "Name@x,z" for repeated names (people, vehicles); swap: per-instance material swaps "from=to" (e.g. paint)
+        [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; public string[] swap; }
         [Serializable] public sealed class Placement { public string name, model, zone; public float[] pos; public float yaw; public float[] scale; public bool ground, noShadows; public string collider = "none"; }
         [Serializable] public sealed class MapEntry { public string from, to; public string[] objects; }   // objects: exact names (optional)
         [Serializable] public sealed class Reskin { public MapEntry[] map; public string[] exclude; }
@@ -175,30 +176,47 @@ namespace TatweerXR.Remaster.EditorTools
             // 2. catalogue equipment upgraded in place: same object, new detailed mesh, original kept as <id>.nav child
             foreach (var u in plan.upgrades ?? new Upgrade[0])
             {
-                var t = env.Find(u.id);
+                var t = u.id.Contains("@") ? FindNear(env, u.id) : env.Find(u.id);
                 if (!t) { report.Error("upgrade target not found: " + u.id); continue; }
+                if (IsRover(plan.site, t.name)) { report.Error("the rover is never modified: " + u.id); continue; }
+                string key = Safe(u.id);                       // asset file names
+                Material[] Swap(Material[] mats)
+                {
+                    if (u.swap == null || u.swap.Length == 0) return mats;
+                    var outMats = (Material[])mats.Clone();
+                    foreach (var pair in u.swap)
+                    {
+                        var kv = pair.Split('=');
+                        if (kv.Length != 2) { report.Error(u.id + ": bad swap " + pair); continue; }
+                        var to = AssetDatabase.LoadAssetAtPath<Material>(RemasterImport.MaterialRoot + kv[1] + ".mat");
+                        if (!to) { report.Error(u.id + ": swap material missing " + kv[1]); continue; }
+                        for (int i = 0; i < outMats.Length; i++) if (outMats[i] && outMats[i].name == kv[0]) outMats[i] = to;
+                    }
+                    return outMats;
+                }
                 var source = LoadMesh(u.model, u.mesh, out var sourceMaterials);
                 if (!source) { report.Error("model mesh not found for " + u.id + ": " + u.model + " / " + u.mesh); continue; }
                 var filter = t.GetComponent<MeshFilter>(); var renderer = t.GetComponent<MeshRenderer>();
-                var original = t.Find(u.id + ".nav") ? t.Find(u.id + ".nav").GetComponent<MeshFilter>().sharedMesh : filter.sharedMesh;
-                var originalMaterials = t.Find(u.id + ".nav") ? t.Find(u.id + ".nav").GetComponent<MeshRenderer>().sharedMaterials : renderer.sharedMaterials;
+                var navT = t.Find(t.name + ".nav");
+                var original = navT ? navT.GetComponent<MeshFilter>().sharedMesh : filter.sharedMesh;
+                var originalMaterials = navT ? navT.GetComponent<MeshRenderer>().sharedMaterials : renderer.sharedMaterials;
                 // Real-world mesh placed at the object's position (+offset, yaw), expressed in the object's local frame.
                 var world = Matrix4x4.TRS(t.position + V(u.offset), Quaternion.Euler(0, u.yaw, 0), Vector3.one);
                 var toLocal = t.worldToLocalMatrix * world;
                 var oldBounds = renderer.bounds;
-                var baked = BakeMesh(source, toLocal, plan.site, u.id);
+                var baked = BakeMesh(source, toLocal, plan.site, key);
                 var newBounds = TransformBounds(baked.bounds, t.localToWorldMatrix);
                 string cls(Bounds b) { float d = b.size.magnitude; return (d < 4.5f ? "<4.5" : d < 9 ? "<9" : d < 30 ? "<30" : ">=30"); }
                 if (cls(oldBounds) != cls(newBounds)) report.Error(u.id + ": bounds class changes " + cls(oldBounds) + " -> " + cls(newBounds) + " (diag " + oldBounds.size.magnitude.ToString("0.00") + " -> " + newBounds.size.magnitude.ToString("0.00") + ")");
                 report.Change("upgrade", u.id, "mesh " + source.name + " · tris " + Tris(original) + " -> " + Tris(baked) + " · diag " + oldBounds.size.magnitude.ToString("0.00") + " -> " + newBounds.size.magnitude.ToString("0.00"));
                 if (!apply) continue;
-                string path = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + u.id + ".asset";
+                string path = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + key + ".asset";
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
                 if (existing) { EditorUtility.CopySerialized(baked, existing); baked = existing; } else AssetDatabase.CreateAsset(baked, path);
-                if (!t.Find(u.id + ".nav"))
+                if (!navT)
                 {
-                    var nav = new GameObject(u.id + ".nav");
+                    var nav = new GameObject(t.name + ".nav");
                     Undo.RegisterCreatedObjectUndo(nav, "remaster nav proxy");
                     nav.transform.SetParent(t, false); nav.layer = 0;
                     nav.AddComponent<MeshFilter>().sharedMesh = original;
@@ -206,7 +224,7 @@ namespace TatweerXR.Remaster.EditorTools
                     nav.AddComponent<NavProxy>();
                 }
                 Undo.RecordObject(filter, "remaster upgrade"); filter.sharedMesh = baked;
-                Undo.RecordObject(renderer, "remaster upgrade"); renderer.sharedMaterials = sourceMaterials;
+                Undo.RecordObject(renderer, "remaster upgrade"); renderer.sharedMaterials = Swap(sourceMaterials);
                 Undo.RecordObject(t.gameObject, "remaster upgrade"); t.gameObject.layer = RemasterLayers.Scenery;
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
                 // Level of detail and cheap shadows: the catalogue renderer stays LOD0 (contract: its own MeshFilter);
@@ -217,35 +235,38 @@ namespace TatweerXR.Remaster.EditorTools
                 {
                     var lm = LoadMesh(u.model, (u.mesh ?? "").Replace("_LOD0", lod), out var lodMats);
                     if (!lm) { report.Warn(u.id + ": no " + lod + " mesh"); continue; }
-                    var bakedLod = BakeMesh(lm, toLocal, plan.site, u.id + lod);
-                    string lodPath = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + u.id + lod + ".asset";
+                    var bakedLod = BakeMesh(lm, toLocal, plan.site, key + lod);
+                    string lodPath = "Assets/TatweerXR/Remaster/Art/Baked/" + plan.site + "/" + key + lod + ".asset";
                     var existingLod = AssetDatabase.LoadAssetAtPath<Mesh>(lodPath);
                     if (existingLod) { EditorUtility.CopySerialized(bakedLod, existingLod); bakedLod = existingLod; } else AssetDatabase.CreateAsset(bakedLod, lodPath);
-                    var child = t.Find(u.id + lod.ToLowerInvariant());
-                    if (!child) { child = new GameObject(u.id + lod.ToLowerInvariant()).transform; Undo.RegisterCreatedObjectUndo(child.gameObject, "remaster lod"); child.SetParent(t, false); }
+                    string childName = lod == "_LOD1" ? "lod1" : "lod2";     // neutral: never the parent's name (runtime keyword matching)
+                    var child = t.Find(childName);
+                    if (!child) { child = new GameObject(childName).transform; Undo.RegisterCreatedObjectUndo(child.gameObject, "remaster lod"); child.SetParent(t, false); }
                     child.gameObject.layer = RemasterLayers.Scenery;
                     var cf = child.GetComponent<MeshFilter>(); if (!cf) cf = child.gameObject.AddComponent<MeshFilter>(); cf.sharedMesh = bakedLod;
-                    var cr = child.GetComponent<MeshRenderer>(); if (!cr) cr = child.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterials = lodMats;
+                    var cr = child.GetComponent<MeshRenderer>(); if (!cr) cr = child.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterials = Swap(lodMats);
                     cr.shadowCastingMode = ShadowCastingMode.Off; cr.receiveGI = ReceiveGI.LightProbes;
                     lodRenderers.Add(cr);
                     if (lod == "_LOD2")
                     {
-                        var sh = t.Find(u.id + ".shadow");
-                        if (!sh) { sh = new GameObject(u.id + ".shadow").transform; Undo.RegisterCreatedObjectUndo(sh.gameObject, "remaster shadow"); sh.SetParent(t, false); }
+                        var sh = t.Find("shadow");
+                        if (!sh) { sh = new GameObject("shadow").transform; Undo.RegisterCreatedObjectUndo(sh.gameObject, "remaster shadow"); sh.SetParent(t, false); }
                         sh.gameObject.layer = RemasterLayers.Scenery;
                         var sf = sh.GetComponent<MeshFilter>(); if (!sf) sf = sh.gameObject.AddComponent<MeshFilter>(); sf.sharedMesh = bakedLod;
-                        var sr = sh.GetComponent<MeshRenderer>(); if (!sr) sr = sh.gameObject.AddComponent<MeshRenderer>(); sr.sharedMaterials = lodMats;
+                        var sr = sh.GetComponent<MeshRenderer>(); if (!sr) sr = sh.gameObject.AddComponent<MeshRenderer>(); sr.sharedMaterials = Swap(lodMats);
                         sr.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                     }
                 }
                 var lodGroup = t.GetComponent<LODGroup>(); if (!lodGroup) lodGroup = Undo.AddComponent<LODGroup>(t.gameObject);
-                var levels = new List<LOD> { new LOD(.30f, new[] { lodRenderers[0] }) };
-                if (lodRenderers.Count > 1) levels.Add(new LOD(.10f, new[] { lodRenderers[1] }));
+                // P5: the heavy LOD0 only when the asset fills a good part of the picture (inspection close-ups);
+                // LOD1 (45 % triangles) below that (was .30 / .10; Police P-001)
+                var levels = new List<LOD> { new LOD(.45f, new[] { lodRenderers[0] }) };
+                if (lodRenderers.Count > 1) levels.Add(new LOD(.15f, new[] { lodRenderers[1] }));
                 if (lodRenderers.Count > 2) levels.Add(new LOD(.012f, new[] { lodRenderers[2] }));
                 lodGroup.SetLODs(levels.ToArray()); lodGroup.RecalculateBounds();
                 // Line of sight and picking follow the visual (navigation keeps the original): the original collider is
                 // replaced by a mesh collider on the LOD2 visual (same silhouette, a fraction of the triangles).
-                var lod2 = t.Find(u.id + "_lod2");
+                var lod2 = t.Find("lod2");
                 var sightMesh = lod2 && lod2.GetComponent<MeshFilter>() ? lod2.GetComponent<MeshFilter>().sharedMesh : baked;
                 foreach (var c in t.GetComponents<Collider>()) Undo.DestroyObjectImmediate(c);
                 var sight = Undo.AddComponent<MeshCollider>(t.gameObject); sight.sharedMesh = sightMesh;
@@ -455,7 +476,7 @@ namespace TatweerXR.Remaster.EditorTools
                 if (r.gameObject.layer == RemasterCameras.HeatLayerGuard) report.Error("renderer on heat layer 31: " + r.name);
                 if (r.gameObject.layer != RemasterLayers.Scenery) continue;
                 scenery++;
-                foreach (var k in Keywords) if (r.name.Contains(k) && !catalogue.Contains(r.name)) report.Warn("Scenery name contains runtime keyword '" + k + "': " + r.name);
+                foreach (var k in Keywords) if (r.name.Contains(k) && !catalogue.Contains(r.name) && !r.transform.Find(r.name + ".nav")) report.Warn("Scenery name contains runtime keyword '" + k + "': " + r.name);
                 foreach (var m in r.sharedMaterials)
                 {
                     if (!m) { report.Error("null material on " + r.name); continue; }

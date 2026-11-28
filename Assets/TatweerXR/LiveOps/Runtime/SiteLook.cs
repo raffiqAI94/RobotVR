@@ -156,8 +156,16 @@ namespace TatweerXR.LiveOps
 
         // Per camera: screen-space occlusion works on the ptz picture only (the surround cameras must agree with each
         // other at their seams), and the overwatch camera, which looks down from close by, needs less shadow reach.
+        // Remaster P5 rendering profile, following the stream preset (LiveOpsNode sets it). "std" is the measured reference
+        // and renders exactly as before; "low" trades shadow reach and level of detail for headroom, "ultra" the reverse.
+        public static string Profile = "std";
+        static float baseLodBias = -1f;
+
         void PrepareCamera(int kind)
         {
+            if (baseLodBias < 0) baseLodBias = QualitySettings.lodBias;
+            QualitySettings.lodBias = Profile == "low" ? baseLodBias * .7f : Profile == "ultra" ? baseLodBias * 1.4f : baseLodBias;
+            float reach = Profile == "low" ? .7f : Profile == "ultra" ? 1.25f : 1f;
             bool occlusion = kind == 1 && Occlusion > 0;
             if (occlusionFeature) occlusionFeature.SetActive(occlusion);
             if (!occlusion) Shader.DisableKeyword("_SCREEN_SPACE_OCCLUSION");
@@ -166,9 +174,14 @@ namespace TatweerXR.LiveOps
             // Shadows per camera. The wide surround cameras (and the overwatch) see the robot's surroundings at low pixel
             // density: two cascades out to 60 m are enough there and halve their shadow passes; the inspection camera
             // keeps four cascades to the full distance. (Remaster P5: shadow passes outnumbered colour passes ~4:1.)
-            if (kind == 0) { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .25f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 60f); }
-            else if (kind == 2) { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .3f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 55f); }
-            else { pipeline.shadowCascadeCount = 4; pipeline.cascade4Split = new Vector3(.09f, .24f, .52f); pipeline.shadowDistance = ShadowDistance; }
+            if (kind == 0)
+            {
+                if (Profile == "low") { pipeline.shadowCascadeCount = 1; pipeline.shadowDistance = 40f; }
+                else { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .25f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 60f) * reach; }
+            }
+            else if (kind == 2) { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .3f; pipeline.shadowDistance = Mathf.Min(ShadowDistance, 55f) * reach; }
+            else if (Profile == "low") { pipeline.shadowCascadeCount = 2; pipeline.cascade2Split = .2f; pipeline.shadowDistance = ShadowDistance * reach; }
+            else { pipeline.shadowCascadeCount = 4; pipeline.cascade4Split = new Vector3(.09f, .24f, .52f); pipeline.shadowDistance = ShadowDistance * reach; }
         }
 
         // Live adjustment while looking at the stream: {"cmd":"tune","s":"<name>","a":<value>}. Colours take a, b, c.

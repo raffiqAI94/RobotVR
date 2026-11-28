@@ -142,6 +142,7 @@ namespace TatweerXR.LiveOps
             cameras = rig; cameras.Immediate = !deferredReadback; cameras.FirstRowIsBottom = firstRowIsBottom;
             cameras.PanoDetail = panoDetail; cameras.PanoSamples = panoSamples; cameras.HalfRateTiles = halfRateTiles;
             cameras.FullCameras = panoFullCameras == 5 ? 5 : 4; cameras.SetPano(panoFull);
+            SiteLook.Profile = quality;   // remaster P5: rendering profile follows the stream preset
             var preset = Preset();
             cameras.Configure(preset.width, preset.height, preset.pano, preset.ptz, preset.side);
             steadyAfter = Time.unscaledTime + 8f; slowFor = 0;
@@ -327,7 +328,7 @@ namespace TatweerXR.LiveOps
                 case "quality":
                     string wanted = command.s == "high" ? "ultra" : command.s;
                     if (wanted != "low" && wanted != "std" && wanted != "ultra" || wanted == quality) break;
-                    quality = wanted; throttled = false; backOff = 30f; ApplyRate();
+                    quality = wanted; SiteLook.Profile = quality; throttled = false; backOff = 30f; ApplyRate();
                     pump?.Dispose(); pump = null; ConfigureCameras(cameras);
                     Event("info", "Stream quality · " + quality + " · " + cameras.Width + "x" + cameras.Height + " @ " + fps + " fps");
                     break;
