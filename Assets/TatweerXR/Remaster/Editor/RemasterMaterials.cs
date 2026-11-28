@@ -168,6 +168,7 @@ namespace TatweerXR.Remaster.EditorTools
         static readonly Dictionary<string, (float fade, float shape, float contrast, string[] on)> ModelDecals = new Dictionary<string, (float, float, float, string[])>
         {
             { "soot_decal", (.5f, 0, 1f, new[] { "plaster_render", "concrete_formed" }) },     // V-045: fire-training soot above openings
+            { "streak_decal", (.5f, 0, 1f, new[] { "plaster_render", "concrete_formed" }) },   // V-045: rain/dust streaks below ledges
         };
 
         static void BuildDecals(string source, List<string> built)

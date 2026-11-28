@@ -44,13 +44,17 @@ streak = sum(np.roll(streak, k * 6, axis=1) for k in range(24)) / 24          # 
 streak = (streak - streak.min()) / (streak.max() - streak.min())
 
 light_sand = np.array([222, 203, 166], np.float32)
-warm_sand = np.array([208, 184, 142], np.float32)
+warm_sand = np.array([202, 174, 132], np.float32)   # V-053: a little warmer/darker than 208,184,142 (read uniform from V7)
 gravel = np.array([186, 170, 146], np.float32)
 t = tone[..., None]
 col = light_sand * (1 - t) + warm_sand * t
 g = np.clip((patch - .66) * 4, 0, 1)[..., None] * .3
 col = col * (1 - g) + gravel * g
 col *= (0.985 + 0.03 * streak[..., None])
+# V-053: very broad brightness variation (~60 m features, +-4 %) so elevated views do not read as one flat carpet
+broad = periodic_noise(N, 2, np.random.default_rng(20261129))
+broad = (broad - broad.min()) / (broad.max() - broad.min())
+col *= (0.96 + 0.08 * broad[..., None])
 base = Image.fromarray(np.clip(col, 0, 255).astype(np.uint8), "RGB")
 base.save(out / "desert_terrain_BaseColor.png")
 

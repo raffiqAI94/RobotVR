@@ -60,8 +60,12 @@ RENDER = {
     "S-A08": {"style": "safe_condition", "layout": "symbol_top", "picto": [("assembly_point", P_INF)], "count": 2},
     "S-A09": {"style": "floor_stencil", "paint": "yellow"},
     "S-A10": {"style": "floor_stencil", "paint": "white", "count": 2},
-    "S-A11": {"style": "wayfinding"},
-    "S-A12": {"style": "fascia_letters",
+    "S-A11": {"style": "wayfinding",
+              "faces": [{"variant": None, "size": "5.02 × 1.0",
+                         "size_basis": "coordinator V-055: covers the gantry's whole sign box incl. the old 'B' box"}]},
+    "S-A12": {"style": "fascia_letters", "finish": "light_outlined",
+              "notes": ["V-054: letters sit on dark tinted glazing: near-white letters with a dark outline "
+                        "(3.5 % of the cap height)"],
               "faces": [{"variant": None, "size_rule": {"type": "letters", "cap_height_m": 0.45, "length_m": 3.5}}]},
     "S-A13": {"style": "prohibition", "layout": "text_only"},
     "S-A14": {"style": "wayfinding"},
@@ -167,6 +171,21 @@ RENDER = {
               "faces": [{"variant": None, "size": "0.9 × 0.7794", "size_basis": "derived (see notes)",
                          "notes": ["equilateral inverted triangle, side 0.9 m: face height 0.9·√3/2 = 0.7794 m"]}]},
 }
+
+# Signs requested by the coordinator that are NOT in signage.md §3 (kept apart from the parsed spec rows).
+EXTENSIONS = [{
+    "id": "S-C30", "site": "civildefence", "style": "id_tag", "finish": "laminate_red",
+    "source": "extension: coordinator request V-018, not in signage.md §3",
+    "spec": {"placement": "remastered breathing-apparatus (SCBA) rack: its existing blank header plates; "
+                          "the coordinator places them from the rack recipe's plate positions",
+             "english": "SCBA-R2 · 1 … 8", "arabic": "— (ID only)", "size": "0.50 × 0.12; 0.12 × 0.08 each",
+             "status": "ID only"},
+    "faces": [{"variant": "SCBA-R2", "en": "SCBA-R2", "size": "0.50 × 0.12", "derived": "extension: rack ID plate"}]
+    + [{"variant": f"SET{n}", "en": str(n), "size": "0.12 × 0.08", "derived": f"extension: set-number plate {n}"}
+       for n in range(1, 9)],
+    "notes": ["extends the spec (not in signage.md §3): header plates for the remastered SCBA rack (V-018); "
+              "Civil Defence ID tag, white on red, engraved laminate"],
+}]
 
 STYLE_STATUS = {"id_tag": "ID only", "id_stencil": "ID only", "pipe_marker": "ID only"}
 
@@ -343,20 +362,32 @@ def build():
                 "notes": f.get("notes", []),
             })
         out_signs.append({
-            "id": s["id"], "site": s["site"],
+            "id": s["id"], "site": s["site"], "source": "spec",
             "spec": {k: s[k] for k in ("placement", "english", "arabic", "size", "status")},
             "attach_to": attach_names(s["placement"]),
             "en": en, "en_note": en_note, "ar": ar, "phrases": phrases, "size_note": size_note,
             "review_status": status, "status_note": status_note,
             "style": style,
             "pictograms": [{"name": n, "source": src} for n, src in r.get("picto", [])],
-            "paint": r.get("paint"), "illuminated": bool(r.get("illuminated")),
+            "paint": r.get("paint"), "illuminated": bool(r.get("illuminated")), "finish": r.get("finish"),
             "count": r.get("count", 1),
             "integration_gate": r.get("gate"),
             "frozen_texts": [ft for ft in frozen if re.search(r"(?<![\w-])" + re.escape(ft) + r"(?![\w-])", s["english"])],
             "quiz_link": "must match the quiz" in s["status"],
             "notes": r.get("notes", []),
             "faces": faces,
+        })
+    for e in EXTENSIONS:
+        out_signs.append({
+            "id": e["id"], "site": e["site"], "source": e["source"], "spec": e["spec"], "attach_to": [],
+            "en": None, "en_note": None, "ar": None, "phrases": [], "size_note": None,
+            "review_status": "ID only", "status_note": e["source"], "style": e["style"], "pictograms": [],
+            "paint": None, "illuminated": False, "finish": e["finish"], "count": 1, "integration_gate": None,
+            "frozen_texts": [], "quiz_link": False, "notes": e["notes"],
+            "faces": [{"variant": f["variant"], "tex_id": f"{e['id']}_{f['variant']}", "en": f["en"], "ar": None,
+                       "phrases": [], "derived": f["derived"], "size_m": parse_size(f["size"]), "size_basis":
+                       "coordinator V-018 (extension)", "size_rule": None, "shape": "rect", "layout": "auto",
+                       "palette": None, "notes": []} for f in e["faces"]],
         })
     for g in gl:
         if sorted(g["used_by"]) != sorted(used_by_actual.get(g["id"], [])):
@@ -383,7 +414,8 @@ def build():
         "reviewer_points": points,
         "signs": out_signs,
         "section4_existing_graphics": section4,
-        "counts": {"glossary": len(gl), "signs": len(out_signs), "faces": sum(len(s["faces"]) for s in out_signs),
+        "counts": {"glossary": len(gl), "signs": len(signs), "extension_signs": len(EXTENSIONS),
+                   "faces": sum(len(s["faces"]) for s in out_signs),
                    "declared": declared},
         "parse_problems": problems,
     }

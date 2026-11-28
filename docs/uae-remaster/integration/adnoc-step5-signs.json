@@ -282,18 +282,18 @@
    "tex": "S-A11",
    "kind": "panel",
    "pos": [
-    1.35,
+    1.85,
     6.006,
     6.82
    ],
    "yaw": 180.0,
    "size": [
-    4.0,
+    5.02,
     1.0
    ],
    "host": "AccessGantry@2,7.2",
    "replaces": null,
-   "note": "gantry sign box x -0.66..4.36, y 5.506..6.506 (front face 6.865, only 0.93 flat) sits behind the beam (front 6.840, top 5.776), so a 1.0 m face cannot lie on one surface -> plate on beam+box, back at z 6.840, left-aligned at x -0.65..3.35 so it hides the old dark-green 'P-203 / Transfer gallery' field; the old white 'B' box (x 3.30..4.35) stays visible beside it."
+   "note": "gantry sign box x -0.66..4.36, y 5.506..6.506 (front face 6.865, only 0.93 flat) sits behind the beam (front 6.840, top 5.776), so a 1.0 m face cannot lie on one surface -> plate on beam+box, back at z 6.840, left-aligned at x -0.65..3.35 so it hides the old dark-green 'P-203 / Transfer gallery' field; the old white 'B' box (x 3.30..4.35) stays visible beside it. | V-055: re-rendered 5.02 x 1.0 to cover the whole sign box (x -0.66..4.36) incl. the old 'B' box"
   },
   {
    "tex": "S-A12",

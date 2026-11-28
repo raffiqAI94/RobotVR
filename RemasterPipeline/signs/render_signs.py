@@ -95,7 +95,9 @@ C = {
     "paint_yellow": (232, 182, 22), "paint_white": (236, 236, 228), "paint_black": (26, 26, 26),
     # V-049: ADNOC gantry green measured from ShowcaseV8/Surfaces/GraphicsAtlas.jpg (uniform 20,66,63)
     "adnoc_green": (20, 66, 63), "police_blue": (24, 52, 104), "near_black": (18, 20, 24),
+    "letters_light": (240, 240, 236),    # V-054: built-up letters on dark glazing
 }
+OUTLINE_F = 0.035               # V-054: dark outline width / Latin cap height (light_outlined letters)
 BAND_F = 0.07                   # header band height / panel height (Civil Defence, Police, monuments)
 PANEL_STYLES = {"wayfinding", "fascia_panel", "monument", "road_guide"}
 CAP_TARGET = {1: 0.18, 2: 0.14}  # V-049: Latin cap >= 18 % (one phrase) / 14 % (two or more) of the panel height
@@ -123,7 +125,7 @@ SURFACE_NOTE = {
     "wayfinding": "painted / printed aluminium panel", "monument": "painted aluminium monument face",
     "fascia_panel": "painted aluminium fascia panel", "regulatory": "retroreflective sheeting on aluminium",
     "road_guide": "retroreflective sheeting on aluminium", "id_tag": "brushed stainless plate, engraved black-filled text",
-    "id_stencil": "stencilled paint (decal / alpha)", "floor_stencil": "floor paint (decal / alpha)",
+    "id_stencil": "stencilled paint (decal / alpha)", "id_tag_laminate": "engraved red / white-core laminate plate", "floor_stencil": "floor paint (decal / alpha)",
     "fascia_letters": "built-up painted letters (alpha cut-out)", "livery_decal": "vehicle vinyl (decal / alpha)",
     "pipe_marker": "self-adhesive pipe-marker band (wraps the pipe)",
 }
@@ -290,7 +292,7 @@ class TextEngine:
         return {"size": size, "track": track, "x0": b[0], "x1": b[2], "w": b[2] - b[0],
                 "top": max(-b[1], top_min), "bottom": max(b[3], bot_min)}
 
-    def draw(self, draws, text, lang, cap, cx, baseline, fills):
+    def draw(self, draws, text, lang, cap, cx, baseline, fills, stroke=0):
         """Draw centred on cx at baseline into every (ImageDraw, fill) pair; returns the measure dict.
         A whole line is always one raqm call, except tracked Latin, drawn glyph by glyph at the measured advances."""
         m = self.measure(text, lang, cap)
@@ -300,9 +302,11 @@ class TextEngine:
             if m["track"]:
                 for gx, ch in zip(self._glyph_pos(f, text, lang, m["track"]), text):
                     if ch != " ":
-                        d.text((x + gx, baseline), ch, font=f, fill=fill, anchor="ls", **self.kw(lang))
+                        d.text((x + gx, baseline), ch, font=f, fill=fill, anchor="ls", stroke_width=stroke,
+                               stroke_fill=fill, **self.kw(lang))
             else:
-                d.text((x, baseline), text, font=f, fill=fill, anchor="ls", **self.kw(lang))
+                d.text((x, baseline), text, font=f, fill=fill, anchor="ls", stroke_width=stroke, stroke_fill=fill,
+                       **self.kw(lang))
         return m
 
     def actual_caps(self, lang, size):
@@ -613,7 +617,11 @@ class Ctx:
         return [self.dc] if not self.decal else [self.da]
 
     def text(self, line, cap, cx, base, fills):
-        if self.decal:
+        if self.decal and self.sign.get("finish") == "light_outlined":
+            # coverage = letter + outline ring; ink = letter interior (light), ring stays dark
+            TE.draw([self.da], line["text"], line["lang"], cap, cx, base, [255], stroke=round(OUTLINE_F * cap))
+            TE.draw([self.di], line["text"], line["lang"], cap, cx, base, [255])
+        elif self.decal:
             TE.draw([self.da], line["text"], line["lang"], cap, cx, base, [255])
         else:
             TE.draw([self.dc, self.di], line["text"], line["lang"], cap, cx, base, [fills[0], 255])
@@ -944,18 +952,25 @@ def p_regulatory(ctx):
 
 
 def p_id_tag(ctx):
+    """Engraved equipment tag: brushed stainless with black fill (default) or red / white-core laminate
+    (finish 'laminate_red', Civil Defence). Screws at the ends only on plates >= 0.2 m wide."""
     W, H = ctx.Ws, ctx.Hs
     mn = min(W, H)
-    ctx.dc.rectangle([0, 0, W, H], fill=C["stainless"])
+    lam = ctx.sign.get("finish") == "laminate_red"
+    bg, fg = (C["red"], C["white"]) if lam else (C["stainless"], C["black"])
+    ctx.dc.rectangle([0, 0, W, H], fill=bg)
     i, lw = 0.07 * mn, max(1, 0.025 * mn)
-    ctx.dc.rounded_rectangle([i, i, W - i, H - i], radius=0.06 * mn, outline=C["black"], width=round(lw))
+    ctx.dc.rounded_rectangle([i, i, W - i, H - i], radius=0.06 * mn, outline=fg, width=round(lw))
     ctx.di.rounded_rectangle([i, i, W - i, H - i], radius=0.06 * mn, outline=255, width=round(lw))
-    sx = ctx.m(0.016)
-    for x in (sx, W - sx):
-        ctx.screws.append((x / ctx.ss, H / 2 / ctx.ss))
     pad = i + lw + 0.08 * mn
-    box = (sx + ctx.m(0.016), pad, W - sx - ctx.m(0.016), H - pad)
-    text_block(ctx, box, C["black"], modes=("stack",))
+    if ctx.face["size_m"][0] >= 0.2:
+        sx = ctx.m(0.016)
+        for x in (sx, W - sx):
+            ctx.screws.append((x / ctx.ss, H / 2 / ctx.ss))
+        box = (sx + ctx.m(0.016), pad, W - sx - ctx.m(0.016), H - pad)
+    else:
+        box = (pad, pad, W - pad, H - pad)
+    text_block(ctx, box, fg, modes=("stack",))
 
 
 def p_decal(ctx):
@@ -1051,6 +1066,10 @@ def finish(ctx):
     if st in DECAL_STYLES:
         paint = {"fascia_letters": C["letters"], "livery_decal": C["livery"]}.get(st) or C["paint_" + (sign["paint"] or "white")]
         colr = np.broadcast_to(np.array(paint, np.float32) / 255.0, (H, W, 3)).copy()
+        if sign.get("finish") == "light_outlined":
+            light = np.array(C["letters_light"], np.float32) / 255.0
+            dark = np.array(C["near_black"], np.float32) / 255.0
+            colr = dark + (light - dark) * ink[..., None]
         if st in ("floor_stencil", "id_stencil"):
             wear = lowfreq(rng, H, W, max(8, int(0.05 * ppm)))
             k = 0.22 if st == "floor_stencil" else 0.10
@@ -1064,7 +1083,11 @@ def finish(ctx):
         # restrained print / paint variation and a little desert dust toward the bottom edge
         n = lowfreq(rng, H, W, max(16, int(0.12 * ppm)))
         colr *= (0.985 + 0.03 * n)[..., None]
-        if st == "id_tag":
+        if st == "id_tag" and sign.get("finish") == "laminate_red":
+            metal[:] = 0.0                                 # engraved laminate: glossy red skin, matte white core
+            smooth = 0.52 * (1 - ink) + 0.30 * ink + 0.02 * (n - 0.5)
+            height -= 0.0003 * ink
+        elif st == "id_tag":
             streak = np.asarray(Image.fromarray(rng.rand(H, max(2, W // 48)).astype(np.float32), "F")
                                 .resize((W, H), Image.BILINEAR), dtype=np.float32)
             colr *= (0.95 + 0.08 * streak)[..., None] * (1 - ink[..., None]) + ink[..., None]
@@ -1276,7 +1299,7 @@ def render_face(sign, face, out_root):
     TE.ppm_ss = None
     meta = {
         "tex_id": f["tex_id"], "sign_id": sign["id"], "variant": f["variant"], "site": sign["site"],
-        "style": st, "surface": SURFACE_NOTE[st], "shape": f["shape"], "layout": f["layout"],
+        "style": st, "surface": SURFACE_NOTE["id_tag_laminate" if sign.get("finish") == "laminate_red" else st], "shape": f["shape"], "layout": f["layout"],
         "arrangement": ctx.arrangement,
         "size_m": f["size_m"], "size_basis": f["size_basis"], "size_note": size_note, "size_spec": sign["spec"]["size"],
         "px": [W, H], "px_per_m": [round(ppm_xy[0], 2), round(ppm_xy[1], 2)], "px_per_m_target": target,
@@ -1298,6 +1321,7 @@ def render_face(sign, face, out_root):
         "frozen_texts": sign["frozen_texts"], "quiz_link": sign["quiz_link"],
         "integration_gate": sign["integration_gate"],
         "illuminated": sign["illuminated"],
+        "finish": sign.get("finish"), "source": sign.get("source", "spec"),
         "notes": sign["notes"] + f["notes"],
         "files": files,
         "unity": unity_info(sign, f, files, W, H, has_alpha),
@@ -1511,7 +1535,9 @@ def main():
         "fonts": {k: font_rec(k) | {"sha256": sha256_bytes(Path(v["file"]).read_bytes())} for k, v in FONTS.items()},
         "arabic_font_set": ARABIC_SET, "title_styles_use_arabic_title": sorted(TITLE_STYLES),
         "counts": {"textures": len(metas), "signs": len({m["sign_id"] for m in metas}),
-                   "spec_signs": len(doc["signs"]), "skipped_items": len(skipped),
+                   "spec_signs": sum(1 for s in doc["signs"] if s.get("source", "spec") == "spec"),
+                   "extension_signs": [s["id"] for s in doc["signs"] if s.get("source", "spec") != "spec"],
+                   "skipped_items": len(skipped),
                    "legibility_below_8cm_at_10m": len(leg_fail),
                    "density_below_target": sum(1 for m in metas if not m["density_ok"]),
                    "proof_rows": nrows},
@@ -1521,6 +1547,7 @@ def main():
                       "alpha": m["files"]["BaseColor"]["channels"].startswith("RGBA"),
                       "attach_to": m["attach_to"], "placement": m["placement"], "count": m["count"],
                       "review_status": m["review_status"], "integration_gate": m["integration_gate"],
+                      "source": m["source"],
                       "latin_cap_height_m": m["legibility"]["latin_cap_height_m"] if m["legibility"] else None,
                       "files": {k: v["sha256"] for k, v in m["files"].items()}} for m in metas],
         "skipped": skipped,

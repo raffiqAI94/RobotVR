@@ -3,7 +3,7 @@
  "about": "Single UTF-8 source for every sign string (TatweerXR UAE remaster). Strings are parsed verbatim from the spec by build_strings.py; edit the spec, then rebuild. Never edit Arabic here by hand.",
  "source": {
   "file": "docs/uae-remaster/design/signage.md",
-  "sha256": "ba050233e9217d97c8a497ff5c274b24817fa3b497cb1ec64cdc9b7eec588d06"
+  "sha256": "7a04741315fce7d821aecad51fbfe7273ff7e7c6d401488625dfaae39d28d463"
  },
  "frozen_texts": [
   "4.2 bar",
@@ -798,6 +798,7 @@
   {
    "id": "S-A01",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`PlantIDBoard` replacement (−4,−31), monument, same base",
     "english": "PROCESS AREA 4 · SOUTH ACCESS",
@@ -822,6 +823,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -854,6 +856,7 @@
   {
    "id": "S-A02",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "rear face of S-A01",
     "english": "PPE REQUIRED BEYOND THIS POINT (helmet, glasses, safety shoes pictograms)",
@@ -888,6 +891,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -919,6 +923,7 @@
   {
    "id": "S-A03",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "S-A01 lower panel",
     "english": "NO SMOKING",
@@ -945,6 +950,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -976,6 +982,7 @@
   {
    "id": "S-A04",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "rack P-203 column faces (−8,−24.4) and (8,−24.4)",
     "english": "TRANSFER GALLERY B",
@@ -997,6 +1004,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 2,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1028,6 +1036,7 @@
   {
    "id": "S-A05",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "support stencil on P-203 (x ≈ 7.5)",
     "english": "P-203",
@@ -1047,6 +1056,7 @@
    "pictograms": [],
    "paint": "black",
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [
@@ -1078,6 +1088,7 @@
   {
    "id": "S-A06",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "equipment tags: skid, pumps, exchanger, mast, dock",
     "english": "V-107 · P-14 · P-15 · E-08 · M-01 · D-01",
@@ -1097,6 +1108,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1216,6 +1228,7 @@
   {
    "id": "S-A07",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "tank shell beside the stair foot (≈ −30,−3)",
     "english": "T-101",
@@ -1235,6 +1248,7 @@
    "pictograms": [],
    "paint": "black",
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [
@@ -1268,6 +1282,7 @@
   {
    "id": "S-A08",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "pole-mounted on `SolarMast` (−16,−30) and (14,−30)",
     "english": "ASSEMBLY POINT A2",
@@ -1296,6 +1311,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 2,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1327,6 +1343,7 @@
   {
    "id": "S-A09",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "floor stencil next to `DOCK-D01` (yellow hatch)",
     "english": "ROBOT DOCK · KEEP CLEAR",
@@ -1351,6 +1368,7 @@
    "pictograms": [],
    "paint": "yellow",
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1383,6 +1401,7 @@
   {
    "id": "S-A10",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`ProcessStencil` replacements (−11.5,−27.3), (−31,−10.8)",
     "english": "INSPECTION ROUTE",
@@ -1406,6 +1425,7 @@
    "pictograms": [],
    "paint": "white",
    "illuminated": false,
+   "finish": null,
    "count": 2,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1437,6 +1457,7 @@
   {
    "id": "S-A11",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`AccessGantry` panel (2,7.2)",
     "english": "TRANSFER GALLERY B · PROCESS AREA 4",
@@ -1461,6 +1482,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1478,10 +1500,10 @@
      ],
      "derived": null,
      "size_m": [
-      4.0,
+      5.02,
       1.0
      ],
-     "size_basis": "spec",
+     "size_basis": "coordinator V-055: covers the gantry's whole sign box incl. the old 'B' box",
      "size_rule": null,
      "shape": "rect",
      "layout": "auto",
@@ -1493,6 +1515,7 @@
   {
    "id": "S-A12",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`ControlGallery` fascia (plaza side)",
     "english": "CONTROL ROOM",
@@ -1516,11 +1539,14 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": "light_outlined",
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
    "quiz_link": false,
-   "notes": [],
+   "notes": [
+    "V-054: letters sit on dark tinted glazing: near-white letters with a dark outline (3.5 % of the cap height)"
+   ],
    "faces": [
     {
      "variant": null,
@@ -1548,6 +1574,7 @@
   {
    "id": "S-A13",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`ControlGallery` door",
     "english": "AUTHORISED PERSONNEL ONLY",
@@ -1571,6 +1598,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1602,6 +1630,7 @@
   {
    "id": "S-A14",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`OperationsWing` entrance canopy",
     "english": "ADMINISTRATION · RECEPTION",
@@ -1626,6 +1655,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1658,6 +1688,7 @@
   {
    "id": "S-A15",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "gatehouse A-10, facing east",
     "english": "MAIN GATE · GATE 1",
@@ -1680,6 +1711,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1712,6 +1744,7 @@
   {
    "id": "S-A16",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "gatehouse A-10",
     "english": "ALL VISITORS REPORT TO SECURITY",
@@ -1733,6 +1766,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1764,6 +1798,7 @@
   {
    "id": "S-A17",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "boom barriers A-10",
     "english": "STOP",
@@ -1785,6 +1820,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1816,6 +1852,7 @@
   {
    "id": "S-A18",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "perimeter fence, every 50 m",
     "english": "NO ENTRY WITHOUT PERMIT",
@@ -1842,6 +1879,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": "every 50 m",
    "integration_gate": null,
    "frozen_texts": [],
@@ -1873,6 +1911,7 @@
   {
    "id": "S-A19",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "substation gate A-12",
     "english": "SUBSTATION",
@@ -1894,6 +1933,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1925,6 +1965,7 @@
   {
    "id": "S-A20",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "substation fence",
     "english": "DANGER – HIGH VOLTAGE",
@@ -1951,6 +1992,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -1982,6 +2024,7 @@
   {
    "id": "S-A21",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "maintenance shed (65,2)",
     "english": "WORKSHOP",
@@ -2003,6 +2046,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2035,6 +2079,7 @@
   {
    "id": "S-A22",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "rack and gantry facing the tank areas (north plots)",
     "english": "TANK FARM",
@@ -2056,6 +2101,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2087,6 +2133,7 @@
   {
    "id": "S-A23",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "around the flare (40,93), r ≈ 15 m",
     "english": "FLARE AREA – NO ENTRY",
@@ -2113,6 +2160,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2144,6 +2192,7 @@
   {
    "id": "S-A24",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "car park A-13",
     "english": "STAFF PARKING",
@@ -2165,6 +2214,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2198,6 +2248,7 @@
   {
    "id": "S-A25",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "`SolarMast` poles on the spine road",
     "english": "SITE SPEED LIMIT 15",
@@ -2221,6 +2272,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2272,6 +2324,7 @@
   {
    "id": "S-A26",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "rack columns, every second bent",
     "english": "FIRE EXTINGUISHER",
@@ -2298,6 +2351,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2329,6 +2383,7 @@
   {
    "id": "S-A27",
    "site": "adnoc",
+   "source": "spec",
    "spec": {
     "placement": "pipe markers on rack lines and risers",
     "english": "service code + flow arrow (e.g. \"PW-201 →\")",
@@ -2348,6 +2403,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2382,6 +2438,7 @@
   {
    "id": "S-C01",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "hall fascia (`RescueHallCrest` replacement), centre (−11, 18.5, h ≈ 8)",
     "english": "EMERGENCY RESPONSE STATION 07",
@@ -2405,6 +2462,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": "replaces RescueHallCrest (real-agency graphic, §4): integrate only after the user's decision",
    "frozen_texts": [],
@@ -2436,6 +2494,7 @@
   {
    "id": "S-C02",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "`StationIDBoard` replacement (−31,−15), monument",
     "english": "EMERGENCY RESPONSE STATION 07 · TRAINING DISTRICT",
@@ -2460,6 +2519,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": "replaces StationIDBoard / StationID.jpg (real-agency name, §4): integrate only after the user's decision",
    "frozen_texts": [],
@@ -2492,6 +2552,7 @@
   {
    "id": "S-C03",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "above each bay (x ≈ −25, −16, −6, 3; z 18; h 5.5)",
     "english": "APPLIANCE BAY 1 … 4",
@@ -2513,6 +2574,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2604,6 +2666,7 @@
   {
    "id": "S-C04",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "floor stencils at the bay fronts (`BayApronStencil` ×4, z 11)",
     "english": "KEEP CLEAR",
@@ -2627,6 +2690,7 @@
    "pictograms": [],
    "paint": "yellow",
    "illuminated": false,
+   "finish": null,
    "count": 4,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2658,6 +2722,7 @@
   {
    "id": "S-C05",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "floor stencil (`ApronClearStencil` (11,9.5))",
     "english": "APPLIANCES ONLY",
@@ -2681,6 +2746,7 @@
    "pictograms": [],
    "paint": "yellow",
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2712,6 +2778,7 @@
   {
    "id": "S-C06",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "`EquipmentAnnex` fascia",
     "english": "EQUIPMENT STORE",
@@ -2735,6 +2802,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2766,6 +2834,7 @@
   {
    "id": "S-C07",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "`TOWER-T2` face (south)",
     "english": "DRILL TOWER",
@@ -2789,6 +2858,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2820,6 +2890,7 @@
   {
    "id": "S-C08",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "`OperationsWing` entrance canopy",
     "english": "RECEPTION · ADMINISTRATION",
@@ -2844,6 +2915,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2876,6 +2948,7 @@
   {
    "id": "S-C09",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "entrance canopy C-03",
     "english": "ENTRANCE",
@@ -2897,6 +2970,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2928,6 +3002,7 @@
   {
    "id": "S-C10",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "vehicle exit (south kerb line, x −30..8), on the boundary wall end piers",
     "english": "EMERGENCY VEHICLE EXIT – KEEP CLEAR",
@@ -2949,6 +3024,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 2,
    "integration_gate": null,
    "frozen_texts": [],
@@ -2980,6 +3056,7 @@
   {
    "id": "S-C11",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "pole-mounted on `SolarMast` (−37,−14)",
     "english": "ASSEMBLY POINT",
@@ -3008,6 +3085,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3039,6 +3117,7 @@
   {
    "id": "S-C12",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "rear-wall doors in the bays (C-01)",
     "english": "FIRE EXIT",
@@ -3065,6 +3144,7 @@
    ],
    "paint": null,
    "illuminated": true,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3096,6 +3176,7 @@
   {
    "id": "S-C13",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "fire doors (C-01)",
     "english": "FIRE DOOR – KEEP CLOSED",
@@ -3117,6 +3198,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3148,6 +3230,7 @@
   {
    "id": "S-C14",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "hose reel cabinets",
     "english": "FIRE HOSE REEL",
@@ -3174,6 +3257,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3205,6 +3289,7 @@
   {
    "id": "S-C15",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "beside cabinets and doors",
     "english": "FIRE EXTINGUISHER",
@@ -3231,6 +3316,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3262,6 +3348,7 @@
   {
    "id": "S-C16",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "electrical panel (C-01)",
     "english": "ELECTRICAL PANEL – AUTHORISED PERSONNEL ONLY",
@@ -3288,6 +3375,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3319,6 +3407,7 @@
   {
    "id": "S-C17",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "in the bays (wall)",
     "english": "NO SMOKING",
@@ -3345,6 +3434,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3376,6 +3466,7 @@
   {
    "id": "S-C18",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "generator G-02 enclosure, east end",
     "english": "STANDBY GENERATOR G-02 · DANGER",
@@ -3403,6 +3494,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3435,6 +3527,7 @@
   {
    "id": "S-C19",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "MEP building C-06 doors",
     "english": "MECHANICAL ROOM",
@@ -3456,6 +3549,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3487,6 +3581,7 @@
   {
    "id": "S-C20",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "MEP building C-06",
     "english": "ELECTRICAL ROOM",
@@ -3508,6 +3603,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3539,6 +3635,7 @@
   {
    "id": "S-C21",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "MEP building C-06",
     "english": "FIRE PUMP ROOM",
@@ -3560,6 +3657,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3591,6 +3689,7 @@
   {
    "id": "S-C22",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "water tanks C-06",
     "english": "WATER TANK",
@@ -3612,6 +3711,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3643,6 +3743,7 @@
   {
    "id": "S-C23",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "parking portal C-05",
     "english": "UNDERGROUND PARKING",
@@ -3669,6 +3770,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3700,6 +3802,7 @@
   {
    "id": "S-C24",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "portal headroom bar C-05",
     "english": "MAX HEADROOM 2.2 m",
@@ -3721,6 +3824,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3752,6 +3856,7 @@
   {
    "id": "S-C25",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "stair kiosk C-05",
     "english": "EXIT · STAIRS · LIFT",
@@ -3775,6 +3880,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3808,6 +3914,7 @@
   {
    "id": "S-C26",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "south street, in front of the station",
     "english": "NO PARKING – EMERGENCY EXIT",
@@ -3834,6 +3941,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3865,6 +3973,7 @@
   {
    "id": "S-C27",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "bus shelter C-07",
     "english": "BUS STOP",
@@ -3886,6 +3995,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -3917,6 +4027,7 @@
   {
    "id": "S-C28",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "commercial frontage (building zone)",
     "english": "PHARMACY · CAFÉ · BAKERY · LAUNDRY (generic, no brands)",
@@ -3941,6 +4052,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4032,6 +4144,7 @@
   {
    "id": "S-C29",
    "site": "civildefence",
+   "source": "spec",
    "spec": {
     "placement": "parking C-08",
     "english": "STAFF PARKING",
@@ -4053,6 +4166,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4086,6 +4200,7 @@
   {
    "id": "S-P01",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "HQ fascia, boulevard side (x −15, z −8, h 7)",
     "english": "PUBLIC SAFETY CENTRE",
@@ -4107,6 +4222,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": "replaces the PoliceID.jpg place-name prefix (§4): integrate only after the user's decision",
    "frozen_texts": [],
@@ -4138,6 +4254,7 @@
   {
    "id": "S-P02",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "HQ entrance canopy",
     "english": "TRAFFIC OPERATIONS · PUBLIC ENTRANCE",
@@ -4160,6 +4277,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": "replaces PoliceID.jpg lines (§4, needs user decision)",
    "frozen_texts": [],
@@ -4192,6 +4310,7 @@
   {
    "id": "S-P03",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "`TrafficIDBoard` replacement (15.5, 25), street-name monument facing the east–west street",
     "english": "AL WAHA STREET · CIVIC CENTRE",
@@ -4216,6 +4335,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4248,6 +4368,7 @@
   {
    "id": "S-P04",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "street-name plates on the `Signal` poles (6.7,7.7), (−6.7,24.3)",
     "english": "AL SAHIL AVENUE / AL WAHA STREET",
@@ -4272,6 +4393,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4323,6 +4445,7 @@
   {
    "id": "S-P05",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "overhead gantry P-06 (z 70), northbound",
     "english": "CITY CENTRE ↑ · AL WAHA STREET ← →",
@@ -4345,6 +4468,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4377,6 +4501,7 @@
   {
    "id": "S-P06",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "checkpoint booth P-02",
     "english": "VISITORS – REPORT HERE",
@@ -4398,6 +4523,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4429,6 +4555,7 @@
   {
    "id": "S-P07",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "boom gate P-02",
     "english": "STOP",
@@ -4450,6 +4577,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4481,6 +4609,7 @@
   {
    "id": "S-P08",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "compound gate P-02",
     "english": "AUTHORISED VEHICLES ONLY",
@@ -4502,6 +4631,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4533,6 +4663,7 @@
   {
    "id": "S-P09",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "compound exit P-02",
     "english": "NO ENTRY",
@@ -4554,6 +4685,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4605,6 +4737,7 @@
   {
    "id": "S-P10",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "bus shelters P-04",
     "english": "BUS STOP",
@@ -4626,6 +4759,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4657,6 +4791,7 @@
   {
    "id": "S-P11",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "EV chargers (CHARGE-E3, 2 others)",
     "english": "EV CHARGING",
@@ -4678,6 +4813,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 3,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4709,6 +4845,7 @@
   {
    "id": "S-P12",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "`MobilityPavilion` fascia",
     "english": "MOBILITY POINT M4",
@@ -4732,6 +4869,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4763,6 +4901,7 @@
   {
    "id": "S-P13",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "`VAN-C1` side",
     "english": "MOBILE INCIDENT OFFICE",
@@ -4786,6 +4925,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4817,6 +4957,7 @@
   {
    "id": "S-P14",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "`PATROL-UNIT-01` livery",
     "english": "TRAFFIC PATROL 12",
@@ -4840,6 +4981,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 2,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4873,6 +5015,7 @@
   {
    "id": "S-P15",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "barricades and barrier boards (incident)",
     "english": "INCIDENT AREA – DO NOT CROSS",
@@ -4894,6 +5037,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4925,6 +5069,7 @@
   {
    "id": "S-P16",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "building entrances (each block)",
     "english": "BUILDING 14 (numbers vary)",
@@ -4946,6 +5091,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -4979,6 +5125,7 @@
   {
    "id": "S-P17",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "retail fascias (ground-floor frontage)",
     "english": "PHARMACY · CAFÉ · SUPERMARKET · OPTICIAN (generic, no brands)",
@@ -5003,6 +5150,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -5094,6 +5242,7 @@
   {
    "id": "S-P18",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "parking behind blocks (P-07)",
     "english": "PARKING",
@@ -5120,6 +5269,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -5151,6 +5301,7 @@
   {
    "id": "S-P19",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "crossings",
     "english": "pedestrian-crossing symbol signs (no text)",
@@ -5175,6 +5326,7 @@
    ],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -5204,6 +5356,7 @@
   {
    "id": "S-P20",
    "site": "police",
+   "source": "spec",
    "spec": {
     "placement": "junction approaches",
     "english": "GIVE WAY (inverted triangle)",
@@ -5225,6 +5378,7 @@
    "pictograms": [],
    "paint": null,
    "illuminated": false,
+   "finish": null,
    "count": 1,
    "integration_gate": null,
    "frozen_texts": [],
@@ -5252,6 +5406,202 @@
      "notes": [
       "equilateral inverted triangle, side 0.9 m: face height 0.9·√3/2 = 0.7794 m"
      ]
+    }
+   ]
+  },
+  {
+   "id": "S-C30",
+   "site": "civildefence",
+   "source": "extension: coordinator request V-018, not in signage.md §3",
+   "spec": {
+    "placement": "remastered breathing-apparatus (SCBA) rack: its existing blank header plates; the coordinator places them from the rack recipe's plate positions",
+    "english": "SCBA-R2 · 1 … 8",
+    "arabic": "— (ID only)",
+    "size": "0.50 × 0.12; 0.12 × 0.08 each",
+    "status": "ID only"
+   },
+   "attach_to": [],
+   "en": null,
+   "en_note": null,
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "ID only",
+   "status_note": "extension: coordinator request V-018, not in signage.md §3",
+   "style": "id_tag",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "finish": "laminate_red",
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [
+    "extends the spec (not in signage.md §3): header plates for the remastered SCBA rack (V-018); Civil Defence ID tag, white on red, engraved laminate"
+   ],
+   "faces": [
+    {
+     "variant": "SCBA-R2",
+     "tex_id": "S-C30_SCBA-R2",
+     "en": "SCBA-R2",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: rack ID plate",
+     "size_m": [
+      0.5,
+      0.12
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET1",
+     "tex_id": "S-C30_SET1",
+     "en": "1",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 1",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET2",
+     "tex_id": "S-C30_SET2",
+     "en": "2",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 2",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET3",
+     "tex_id": "S-C30_SET3",
+     "en": "3",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 3",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET4",
+     "tex_id": "S-C30_SET4",
+     "en": "4",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 4",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET5",
+     "tex_id": "S-C30_SET5",
+     "en": "5",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 5",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET6",
+     "tex_id": "S-C30_SET6",
+     "en": "6",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 6",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET7",
+     "tex_id": "S-C30_SET7",
+     "en": "7",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 7",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "SET8",
+     "tex_id": "S-C30_SET8",
+     "en": "8",
+     "ar": null,
+     "phrases": [],
+     "derived": "extension: set-number plate 8",
+     "size_m": [
+      0.12,
+      0.08
+     ],
+     "size_basis": "coordinator V-018 (extension)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
     }
    ]
   }
@@ -5431,7 +5781,8 @@
  "counts": {
   "glossary": 77,
   "signs": 76,
-  "faces": 93,
+  "extension_signs": 1,
+  "faces": 102,
   "declared": {
    "total": 76,
    "adnoc": 27,

@@ -201,6 +201,34 @@ for (li, k) in ((1, 1.0), (3, .85)):                                            
     z1 = min(z0 + 1.25 * k, (LV[li] + 3.5 - .24) if li + 1 < len(LV) else (ZR - .26))
     b.quad([(XW - .004, y1, z0), (XW - .004, y0, z0), (XW - .004, y0, z1), (XW - .004, y1, z1)], SOOT)
 
+# ---------------------------------------------------------------------------------------------- weathering streaks
+# V-045 (re-review §12/§14): the walls still read flat. Rain and dust streak down from every floor band and the roof band
+# (multiply model decal "streak_decal", original procedural texture). Each streak ends above the openings of the floor
+# below it (no decal over a hole); east face skipped (behind the stair). u offsets vary so faces do not repeat.
+STREAK = "decal.streak_decal.plaster_render"
+bands = [L for L in LV[1:]] + [ZR - .02]
+for bi, Lb in enumerate(bands):
+    zb = Lb - .22                                     # underside of the band
+    below = LV[bi]                                    # floor whose openings sit under this band
+    h = min(1.1, zb - (below + 2.16))
+    if h < .2:
+        continue
+    for face, k in (("south", 0), ("north", 1), ("west", 2)):
+        u0 = ((bi * 3 + k) * .37) % 1.0
+        width = (XE - XW - .4) if face != "west" else (YN - YS - .4)
+        us = width / h / 4.0                                  # texture is 4:1 (2048 x 512): isotropic, wraps along the wall
+        # v = 1 at the band (texture row 0 = the ledge line), v = 0 at the bottom of the streaks
+        uv = ((u0, 0), (u0 + us, 0), (u0 + us, 1), (u0, 1))
+        if face == "south":
+            x0, x1 = XW + .2, XE - .2
+            b.quad([(x0, YS - .004, zb - h), (x1, YS - .004, zb - h), (x1, YS - .004, zb), (x0, YS - .004, zb)], STREAK, uv)
+        elif face == "north":
+            x0, x1 = XE - .2, XW + .2
+            b.quad([(x0, YN + .004, zb - h), (x1, YN + .004, zb - h), (x1, YN + .004, zb), (x0, YN + .004, zb)], STREAK, uv)
+        else:
+            y0, y1 = YN - .2, YS + .2
+            b.quad([(XW - .004, y0, zb - h), (XW - .004, y1, zb - h), (XW - .004, y1, zb), (XW - .004, y0, zb)], STREAK, uv)
+
 # ---------------------------------------------------------------------------------------------- north vents, roof
 for (ua, ub, za, zb) in north_open:
     P.louvre(b, ((ua + ub) / 2, YN, (za + zb) / 2), (0, 1, 0), ub - ua + .1, zb - za + .1, mat=GREY, pitch=.05, depth=.04, frame=.04)

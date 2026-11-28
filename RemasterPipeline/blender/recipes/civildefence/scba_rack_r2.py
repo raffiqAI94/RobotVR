@@ -204,9 +204,15 @@ for k, xs in enumerate(SETS):
 # ---------------------------------------------------------------------------------------------- header board
 b.box((0, YP - .05, 2.45), (4.66, .02, .26), WHITE, bevel=.004)
 b.box((0, YP - .062, 2.555), (4.66, .004, .04), RED)
+# V-018: real ID plates (ID only, no Arabic; RemasterPipeline/signs S-C30): set numbers on the header plates and the
+# rack ID on the top beam. Faces are sign materials on UV 0..1 quads, 1.5 mm proud of their plates.
 for i in range(8):
     x = -2.04 + i * .583
-    P.text_plate(b, (x, YP - .061, 2.43), (0, -1, 0), .42, .14, lines=3, mat=WHITE, screws=False)
+    P.text_plate(b, (x, YP - .061, 2.43), (0, -1, 0), .42, .14, lines=0, mat=WHITE, screws=False)
+    yq = YP - .061 - .002 - .0015
+    b.quad([(x - .06, yq, 2.43 - .04), (x + .06, yq, 2.43 - .04), (x + .06, yq, 2.43 + .04), (x - .06, yq, 2.43 + .04)], "sign.S-C30_SET%d" % (i + 1))
+yq = YP - .04 - .0015
+b.quad([(-.25, yq, ZTOP - .05 - .06), (.25, yq, ZTOP - .05 - .06), (.25, yq, ZTOP - .05 + .06), (-.25, yq, ZTOP - .05 + .06)], "sign.S-C30_SCBA-R2")
 
 # ---------------------------------------------------------------------------------------------- spare cylinder rack
 ZR = .115

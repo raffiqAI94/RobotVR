@@ -32,6 +32,7 @@ ALLOWED = ("galvanized_steel", "brushed_steel", "painted_steel", "painted_steel_
            "concrete_formed",
            # model decals (GroundDecal shader in Unity, see RemasterMaterials.ModelDecals)
            "decal.soot_decal.plaster_render", "decal.soot_decal.concrete_formed",
+           "decal.streak_decal.plaster_render", "decal.streak_decal.concrete_formed",
            # vehicle paints (RemasterMaterials Variants)
            "car_paint_white", "car_paint_silver", "car_paint_blue", "car_paint_red", "car_paint_dark")
 # Material slots with these prefixes are also allowed: "sign.<TEX-ID>" (bilingual sign/livery faces from RemasterPipeline/

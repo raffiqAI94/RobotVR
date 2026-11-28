@@ -103,15 +103,20 @@ def main():
         row = f"| {g['id']} | {g['en']} | {g['ar']} | {', '.join(g['used_by'])} | {g['status']} |"
         if row not in spec_lines:
             missing_rows.append(g["id"])
-    for s in doc["signs"]:
+    spec_signs = [s for s in doc["signs"] if s.get("source", "spec") == "spec"]
+    ext_signs = [s for s in doc["signs"] if s.get("source", "spec") != "spec"]
+    for s in spec_signs:
         sp = s["spec"]
         row = f"| {s['id']} | {sp['placement']} | {sp['english']} | {sp['arabic']} | {sp['size']} | {sp['status']} |"
         if row not in spec_lines:
             missing_rows.append(s["id"])
     check("strings_source", fresh and not missing_rows and not doc["parse_problems"]
-          and len(doc["glossary"]) == 77 and len(doc["signs"]) == 76,
+          and len(doc["glossary"]) == 77 and len(spec_signs) == 76
+          and all(e["review_status"] == "ID only" and e["ar"] is None and all(f["ar"] is None for f in e["faces"])
+                  and e["source"].startswith("extension") for e in ext_signs),
           {"strings_json_current": fresh, "rows_not_verbatim_in_spec": missing_rows,
-           "parse_problems": doc["parse_problems"], "glossary": len(doc["glossary"]), "signs": len(doc["signs"])})
+           "parse_problems": doc["parse_problems"], "glossary": len(doc["glossary"]), "spec_signs": len(spec_signs),
+           "extension_signs (ID only, not in the spec)": [e["id"] for e in ext_signs]})
 
     # 2. coverage -----------------------------------------------------------------------------------------
     tex = {t["tex_id"]: t for t in manifest["textures"]}
@@ -170,6 +175,8 @@ def main():
                 ok = f["en"] in s["en"].split(sep) and (f["ar"] is None or f["ar"] in s["ar"].split(sep))
             elif d.startswith("number of"):
                 ok = f["en"] in s["en"] and f["ar"] in s["ar"]
+            elif d.startswith("extension"):
+                ok = s.get("source", "spec").startswith("extension") and f["ar"] is None and bool(f["en"])
             elif d.startswith("the spec's example"):
                 ok = f'"{f["en"]}"' in s["spec"]["english"]
             else:
@@ -314,6 +321,8 @@ def main():
         if np.abs(ms[..., 0] - ms[..., 2]).max() > 0.01:
             mprobs.append(f"{tid}: R != B")
         met0, sm0 = RS.SMOOTH[m["style"]]
+        if m.get("finish") == "laminate_red":
+            sm0 = 0.52
         med = float(np.median(ms[..., 3]))
         if abs(med - sm0) > 0.08:
             mprobs.append(f"{tid}: median smoothness {med:.2f} vs {sm0}")
