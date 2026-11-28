@@ -1,0 +1,6 @@
+sun elevation 40.0 azimuth 125.0 intensity 1.9
+sky quarry_03 rotation 70.8 gain 1.97 (ldr median 0.348, hdr median 0.176)
+ambient-probe lighting (no lightmap) for Landscape
+lightmap scale adjusted on 3 large renderers
+1377 light probes, 6 reflection probes over Center: (0.02, 1.19, -2.63), Extents: (24.81, 1.09, 40.29)
+bake succeeded in 38 s · lightmaps 3

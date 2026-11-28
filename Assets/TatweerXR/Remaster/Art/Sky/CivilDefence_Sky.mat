@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CivilDefence_Sky
+  m_Shader: {fileID: 4800000, guid: aca915793649695e28502d34c80d895f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 5c22f7f777e2a245d90c640a010c4fc8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _SkyGain: 2.4676945
+    - _SkyRotation: 165.23724
+    m_Colors:
+    - _Haze: {r: 0.88000005, g: 0.836, b: 0.748, a: 0.12}
+    - _SkyLook: {r: 1.1, g: 0.5, b: 6, a: 1}
+    - _SunColor: {r: 2.1, g: 1.8899999, b: 1.596, a: 2.1}
+    - _SunDir: {r: -0.5568468, g: 0.47279444, b: -0.6829254, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

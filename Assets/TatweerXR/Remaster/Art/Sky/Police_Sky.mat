@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Police_Sky
+  m_Shader: {fileID: 4800000, guid: aca915793649695e28502d34c80d895f, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: fffb1abee1a16e14c9507a33f0687e27, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _SkyGain: 1.9724878
+    - _SkyRotation: 70.798676
+    m_Colors:
+    - _Haze: {r: 0.56, g: 0.608, b: 0.672, a: 0.07}
+    - _SkyLook: {r: 0.8, g: 0.7, b: 6, a: 1}
+    - _SunColor: {r: 1.9, g: 1.805, b: 1.6719999, a: 1.9}
+    - _SunDir: {r: 0.6275679, g: 0.6427876, b: -0.43929794, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
