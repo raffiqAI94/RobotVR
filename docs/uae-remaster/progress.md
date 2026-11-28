@@ -24,6 +24,30 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
+### State at all-step9 (2026-11-28 evening) — resume here
+- **Latest build:** commit 6be2e88, `Captures/all-step9`. All three sites:
+  - navigation identical (hash, dock, stops, paths);
+  - 0 intrusions;
+  - detections stable; ADNOC dock-with-V-107 view detects MET-M01 0.95 (V-008 fixed via the PlantIDBoard mesh collider, a plan `colliders` step).
+- **Plans per site:** step1 re-skin and recolour, step2 heroes (+ colliders, CD trolleys), step3 rack line (ADNOC), step4 ground decals, step5 signs.
+  - Run: `multi-pipeline.sh <label> adnoc=<s1,s2,s3,s4,s5> civildefence=<s1,s2,s4,s5> police=<s1,s2,s4,s5>`.
+  - Long chains go in a script with the commit message in a file (heredoc-in-chain parse failures).
+- **Signs:**
+  - `RemasterPipeline/signs` (renderer, strings, proof sheet `out/signs/proof_sheet_ar.pdf`) → `RemasterSigns.BuildMaterials` (called by `BuildAll`) → plan step `signs` (`RemasterScene.Signs.cs`).
+  - Phase 1 placed 55 faces. Deferred: S-A03 and S-C11 (robot clearance); S-A01/S-P03 monuments, which need a re-render at 4.64 × 1.19 m (the boards are 1.35 m tall); hosts not built; four real-name replacements gated on the user.
+  - **The Arabic is unreviewed.** Nothing ships before the fluent reviewer returns the proof sheet.
+- **Fixed since round 4:**
+  - V-003, V-008, V-009, V-014, V-021 (balanced), V-030, V-040, V-042, V-043, V-044, V-046, V-048;
+  - V-004/V-047 cause found and fixed (URP detail UV is relative to base tiling).
+- **Open:**
+  - V-010: people models, the user's decision.
+  - V-045: tower walls flat; soot added; sign placed in step 9.
+  - V-002: shaded foundations; re-review.
+  - P-001: Police −0.4…−0.7 fps in quiet windows; levers in `qa/perf-all-step5.md`.
+  - Signs phase 2.
+  - Performance evidence for step 9 not yet measured.
+- **Review loop:** the independent reviewer is reviewing all-step9 (§13 of `qa/benchmark-visual-review.md`). The review page is the artifact SnVt7K5nXZRsDGuSBFNZRX (round 8).
+
 ### Round 4 (2026-11-28, after re-review of all-step3) — resume here
 Applied in the working tree, to be built and captured as **all-step4**:
 1. **V-003 UV streaks** (root cause in `rlib._finish`: unset face normals): fixed + `uv_stretch` gate in manifests and `build_all.sh` (> 1 % on LOD0 fails). ADNOC/kit rebuilt into `out/blender_v003` and synced (`RemasterPipeline/unity/sync-models.sh <out> [ids]`).
