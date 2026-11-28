@@ -23,9 +23,12 @@ namespace TatweerXR.Remaster.EditorTools
     {
         [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; }
         [Serializable] public sealed class Placement { public string name, model, zone; public float[] pos; public float yaw; public float[] scale; public bool ground, noShadows; public string collider = "none"; }
+        [Serializable] public sealed class MapEntry { public string from, to; }
+        [Serializable] public sealed class Reskin { public MapEntry[] map; public string[] exclude; }
         [Serializable] public sealed class Plan
         {
             public string site, scene, group = "UAE Remaster";
+            public Reskin reskin;
             public string[] proxies;
             public Upgrade[] upgrades;
             public Placement[] placements;
@@ -65,6 +68,9 @@ namespace TatweerXR.Remaster.EditorTools
             var env = EnvironmentRoot(scene, report);
             if (env == null) { report.Write(reportPath); throw new Exception("No environment root"); }
             var catalogue = CatalogueIds(plan.site);
+
+            // 0. re-skin: original geometry kept exactly (navigation unchanged), metric UVs + lightmap UVs, library materials
+            if (plan.reskin != null && plan.reskin.map != null) ReskinAll(plan, env, catalogue, report, apply);
 
             // 1. originals whose look is replaced: renderer off, NavProxy marker (name, mesh, collider kept)
             foreach (string name in plan.proxies ?? new string[0])
@@ -185,6 +191,85 @@ namespace TatweerXR.Remaster.EditorTools
             report.Write(Arg("-remasterReport"));
         }
 
+        static void ReskinAll(Plan plan, Transform env, HashSet<string> catalogue, Report report, bool apply)
+        {
+            var map = new Dictionary<string, Material>();
+            foreach (var e in plan.reskin.map)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(RemasterImport.MaterialRoot + e.to + ".mat");
+                if (!m) { report.Error("re-skin target material missing: " + e.to); continue; }
+                map[e.from] = m;
+            }
+            var exclude = new HashSet<string>(plan.reskin.exclude ?? new string[0]);
+            var cache = new Dictionary<string, Mesh>();
+            int objects = 0, meshes = 0;
+            string folder = "Assets/TatweerXR/Remaster/Art/Reskin/" + plan.site + "/";
+            foreach (var r in env.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.gameObject.layer != 0 || !r.enabled || exclude.Any(x => r.name.Contains(x)) || IsRover(plan.site, r.name) || r.GetComponent<NavProxy>()) continue;
+                var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) continue;
+                var mats = r.sharedMaterials; bool any = false;
+                var next = (Material[])mats.Clone();
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    string from = mats[i] ? mats[i].name.Replace(" (Instance)", "") : "";
+                    if (map.TryGetValue(from, out var to)) { next[i] = to; any = true; }
+                }
+                if (!any) continue;
+                objects++;
+                var source = f.sharedMesh;
+                bool already = AssetDatabase.GetAssetPath(source).StartsWith(folder);
+                Vector3 scale = r.transform.lossyScale;
+                string key = (already ? AssetDatabase.GetAssetPath(source) : AssetDatabase.GetAssetPath(source) + "#" + source.name) + "@" + scale.ToString("F3");
+                if (!cache.TryGetValue(key, out var mesh))
+                {
+                    if (already) mesh = source;
+                    else
+                    {
+                        mesh = MetricCopy(source, scale);
+                        meshes++;
+                        if (apply)
+                        {
+                            Directory.CreateDirectory(folder);
+                            string path = folder + Safe(source.name) + "_" + Math.Abs(key.GetHashCode()).ToString("x8") + ".asset";
+                            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                            if (existing) mesh = existing; else AssetDatabase.CreateAsset(mesh, path);
+                        }
+                    }
+                    cache[key] = mesh;
+                }
+                if (!apply) continue;
+                Undo.RecordObject(f, "remaster reskin"); f.sharedMesh = mesh;
+                Undo.RecordObject(r, "remaster reskin"); r.sharedMaterials = next;
+                GameObjectUtility.SetStaticEditorFlags(r.gameObject, GameObjectUtility.GetStaticEditorFlags(r.gameObject) | StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+            }
+            report.Change("reskin", plan.site, objects + " objects, " + meshes + " new metric-UV meshes");
+        }
+
+        static string Safe(string s) { var b = new StringBuilder(); foreach (char c in s) b.Append(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_'); return b.ToString(); }
+
+        // Same vertices and triangles (navigation and picking unchanged); UV0 becomes metric box projection by each vertex
+        // normal's dominant axis (in object space scaled to metres); UV2 is a fresh lightmap unwrap.
+        static Mesh MetricCopy(Mesh source, Vector3 scale)
+        {
+            var mesh = Object.Instantiate(source);
+            mesh.name = source.name + " (metric)";
+            var v = mesh.vertices; var n = mesh.normals; var uv = new Vector2[v.Length];
+            for (int i = 0; i < v.Length; i++)
+            {
+                var p = Vector3.Scale(v[i], scale);
+                var nn = n.Length == v.Length ? Vector3.Scale(n[i], new Vector3(1 / Mathf.Max(1e-4f, Mathf.Abs(scale.x)), 1 / Mathf.Max(1e-4f, Mathf.Abs(scale.y)), 1 / Mathf.Max(1e-4f, Mathf.Abs(scale.z)))) : Vector3.up;
+                float ax = Mathf.Abs(nn.x), ay = Mathf.Abs(nn.y), az = Mathf.Abs(nn.z);
+                uv[i] = ay >= ax && ay >= az ? new Vector2(p.x, p.z) : ax >= az ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
+            }
+            mesh.uv = uv;
+            var settings = new UnwrapParam(); UnwrapParam.SetDefaults(out settings); settings.packMargin = 8f / 1024f;
+            Unwrapping.GenerateSecondaryUVSet(mesh, settings);
+            mesh.RecalculateTangents();
+            mesh.UploadMeshData(false);
+            return mesh;
+        }
+
         // ------------------------------------------------------------------------------------------- contract checks
 
         static void Validate(Scene scene, string site, Report report, bool applied)
@@ -230,7 +315,7 @@ namespace TatweerXR.Remaster.EditorTools
         static void CorridorAndGround(Scene scene, string site, Transform env, Report report)
         {
             // Same settings and volume as RobotSite.BuildNavigation: route area (rover + route landing/aim points) +40 m.
-            var settings = NavMesh.CreateSettings();
+            var settings = NavMesh.GetSettingsByID(0);   // a copy: CreateSettings would persist a new agent type in ProjectSettings
             settings.agentRadius = .42f; settings.agentHeight = 1.8f; settings.agentClimb = .3f; settings.agentSlope = 28f;
             var bounds = RouteVolume(site, env, out var rover, out var hidden);
             // As at run time: the rover and the site script's hidden objects are inactive while navigation is built.
@@ -260,7 +345,7 @@ namespace TatweerXR.Remaster.EditorTools
                 if (want == hash) report.Note("navigation", "IDENTICAL to baseline " + baseline);
                 else report.Error("navigation differs from baseline (" + hash.Substring(0, 12) + " vs " + (want.Length >= 12 ? want.Substring(0, 12) : want) + ")");
             }
-            NavMesh.RemoveSettings(settings.agentTypeID);
+
             // sample walkable points on a 0.5 m grid inside nav triangles near the route (where the robot actually drives)
             var samples = new List<Vector3>();
             for (int i = 0; i + 2 < tri.indices.Length; i += 3)

@@ -26,6 +26,10 @@ namespace TatweerXR.Remaster.EditorTools
             { "painted_steel_grey", new Color32(104, 110, 114, 255) },
             { "painted_steel_blue", new Color32(44, 78, 122, 255) },
             { "painted_steel_red", new Color32(160, 34, 28, 255) },
+            { "painted_steel_oxide", new Color32(112, 54, 40, 255) },      // red-oxide primer (pipe supports, steelwork)
+            { "painted_steel_ivory", new Color32(214, 207, 186, 255) },    // off-white vessel / tank coating
+            { "painted_steel_navy", new Color32(36, 48, 60, 255) },        // dark navy cabinets and equipment
+            { "painted_steel_charcoal", new Color32(52, 58, 64, 255) },    // dark grey machinery
         };
 
         public static void BuildAll()
