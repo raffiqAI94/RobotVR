@@ -24,13 +24,13 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 2800000, guid: fffb1abee1a16e14c9507a33f0687e27, type: 3}
+        m_Texture: {fileID: 2800000, guid: 963429e0cb5470a559ecec13015af91d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _SkyGain: 1.9724878
-    - _SkyRotation: 70.798676
+    - _SkyGain: 2.8325377
+    - _SkyRotation: 71.06235
     m_Colors:
     - _Haze: {r: 0.56, g: 0.608, b: 0.672, a: 0.07}
     - _SkyLook: {r: 0.8, g: 0.7, b: 6, a: 1}
