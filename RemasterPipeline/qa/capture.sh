@@ -13,7 +13,7 @@ COMMIT="$(sed -n 's/^commit //p' "$DEV/Staging/$NAME/BUILD_INFO" 2>/dev/null || 
 cp "$DEV/Staging/$NAME/BUILD_INFO" "$OUT/BUILD_INFO" 2>/dev/null
 LOG="$STAGE/logs/capture-$LABEL.log"
 # Port 9719: nobody listens there, so the node runs without a gateway (it retries quietly).
-DISPLAY="${DISPLAY:-:1}" TMPDIR="$STAGE/tmp" XDG_CONFIG_HOME="$STAGE/xdg" timeout 900 "$PLAYER" -batchmode -force-vulkan -liveops \
+DISPLAY="${DISPLAY:-:1}" TMPDIR="$STAGE/tmp" XDG_CONFIG_HOME="$STAGE/xdg" timeout 900 nice -n 10 "$PLAYER" -batchmode -force-vulkan -liveops \
   -liveopsPort 9719 -liveopsCapture "$VIEWS" -liveopsCaptureOut "$OUT" -liveopsQaCommit "$COMMIT" -logFile "$LOG" &
 PID=$!
 python3 "$DEV/RemasterPipeline/qa/prodwatch.py" "$OUT/production.csv" $PID &

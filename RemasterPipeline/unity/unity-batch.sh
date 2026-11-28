@@ -11,7 +11,9 @@ UNITY="${UNITY_EDITOR:-$HOME/Unity/Hub/Editor/$VERSION/Editor/Unity}"
 mkdir -p "$DEV/Staging/logs"
 LOG="$DEV/Staging/logs/unity-$(date +%Y%m%d-%H%M%S)-${METHOD##*.}.log"
 echo "Unity $VERSION · $METHOD · log $LOG"
-DISPLAY="${DISPLAY:-:1}" "$UNITY" -batchmode -projectPath "$DEV" -executeMethod "$METHOD" "$@" -quit -logFile "$LOG"
+# Lowest CPU and I/O priority: baking and shader compilation use every core, and the production robot node shares
+# this machine (it stepped down to 30 fps once during a bake + build on 2026-11-28 12:45 before this was added).
+DISPLAY="${DISPLAY:-:1}" nice -n 19 ionice -c 3 "$UNITY" -batchmode -projectPath "$DEV" -executeMethod "$METHOD" "$@" -quit -logFile "$LOG"
 code=$?
 grep -E "error CS|Exception|Remaster:|Live Ops robot node built|Build Finished|Refusing" "$LOG" | head -40
 echo "exit $code"
