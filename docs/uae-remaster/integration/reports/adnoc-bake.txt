@@ -3,4 +3,4 @@ sky drakensberg_solitary_mountain_puresky rotation 163.3 gain 1.91 (ldr median 0
 ambient-probe lighting (no lightmap) for Landscape
 lightmap scale adjusted on 45 large renderers
 1320 light probes, 6 reflection probes over Center: (-3.89, 2.10, -17.93), Extents: (28.67, 2.07, 32.20)
-bake succeeded in 102 s · lightmaps 2
+bake succeeded in 103 s · lightmaps 2
