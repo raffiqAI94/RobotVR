@@ -237,30 +237,39 @@ b.box((.95, .27, ZC - .2), (.05, .03, .04), MOTOR, bevel=.004)                  
 P.hex_nut(b, (.95, .285, ZC - .2), (0, 1, 0), .014, "copper")
 
 # ---------------------------------------------------------------------------------------------- suction piping (DN250 -> DN200)
+# Compact arrangement (fits the original P-14 footprint, which ends ~0.7 m past the pump end): eccentric reducer,
+# short-radius elbow UP into a riser with the suction gate valve and gauge, tying in at 2.45 m to the common overhead
+# suction header shared with P-15 (blind tie-in flange here). The casing suction joint sits on the scenario's leak point.
 r10, r8 = P.OD[10] / 2, P.OD[8] / 2
 ZS = ZC + r8 - r10                         # eccentric reducer, flat on top
 red_s, red_l = P.reducer(b, suc_hub, Vector((suc_hub.x - .30, 0, ZC)), 8, 10, eccentric=(0, 0, 1))
-XG = -2.0
-g0, g1 = P.gate_valve(b, (XG, 0, ZS), (1, 0, 0), 10, body_mat=BASE, pipe_mat=PIPE)
-P.pipe(b, g1, red_l, 10, PIPE)
-P.weld(b, g1, (1, 0, 0), r10, PIPE)
-P.gauge_on_pipe(b, (-1.62, 0, ZS), r10, out=(0, 0, 1), face=(0, 1, 0))
-XR = -2.75
-P.route(b, [g0, (XR, 0, ZS), (XR, 0, -P.EMBED)], 10, PIPE)
-P.grade_sleeve(b, XR, 0, r10)
-P.stanchion(b, -1.42, 0, ZS, r10, along=(1, 0, 0), pad=(.45, .45, .12))
+SRB = .27                                  # short-radius elbow (1.0 D)
+XRS = red_l.x - SRB - .02                  # riser line
+ZTOP = 2.45
+gv_z = 1.78
+g0, g1 = P.gate_valve(b, (XRS, 0, gv_z), (0, 0, -1), 10, stem=(0, 1, 0), body_mat=BASE, pipe_mat=PIPE)
+P.route(b, [g1, (XRS, 0, ZS), red_l], 10, PIPE, bend=SRB)
+P.route(b, [g0, (XRS, 0, ZTOP), (XRS, -.8, ZTOP)], 10, PIPE, bend=SRB)
+P.blind_end(b, Vector((XRS, -.8, ZTOP)), (0, -1, 0), 10, PIPE)
+P.gauge_on_pipe(b, (XRS, 0, 1.22), r10, out=(0, 1, 0), face=(-1, 0, 0))
+# riser support: galvanized post on its own pad beside the riser, clamp arm and collar at 2.1 m
+P.pedestal(b, XRS, -.46, .32, .32, .12)
+b.box((XRS, -.46, (.12 + 2.18) / 2), (.1, .1, 2.18 - .12), GALV, bevel=.004)
+b.box((XRS, -(.46 + r10) / 2, 2.1), (.08, .46 - r10 + .02, .08), GALV, bevel=.004)
+b.cylinder((XRS, 0, 2.06), (XRS, 0, 2.14), r10 + .014, GALV, segments=24)
 
 # ---------------------------------------------------------------------------------------------- discharge piping (DN150)
+# Up from the top-centreline nozzle, then along -Y (east in the scene) through the check and gate valves and down
+# into a grade sleeve beside the skid (towards the fin-fan header, A-05).
 r6 = P.OD[6] / 2
 ZDH = 1.86
 YD = -.75
-c0, c1 = P.check_valve(b, (-1.2, YD, ZDH), (-1, 0, 0), 6, body_mat=BASE, pipe_mat=PIPE)
-P.route(b, [dis_hub, (XC, 0, ZDH), (XC, YD, ZDH), c0], 6, PIPE)
-h0, h1 = P.gate_valve(b, (-2.16, YD, ZDH), (-1, 0, 0), 6, body_mat=BASE, pipe_mat=PIPE)
+c0, c1 = P.check_valve(b, (XC, YD, ZDH), (0, -1, 0), 6, body_mat=BASE, pipe_mat=PIPE)
+P.route(b, [dis_hub, (XC, 0, ZDH), c0], 6, PIPE)
+h0, h1 = P.gate_valve(b, (XC, -1.22, ZDH), (0, -1, 0), 6, body_mat=BASE, pipe_mat=PIPE)
 P.pipe(b, c1, h0, 6, PIPE)
-P.route(b, [h1, (XR, YD, ZDH), (XR, YD, -P.EMBED)], 6, PIPE)
-P.grade_sleeve(b, XR, YD, r6)
-P.stanchion(b, -1.69, YD, ZDH, r6, along=(1, 0, 0), pad=(.45, .45, .12))
+P.route(b, [h1, (XC, -1.66, ZDH), (XC, -1.66, -P.EMBED)], 6, PIPE)
+P.grade_sleeve(b, XC, -1.66, r6)
 P.gauge_on_pipe(b, (XC, -.38, ZDH), r6, out=(0, 0, 1), face=(1, 0, 0))
 
 # ---------------------------------------------------------------------------------------------- baseplate drain -> tundish

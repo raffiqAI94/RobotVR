@@ -10,9 +10,9 @@
    "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pump_skid_p14/adnoc.pump_skid_p14.fbx",
    "mesh": "adnoc.pump_skid_p14_LOD0",
    "offset": [
+    -0.22,
     0,
-    0,
-    -0.2
+    -1.201
    ],
    "yaw": -90
   },

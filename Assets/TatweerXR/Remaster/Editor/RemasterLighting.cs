@@ -82,6 +82,13 @@ namespace TatweerXR.Remaster.EditorTools
                 float scale = area > 100000 ? .1f : area > 10000 ? .2f : area > 1500 ? .5f : 1f;
                 var so = new SerializedObject(r); var p = so.FindProperty("m_ScaleInLightmap");
                 if (p != null && Mathf.Abs(p.floatValue - scale) > 1e-4f) { p.floatValue = scale; so.ApplyModifiedPropertiesWithoutUndo(); scaled++; }
+                // Kilometre-scale ground (the landscape) cannot get a usable lightmap density: its noisy indirect light read
+                // as dark blotches. It still bounces light onto the site, but is itself lit by the sky's ambient probe.
+                if (area > 100000)
+                {
+                    r.receiveGI = ReceiveGI.LightProbes; r.lightProbeUsage = LightProbeUsage.Off;
+                    log.Add("ambient-probe lighting (no lightmap) for " + r.name);
+                }
             }
             log.Add("lightmap scale adjusted on " + scaled + " large renderers");
 

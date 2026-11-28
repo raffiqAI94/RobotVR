@@ -1,5 +1,6 @@
 sun elevation 35.5 azimuth -142.7 intensity 2.15
 sky drakensberg_solitary_mountain_puresky rotation 163.3 gain 1.91 (ldr median 0.308, hdr median 0.161)
+ambient-probe lighting (no lightmap) for Landscape
 lightmap scale adjusted on 9 large renderers
 1320 light probes, 6 reflection probes over Center: (-3.89, 2.10, -17.93), Extents: (28.67, 2.07, 32.20)
-bake succeeded in 27 s · lightmaps 3
+bake succeeded in 38 s · lightmaps 3

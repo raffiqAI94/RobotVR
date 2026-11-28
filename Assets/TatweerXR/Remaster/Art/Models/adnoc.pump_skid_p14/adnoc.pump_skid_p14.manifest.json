@@ -4,22 +4,22 @@
  "scenario": "adnoc",
  "orientation": "shaft along X, pump at -X (suction nozzle faces -X), motor at +X, front/operator side +Y",
  "pivot_offset_applied_m": [
-  0.1833,
-  -0.0299,
+  -0.4008,
+  0.3219,
   0
  ],
  "notes": "End-suction centrifugal pump + TEFC motor on fabricated baseplate, plinth with anchor bolts; suction/discharge to grade sleeves; valves, gauges, seal flush, drain tundish, conduit, LCS.",
  "geometry_sha256": {
-  "adnoc.pump_skid_p14_LOD0": "6226a0939e3df255",
-  "adnoc.pump_skid_p14_LOD1": "7708842a24e57401",
-  "adnoc.pump_skid_p14_LOD2": "727cf5b2005d6ea6"
+  "adnoc.pump_skid_p14_LOD0": "5a5e00c9c3346439",
+  "adnoc.pump_skid_p14_LOD1": "276cd2c549eaa608",
+  "adnoc.pump_skid_p14_LOD2": "ea5acb8bb73ffbff"
  },
  "dimensions_m": {
-  "x": 5.6666,
-  "y": 2.2802,
+  "x": 4.4985,
+  "y": 3.1045,
   "z": 2.7426
  },
- "diagonal_m": 6.696,
+ "diagonal_m": 6.115,
  "limits": {
   "box_max_m": [
    6.6,
@@ -36,9 +36,9 @@
   ]
  },
  "triangles": {
-  "adnoc.pump_skid_p14_LOD0": 60592,
-  "adnoc.pump_skid_p14_LOD1": 27265,
-  "adnoc.pump_skid_p14_LOD2": 10906
+  "adnoc.pump_skid_p14_LOD0": 59916,
+  "adnoc.pump_skid_p14_LOD1": 26962,
+  "adnoc.pump_skid_p14_LOD2": 10784
  },
  "materials": [
   "concrete",
@@ -54,8 +54,7 @@
   "painted_steel_blue",
   "copper",
   "painted_steel_red",
-  "emissive_white",
-  "rubber"
+  "emissive_white"
  ],
  "colliders": [
   "adnoc.pump_skid_p14_plinth_COL",
@@ -65,7 +64,7 @@
  ],
  "checks": {
   "problems": [],
-  "islands": 864,
+  "islands": 863,
   "floating_groups": []
  },
  "recipe": "recipes/adnoc/pump_skid_p14.py",
@@ -79,7 +78,7 @@
  ],
  "objects": {
   "adnoc.pump_skid_p14_LOD0": {
-   "triangles": 60592,
+   "triangles": 59916,
    "materials": [
     "concrete",
     "painted_steel_grey",
@@ -94,12 +93,11 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white",
-    "rubber"
+    "emissive_white"
    ]
   },
   "adnoc.pump_skid_p14_LOD1": {
-   "triangles": 27265,
+   "triangles": 26962,
    "materials": [
     "concrete",
     "painted_steel_grey",
@@ -114,12 +112,11 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white",
-    "rubber"
+    "emissive_white"
    ]
   },
   "adnoc.pump_skid_p14_LOD2": {
-   "triangles": 10906,
+   "triangles": 10784,
    "materials": [
     "concrete",
     "painted_steel_grey",
@@ -134,8 +131,7 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white",
-    "rubber"
+    "emissive_white"
    ]
   },
   "adnoc.pump_skid_p14_plinth_COL": {
@@ -164,18 +160,18 @@
   }
  },
  "bounds_min": [
-  -2.8333,
-  -1.1401,
+  -2.2492,
+  -1.5522,
   -0.05
  ],
  "bounds_max": [
-  2.8333,
-  1.1401,
+  2.2492,
+  1.5522,
   2.6926
  ],
  "size": [
-  5.6666,
-  2.2802,
+  4.4985,
+  3.1045,
   2.7426
  ],
  "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
