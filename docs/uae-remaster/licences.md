@@ -11,7 +11,7 @@
 | Tool | Version | Licence | Source | Notes |
 |---|---|---|---|---|
 | Unity Editor | 6000.3.28f1 | existing organisational licence | installed | unchanged |
-| Blender (portable LTS) | (P2) | GPL (the tool); generated output belongs to the author | blender.org | extracted under `Tools/`; the system Blender 3.0.1 stays untouched |
+| Blender (portable LTS) | 4.5.17 LTS | GPL (the tool); generated output belongs to the author | https://download.blender.org/release/Blender4.5/blender-4.5.17-linux-x64.tar.xz (sha256 b7d09d1aa7c346fed1e56390e815dbf1589d47324734fbad9e2007fe75ca0b8d, verified against blender.org's .sha256) | extracted under `Tools/`; the system Blender 3.0.1 stays untouched |
 
 ## Assets
 

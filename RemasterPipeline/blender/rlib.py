@@ -316,10 +316,11 @@ class Builder:
         if verts:
             bmesh.ops.transform(self.bm, matrix=m, verts=verts)
 
-    def lathe(self, profile, mat, segments=32, base=(0, 0, 0), axis=(0, 0, 1), caps=True, arc=None, start=0.0):
+    def lathe(self, profile, mat, segments=32, base=(0, 0, 0), axis=(0, 0, 1), caps=True, arc=None, start=0.0, xdir=None):
         """Revolve a profile [(r, h), ...] around `axis` through `base` (h measured along the axis).
-        r == 0 points become a single pole vertex. caps closes open ends with r > 0 (full revolutions only).
-        UV: u = arc length at the largest radius, v = path length along the profile (metres)."""
+        r == 0 points become a single pole vertex. caps closes open ends with r > 0 (full revolutions); a partial
+        revolution (arc) of a closed profile (first point == last point) gets end faces. Angles start at `xdir`
+        (default: see frame_matrix). UV: u = arc length at the largest radius, v = path length along the profile."""
         full = arc is None or arc >= 2 * math.pi - 1e-6
         arc = 2 * math.pi if arc is None else arc
         n = segments if full else segments + 1
@@ -365,13 +366,28 @@ class Builder:
                 for loop in f.loops:
                     loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
                 faces.append(f)
+        if not full and len(profile) > 3 and tuple(profile[0]) == tuple(profile[-1]):
+            for i, flip in ((0, True), (n - 1, False)):
+                vs = []
+                for ring in rings[:-1]:
+                    if ring[i] not in vs:
+                        vs.append(ring[i])
+                if len(vs) >= 3:
+                    try:
+                        f = self.bm.faces.new(vs[::-1] if flip else vs)
+                    except ValueError:
+                        continue
+                    for loop in f.loops:
+                        a_ = math.atan2(loop.vert.co.y, loop.vert.co.x)
+                        loop[self.uv].uv = (math.hypot(loop.vert.co.x, loop.vert.co.y), loop.vert.co.z)
+                    faces.append(f)
         verts = list({v for ring in rings for v in ring})
-        bmesh.ops.transform(self.bm, matrix=frame_matrix(base, z=axis), verts=verts)
+        bmesh.ops.transform(self.bm, matrix=frame_matrix(base, z=axis, x=xdir), verts=verts)
         self._finish(faces, mat, uv_done=True)
         return faces
 
-    def torus(self, center, axis, R, r, mat, segments=32, segments2=10, arc=None, start=0.0):
-        """Torus (or torus arc) of major radius R and tube radius r around `axis` through `center`."""
+    def torus(self, center, axis, R, r, mat, segments=32, segments2=10, arc=None, start=0.0, xdir=None):
+        """Torus (or torus arc, angles from `xdir`) of major radius R and tube radius r around `axis` through `center`."""
         full = arc is None or arc >= 2 * math.pi - 1e-6
         arc = 2 * math.pi if arc is None else arc
         n = segments + 1
@@ -397,7 +413,7 @@ class Builder:
                     loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.z)
                 faces.append(f)
         verts = list({v for ring in rings for v in ring})
-        bmesh.ops.transform(self.bm, matrix=frame_matrix(center, z=axis), verts=verts)
+        bmesh.ops.transform(self.bm, matrix=frame_matrix(center, z=axis, x=xdir), verts=verts)
         self._finish(faces, mat, uv_done=True)
         return faces
 
@@ -620,9 +636,10 @@ def bounds(objects):
     return lo, hi
 
 
-def support_check(obj, tol=.004, ground=.01):
+def support_check(obj, tol=.004, ground=.01, ground_z=None):
     """Floating-part check. Splits the mesh into connected islands, links islands whose bounding boxes touch
-    (within tol) and reports every linked group that never reaches the ground (z <= bounds_min.z + ground).
+    (within tol) and reports every linked group that never reaches the ground (island z_min <= ground_z + ground;
+    ground_z defaults to the mesh's lowest point).
     Bounding boxes are lenient for diagonal parts, so this finds gross errors only; previews are still needed."""
     me = obj.data
     nv = len(me.vertices)
@@ -647,7 +664,7 @@ def support_check(obj, tol=.004, ground=.01):
             bx[0] = min(bx[0], w.x); bx[1] = min(bx[1], w.y); bx[2] = min(bx[2], w.z)
             bx[3] = max(bx[3], w.x); bx[4] = max(bx[4], w.y); bx[5] = max(bx[5], w.z)
     isl = list(boxes.values())
-    zmin = min(b[2] for b in isl)
+    zmin = min(b[2] for b in isl) if ground_z is None else ground_z
     n = len(isl)
     gp = list(range(n))
 

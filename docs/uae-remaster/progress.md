@@ -4,7 +4,7 @@
 - **Baseline:** commit `8595562` (copy of production). Snapshot at `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_remaster/`; restore-tested, see `rollback.md`.
 - **Unity / pipeline:** 6000.3.28f1, URP 17.3 (Forward+, render graph), Linear colour. Robot node on Vulkan, headless.
 - **Delivery mode:** server-rendered H.264 atlas (NVENC) to the browser (WebCodecs). The Quest 3 shows a mono surround of that video. See `architecture.md`.
-- **Current phase:** P0 complete, pending independent QA review and your look. **Next:** P1 zone maps and P2 pipeline.
+- **Current phase:** P0 gate passed (independent QA; issues fixed). P1 zone design and P2 pipeline in progress: Blender 4.5.17 LTS installed, library and calibration verified, Unity import/material/integration tools written, CC0 materials and benchmark hero assets being produced.
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
@@ -25,7 +25,11 @@
 | Editor re-save of V8 scenes, verified neutral | lead | done | commit `a97e1b7`, `Captures/resave/compare_vs_baseline.json` | — |
 | Independent QA review of P0 | qa-engineer | done: PASS WITH ISSUES; issues fixed (see `qa/P0-review.md` + commit log) | `qa/P0-review.md` | user look |
 | P1 zone maps and asset lists per scene | uae-architect | not_run | | |
-| P2 portable Blender, recipes, CC0 intake, Unity tools, nav proxy code | blender / material / integrator | not_run | | |
+| P2 Unity runtime changes (nav proxy, Scenery layer, picker, bake-aware SiteLook, thermal fix) | integrator | done, verified neutral | `Captures/p2code`, commit `07d7306` | — |
+| P2 Blender 4.5.17 LTS + rlib + calibration (axes/scale verified in Unity) | integrator | done | `licences.md`, `Staging/logs/calibration.txt` | — |
+| P2 Unity tools: import rules, material builder, scene integration + validator (editor nav hash == runtime) | integrator | done | `integration/reports/*-validate-baseline.json` | — |
+| P2 CC0 materials + HDRIs | material-specialist | in progress | `RemasterPipeline/out/materials/` | |
+| P2/P3 ADNOC benchmark hero assets | blender-engineer | in progress | `RemasterPipeline/out/blender/` | |
 
 ## Commands actually run (P0)
 
