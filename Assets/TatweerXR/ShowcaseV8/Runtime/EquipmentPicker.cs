@@ -48,11 +48,19 @@ namespace TatweerXR.Showcase8
                 if(p!=null && f.name==p.id)main.Add(p.id,r);
                 MeshFilter test=f;
                 if(p!=null)
-                    foreach(var child in f.GetComponentsInChildren<TatweerXR.Remaster.NavProxy>(true))
-                    {
-                        var proxyFilter=child.GetComponent<MeshFilter>();
-                        if(child.transform.parent==f.transform && proxyFilter && proxyFilter.sharedMesh){test=proxyFilter;break;}
-                    }
+                {
+                    // Remastered equipment: test its LOD2 visual (same silhouette as what the operator sees, few triangles);
+                    // without one, the original mesh kept as its navigation proxy.
+                    var lod2=f.transform.Find(f.name+"_lod2");
+                    var lodFilter=lod2?lod2.GetComponent<MeshFilter>():null;
+                    if(lodFilter && lodFilter.sharedMesh) test=lodFilter;
+                    else
+                        foreach(var child in f.GetComponentsInChildren<TatweerXR.Remaster.NavProxy>(true))
+                        {
+                            var proxyFilter=child.GetComponent<MeshFilter>();
+                            if(child.transform.parent==f.transform && proxyFilter && proxyFilter.sharedMesh){test=proxyFilter;break;}
+                        }
+                }
                 var entry = new Entry {filter=f, renderer=r, profile=p, test=test, proxy=isProxy};
                 if(p==null)
                 {

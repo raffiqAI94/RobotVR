@@ -159,8 +159,8 @@ namespace TatweerXR.Remaster.EditorTools
                     var child = t.Find(u.id + lod.ToLowerInvariant());
                     if (!child) { child = new GameObject(u.id + lod.ToLowerInvariant()).transform; Undo.RegisterCreatedObjectUndo(child.gameObject, "remaster lod"); child.SetParent(t, false); }
                     child.gameObject.layer = RemasterLayers.Scenery;
-                    var cf = child.GetComponent<MeshFilter>() ?? child.gameObject.AddComponent<MeshFilter>(); cf.sharedMesh = bakedLod;
-                    var cr = child.GetComponent<MeshRenderer>() ?? child.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterials = lodMats;
+                    var cf = child.GetComponent<MeshFilter>(); if (!cf) cf = child.gameObject.AddComponent<MeshFilter>(); cf.sharedMesh = bakedLod;
+                    var cr = child.GetComponent<MeshRenderer>(); if (!cr) cr = child.gameObject.AddComponent<MeshRenderer>(); cr.sharedMaterials = lodMats;
                     cr.shadowCastingMode = ShadowCastingMode.Off; cr.receiveGI = ReceiveGI.LightProbes;
                     lodRenderers.Add(cr);
                     if (lod == "_LOD2")
@@ -168,16 +168,22 @@ namespace TatweerXR.Remaster.EditorTools
                         var sh = t.Find(u.id + ".shadow");
                         if (!sh) { sh = new GameObject(u.id + ".shadow").transform; Undo.RegisterCreatedObjectUndo(sh.gameObject, "remaster shadow"); sh.SetParent(t, false); }
                         sh.gameObject.layer = RemasterLayers.Scenery;
-                        var sf = sh.GetComponent<MeshFilter>() ?? sh.gameObject.AddComponent<MeshFilter>(); sf.sharedMesh = bakedLod;
-                        var sr = sh.GetComponent<MeshRenderer>() ?? sh.gameObject.AddComponent<MeshRenderer>(); sr.sharedMaterials = lodMats;
+                        var sf = sh.GetComponent<MeshFilter>(); if (!sf) sf = sh.gameObject.AddComponent<MeshFilter>(); sf.sharedMesh = bakedLod;
+                        var sr = sh.GetComponent<MeshRenderer>(); if (!sr) sr = sh.gameObject.AddComponent<MeshRenderer>(); sr.sharedMaterials = lodMats;
                         sr.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                     }
                 }
-                var lodGroup = t.GetComponent<LODGroup>() ?? Undo.AddComponent<LODGroup>(t.gameObject);
+                var lodGroup = t.GetComponent<LODGroup>(); if (!lodGroup) lodGroup = Undo.AddComponent<LODGroup>(t.gameObject);
                 var levels = new List<LOD> { new LOD(.30f, new[] { lodRenderers[0] }) };
                 if (lodRenderers.Count > 1) levels.Add(new LOD(.10f, new[] { lodRenderers[1] }));
                 if (lodRenderers.Count > 2) levels.Add(new LOD(.012f, new[] { lodRenderers[2] }));
                 lodGroup.SetLODs(levels.ToArray()); lodGroup.RecalculateBounds();
+                // Line of sight and picking follow the visual (navigation keeps the original): the original collider is
+                // replaced by a mesh collider on the LOD2 visual (same silhouette, a fraction of the triangles).
+                var lod2 = t.Find(u.id + "_lod2");
+                var sightMesh = lod2 && lod2.GetComponent<MeshFilter>() ? lod2.GetComponent<MeshFilter>().sharedMesh : baked;
+                foreach (var c in t.GetComponents<Collider>()) Undo.DestroyObjectImmediate(c);
+                var sight = Undo.AddComponent<MeshCollider>(t.gameObject); sight.sharedMesh = sightMesh;
             }
 
             // 3. new Scenery: rebuilt from the plan under one group under the environment root
@@ -505,10 +511,16 @@ namespace TatweerXR.Remaster.EditorTools
             instance.Remove(); Object.DestroyImmediate(data);
         }
 
+        // The original kept for an upgraded object: its own "<name>.nav" child, or (for its LOD and shadow children) the
+        // parent's.
         static MeshFilter OriginalOf(MeshRenderer r)
         {
-            foreach (Transform c in r.transform)
-                if (c.GetComponent<NavProxy>() && c.name == r.name + ".nav") return c.GetComponent<MeshFilter>();
+            foreach (var owner in new[] { r.transform, r.transform.parent })
+            {
+                if (!owner) continue;
+                foreach (Transform c in owner)
+                    if (c.GetComponent<NavProxy>() && c.name == owner.name + ".nav") return c.GetComponent<MeshFilter>();
+            }
             return null;
         }
 
