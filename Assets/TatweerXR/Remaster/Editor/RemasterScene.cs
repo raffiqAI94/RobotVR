@@ -59,10 +59,27 @@ namespace TatweerXR.Remaster.EditorTools
         public static void DryRun() => Run(false);
         public static void Apply() => Run(true);
 
-        static void Run(bool apply)
+        // Rebuild: restore the scene from its pristine baseline copy (RemasterPipeline/baseline-scenes, the Editor re-save
+        // of the production scene) and apply every plan given with -remasterPlan (comma-separated, in order).
+        public static void Rebuild()
         {
-            var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(Arg("-remasterPlan")));
-            string reportPath = Arg("-remasterReport");
+            var plans = Arg("-remasterPlan").Split(',');
+            var first = JsonUtility.FromJson<Plan>(File.ReadAllText(plans[0]));
+            string target = Scenes[first.site];
+            string pristine = "RemasterPipeline/baseline-scenes/" + System.IO.Path.GetFileName(target);
+            File.Copy(pristine, target, true);
+            AssetDatabase.ImportAsset(target, ImportAssetOptions.ForceUpdate);
+            Debug.Log("Remaster: " + target + " restored from " + pristine);
+            string reportBase = Arg("-remasterReport");
+            for (int i = 0; i < plans.Length; i++)
+                Run(true, plans[i], reportBase.Replace(".json", "-" + (i + 1) + ".json"));
+        }
+
+        static void Run(bool apply) => Run(apply, Arg("-remasterPlan"), Arg("-remasterReport"));
+
+        static void Run(bool apply, string planPath, string reportPath)
+        {
+            var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(planPath));
             var report = new Report(plan.site, apply ? "apply" : "dry-run");
             var scene = EditorSceneManager.OpenScene(Scenes[plan.site], OpenSceneMode.Single);
             var env = EnvironmentRoot(scene, report);
@@ -233,7 +250,8 @@ namespace TatweerXR.Remaster.EditorTools
                             Directory.CreateDirectory(folder);
                             string path = folder + Safe(source.name) + "_" + Math.Abs(key.GetHashCode()).ToString("x8") + ".asset";
                             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                            if (existing) mesh = existing; else AssetDatabase.CreateAsset(mesh, path);
+                            if (existing) { EditorUtility.CopySerialized(mesh, existing); mesh = existing; }   // update in place, GUID kept
+                            else AssetDatabase.CreateAsset(mesh, path);
                         }
                     }
                     cache[key] = mesh;
@@ -248,24 +266,57 @@ namespace TatweerXR.Remaster.EditorTools
 
         static string Safe(string s) { var b = new StringBuilder(); foreach (char c in s) b.Append(char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_'); return b.ToString(); }
 
-        // Same vertices and triangles (navigation and picking unchanged); UV0 becomes metric box projection by each vertex
-        // normal's dominant axis (in object space scaled to metres); UV2 is a fresh lightmap unwrap.
+        // Same positions and triangles (navigation and picking unchanged). UV0 becomes a metric box projection chosen per
+        // triangle by its face normal (object space scaled to metres); a vertex shared by triangles projected along
+        // different axes is duplicated (same position) so no triangle is smeared. UV2 is a fresh lightmap unwrap.
         static Mesh MetricCopy(Mesh source, Vector3 scale)
         {
-            var mesh = Object.Instantiate(source);
-            mesh.name = source.name + " (metric)";
-            var v = mesh.vertices; var n = mesh.normals; var uv = new Vector2[v.Length];
-            for (int i = 0; i < v.Length; i++)
+            var v = source.vertices; var n = source.normals; var t = source.tangents; var c = source.colors32;
+            var outV = new List<Vector3>(v.Length); var outN = new List<Vector3>(v.Length); var outT = new List<Vector4>(v.Length);
+            var outC = new List<Color32>(v.Length); var outUV = new List<Vector2>(v.Length);
+            var remap = new Dictionary<long, int>();
+            var subs = new List<int[]>();
+            for (int s = 0; s < source.subMeshCount; s++)
             {
-                var p = Vector3.Scale(v[i], scale);
-                var nn = n.Length == v.Length ? Vector3.Scale(n[i], new Vector3(1 / Mathf.Max(1e-4f, Mathf.Abs(scale.x)), 1 / Mathf.Max(1e-4f, Mathf.Abs(scale.y)), 1 / Mathf.Max(1e-4f, Mathf.Abs(scale.z)))) : Vector3.up;
-                float ax = Mathf.Abs(nn.x), ay = Mathf.Abs(nn.y), az = Mathf.Abs(nn.z);
-                uv[i] = ay >= ax && ay >= az ? new Vector2(p.x, p.z) : ax >= az ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
+                var tri = source.GetTriangles(s);
+                var res = new int[tri.Length];
+                for (int i = 0; i < tri.Length; i += 3)
+                {
+                    Vector3 a = Vector3.Scale(v[tri[i]], scale), b = Vector3.Scale(v[tri[i + 1]], scale), cc = Vector3.Scale(v[tri[i + 2]], scale);
+                    var fn = Vector3.Cross(b - a, cc - a);
+                    float ax = Mathf.Abs(fn.x), ay = Mathf.Abs(fn.y), az = Mathf.Abs(fn.z);
+                    int axis = ay >= ax && ay >= az ? 1 : ax >= az ? 0 : 2;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int src = tri[i + k];
+                        long key = (long)src * 3 + axis;
+                        if (!remap.TryGetValue(key, out int idx))
+                        {
+                            idx = outV.Count; remap[key] = idx;
+                            var p = Vector3.Scale(v[src], scale);
+                            outV.Add(v[src]);
+                            if (n.Length == v.Length) outN.Add(n[src]);
+                            if (t.Length == v.Length) outT.Add(t[src]);
+                            if (c.Length == v.Length) outC.Add(c[src]);
+                            outUV.Add(axis == 1 ? new Vector2(p.x, p.z) : axis == 0 ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y));
+                        }
+                        res[i + k] = idx;
+                    }
+                }
+                subs.Add(res);
             }
-            mesh.uv = uv;
-            var settings = new UnwrapParam(); UnwrapParam.SetDefaults(out settings); settings.packMargin = 8f / 1024f;
-            Unwrapping.GenerateSecondaryUVSet(mesh, settings);
+            var mesh = new Mesh { name = source.name + " (metric)" };
+            if (outV.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(outV);
+            if (outN.Count == outV.Count) mesh.SetNormals(outN); else mesh.RecalculateNormals();
+            if (outC.Count == outV.Count) mesh.SetColors(outC);
+            mesh.SetUVs(0, outUV);
+            mesh.subMeshCount = subs.Count;
+            for (int s = 0; s < subs.Count; s++) mesh.SetTriangles(subs[s], s, false);
+            mesh.RecalculateBounds();
             mesh.RecalculateTangents();
+            UnwrapParam.SetDefaults(out var settings); settings.packMargin = 8f / 1024f;
+            Unwrapping.GenerateSecondaryUVSet(mesh, settings);
             mesh.UploadMeshData(false);
             return mesh;
         }

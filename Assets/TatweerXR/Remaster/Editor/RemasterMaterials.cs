@@ -18,6 +18,13 @@ namespace TatweerXR.Remaster.EditorTools
 
         [Serializable] sealed class Meta { public string id; public float tile_size_m = 2f; }
 
+        // Look corrections after in-scene review (sRGB multipliers). Concrete read cool/mauve under the sky light.
+        static readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>
+        {
+            { "concrete", new Color(1.05f, 1.0f, .91f) },
+            { "concrete_kerb", new Color(1.04f, 1.0f, .92f) },
+        };
+
         // Painted variants share the painted_steel texture set; colours are sRGB targets for the mean albedo.
         static readonly Dictionary<string, Color> Paints = new Dictionary<string, Color>
         {
@@ -52,7 +59,7 @@ namespace TatweerXR.Remaster.EditorTools
                     File.Copy(file, texDir + Path.GetFileName(file), true);
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 var mat = Lit(id);
-                Apply(mat, texDir, id, meta.tile_size_m, Color.white);
+                Apply(mat, texDir, id, meta.tile_size_m, Tints.TryGetValue(id, out var tintColor) ? tintColor : Color.white);
                 built.Add(id + " tile " + meta.tile_size_m + " m");
                 if (id == "painted_steel")
                 {
