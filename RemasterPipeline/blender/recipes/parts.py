@@ -1019,7 +1019,7 @@ def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), view
     out_dir = args.out / asset_id
     out_dir.mkdir(parents=True, exist_ok=True)
     obj = b.build()
-    bad = [m.name for m in obj.data.materials if m.name not in ALLOWED]
+    bad = [m.name for m in obj.data.materials if m.name not in ALLOWED and not m.name.startswith(ALLOWED_PREFIXES)]
     sup = rlib.support_check(obj, ground_z=ground_z)
     lods = rlib.make_lods(obj)
     cols = [rlib.collider_box("%s_%s_COL" % (asset_id, name), c, s) for name, c, s in colliders]
