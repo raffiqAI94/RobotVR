@@ -50,6 +50,17 @@ namespace TatweerXR.LiveOps
                 .Append(",\"sha256\":\"").Append(hash).Append("\",\"dock\":").Append(P(home)).Append(",\"stops\":{");
             for (int i = 0; i < stops.Length; i++)
                 json.Append(i > 0 ? "," : "").Append('"').Append(stops[i].id).Append("\":").Append(P(stopPoint[i]));
+            // Reachability from the dock (pre-existing behaviour is recorded, not changed): status and path length.
+            json.Append("},\"paths\":{");
+            var filter = new NavMeshQueryFilter { agentTypeID = agentType, areaMask = NavMesh.AllAreas };
+            for (int i = 0; i < stops.Length; i++)
+            {
+                var path = new NavMeshPath();
+                NavMesh.CalculatePath(home, stopPoint[i], filter, path);
+                float length = 0; var corners = path.corners;
+                for (int k = 1; k < corners.Length; k++) length += Vector3.Distance(corners[k - 1], corners[k]);
+                json.Append(i > 0 ? "," : "").Append('"').Append(stops[i].id).Append("\":{\"status\":\"").Append(path.status).Append("\",\"m\":").Append(length.ToString("0.0", c)).Append('}');
+            }
             json.Append("}}");
             return json.ToString();
         }

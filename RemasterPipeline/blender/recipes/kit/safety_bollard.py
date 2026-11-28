@@ -22,7 +22,7 @@ for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
     P.anchor_bolt(b, (i * .11, j * .11, ZP), .016, proj=.045)
 for k in range(4):                       # gussets on the diagonals, between the bolts
     a = math.pi / 4 + k * math.pi / 2
-    with b.frame(rlib.frame_matrix((0, 0, ZP), z=(-math.sin(a), math.cos(a), 0), x=(math.cos(a), math.sin(a), 0))):
+    with b.frame(rlib.frame_matrix((0, 0, ZP), z=(math.sin(a), -math.cos(a), 0), x=(math.cos(a), math.sin(a), 0))):
         b.prism([(R - .002, 0), (.145, 0), (.145, .012), (R - .002, .11)], -.005, .005, Y)
 b.cylinder((0, 0, ZP - .002), (0, 0, .965), R, Y, segments=40, caps=False)
 b.lathe([(R, 0), (R + .002, .004), (R + .002, .012), (R * .85, .028), (R * .5, .038), (0, .041)], Y, segments=40, base=(0, 0, .959))

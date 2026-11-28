@@ -45,13 +45,13 @@ Sanitised: no tokens, addresses or device names. Line references are to files in
 | 4 | Each catalogue id (7 per site) is one active object with its own MeshFilter and Renderer and a readable mesh. Bounds stay below 4.5 m, 9 m and 30 m (the thresholds that change behaviour). | `RobotSite.cs:233-239`, `RobotSite.Vision.cs:40` |
 | 5 | Positions come only from `ShowcaseV8/Missions/*.json` (`landing` / `aim`). | |
 | 6 | The rover is found by name nearest the dock. Its mesh bounds set the footprint and camera heights; the nose is along local X (`robotYaw -90`). **It is never modified.** | `RobotSite.cs:151-204` |
-| 7 | **The NavMesh is built at runtime from enabled layer-0 render meshes** within the route area ±40 m. Agent radius 0.42, height 1.8, step 0.3, slope 28°. | `RobotSite.cs:206-218` |
+| 7 | **The NavMesh is built at runtime from enabled layer-0 render meshes** within the route area ±20 m (the code adds 40 m to the volume's size). Agent radius 0.42, height 1.8, step 0.3, slope 28°. | `RobotSite.cs:206-218` |
 | 8 | Name keywords: `Technician` / `Specialist` / `Officer` → person; `PATROL-UNIT` / `RESCUE-UNIT` / `Fire_Engine` → heat signature; `Sedan` / `Fire_Engine` → vehicle; `GaugeReadout` → gauge; CivilDefence `Generator exercise vapour` is hidden by name. | `RobotSite.cs:296-305`, `RobotSite.Vision.cs:46-67` |
 | 9 | Layer 31 is reserved for heat. Colliders are used only for vision line of sight and the overwatch camera. | `RobotCameras.cs:18,468` |
 | 10 | The overview map is an orthographic render of layer 0 from y = 180. | `RobotSite.cs:242-263` |
 | 11 | V8 validator: every material has `_BaseMap`, no missing scripts, and plate and console names are unique. | `ShowcaseV8/Editor/ShowcaseBuilder.cs:50-89` |
 
-**Proof of navigation:** `nav.json` in each capture set holds a SHA-256 of the runtime NavMesh triangulation (vertices rounded to 1 mm) plus the dock and every snapped stop. The ADNOC baseline stops match the production mission recordings (`LiveOpsStaging/tests/fixtures/mission_adnoc*.jsonl`) to within 0.7 mm. No production recordings exist for Civil Defence and Police; for those sites the baseline fingerprint itself is the reference.
+**Proof of navigation:** `nav.json` in each capture set holds a `paths` record too (path status and length from the dock to every stop, recorded as-is; pre-existing unreachable stops are not changed by the remaster), and a SHA-256 of the runtime NavMesh triangulation (vertices rounded to 1 mm) plus the dock and every snapped stop. The ADNOC baseline stops match the production mission recordings (`LiveOpsStaging/tests/fixtures/mission_adnoc*.jsonl`) to within 0.7 mm. No production recordings exist for Civil Defence and Police; for those sites the baseline fingerprint itself is the reference.
 
 | Site | Vertices | Triangles | Walkable m² | SHA-256 (baseline) |
 |---|---|---|---|---|
