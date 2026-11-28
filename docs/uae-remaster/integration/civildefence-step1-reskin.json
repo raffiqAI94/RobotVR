@@ -68,33 +68,6 @@
     ]
    },
    {
-    "from": "Ocher",
-    "to": "desert_terrain",
-    "objects": [
-     "ApronWetPatch",
-     "CivilDefencePaint18",
-     "CivilDefencePaint19",
-     "CivilDefencePaint20",
-     "CivilDefencePaint21",
-     "CivilDefencePaint22",
-     "CivilDefencePaint23",
-     "CivilDefencePaint24",
-     "CivilDefencePaint25",
-     "CivilDefencePaint26",
-     "CivilDefencePaint27",
-     "CivilDefencePaint28",
-     "CivilDefencePaint29",
-     "CivilDefencePaint30",
-     "CivilDefencePaint31",
-     "CivilDefencePaint32",
-     "CivilDefencePaint33",
-     "Landscape",
-     "TrenchDrain",
-     "UnitSlab",
-     "UnitTar"
-    ]
-   },
-   {
     "from": "Slab",
     "to": "concrete"
    },

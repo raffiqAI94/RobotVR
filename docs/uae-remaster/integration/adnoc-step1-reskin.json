@@ -5,6 +5,20 @@
  "reskin": {
   "map": [
    {
+    "from": "Zinc",
+    "to": "painted_steel_grey",
+    "objects": [
+     "FinFanCooler"
+    ]
+   },
+   {
+    "from": "Slab",
+    "to": "painted_steel_grey",
+    "objects": [
+     "FinFanCooler"
+    ]
+   },
+   {
     "from": "Slab",
     "to": "concrete"
    },

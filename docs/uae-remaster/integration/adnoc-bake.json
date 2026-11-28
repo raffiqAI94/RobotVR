@@ -1,12 +1,15 @@
 {
  "site": "adnoc",
  "hdri": "drakensberg_solitary_mountain_puresky",
- "texelsPerUnit": 2,
+ "texelsPerUnit": 3,
  "probeSpacing": 3,
  "reflectionSpacing": 25,
  "bounces": 2,
  "directSamples": 32,
  "indirectSamples": 512,
  "environmentSamples": 512,
- "maxLightmapSize": 2048
+ "maxLightmapSize": 2048,
+ "ambientIntensity": 1.2,
+ "indirectScale": 1.6,
+ "heroLightmapScale": 3
 }

@@ -25,6 +25,9 @@ namespace TatweerXR.Remaster.EditorTools
             public string site, hdri;
             public float texelsPerUnit = 2, probeSpacing = 3, reflectionSpacing = 25;
             public int bounces = 2, directSamples = 32, indirectSamples = 256, environmentSamples = 256, maxLightmapSize = 2048;
+            // review V-002: shaded faces were near-black next to the baseline's flat ambient. Sky and bounce strength,
+            // and extra lightmap density on remastered equipment (small plinths had less than a texel per face).
+            public float ambientIntensity = 1f, indirectScale = 1f, heroLightmapScale = 1f;
         }
 
         static readonly Dictionary<string, string> Sites = new Dictionary<string, string>
@@ -50,7 +53,7 @@ namespace TatweerXR.Remaster.EditorTools
             // ---- sky material
             var sky = SkyMaterial(plan, prefix, look, sun, log);
             RenderSettings.skybox = sky;
-            RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = 1f;
+            RenderSettings.ambientMode = AmbientMode.Skybox; RenderSettings.ambientIntensity = plan.ambientIntensity;
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox; RenderSettings.reflectionIntensity = 1f;
             RenderSettings.fog = look.HazeDensity > 0; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogDensity = look.HazeDensity;
             RenderSettings.fogColor = look.Haze * look.SkyExposure;
@@ -67,7 +70,7 @@ namespace TatweerXR.Remaster.EditorTools
             settings.directionalityMode = LightmapsMode.CombinedDirectional;
             settings.ao = true; settings.aoMaxDistance = 1.2f; settings.aoExponentIndirect = 1f; settings.aoExponentDirect = 0f;
             settings.directSampleCount = plan.directSamples; settings.indirectSampleCount = plan.indirectSamples; settings.environmentSampleCount = plan.environmentSamples;
-            settings.maxBounces = plan.bounces;
+            settings.maxBounces = plan.bounces; settings.indirectScale = plan.indirectScale;
             settings.filteringMode = LightingSettings.FilterMode.Auto;
             settings.lightmapCompression = LightmapCompression.NormalQuality;
             EditorUtility.SetDirty(settings);
@@ -80,6 +83,7 @@ namespace TatweerXR.Remaster.EditorTools
                 if (!GameObjectUtility.GetStaticEditorFlags(r.gameObject).HasFlag(StaticEditorFlags.ContributeGI)) continue;
                 var b = r.bounds; float area = b.size.x * b.size.z;
                 float scale = area > 100000 ? .1f : area > 10000 ? .2f : area > 1500 ? .5f : 1f;
+                if (r.gameObject.layer == RemasterLayers.Scenery && area <= 1500) scale *= plan.heroLightmapScale;
                 var so = new SerializedObject(r); var p = so.FindProperty("m_ScaleInLightmap");
                 if (p != null && Mathf.Abs(p.floatValue - scale) > 1e-4f) { p.floatValue = scale; so.ApplyModifiedPropertiesWithoutUndo(); scaled++; }
                 // Kilometre-scale ground (the landscape) cannot get a usable lightmap density: its noisy indirect light read

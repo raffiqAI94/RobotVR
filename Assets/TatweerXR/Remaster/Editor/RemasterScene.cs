@@ -90,9 +90,17 @@ namespace TatweerXR.Remaster.EditorTools
             if (plan.reskin != null && plan.reskin.map != null) ReskinAll(plan, env, catalogue, report, apply);
 
             // 1. originals whose look is replaced: renderer off, NavProxy marker (name, mesh, collider kept)
-            foreach (string name in plan.proxies ?? new string[0])
+            foreach (string spec in plan.proxies ?? new string[0])
             {
+                // "Name" (every object of that name) or "Name@x,z" (the one nearest that point, within 1.5 m)
+                string name = spec.Split('@')[0];
                 var found = FindAll(env, name);
+                if (spec.Contains("@"))
+                {
+                    var xz = spec.Split('@')[1].Split(',');
+                    var at = new Vector2(float.Parse(xz[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(xz[1], System.Globalization.CultureInfo.InvariantCulture));
+                    found = found.Where(t => (new Vector2(t.position.x, t.position.z) - at).magnitude < 1.5f).OrderBy(t => (new Vector2(t.position.x, t.position.z) - at).magnitude).Take(1).ToList();
+                }
                 if (found.Count == 0) { report.Error("proxy target not found: " + name); continue; }
                 foreach (var t in found)
                 {

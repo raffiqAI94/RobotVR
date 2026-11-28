@@ -37,7 +37,7 @@ namespace TatweerXR.Remaster.EditorTools
         static readonly Dictionary<string, Color> Paints = new Dictionary<string, Color>
         {
             { "painted_steel_yellow", new Color32(214, 168, 36, 255) },
-            { "painted_steel_green", new Color32(78, 110, 96, 255) },
+            { "painted_steel_green", new Color32(96, 132, 114, 255) },
             { "painted_steel_grey", new Color32(104, 110, 114, 255) },
             { "painted_steel_blue", new Color32(50, 72, 96, 255) },
             { "painted_steel_red", new Color32(160, 34, 28, 255) },

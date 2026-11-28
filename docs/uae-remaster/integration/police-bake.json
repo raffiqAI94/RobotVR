@@ -1,12 +1,15 @@
 {
  "site": "police",
- "hdri": "quarry_03",
- "texelsPerUnit": 2,
+ "hdri": "qwantani_afternoon_puresky",
+ "texelsPerUnit": 3,
  "probeSpacing": 3,
  "reflectionSpacing": 25,
  "bounces": 2,
  "directSamples": 32,
  "indirectSamples": 512,
  "environmentSamples": 512,
- "maxLightmapSize": 2048
+ "maxLightmapSize": 2048,
+ "ambientIntensity": 1.2,
+ "indirectScale": 1.6,
+ "heroLightmapScale": 3
 }

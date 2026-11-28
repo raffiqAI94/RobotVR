@@ -10,9 +10,9 @@
  ],
  "notes": "End-suction centrifugal pump + TEFC motor on fabricated baseplate, plinth with anchor bolts; suction/discharge to grade sleeves; valves, gauges, seal flush, drain tundish, conduit, LCS.",
  "geometry_sha256": {
-  "adnoc.pump_skid_p14_LOD0": "5a5e00c9c3346439",
-  "adnoc.pump_skid_p14_LOD1": "276cd2c549eaa608",
-  "adnoc.pump_skid_p14_LOD2": "ea5acb8bb73ffbff"
+  "adnoc.pump_skid_p14_LOD0": "cb6da133dda3b957",
+  "adnoc.pump_skid_p14_LOD1": "1bfa85d438871661",
+  "adnoc.pump_skid_p14_LOD2": "5a8f14c2927efa1c"
  },
  "dimensions_m": {
   "x": 4.4985,
@@ -54,7 +54,8 @@
   "painted_steel_blue",
   "copper",
   "painted_steel_red",
-  "emissive_white"
+  "emissive_white",
+  "concrete_kerb"
  ],
  "colliders": [
   "adnoc.pump_skid_p14_plinth_COL",
@@ -93,7 +94,8 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white"
+    "emissive_white",
+    "concrete_kerb"
    ]
   },
   "adnoc.pump_skid_p14_LOD1": {
@@ -112,7 +114,8 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white"
+    "emissive_white",
+    "concrete_kerb"
    ]
   },
   "adnoc.pump_skid_p14_LOD2": {
@@ -131,7 +134,8 @@
     "painted_steel_blue",
     "copper",
     "painted_steel_red",
-    "emissive_white"
+    "emissive_white",
+    "concrete_kerb"
    ]
   },
   "adnoc.pump_skid_p14_plinth_COL": {

@@ -1,0 +1,140 @@
+{
+ "site": "adnoc",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+ "group": "UAE Remaster",
+ "proxies": [
+  "TransferGallery@-80,-22",
+  "TransferGallery@-64,-22",
+  "TransferGallery@-48,-22",
+  "TransferGallery@-32,-22",
+  "TransferGallery@-16,-22",
+  "TransferGallery@16,-22",
+  "TransferGallery@32,-22",
+  "TransferGallery@48,-22",
+  "TransferGallery@64,-22",
+  "TransferGallery@80,-22"
+ ],
+ "upgrades": [],
+ "placements": [
+  {
+   "name": "ind.rack.module_16m__1",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    -80,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__2",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    -64,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__3",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    -48,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__4",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    -32,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__5",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    -16,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__6",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    16,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__7",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    32,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__8",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    48,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__9",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    64,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  },
+  {
+   "name": "ind.rack.module_16m__10",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/adnoc.pipe_rack_16m/adnoc.pipe_rack_16m.fbx",
+   "zone": "process",
+   "pos": [
+    80,
+    0.23,
+    -22
+   ],
+   "yaw": 0,
+   "collider": "none"
+  }
+ ]
+}

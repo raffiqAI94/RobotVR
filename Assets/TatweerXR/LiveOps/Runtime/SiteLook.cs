@@ -110,6 +110,7 @@ namespace TatweerXR.LiveOps
                     SunElevation = Mathf.Clamp(sceneElevation, 32, 42); SunIntensity = 2.15f; SunColor = new Color(1f, .96f, .88f); Filmic = .5f;
                     AmbientSky = new Color(.40f, .54f, .78f); AmbientEquator = new Color(.64f, .65f, .66f); AmbientGround = new Color(.50f, .44f, .35f);
                     Haze = new Color(.72f, .80f, .88f); HazeDensity = .0021f;
+                    Warmth = .025f;   // remaster review V-012: the baked desert scene read cool; a slight warm balance
                     break;
             }
         }

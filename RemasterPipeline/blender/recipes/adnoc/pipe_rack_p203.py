@@ -23,7 +23,10 @@ import parts as P
 import rlib
 from mathutils import Vector, Euler
 
-ASSET = "adnoc.pipe_rack_p203"
+# Variant a: rack P-203 itself (with the access ladder). Variant b: the identical 16 m module for the rest of the rack
+# line (no ladder). Both run their lines and cable tray exactly to x = +-8.0 so adjacent modules join without a gap.
+VARIANT = sys.argv[sys.argv.index("--variant") + 1] if "--variant" in sys.argv else "a"
+ASSET = "adnoc.pipe_rack_p203" if VARIANT == "a" else "adnoc.pipe_rack_16m"
 rlib.reset()
 b = rlib.Builder(ASSET)
 
@@ -38,7 +41,7 @@ CD, CW = .25, .25               # column depth (along Y) and flange width (along
 ZPED = .3                       # pedestal top
 ZL, ZU = 4.6, 5.6               # tier beam tops
 BH = .25                        # beam depth
-XEND = 7.72                     # pipe hub ends (flanges + blinds out to ~7.85; the -X landing sets the other end)
+XEND = 8.0                      # lines and tray run to the module ends: continuous with the next module
 
 
 def bolt_heads(center, normal, offsets, d=.02, mat=GALV, nut_side=True):
@@ -120,21 +123,18 @@ for s in (-1, 1):
         b.box(p + Vector((0, 0, .02)), (.3, .3, .01), STEEL)
 
 # ---------------------------------------------------------------------------------------------- pipes
-LINES = [  # (y, tier_top, nps, insulation thickness, shoe height)
-    (-1.2, ZL, 12, .05, .15), (-.55, ZL, 10, 0, 0), (.08, ZL, 8, .05, .15), (.66, ZL, 8, 0, 0), (1.18, ZL, 6, 0, 0),
-    (-1.05, ZU, 6, .04, .1), (-.5, ZU, 4, 0, 0), (-.05, ZU, 3, 0, 0)]
-for y, zt, nps, ins, sh in LINES:
+LINES = [  # (y, tier_top, nps, insulation thickness, shoe height, coating of bare lines)
+    (-1.2, ZL, 12, .05, .15, PIPE), (-.55, ZL, 10, 0, 0, "painted_steel_grey"), (.08, ZL, 8, .05, .15, PIPE),
+    (.66, ZL, 8, 0, 0, "painted_steel_green"), (1.18, ZL, 6, 0, 0, "painted_steel_yellow"),
+    (-1.05, ZU, 6, .04, .1, PIPE), (-.5, ZU, 4, 0, 0, "painted_steel_grey"), (-.05, ZU, 3, 0, 0, PIPE)]
+for y, zt, nps, ins, sh, coat in LINES:
     r = P.OD[nps] / 2
     zc = zt + (sh if ins else .01) + r
-    P.pipe(b, (-XEND, y, zc), (XEND, y, zc), nps, PIPE, seg=40 if r > .1 else 32, caps=False)
-    for sgn in (-1, 1):
-        P.blind_end(b, (sgn * XEND, y, zc), (sgn, 0, 0), nps, PIPE)
+    P.pipe(b, (-XEND, y, zc), (XEND, y, zc), nps, coat, seg=40 if r > .1 else 32, caps=False)
     if ins:
         R = r + ins
-        xa = XEND - .3
+        xa = XEND
         b.cylinder((-xa, y, zc), (xa, y, zc), R, CLAD, segments=40, caps=False)
-        for sgn in (-1, 1):                                         # sloped end caps of the jacket
-            b.cylinder((sgn * xa, y, zc), (sgn * (xa + .06), y, zc), R, CLAD, segments=40, r2=r + .004, caps=False)
         n = int(2 * xa / .9)
         for k in range(n + 1):                                      # jacket bands
             xk = -xa + .05 + (2 * xa - .1) * k / n
@@ -170,37 +170,39 @@ for k, (yy, rr) in enumerate(((.92, .022), (.98, .028), (1.05, .018), (1.11, .02
     b.cylinder((-XEND + .01, yy, TZ + .02 + rr), (XEND - .01, yy, TZ + .02 + rr), rr, "black_plastic", segments=10)
 
 # ---------------------------------------------------------------------------------------------- ladder + landing (-X end)
-LX0 = FX[0] - CW / 2            # column outer face
-LZ = 4.95
-LY0, LY1 = -2.3, -1.65
-PXA = LX0 - .45                 # landing outer edge (cantilevered from the end column: no ground posts, so nothing
-                                # stands outside the original column pedestals at robot height)
-for y in (LY0 + .03, LY1 - .03):                                   # landing frame angles + cantilever beams
-    b.box(((PXA - .05 + LX0) / 2, y, LZ - .04), (LX0 - PXA + .05, .06, .08), GALV)
-for x in (PXA - .02, LX0 - .03):
-    b.box((x, (LY0 + LY1) / 2, LZ - .04), (.06, LY1 - LY0, .08), GALV)
-b.box((LX0 + .05, -CY, LZ - .06), (.1, .2, .02), GALV)                                     # bracket to the column
-b.grating(PXA - .05, LY0, LX0, LY1, LZ, "steel_grating", pitch=.03)
-RH = 1.05
-P.rail_posts(b, [(PXA - .02, LY0 + .03, LZ), (LX0 - .02, LY0 + .03, LZ)], height=RH)
-P.rail_posts(b, [(PXA - .02, LY1 - .03, LZ), (LX0 - .02, LY1 - .03, LZ), (LX0 - .02, -1.95, LZ)], height=RH)
-# knee braces from the end column to the landing's outer edge (all above 3.6 m)
-for y in (-2.2, -1.75):
-    b.angle(Vector((LX0 - .01, y, 3.6)), Vector((PXA + .05, y, LZ - .1)), .06, .006, GALV, up=(0, 1, 0))
-# ladder foot on the column pedestal line (x within the original pedestal, which ends at x = -8.13)
-P.ladder(b, (LX0 - .3, -1.975, 0), LZ, (1, 0, 0), width=.45, ext=1.0, standoff=.2, cage=False)
-# fall-arrest rail on the ladder centre line instead of a cage (a cage would project past the original end column)
-b.box((LX0 - .3 + .02, -1.975, (0.3 + LZ + .9) / 2), (.03, .05, LZ + .6), GALV)
+if VARIANT == "a":
+    LX0 = FX[0] - CW / 2            # column outer face
+    LZ = 4.95
+    LY0, LY1 = -2.3, -1.65
+    PXA = LX0 - .4                  # landing outer edge (cantilevered from the end column: no ground posts, so nothing
+                                    # stands outside the original column pedestals at robot height)
+    for y in (LY0 + .03, LY1 - .03):                                   # landing frame angles + cantilever beams
+        b.box(((PXA - .05 + LX0) / 2, y, LZ - .04), (LX0 - PXA + .05, .06, .08), GALV)
+    for x in (PXA - .02, LX0 - .03):
+        b.box((x, (LY0 + LY1) / 2, LZ - .04), (.06, LY1 - LY0, .08), GALV)
+    b.box((LX0 + .05, -CY, LZ - .06), (.1, .2, .02), GALV)                                     # bracket to the column
+    b.grating(PXA - .05, LY0, LX0, LY1, LZ, "steel_grating", pitch=.03)
+    RH = 1.05
+    P.rail_posts(b, [(PXA - .02, LY0 + .03, LZ), (LX0 - .02, LY0 + .03, LZ)], height=RH)
+    P.rail_posts(b, [(PXA - .02, LY1 - .03, LZ), (LX0 - .02, LY1 - .03, LZ), (LX0 - .02, -1.95, LZ)], height=RH)
+    # knee braces from the end column to the landing's outer edge (all above 3.6 m)
+    for y in (-2.2, -1.75):
+        b.angle(Vector((LX0 - .01, y, 3.6)), Vector((PXA + .05, y, LZ - .1)), .06, .006, GALV, up=(0, 1, 0))
+    # ladder foot on the column pedestal line (x within the original pedestal, which ends at x = -8.13)
+    P.ladder(b, (LX0 - .3, -1.975, 0), LZ, (1, 0, 0), width=.45, ext=1.0, standoff=.2, cage=False)
+    # fall-arrest rail on the ladder centre line instead of a cage (a cage would project past the original end column)
+    b.box((LX0 - .3 + .02, -1.975, (0.3 + LZ + .9) / 2), (.03, .05, LZ + .6), GALV)
+
 
 # ---------------------------------------------------------------------------------------------- finish
 P.finish(ASSET, b, {
-    "semantic": "pipe_rack", "name": "Transfer gallery P-203", "scenario": "adnoc",
+    "semantic": "pipe_rack", "name": "Transfer gallery P-203" if VARIANT == "a" else "Pipe rack module 16 m", "scenario": "adnoc", "variant": VARIANT,
     "orientation": "rack length along X, frames at x=-7.5/0/+7.5, columns at y=+-1.875 (on the original columns); ladder on the -X end column, landing cantilevered at 4.95 m",
     "clearance": "between the columns (|y| < 1.75) nothing below z = 4.22 m (haunch soffit); lower-tier beam soffit 4.35 m",
     "notes": "Two-tier portal-frame rack, 8 lines (3 insulated), shoes/guides/U-bolts, cable tray, caged ladder to a 4.95 m landing. Lines end in blind flanges at x=+-7.98 (section tie-ins)."},
-    box=(16.1, 4.75, 6.1), diag=(9.5, 18.0), tris=(40000, 120000),
+    box=(16.1, 4.75, 6.1), diag=(9.5, 18.0), tris=(20000, 120000),
     colliders=[("col_%d%s" % (i, "ab"[k]), (x, s * CY, 2.9), (.3, .3, 5.8)) for i, x in enumerate(FX) for k, s in enumerate((-1, 1))] +
-              [("pipes", (0, 0, 5.2), (16.0, 3.9, 1.5)), ("ladder", (PXA - .6, -1.975, 3.0), (1.0, .8, 6.0))],
+              [("pipes", (0, 0, 5.2), (16.0, 3.9, 1.5))] + ([("ladder", (FX[0] - CW / 2 - .7, -1.975, 3.0), (.8, .8, 6.0))] if VARIANT == "a" else []),
     views=[("close_base", Vector((1.6, -3.6, 1.6)), Vector((0, -CY, .6)), 35),
            ("under", Vector((-4.5, 0.0, 1.8)), Vector((3.0, 0, 4.6)), 30),
            ("close_shoes", Vector((-1.6, -3.5, 4.2)), Vector((0, -.6, 4.8)), 35),

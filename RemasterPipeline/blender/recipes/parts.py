@@ -25,7 +25,9 @@ from mathutils import Vector, Matrix, Euler
 
 ALLOWED = ("galvanized_steel", "brushed_steel", "painted_steel", "painted_steel_yellow", "painted_steel_green",
            "painted_steel_grey", "painted_steel_blue", "painted_steel_red", "rusty_steel", "rubber", "concrete",
-           "concrete_kerb", "steel_grating", "glass", "aluminium_cladding", "black_plastic", "copper", "emissive_white")
+           "concrete_kerb", "steel_grating", "glass", "aluminium_cladding", "black_plastic", "copper", "emissive_white",
+           # 2026-11-28: textured library materials also listed in rlib.PREVIEW (used by building-type recipes)
+           "sandstone", "plaster_render")
 
 IN = .0254
 OD = {.25: .0137, .5: .0213, .75: .0267, 1: .0334, 1.5: .0483, 2: .0603, 3: .0889, 4: .1143, 6: .1683, 8: .2191,
@@ -486,7 +488,7 @@ def gauge_on_pipe(b, centre, pipe_r, out=(0, 0, 1), face=(0, 1, 0), dia=.1, hand
 
 # ------------------------------------------------------------------------------------------------ supports & civil
 
-def grade_sleeve(b, x, y, pipe_r, wrap_h=.3, mat="concrete", wrap_mat="black_plastic"):
+def grade_sleeve(b, x, y, pipe_r, wrap_h=.3, mat="concrete", wrap_mat="concrete_kerb"):
     """Where a pipe enters the ground: chamfered concrete collar + factory wrapping tape above grade."""
     R = pipe_r + .09
     b.lathe([(R + .04, -EMBED), (R + .04, .05), (R + .01, .085), (pipe_r + .015, .095), (pipe_r + .015, .06)], mat, segments=seg_for(R), base=(x, y, 0), caps=False)
@@ -663,6 +665,268 @@ def stair(b, bottom, top_z, direction, width=.8, mat="painted_steel_yellow", str
     return top
 
 
+# ------------------------------------------------------------------------------------------------ street & safety furniture
+# (v3 additions 2026-11-28 for the Civil Defence / Police heroes; generic, used by recipes/civildefence and recipes/police)
+
+def wall_frame(centre, normal, up=(0, 0, 1)):
+    """Local frame on a surface: local z = `normal` (out of the surface), local y = `up` (projected), local x = y x z."""
+    n = V(normal).normalized(); u = V(up)
+    u = (u - n * u.dot(n))
+    if u.length < 1e-6:
+        u = Vector((0, 1, 0)) - n * n.y
+    u.normalize()
+    return fm(V(centre), z=n, x=u.cross(n))
+
+
+def bollard(b, x, y, z0, h, r=None, mat="painted_steel_yellow", band_mat="black_plastic", bands=(), mount="cast",
+            base_mat="galvanized_steel", seg=40, bolt_d=.016):
+    """Steel pipe bollard standing on a surface at z0 with its domed cap top at z0 + h.
+    mount='cast': set into concrete (pipe runs 0.06 below z0, small grout fillet); 'plate': welded base plate with
+    four anchor bolts and four gussets. bands: [(height above z0, width), ...] marking bands in band_mat."""
+    r = r or OD[4] / 2
+    zt = z0 + h - r * .55
+    if mount == "plate":
+        s = max(.2, r * 3.6)
+        b.box((x, y, z0 + .01), (s, s, .02), base_mat, bevel=.003)
+        for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            anchor_bolt(b, (x + i * (s / 2 - .035), y + j * (s / 2 - .035), z0 + .02), bolt_d, proj=bolt_d * 2.2)
+        for k in range(4):
+            a = k * math.pi / 2
+            with b.frame(fm((x, y, z0 + .02), z=(math.sin(a), -math.cos(a), 0), x=(math.cos(a), math.sin(a), 0))):
+                b.prism([(r - .002, 0), (s / 2 - .01, 0), (s / 2 - .01, .01), (r - .002, r * 1.6)], -.004, .004, mat)
+        b.cylinder((x, y, z0 + .018), (x, y, zt), r, mat, segments=seg, caps=False)
+        b.torus((x, y, z0 + .024), (0, 0, 1), r + .002, .004, mat, segments=seg, segments2=4)
+    else:
+        b.cylinder((x, y, z0 - .06), (x, y, zt), r, mat, segments=seg, caps=False)
+        b.lathe([(r + .03, z0 - .004), (r + .012, z0 + .006), (r + .001, z0 + .012)], "concrete", segments=seg, base=(x, y, 0), caps=False)
+    b.lathe([(r, 0), (r + .0015, .004), (r + .0015, .012), (r * .93, r * .35), (r * .75, r * .58), (r * .45, r * .72), (0, r * .78)],
+            mat, segments=seg, base=(x, y, zt - .004))
+    for zb, wb in bands:
+        b.cylinder((x, y, z0 + zb), (x, y, z0 + zb + wb), r + .0012, band_mat, segments=seg, caps=False)
+        for ze in (z0 + zb, z0 + zb + wb):
+            b.torus((x, y, ze), (0, 0, 1), r + .0008, .0012, band_mat, segments=seg, segments2=4)
+
+
+def chain(b, p0, p1, sag=.04, link=.024, wire=.0026, mat="galvanized_steel"):
+    """Short-link chain hanging from p0 to p1 (parabolic sag at mid-span), links alternate between two planes.
+    The first and last links overlap p0/p1 so the chain visibly connects to its eyes."""
+    p0, p1 = V(p0), V(p1)
+    d = p1 - p0
+    N = 60
+    pts = [p0 + d * (i / N) + Vector((0, 0, -4 * sag * (i / N) * (1 - i / N))) for i in range(N + 1)]
+    cum = [0.0]
+    for i in range(N):
+        cum.append(cum[-1] + (pts[i + 1] - pts[i]).length)
+    total = cum[-1]
+    pitch = link - 2 * wire
+    n = max(2, int(round(total / pitch)) + 1)
+
+    def at(s):
+        s = min(max(s, 0), total)
+        for i in range(N):
+            if cum[i + 1] >= s:
+                t = (s - cum[i]) / max(cum[i + 1] - cum[i], 1e-9)
+                return pts[i].lerp(pts[i + 1], t), (pts[i + 1] - pts[i]).normalized()
+        return pts[-1], (pts[-1] - pts[-2]).normalized()
+    hw = link / 2 - wire
+    rw = link * .3 - wire
+    loop = []
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        cx = (hw - rw) * (1 if math.cos(a) >= 0 else -1)
+        loop.append((cx + rw * math.cos(a), rw * math.sin(a)))
+    loop.append(loop[0])
+    side = d.cross(Vector((0, 0, 1)))
+    if side.length < 1e-6:
+        side = Vector((1, 0, 0))
+    side.normalize()
+    for k in range(n):
+        c, t = at(total * k / (n - 1))
+        nrm = side if k % 2 == 0 else t.cross(side).normalized()
+        u = nrm.cross(t).normalized()
+        b.sweep([c + t * lx + u * ly for lx, ly in loop], wire, mat, segments=6, caps=False)
+
+
+def louvre(b, centre, normal, w, h, up=(0, 0, 1), mat="painted_steel", pitch=.045, depth=.035, frame=.03, angle=40,
+           back_mat="black_plastic", screws=True, screw_mat="galvanized_steel"):
+    """Framed fixed-blade rain louvre on a wall surface (centre on the surface, `normal` outwards). Blades slope down
+    towards the outside; a dark insect mesh closes the opening behind them."""
+    a = math.radians(angle)
+    with b.frame(wall_frame(centre, normal, up)):
+        b.box((0, 0, .001), (w - frame, h - frame, .002), back_mat)
+        for sx, sy, cx, cy in ((w, frame, 0, h / 2 - frame / 2), (w, frame, 0, -h / 2 + frame / 2),
+                               (frame, h, w / 2 - frame / 2, 0), (frame, h, -w / 2 + frame / 2, 0)):
+            b.box((cx, cy, depth / 2), (sx, sy, depth), mat, bevel=.002)
+        n = max(2, int((h - 2 * frame) / pitch))
+        bw = min(depth / math.sin(a) * .95, pitch * 1.45)
+        for k in range(n):
+            y = -h / 2 + frame + (k + .5) * (h - 2 * frame) / n
+            b.box((0, y, depth * .5), (w - 2 * frame + .002, bw, .0025), mat, rot=Euler((-a, 0, 0)))
+        if screws:
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    b.cylinder((sx * (w / 2 - frame / 2), sy * (h / 2 - frame / 2), depth),
+                               (sx * (w / 2 - frame / 2), sy * (h / 2 - frame / 2), depth + .003), .005, screw_mat, segments=8)
+
+
+def hinge(b, p, length=.09, r=.008, axis=(0, 0, 1), mat="galvanized_steel", knuckles=3, leaf_dirs=(), leaf_w=.035):
+    """Pin hinge: alternating knuckles along `axis` centred on p, pin heads at both ends; optional leaves (thin plates)
+    in the given directions (unit vectors perpendicular to the axis)."""
+    p = V(p); a = V(axis).normalized()
+    g = .0015
+    kl = (length - (knuckles - 1) * g) / knuckles
+    s0 = p - a * length / 2
+    for k in range(knuckles):
+        q = s0 + a * (k * (kl + g))
+        b.cylinder(q, q + a * kl, r, mat, segments=12)
+    b.cylinder(s0 - a * .004, s0, r * .7, mat, segments=10)
+    b.cylinder(s0 + a * length, s0 + a * (length + .004), r * .7, mat, segments=10)
+    for dvec in leaf_dirs:
+        dv = V(dvec).normalized()
+        m = fm(p + dv * (leaf_w / 2 + r * .5), z=dv.cross(a), x=dv)
+        with b.frame(m):
+            b.box((0, 0, 0), (leaf_w, length * .96, .003), mat)
+
+
+def clip_convex(poly, nrm, c):
+    """Clip a convex 2D polygon to the half-plane nrm . p <= c (Sutherland-Hodgman, one plane)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        dp = nrm[0] * p[0] + nrm[1] * p[1] - c
+        dq = nrm[0] * q[0] + nrm[1] * q[1] - c
+        if dp <= 0:
+            out.append(p)
+        if (dp < 0 < dq) or (dq < 0 < dp):
+            t = dp / (dp - dq)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return out
+
+
+def stripe_panel(b, centre, normal, w, h, up=(0, 0, 1), mats=("painted_steel_red", "painted_steel"), stripe=.1, angle=45,
+                 t=.0025, mirror=False):
+    """Flat panel of alternating diagonal stripes (reflective barrier / chevron board) clipped to a w x h rectangle,
+    t thick, its back on the surface. mirror=True flips the stripe direction (chevron pairs)."""
+    a = math.radians(-angle if mirror else angle)
+    nrm = (math.cos(a), math.sin(a))
+    rect = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    proj = [nrm[0] * x + nrm[1] * y for x, y in rect]
+    s0, s1 = min(proj), max(proj)
+    k0 = math.floor(s0 / stripe)
+    with b.frame(wall_frame(centre, normal, up)):
+        k = k0
+        while k * stripe < s1:
+            poly = clip_convex(rect, nrm, (k + 1) * stripe)
+            poly = clip_convex(poly, (-nrm[0], -nrm[1]), -k * stripe)
+            if len(poly) >= 3:
+                area = sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1] for i in range(len(poly)))
+                if abs(area) > 1e-7:
+                    if area < 0:
+                        poly = poly[::-1]
+                    b.prism(poly, 0, t, mats[k % 2])
+            k += 1
+
+
+def warning_sign(b, centre, normal, size=.2, up=(0, 0, 1), kind="general", back_mat="galvanized_steel", t=.002,
+                 field_mat="painted_steel_yellow", ink_mat="black_plastic"):
+    """Triangular warning sign (ISO 7010 style, no text): black border, yellow field, pictogram 'general' (!),
+    'electric' (lightning) or 'fire' (flame); on a backing plate. centre is on the mounting surface."""
+    s = size
+    tri = lambda k: [(-s / 2 * k, -s * .29 * k), (s / 2 * k, -s * .29 * k), (0, s * .577 * k)]
+    with b.frame(wall_frame(centre, normal, up)):
+        b.prism(tri(1.08), 0, t, back_mat)
+        b.prism(tri(1.0), t, t * 1.5, ink_mat)
+        b.prism(tri(.82), t * 1.5, t * 2, field_mat)
+        z1 = t * 2
+        if kind == "electric":
+            bolt = [(.03 * s, .3 * s), (-.07 * s, .02 * s), (.0, .02 * s), (-.05 * s, -.2 * s), (.08 * s, .07 * s), (.015 * s, .07 * s)]
+            b.prism(bolt, z1, z1 + t * .5, ink_mat)
+        elif kind == "fire":
+            flame = [(0, .28 * s), (.07 * s, .12 * s), (.09 * s, -.05 * s), (.05 * s, -.17 * s), (-.05 * s, -.17 * s),
+                     (-.09 * s, -.05 * s), (-.05 * s, .06 * s), (-.02 * s, .0), (-.01 * s, .14 * s)]
+            b.prism(flame, z1, z1 + t * .5, ink_mat)
+        else:
+            b.prism([(-.025 * s, -.02 * s), (.025 * s, -.02 * s), (.035 * s, .3 * s), (-.035 * s, .3 * s)], z1, z1 + t * .5, ink_mat)
+            b.cylinder((0, -.1 * s, z1), (0, -.1 * s, z1 + t * .5), .035 * s, ink_mat, segments=12)
+
+
+def text_plate(b, centre, normal, w, h, up=(0, 0, 1), mat="painted_steel", ink_mat="black_plastic", border_mat=None,
+               lines=2, t=.002, screws=True, screw_mat="brushed_steel"):
+    """Blank sign / label plate (no text: abstract 'lettering' bands), optional coloured border, corner screws."""
+    with b.frame(wall_frame(centre, normal, up)):
+        if border_mat:
+            b.box((0, 0, t / 2), (w, h, t), border_mat, bevel=min(.002, t * .4))
+            b.box((0, 0, t * 1.25), (w - min(w, h) * .12, h - min(w, h) * .12, t * .5), mat)
+            z1 = t * 1.5
+        else:
+            b.box((0, 0, t / 2), (w, h, t), mat, bevel=min(.002, t * .4))
+            z1 = t
+        for k in range(lines):
+            y = h * (.22 - .44 * k / max(1, lines - 1)) if lines > 1 else 0
+            lw = w * (.7 if k == 0 else .5)
+            b.box((-(w * .7 - lw) / 2 if k else 0, y, z1 + .0003), (lw, h * .12 * (1.3 if k == 0 else 1), .0006), ink_mat)
+        if screws:
+            e = min(w, h) * .12
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    b.cylinder((sx * (w / 2 - e), sy * (h / 2 - e), z1), (sx * (w / 2 - e), sy * (h / 2 - e), z1 + .002),
+                               min(.005, e * .4), screw_mat, segments=8)
+
+
+def wheel(b, centre, axis, dia, width, tyre_mat="rubber", rim_mat="galvanized_steel", hub_mat=None, rim_frac=.5, seg=40,
+          lugs=24, nuts=4):
+    """Pneumatic wheel: tyre with rounded shoulders and chevron tread lugs, pressed-steel split rim, hub and nuts.
+    Bottom of the tyre at centre.z - dia/2 (sits on the ground when centre.z = dia/2)."""
+    c = V(centre); a, u, v = basis(axis)
+    R, W = dia / 2, width
+    Rr = R * rim_frac
+    prof = [(Rr * 1.02, -W * .42), (Rr * 1.12, -W * .5), (R * .82, -W * .5), (R * .94, -W * .44), (R * .985, -W * .32),
+            (R * .985, W * .32), (R * .94, W * .44), (R * .82, W * .5), (Rr * 1.12, W * .5), (Rr * 1.02, W * .42)]
+    b.lathe(prof, tyre_mat, segments=seg, base=c, axis=a, caps=False)
+    for k in range(lugs):
+        ang = 2 * math.pi * k / lugs
+        d = u * math.cos(ang) + v * math.sin(ang)
+        t = a.cross(d)
+        for s in (-1, 1):
+            m = fm(c + d * (R * .985) + a * s * W * .2, z=d, x=t)
+            with b.frame(m):
+                b.box((0, 0, .002), (R * .09, W * .34, .006), tyre_mat, rot=Euler((0, 0, s * .45)))
+    b.lathe([(Rr * 1.08, -W * .44), (Rr, -W * .4), (Rr * .97, -W * .2), (Rr * .97, W * .2), (Rr, W * .4), (Rr * 1.08, W * .44)],
+            rim_mat, segments=seg, base=c, axis=a, caps=False)
+    b.lathe([(Rr * .97, -W * .1), (Rr * .55, -W * .14), (Rr * .35, -W * .3), (Rr * .2, -W * .32), (Rr * .2, W * .32), (Rr * .35, W * .3),
+             (Rr * .55, W * .14), (Rr * .97, W * .1)], rim_mat, segments=seg, base=c, axis=a, caps=False)
+    hm = hub_mat or rim_mat
+    b.cylinder(c - a * W * .36, c + a * W * .36, Rr * .2, hm, segments=24)
+    for k in range(nuts):
+        ang = 2 * math.pi * (k + .5) / nuts
+        q = c + (u * math.cos(ang) + v * math.sin(ang)) * Rr * .45
+        for s in (-1, 1):
+            hex_nut(b, q + a * s * W * .2, a * s, max(.006, Rr * .08), "galvanized_steel")
+
+
+def band_violations(obj, rect, band=(.3, 1.8)):
+    """Faces of `obj` that reach into the height band (z between band[0] and band[1]) with a vertex outside the
+    footprint rectangle rect = (x0, y0, x1, y1). Returns (count, worst outside distance, example points)."""
+    import numpy as np
+    me = obj.data
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get("co", co); co = co.reshape(-1, 3)
+    out = 0; worst = 0.0; ex = []
+    x0, y0, x1, y1 = rect
+    for p in me.polygons:
+        vs = co[list(p.vertices)]
+        if vs[:, 2].max() < band[0] or vs[:, 2].min() > band[1]:
+            continue
+        dx = np.maximum(np.maximum(x0 - vs[:, 0], vs[:, 0] - x1), 0)
+        dy = np.maximum(np.maximum(y0 - vs[:, 1], vs[:, 1] - y1), 0)
+        d = float(np.max(np.maximum(dx, dy)))
+        if d > 1e-4:
+            out += 1; worst = max(worst, d)
+            if len(ex) < 4:
+                ex.append([round(float(x), 3) for x in vs[int(np.argmax(np.maximum(dx, dy)))]])
+    return out, round(worst, 4), ex
+
+
 # ------------------------------------------------------------------------------------------------ finishing
 
 def geometry_hash(obj):
@@ -680,9 +944,12 @@ def geometry_hash(obj):
     return h.hexdigest()[:16]
 
 
-def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), views=None, allow_floating=False, ground_z=0.0):
+def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), views=None, allow_floating=False, ground_z=0.0,
+           envelope=None, footprint=None, band=(.3, 1.8)):
     """Build, LOD, check and export one asset into <--out>/<asset_id>/. Raises (exit code 1) on a hard-limit
-    failure AFTER writing outputs so the failure can be inspected."""
+    failure AFTER writing outputs so the failure can be inspected.
+    Optional (upgrade-in-place assets): envelope = ((x0, y0, z0), (x1, y1, z1)) the LOD0 bounds must lie inside;
+    footprint = (x0, y0, x1, y1) every face reaching into the height band `band` (robot height) must lie inside."""
     args = rlib.args()
     out_dir = args.out / asset_id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -711,7 +978,20 @@ def finish(asset_id, b, meta, box=None, diag=None, tris=None, colliders=(), view
         problems.append("LOD0 triangles %d outside %s" % (t0, tris))
     if sup["floating_groups"] and not allow_floating:
         problems.append("floating groups: %s" % sup["floating_groups"][:6])
+    fitc = {}
+    if envelope:
+        elo, ehi = envelope
+        fitc["envelope_m"] = [list(elo), list(ehi)]
+        if any(l < e - 1e-4 for l, e in zip(lo, elo)) or any(h > e + 1e-4 for h, e in zip(hi, ehi)):
+            problems.append("bounds %s..%s outside envelope %s..%s" % ([round(x, 4) for x in lo], [round(x, 4) for x in hi], list(elo), list(ehi)))
+    if footprint:
+        nb, worst, ex = band_violations(lods[0], footprint, band)
+        fitc.update({"robot_band_m": list(band), "robot_band_footprint_m": list(footprint), "robot_band_faces_outside": nb})
+        if nb:
+            problems.append("%d faces in the %.2f-%.2f m band outside footprint %s (worst %.4f m, e.g. %s)" % (nb, band[0], band[1], list(footprint), worst, ex))
     m = dict(meta)
+    if fitc:
+        m["fit_checks"] = fitc
     m["geometry_sha256"] = {o.name: geometry_hash(o) for o in lods}
     m.update({"dimensions_m": {"x": size[0], "y": size[1], "z": size[2]}, "diagonal_m": dg,
               "limits": {"box_max_m": box, "diagonal_range_m": diag, "lod0_triangles_range": tris},
