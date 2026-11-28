@@ -62,9 +62,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.training_tower_t2_LOD0": "1003090446fc6cb2",
-  "cd.training_tower_t2_LOD1": "dbcf4ee3d78a670d",
-  "cd.training_tower_t2_LOD2": "0f32eb7240a4e469"
+  "cd.training_tower_t2_LOD0": "1a5b48f2b0f42ff5",
+  "cd.training_tower_t2_LOD1": "0d3d304b4e68087f",
+  "cd.training_tower_t2_LOD2": "73c4f3cabb9be302"
  },
  "dimensions_m": {
   "x": 10.15,
@@ -94,12 +94,13 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "plaster_render",
   "painted_steel_grey",
+  "painted_steel_red",
   "concrete_kerb",
   "galvanized_steel",
   "black_plastic",
-  "painted_steel_red",
   "painted_steel",
   "brushed_steel",
   "glass",
@@ -130,12 +131,13 @@
    "triangles": 66362,
    "materials": [
     "concrete",
+    "concrete_formed",
     "plaster_render",
     "painted_steel_grey",
+    "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
     "black_plastic",
-    "painted_steel_red",
     "painted_steel",
     "brushed_steel",
     "glass",
@@ -149,12 +151,13 @@
    "triangles": 29862,
    "materials": [
     "concrete",
+    "concrete_formed",
     "plaster_render",
     "painted_steel_grey",
+    "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
     "black_plastic",
-    "painted_steel_red",
     "painted_steel",
     "brushed_steel",
     "glass",
@@ -168,12 +171,13 @@
    "triangles": 11944,
    "materials": [
     "concrete",
+    "concrete_formed",
     "plaster_render",
     "painted_steel_grey",
+    "painted_steel_red",
     "concrete_kerb",
     "galvanized_steel",
     "black_plastic",
-    "painted_steel_red",
     "painted_steel",
     "brushed_steel",
     "glass",

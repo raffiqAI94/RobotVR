@@ -61,9 +61,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.hose_trolley_h4_LOD0": "0a7320124679878e",
-  "cd.hose_trolley_h4_LOD1": "78b336f24b8db64b",
-  "cd.hose_trolley_h4_LOD2": "2317903e6e1b9ee3"
+  "cd.hose_trolley_h4_LOD0": "e435b50ffded3656",
+  "cd.hose_trolley_h4_LOD1": "799eb6a3477e1350",
+  "cd.hose_trolley_h4_LOD2": "ab4ef9fb190567c0"
  },
  "dimensions_m": {
   "x": 1.3019,
@@ -142,7 +142,7 @@
     "black_plastic",
     "painted_steel"
    ],
-   "uv_stretched_area": 0.00161
+   "uv_stretched_area": 0.0016
   },
   "cd.hose_trolley_h4_LOD2": {
    "triangles": 9796,
@@ -155,7 +155,7 @@
     "black_plastic",
     "painted_steel"
    ],
-   "uv_stretched_area": 0.01526
+   "uv_stretched_area": 0.01338
   },
   "cd.hose_trolley_h4_body_COL": {
    "triangles": 12,

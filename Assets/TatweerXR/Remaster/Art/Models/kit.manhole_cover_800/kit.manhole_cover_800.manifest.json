@@ -4,9 +4,9 @@
  "scenario": "kit",
  "notes": "Flush with grade; frame neck and collar below grade (to -0.15).",
  "geometry_sha256": {
-  "kit.manhole_cover_800_LOD0": "1c257ec3690a40f8",
-  "kit.manhole_cover_800_LOD1": "98be97c3517e2fff",
-  "kit.manhole_cover_800_LOD2": "2c112fca2b008d16"
+  "kit.manhole_cover_800_LOD0": "96b4db5bfcfe3c5f",
+  "kit.manhole_cover_800_LOD1": "a0966af3230702ff",
+  "kit.manhole_cover_800_LOD2": "660fd36ef585761e"
  },
  "dimensions_m": {
   "x": 1.28,
@@ -36,6 +36,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "painted_steel_grey",
   "black_plastic"
  ],
@@ -61,6 +62,7 @@
    "triangles": 5304,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "black_plastic"
    ],
@@ -70,19 +72,21 @@
    "triangles": 2386,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.01317
+   "uv_stretched_area": 0.00096
   },
   "kit.manhole_cover_800_LOD2": {
    "triangles": 954,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.01705
+   "uv_stretched_area": 0.0041
   },
   "kit.manhole_cover_800_top_COL": {
    "triangles": 12,

@@ -61,9 +61,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "po.ev_charger_e3_LOD0": "bd0bec33973519f5",
-  "po.ev_charger_e3_LOD1": "4874b77a6384804f",
-  "po.ev_charger_e3_LOD2": "2f47d639d894d93b"
+  "po.ev_charger_e3_LOD0": "fd2e57cb03c8eea9",
+  "po.ev_charger_e3_LOD1": "f5b1421263965009",
+  "po.ev_charger_e3_LOD2": "3b96c0e08f0fffac"
  },
  "dimensions_m": {
   "x": 1.142,
@@ -93,6 +93,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "black_plastic",
   "galvanized_steel",
   "painted_steel",
@@ -129,6 +130,7 @@
    "triangles": 42366,
    "materials": [
     "concrete",
+    "concrete_formed",
     "black_plastic",
     "galvanized_steel",
     "painted_steel",
@@ -148,6 +150,7 @@
    "triangles": 19064,
    "materials": [
     "concrete",
+    "concrete_formed",
     "black_plastic",
     "galvanized_steel",
     "painted_steel",
@@ -167,6 +170,7 @@
    "triangles": 7624,
    "materials": [
     "concrete",
+    "concrete_formed",
     "black_plastic",
     "galvanized_steel",
     "painted_steel",

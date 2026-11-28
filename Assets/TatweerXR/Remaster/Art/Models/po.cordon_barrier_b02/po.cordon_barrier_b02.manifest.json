@@ -62,9 +62,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "po.cordon_barrier_b02_LOD0": "7a545013ded9669b",
-  "po.cordon_barrier_b02_LOD1": "65769b0183001fc4",
-  "po.cordon_barrier_b02_LOD2": "3f319585437f3d42"
+  "po.cordon_barrier_b02_LOD0": "fbfdf4a278c4908d",
+  "po.cordon_barrier_b02_LOD1": "4c4c2a7c489d8e68",
+  "po.cordon_barrier_b02_LOD2": "ba3a6f526c68e46e"
  },
  "dimensions_m": {
   "x": 3.182,

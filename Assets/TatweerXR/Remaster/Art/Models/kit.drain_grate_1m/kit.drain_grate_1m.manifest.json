@@ -5,9 +5,9 @@
  "orientation": "channel along X; chain modules end to end along X",
  "notes": "Top flush with grade at z=0.003; channel body is below grade (z down to -0.30).",
  "geometry_sha256": {
-  "kit.drain_grate_1m_LOD0": "32116a40428578b5",
-  "kit.drain_grate_1m_LOD1": "8829a69236cac0aa",
-  "kit.drain_grate_1m_LOD2": "f27a5ef03c4577b3"
+  "kit.drain_grate_1m_LOD0": "1699ce7ad9554f3b",
+  "kit.drain_grate_1m_LOD1": "3ed7731a640a9041",
+  "kit.drain_grate_1m_LOD2": "1aafd1bf8a18cd18"
  },
  "dimensions_m": {
   "x": 1.0,
@@ -37,6 +37,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "concrete_kerb",
   "galvanized_steel"
  ],
@@ -62,6 +63,7 @@
    "triangles": 944,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "galvanized_steel"
    ],
@@ -71,6 +73,7 @@
    "triangles": 424,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "galvanized_steel"
    ],
@@ -80,6 +83,7 @@
    "triangles": 168,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "galvanized_steel"
    ],

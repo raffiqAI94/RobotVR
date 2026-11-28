@@ -62,9 +62,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "po.lighting_mast_s3_LOD0": "c55210d621df07d1",
-  "po.lighting_mast_s3_LOD1": "d65fa4ea2b8be872",
-  "po.lighting_mast_s3_LOD2": "d0b0eacc0e320c22"
+  "po.lighting_mast_s3_LOD0": "d2034e82037d4b03",
+  "po.lighting_mast_s3_LOD1": "baf030c12f7d2608",
+  "po.lighting_mast_s3_LOD2": "be2faf4c38b35097"
  },
  "dimensions_m": {
   "x": 3.7638,
@@ -94,6 +94,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "galvanized_steel",
   "black_plastic",
   "copper",
@@ -128,6 +129,7 @@
    "triangles": 40258,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "black_plastic",
     "copper",
@@ -145,6 +147,7 @@
    "triangles": 18116,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "black_plastic",
     "copper",
@@ -156,12 +159,13 @@
     "aluminium_cladding",
     "painted_steel_blue"
    ],
-   "uv_stretched_area": 0.00016
+   "uv_stretched_area": 0.00012
   },
   "po.lighting_mast_s3_LOD2": {
    "triangles": 7246,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "black_plastic",
     "copper",
@@ -173,7 +177,7 @@
     "aluminium_cladding",
     "painted_steel_blue"
    ],
-   "uv_stretched_area": 0.00101
+   "uv_stretched_area": 0.00111
   },
   "po.lighting_mast_s3_pole_COL": {
    "triangles": 12,

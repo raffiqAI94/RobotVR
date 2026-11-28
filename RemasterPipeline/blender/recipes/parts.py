@@ -27,7 +27,9 @@ ALLOWED = ("galvanized_steel", "brushed_steel", "painted_steel", "painted_steel_
            "painted_steel_grey", "painted_steel_blue", "painted_steel_red", "rusty_steel", "rubber", "concrete",
            "concrete_kerb", "steel_grating", "glass", "aluminium_cladding", "black_plastic", "copper", "emissive_white",
            # 2026-11-28: textured library materials also listed in rlib.PREVIEW (used by building-type recipes)
-           "sandstone", "plaster_render")
+           "sandstone", "plaster_render",
+           # 2026-11-28: rlib assigns vertical "concrete" faces to the formed-concrete slot automatically
+           "concrete_formed")
 
 IN = .0254
 OD = {.25: .0137, .5: .0213, .75: .0267, 1: .0334, 1.5: .0483, 2: .0603, 3: .0889, 4: .1143, 6: .1683, 8: .2191,

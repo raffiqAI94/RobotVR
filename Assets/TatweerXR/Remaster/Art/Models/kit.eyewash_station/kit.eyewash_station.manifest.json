@@ -10,9 +10,9 @@
  ],
  "notes": "Combination safety shower / eyewash on floor flange with anchors, supply from grade, waste tail.",
  "geometry_sha256": {
-  "kit.eyewash_station_LOD0": "86d9e22c0706a114",
-  "kit.eyewash_station_LOD1": "dae28e1e7be391d7",
-  "kit.eyewash_station_LOD2": "d66226045771e498"
+  "kit.eyewash_station_LOD0": "b53c8a8b3dcfb32b",
+  "kit.eyewash_station_LOD1": "c8ebd92bff34f6db",
+  "kit.eyewash_station_LOD2": "305b8ba9686c3f78"
  },
  "dimensions_m": {
   "x": 1.105,
@@ -42,6 +42,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "painted_steel_yellow",
   "galvanized_steel",
   "brushed_steel",
@@ -71,6 +72,7 @@
    "triangles": 4942,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "brushed_steel",
@@ -78,12 +80,13 @@
     "painted_steel_green",
     "painted_steel"
    ],
-   "uv_stretched_area": 0.00742
+   "uv_stretched_area": 0.00382
   },
   "kit.eyewash_station_LOD1": {
    "triangles": 2222,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "brushed_steel",
@@ -91,12 +94,13 @@
     "painted_steel_green",
     "painted_steel"
    ],
-   "uv_stretched_area": 0.00729
+   "uv_stretched_area": 0.00358
   },
   "kit.eyewash_station_LOD2": {
    "triangles": 889,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "brushed_steel",
@@ -104,7 +108,7 @@
     "painted_steel_green",
     "painted_steel"
    ],
-   "uv_stretched_area": 0.00824
+   "uv_stretched_area": 0.00417
   },
   "kit.eyewash_station_unit_COL": {
    "triangles": 12,

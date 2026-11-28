@@ -15,6 +15,14 @@ echo "Unity $VERSION · $METHOD · log $LOG"
 # this machine (it stepped down to 30 fps once during a bake + build on 2026-11-28 12:45 before this was added).
 DISPLAY="${DISPLAY:-:1}" nice -n 19 ionice -c 3 "$UNITY" -batchmode -projectPath "$DEV" -executeMethod "$METHOD" "$@" -quit -logFile "$LOG"
 code=$?
+# Transient script-build backend fault (seen 2026-11-28 14:45: "Internal build system error. Request cancelled while
+# reading the binlog", then "Scripts have compiler errors" with no compiler error): retry once, never on real errors.
+if [ $code -ne 0 ] && grep -q "Internal build system error" "$LOG" && ! grep -qE "error CS[0-9]+" "$LOG"; then
+  echo "transient build-backend fault in $LOG; retrying once"
+  mv "$LOG" "${LOG%.log}-fault.log"
+  DISPLAY="${DISPLAY:-:1}" nice -n 19 ionice -c 3 "$UNITY" -batchmode -projectPath "$DEV" -executeMethod "$METHOD" "$@" -quit -logFile "$LOG"
+  code=$?
+fi
 # Unity batch mode can exit 0 after an exception in the executed method: treat any exception or compile error as failure.
 if grep -qE "^[A-Za-z.]*Exception: |error CS[0-9]+|Aborting batchmode" "$LOG"; then [ $code -eq 0 ] && code=1; fi
 grep -E "error CS|Exception|Remaster:|Live Ops robot node built|Build Finished|Refusing" "$LOG" | head -40

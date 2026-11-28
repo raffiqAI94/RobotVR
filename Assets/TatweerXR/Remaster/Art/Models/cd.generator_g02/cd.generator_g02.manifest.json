@@ -67,9 +67,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.generator_g02_LOD0": "ae897780ec1740e2",
-  "cd.generator_g02_LOD1": "15078ddd30c997a2",
-  "cd.generator_g02_LOD2": "e6e03adf88501fcf"
+  "cd.generator_g02_LOD0": "e4eb0c18e1f41d65",
+  "cd.generator_g02_LOD1": "fb5f4c85315746fd",
+  "cd.generator_g02_LOD2": "6f458acc6b7dbe3f"
  },
  "dimensions_m": {
   "x": 3.23,
@@ -99,6 +99,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "painted_steel_grey",
   "galvanized_steel",
   "black_plastic",
@@ -132,6 +133,7 @@
    "triangles": 40724,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "black_plastic",
@@ -149,6 +151,7 @@
    "triangles": 18325,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "black_plastic",
@@ -166,6 +169,7 @@
    "triangles": 7329,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "black_plastic",
@@ -177,7 +181,7 @@
     "painted_steel",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.00013
+   "uv_stretched_area": 0.00012
   },
   "cd.generator_g02_body_COL": {
    "triangles": 12,

@@ -20,7 +20,7 @@ PREVIEW = {   # Blender viewport/preview colours only (sRGB-ish), metallic, roug
     "painted_steel": ((.78, .79, .78), 0.0, .5), "painted_steel_yellow": ((.85, .65, .1), 0.0, .5),
     "painted_steel_green": ((.18, .36, .3), 0.0, .5), "painted_steel_red": ((.6, .09, .07), 0.0, .5),
     "painted_steel_grey": ((.45, .47, .48), 0.0, .5), "painted_steel_blue": ((.14, .25, .42), 0.0, .5),
-    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82),
+    "rusty_steel": ((.38, .25, .18), 0.3, .75), "rubber": ((.05, .05, .05), 0.0, .85), "concrete": ((.62, .6, .56), 0.0, .82), "concrete_formed": ((.6, .58, .55), 0.0, .85),
     "concrete_kerb": ((.66, .64, .6), 0.0, .8), "asphalt": ((.18, .18, .18), 0.0, .88), "glass": ((.2, .25, .28), 0.0, .1),
     "aluminium_cladding": ((.75, .76, .77), 1.0, .4), "plaster_render": ((.86, .82, .74), 0.0, .85), "sandstone": ((.8, .72, .58), 0.0, .75),
     "steel_grating": ((.55, .56, .55), 1.0, .5), "desert_sand": ((.78, .66, .48), 0.0, .92), "gravel": ((.6, .55, .48), 0.0, .9),
@@ -370,10 +370,16 @@ class Builder:
                     f = self.bm.faces.new(uniq)
                 except ValueError:
                     continue
-                u0, u1 = rmax * arc * i / segments, rmax * arc * (i + 1) / segments
-                uvmap = {ra[i]: (u0, vdist[k]), ra[j]: (u1, vdist[k]), rb[j]: (u1, vdist[k + 1]), rb[i]: (u0, vdist[k + 1])}
-                for loop in f.loops:
-                    loop[self.uv].uv = uvmap[loop.vert]
+                (r0, h0), (r1, h1) = profile[k], profile[k + 1]
+                if abs(h1 - h0) < .35 * abs(r1 - r0):
+                    # flat disc / annulus: u = arc length at r_max stretched inner rings (r/r_max < .25 failed the UV gate)
+                    for loop in f.loops:
+                        loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
+                else:
+                    u0, u1 = rmax * arc * i / segments, rmax * arc * (i + 1) / segments
+                    uvmap = {ra[i]: (u0, vdist[k]), ra[j]: (u1, vdist[k]), rb[j]: (u1, vdist[k + 1]), rb[i]: (u0, vdist[k + 1])}
+                    for loop in f.loops:
+                        loop[self.uv].uv = uvmap[loop.vert]
                 faces.append(f)
         if caps and full:
             for ring, (r, h), flip in ((rings[0], profile[0], True), (rings[-1], profile[-1], False)):
@@ -511,12 +517,24 @@ class Builder:
         for loop, uv in zip(f.loops, uvs):
             loop[self.uv].uv = uv
 
+    # Directional scans read wrong on vertical faces: brushed (broom-finish) slab concrete shows its brush lines as
+    # horizontal streaks on piers and plinths (V-003 residue, all-step4). Vertical faces get the formed-concrete slot.
+    VERTICAL_VARIANT = {"concrete": "concrete_formed"}
+
     def _finish(self, faces, mat, uv_done=False):
         idx = self.slot(mat)
+        vertical = set()
+        if mat in self.VERTICAL_VARIANT:
+            for f in faces:
+                if f.is_valid:
+                    f.normal_update()
+                    if abs(f.normal.z) < .5:
+                        vertical.add(f)
+        vidx = self.slot(self.VERTICAL_VARIANT[mat]) if vertical else idx      # slot only when used (no empty submeshes)
         for f in faces:
             if not f.is_valid:
                 continue
-            f.material_index = idx
+            f.material_index = vidx if f in vertical else idx
             if not uv_done:
                 # Faces made by bm.faces.new (bevelled boxes via _append, prisms) have no normal yet: without this
                 # update the axis choice fell back to X and ~2/3 of those faces got streaked UVs (V-003, 2026-11-28).

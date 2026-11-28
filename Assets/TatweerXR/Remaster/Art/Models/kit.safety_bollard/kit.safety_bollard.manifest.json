@@ -4,9 +4,9 @@
  "scenario": "kit",
  "notes": "DN150 steel bollard, yellow with black bands, base plate + 4 anchors on concrete collar.",
  "geometry_sha256": {
-  "kit.safety_bollard_LOD0": "0d9936ce14fdce4b",
-  "kit.safety_bollard_LOD1": "83960bad499ad470",
-  "kit.safety_bollard_LOD2": "dc978040efaa6a27"
+  "kit.safety_bollard_LOD0": "5ca788ad3207ff49",
+  "kit.safety_bollard_LOD1": "64fc90170bdac700",
+  "kit.safety_bollard_LOD2": "3ab2009ccedd8360"
  },
  "dimensions_m": {
   "x": 0.52,
@@ -36,6 +36,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "painted_steel_yellow",
   "galvanized_steel",
   "black_plastic"
@@ -62,6 +63,7 @@
    "triangles": 2866,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
@@ -72,21 +74,23 @@
    "triangles": 1289,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.00736
+   "uv_stretched_area": 0.00069
   },
   "kit.safety_bollard_LOD2": {
    "triangles": 514,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.01976
+   "uv_stretched_area": 0.00844
   },
   "kit.safety_bollard_body_COL": {
    "triangles": 12,

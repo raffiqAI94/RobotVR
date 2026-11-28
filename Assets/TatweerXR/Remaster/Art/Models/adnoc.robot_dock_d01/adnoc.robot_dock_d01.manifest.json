@@ -16,9 +16,9 @@
  ],
  "notes": "Anchored sills, checker-plate deck (diamond lugs <= 8 mm) with painted bay lines, flared guide rails on tube posts with rub strips, sprung contact arm with docked sensor, stainless charger cabinet (hinges, gasket, hasp, lamps, display, marker, louvres, heatsink, hood, stack light), bollards.",
  "geometry_sha256": {
-  "adnoc.robot_dock_d01_LOD0": "1510efd5e6d619a1",
-  "adnoc.robot_dock_d01_LOD1": "b1a962c6f9938509",
-  "adnoc.robot_dock_d01_LOD2": "bf356ef8ead4b88a"
+  "adnoc.robot_dock_d01_LOD0": "c192d4ac322ad638",
+  "adnoc.robot_dock_d01_LOD1": "5be27d94e1266e50",
+  "adnoc.robot_dock_d01_LOD2": "eef01f75f35c1863"
  },
  "dimensions_m": {
   "x": 2.0496,
@@ -48,6 +48,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "galvanized_steel",
   "brushed_steel",
   "rubber",
@@ -80,6 +81,7 @@
    "triangles": 45720,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "brushed_steel",
     "rubber",
@@ -90,12 +92,13 @@
     "painted_steel",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.00016
+   "uv_stretched_area": 0.0001
   },
   "adnoc.robot_dock_d01_LOD1": {
    "triangles": 20574,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "brushed_steel",
     "rubber",
@@ -106,12 +109,13 @@
     "painted_steel",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.00103
+   "uv_stretched_area": 0.00044
   },
   "adnoc.robot_dock_d01_LOD2": {
    "triangles": 8229,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "brushed_steel",
     "rubber",
@@ -122,7 +126,7 @@
     "painted_steel",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.00415
+   "uv_stretched_area": 0.00383
   },
   "adnoc.robot_dock_d01_cabinet_COL": {
    "triangles": 12,

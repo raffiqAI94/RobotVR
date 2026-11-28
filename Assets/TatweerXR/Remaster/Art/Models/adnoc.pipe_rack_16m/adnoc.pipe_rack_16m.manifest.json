@@ -7,9 +7,9 @@
  "clearance": "between the columns (|y| < 1.75) nothing below z = 4.22 m (haunch soffit); lower-tier beam soffit 4.35 m",
  "notes": "Two-tier portal-frame rack, 8 lines (3 insulated), shoes/guides/U-bolts, cable tray, caged ladder to a 4.95 m landing. Lines end in blind flanges at x=+-7.98 (section tie-ins).",
  "geometry_sha256": {
-  "adnoc.pipe_rack_16m_LOD0": "a3efbbb0d96ef8f4",
-  "adnoc.pipe_rack_16m_LOD1": "85fd1738fed6c7bc",
-  "adnoc.pipe_rack_16m_LOD2": "7e9bc1ea0c60255a"
+  "adnoc.pipe_rack_16m_LOD0": "ed55496a55bddb0f",
+  "adnoc.pipe_rack_16m_LOD1": "2e5331f3d440b0f3",
+  "adnoc.pipe_rack_16m_LOD2": "8554b4b9be2ec450"
  },
  "dimensions_m": {
   "x": 16.006,
@@ -39,6 +39,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "painted_steel_grey",
   "galvanized_steel",
   "copper",
@@ -76,6 +77,7 @@
    "triangles": 30628,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "copper",
@@ -91,6 +93,7 @@
    "triangles": 13782,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "copper",
@@ -106,6 +109,7 @@
    "triangles": 5513,
    "materials": [
     "concrete",
+    "concrete_formed",
     "painted_steel_grey",
     "galvanized_steel",
     "copper",
@@ -115,7 +119,7 @@
     "painted_steel_yellow",
     "black_plastic"
    ],
-   "uv_stretched_area": 7e-05
+   "uv_stretched_area": 4e-05
   },
   "adnoc.pipe_rack_16m_col_0a_COL": {
    "triangles": 12,

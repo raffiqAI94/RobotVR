@@ -10,9 +10,9 @@
  ],
  "notes": "Deck 1.2 m, 45 deg stair with 200 mm risers, 1.1 m handrails + toe boards.",
  "geometry_sha256": {
-  "kit.platform_stair_small_LOD0": "750b6942e205cf39",
-  "kit.platform_stair_small_LOD1": "b0556582f1d2d06b",
-  "kit.platform_stair_small_LOD2": "d35eb5d805df8e7e"
+  "kit.platform_stair_small_LOD0": "954c8e40d1d59ad7",
+  "kit.platform_stair_small_LOD1": "5d771a1ba012d206",
+  "kit.platform_stair_small_LOD2": "46ab11945b46714e"
  },
  "dimensions_m": {
   "x": 3.335,
@@ -44,6 +44,7 @@
   "galvanized_steel",
   "steel_grating",
   "concrete",
+  "concrete_formed",
   "painted_steel_yellow"
  ],
  "colliders": [
@@ -71,6 +72,7 @@
     "galvanized_steel",
     "steel_grating",
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow"
    ],
    "uv_stretched_area": 0.0
@@ -81,6 +83,7 @@
     "galvanized_steel",
     "steel_grating",
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow"
    ],
    "uv_stretched_area": 0.0
@@ -91,6 +94,7 @@
     "galvanized_steel",
     "steel_grating",
     "concrete",
+    "concrete_formed",
     "painted_steel_yellow"
    ],
    "uv_stretched_area": 0.00194

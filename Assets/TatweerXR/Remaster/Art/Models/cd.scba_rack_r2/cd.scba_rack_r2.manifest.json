@@ -61,9 +61,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.scba_rack_r2_LOD0": "93c57f0779e46b09",
-  "cd.scba_rack_r2_LOD1": "c5ebb292e208463e",
-  "cd.scba_rack_r2_LOD2": "f8b8811beb5734b0"
+  "cd.scba_rack_r2_LOD0": "1ea2aa91c575106c",
+  "cd.scba_rack_r2_LOD1": "e2319cd16b1c2eca",
+  "cd.scba_rack_r2_LOD2": "f8e37bf98a039c61"
  },
  "dimensions_m": {
   "x": 4.72,
@@ -148,7 +148,7 @@
     "emissive_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00054
+   "uv_stretched_area": 0.00043
   },
   "cd.scba_rack_r2_LOD2": {
    "triangles": 16312,
@@ -163,7 +163,7 @@
     "emissive_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00093
+   "uv_stretched_area": 0.00101
   },
   "cd.scba_rack_r2_rack_COL": {
    "triangles": 12,

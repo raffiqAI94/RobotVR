@@ -5,9 +5,9 @@
  "orientation": "floodlights aim +Y (tilted 25 deg down), crossarm along X",
  "notes": "Galvanized octagonal pole, anchor bolts with levelling nuts, hand-hole, earth strap, 2 LED floodlights.",
  "geometry_sha256": {
-  "kit.flood_light_pole_8m_LOD0": "927dab790a9954c7",
-  "kit.flood_light_pole_8m_LOD1": "c779ebe3fabed766",
-  "kit.flood_light_pole_8m_LOD2": "e41d4be016847917"
+  "kit.flood_light_pole_8m_LOD0": "96767b12b117e2a5",
+  "kit.flood_light_pole_8m_LOD1": "db80ab3fbf198945",
+  "kit.flood_light_pole_8m_LOD2": "546ea25c1f8e35f2"
  },
  "dimensions_m": {
   "x": 1.46,
@@ -37,6 +37,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "galvanized_steel",
   "copper",
   "painted_steel_grey",
@@ -67,6 +68,7 @@
    "triangles": 3620,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "copper",
     "painted_steel_grey",
@@ -80,6 +82,7 @@
    "triangles": 1628,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "copper",
     "painted_steel_grey",
@@ -87,12 +90,13 @@
     "brushed_steel",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.00264
+   "uv_stretched_area": 0.0
   },
   "kit.flood_light_pole_8m_LOD2": {
    "triangles": 650,
    "materials": [
     "concrete",
+    "concrete_formed",
     "galvanized_steel",
     "copper",
     "painted_steel_grey",
@@ -100,7 +104,7 @@
     "brushed_steel",
     "black_plastic"
    ],
-   "uv_stretched_area": 0.00228
+   "uv_stretched_area": 0.00022
   },
   "kit.flood_light_pole_8m_pole_COL": {
    "triangles": 12,

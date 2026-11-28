@@ -38,7 +38,10 @@ namespace TatweerXR.Remaster.EditorTools
         static readonly Dictionary<string, (string source, Color target, float smooth)> Variants = new Dictionary<string, (string, Color, float)>
         {
             { "plaster_render_sand", ("plaster_render", new Color32(200, 182, 150, 255), -1f) },   // second facade tone (sand)
-            { "concrete_wet", ("concrete", new Color32(104, 101, 96, 255), .74f) },                // V-030 wash-down apron patch
+            { "concrete_wet", ("concrete", new Color32(118, 116, 112, 255), .7f) },                // V-030 wash-down apron patch (all-step4: 104,101,96 read as a brown spill)
+            // vertical cast faces of generated models (rlib VERTICAL_VARIANT): isotropic granular scan in the slab tone;
+            // the brushed slab scan shows its broom lines as horizontal streaks on piers and plinths
+            { "concrete_formed", ("concrete_kerb", new Color32(160, 156, 148, 255), -1f) },
         };
         // smoothness multipliers (rougher, broader highlights)
         static readonly Dictionary<string, float> Smooth = new Dictionary<string, float>

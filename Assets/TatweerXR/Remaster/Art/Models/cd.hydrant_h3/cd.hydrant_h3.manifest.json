@@ -62,9 +62,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "cd.hydrant_h3_LOD0": "81ae9ad21d4eac90",
-  "cd.hydrant_h3_LOD1": "764e98d2bda28162",
-  "cd.hydrant_h3_LOD2": "206c02756adacb05"
+  "cd.hydrant_h3_LOD0": "8cbdacca1c34e0d3",
+  "cd.hydrant_h3_LOD1": "9f3cd538e96fe586",
+  "cd.hydrant_h3_LOD2": "a74d4f0d85bee92f"
  },
  "dimensions_m": {
   "x": 0.934,
@@ -94,6 +94,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "rubber",
   "painted_steel_grey",
   "black_plastic",
@@ -128,6 +129,7 @@
    "triangles": 42708,
    "materials": [
     "concrete",
+    "concrete_formed",
     "rubber",
     "painted_steel_grey",
     "black_plastic",
@@ -139,12 +141,13 @@
     "painted_steel",
     "glass"
    ],
-   "uv_stretched_area": 0.00192
+   "uv_stretched_area": 0.0
   },
   "cd.hydrant_h3_LOD1": {
    "triangles": 19217,
    "materials": [
     "concrete",
+    "concrete_formed",
     "rubber",
     "painted_steel_grey",
     "black_plastic",
@@ -156,12 +159,13 @@
     "painted_steel",
     "glass"
    ],
-   "uv_stretched_area": 0.003
+   "uv_stretched_area": 0.00019
   },
   "cd.hydrant_h3_LOD2": {
    "triangles": 7687,
    "materials": [
     "concrete",
+    "concrete_formed",
     "rubber",
     "painted_steel_grey",
     "black_plastic",
@@ -173,7 +177,7 @@
     "painted_steel",
     "glass"
    ],
-   "uv_stretched_area": 0.00562
+   "uv_stretched_area": 0.00183
   },
   "cd.hydrant_h3_collar_COL": {
    "triangles": 12,

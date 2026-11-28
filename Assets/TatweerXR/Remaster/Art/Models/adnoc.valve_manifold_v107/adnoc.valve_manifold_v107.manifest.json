@@ -10,9 +10,9 @@
  ],
  "notes": "DN200 header on H-post supports on concrete sleepers, control valve inlet station, 3 DN150 branches with gate valves to grade, DN100 spare branch blinded, drain/vent valves, gauges, grated access step with handrail.",
  "geometry_sha256": {
-  "adnoc.valve_manifold_v107_LOD0": "4bf8911a3ac533f3",
-  "adnoc.valve_manifold_v107_LOD1": "c4890d90b9b850be",
-  "adnoc.valve_manifold_v107_LOD2": "e13212dea2760eef"
+  "adnoc.valve_manifold_v107_LOD0": "4b05f96c643a2288",
+  "adnoc.valve_manifold_v107_LOD1": "90e4396af7f9f626",
+  "adnoc.valve_manifold_v107_LOD2": "4df1f1012655953b"
  },
  "dimensions_m": {
   "x": 6.0154,
@@ -42,6 +42,7 @@
  },
  "materials": [
   "concrete",
+  "concrete_formed",
   "concrete_kerb",
   "painted_steel_grey",
   "painted_steel",
@@ -81,6 +82,7 @@
    "triangles": 78304,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "painted_steel_grey",
     "painted_steel",
@@ -101,6 +103,7 @@
    "triangles": 35235,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "painted_steel_grey",
     "painted_steel",
@@ -115,12 +118,13 @@
     "steel_grating",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.0036
+   "uv_stretched_area": 0.0006
   },
   "adnoc.valve_manifold_v107_LOD2": {
    "triangles": 14094,
    "materials": [
     "concrete",
+    "concrete_formed",
     "concrete_kerb",
     "painted_steel_grey",
     "painted_steel",
@@ -135,7 +139,7 @@
     "steel_grating",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.00727
+   "uv_stretched_area": 0.0031
   },
   "adnoc.valve_manifold_v107_header_COL": {
    "triangles": 12,

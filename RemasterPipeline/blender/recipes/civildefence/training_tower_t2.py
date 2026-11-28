@@ -87,18 +87,23 @@ def opening_frame(axis, n0, n1, ua, ub, za, zb, mat=GREY, w=.05, t=.008):
 
 
 # ---------------------------------------------------------------------------------------------- podium + structure
-b.box((0, 0, (.7 - .03) / 2), (8.7, 7.3, .73), CON, bevel=.03)
+# Podium flush with the walls: the original tower has no plinth projecting beyond its walls, and a 0.15 m projection came
+# 4-7 cm into the robot's 0.42 m clearance (validator, all-step4: NW corner and south face).
+PXH, PYH = -XW, YN
+b.box((0, 0, (.7 - .03) / 2), (2 * PXH, 2 * PYH, .73), CON, bevel=.02)
 for z in (.25, .5):                                                                       # board-formed lift lines
     for s in (-1, 1):
-        b.box((0, s * 3.651, z), (8.6, .004, .012), CON)
-        b.box((s * 4.351, 0, z), (.004, 7.2, .012), CON)
+        b.box((0, s * (PYH + .001), z), (2 * PXH - .1, .004, .012), CON)
+        b.box((s * (PXH + .001), 0, z), (.004, 2 * PYH - .1, .012), CON)
 south_open = [(ua, ub, L + .17, L + 2.13) for L in LV for (ua, ub) in SOUTH_COLS]
 west_open = [(-.6, .6, L + .9, L + 2.1) for L in LV]
 north_open = [(-.3, .3, L + 1.5, L + 2.1) for L in LV]
 east_open = [(0.0, .9, L, L + 2.1) for L in LV]
 wall("x", YS, YS + T, XW, XE, .7, ZP, south_open, REN)
 wall("x", YN - T, YN, XW, XE, .7, ZP, north_open, REN)
-wall("y", XW, XW + T, YS, YN, .7, ZP, west_open, REN)
+RY, ZI = -2.7, 1.05                                             # dry-riser inlet cabinet (west face), see below
+CW, CH, CD = .62, .56, .2
+wall("y", XW, XW + T, YS, YN, .7, ZP, west_open + [(RY - CW / 2, RY + CW / 2, ZI - CH / 2, ZI + CH / 2)], REN)
 wall("y", XE - T, XE, YS, YN, .7, ZP, east_open, REN)
 for (ua, ub, za, zb) in south_open:
     opening_frame("x", YS, YS + T, ua, ub, za, zb)
@@ -112,11 +117,13 @@ for sx in (-1, 1):
         b.box((sx * 4.05, sy * 3.35, (.7 + ZP) / 2), (.4, .4, ZP - .7), CON, bevel=.012)
 for L in LV[1:] + [ZR - .02]:
     z0, z1 = L - .22, L + .13
+    # roof band painted civil-defence red (as the original's red top and the station canopy): reads at distance
+    bm_ = RED if L == ZR - .02 else CON
     for sy in (-1, 1):
-        b.box((0, sy * 3.395, (z0 + z1) / 2), (7.7, .29, z1 - z0), CON, bevel=.008)
-    b.box((-3.995, 0, (z0 + z1) / 2), (.29, 6.3, z1 - z0), CON, bevel=.008)
+        b.box((0, sy * 3.395, (z0 + z1) / 2), (7.7, .29, z1 - z0), bm_, bevel=.008)
+    b.box((-3.995, 0, (z0 + z1) / 2), (.29, 6.3, z1 - z0), bm_, bevel=.008)
     for (y0, y1) in ((-3.15, -.05), (.95, 3.15)):
-        b.box((3.995, (y0 + y1) / 2, (z0 + z1) / 2), (.29, y1 - y0, z1 - z0), CON, bevel=.008)
+        b.box((3.995, (y0 + y1) / 2, (z0 + z1) / 2), (.29, y1 - y0, z1 - z0), bm_, bevel=.008)
 for sy in (-1, 1):
     b.box((0, sy * 3.4, ZC - .025), (8.56, .36, .05), KERB, bevel=.008)
 for sx in (-1, 1):
@@ -186,13 +193,9 @@ for (ua, ub, za, zb) in west_open:
 for (x, y, n) in ((-2.5, YS + T, (0, 1, 0)), (2.5, YS + T, (0, 1, 0)), (-2.5, YN - T, (0, -1, 0)), (2.5, YN - T, (0, -1, 0))):
     P.eye_bolt(b, (x, y, ZR + .3), n, .024)
 b.box((3.4, YN - .05, ZR + .06), (.25, .4, .12), GALV)                                              # scupper
-b.box((3.4, YN + .1, ZR - .05), (.22, .14, .2), GALV, bevel=.01)                                     # rainwater head
-DPX = 3.4
-b.cylinder((DPX, YN + .1, ZR - .15), (DPX, YN + .1, .95), .05, GALV, segments=20)
-P.route(b, [(DPX, YN + .1, .95), (DPX, YN + .1, .82), (DPX, YN + .25, .76)], r=.05, mat=GALV, welds=False)
-for z in [1.5 + 2.2 * k for k in range(8)]:
-    b.torus((DPX, YN + .1, z), (0, 0, 1), .052, .006, GALV, segments=20, segments2=4)
-    b.box((DPX, YN + .03, z), (.03, .06, .02), GALV)
+# The external downpipe was removed: its shoe came 12 cm into the robot's clearance on the north side (validator,
+# all-step4). The scupper drains as a parapet spout, common on UAE buildings.
+b.box((3.4, YN + .14, ZR - .02), (.16, .3, .06), GALV)                                                 # spout
 
 # roof hatch (internal stair) and roof drain gratings
 b.box((-2.4, 1.6, ZR + .15), (1.0, 1.0, .3), CON, bevel=.02)                                         # upstand
@@ -225,7 +228,8 @@ for x in (-1.4, .7):
     b.box((x, YS - .01, 12.5), (.05, .02, .5), GALV)
 
 # ---------------------------------------------------------------------------------------------- training beacon + supply box
-with b.frame(P.wall_frame((-3.55, YS, 1.62), (0, -1, 0))):
+# semi-recessed 5 cm: fully surface-mounted it came 1 cm into the robot's clearance (validator, all-step4)
+with b.frame(P.wall_frame((-3.55, YS + .05, 1.62), (0, -1, 0))):
     b.box((0, 0, .075), (.32, .42, .15), SS, bevel=.008)
     b.box((0, 0, .153), (.29, .39, .006), SS, bevel=.003)
     for y in (-.13, .13):
@@ -239,7 +243,7 @@ with b.frame(P.wall_frame((-3.55, YS, 1.62), (0, -1, 0))):
     P.warning_sign(b, (-.06, .15, .156), (0, 0, 1), size=.07, up=(0, 1, 0), kind="electric")
     P.cable_gland(b, (.07, .21, .07), (0, 1, 0), r=.01)
 CX_, CY_ = -3.97, YS - .07
-b.tube_path([(-3.48, YS - .07, 1.83 + .036), (-3.48, YS - .07, 1.95), (CX_ + .02, CY_, 2.05), (CX_, CY_, 2.2), (CX_, CY_, 17.5)], .012, GALV,
+b.tube_path([(-3.48, YS - .025, 1.83 + .036), (-3.48, YS - .025, 1.95), (CX_ + .02, CY_, 2.05), (CX_, CY_, 2.2), (CX_, CY_, 17.5)], .012, GALV,
             bend_radius=.1, segments=10)
 for z in [2.8 + 1.6 * k for k in range(10)]:
     b.torus((CX_, CY_, z), (0, 0, 1), .014, .003, GALV, segments=12, segments2=4)
@@ -254,57 +258,40 @@ b.lathe([(.068, 0), (.068, .16), (.06, .185), (0, .195)], YEL, segments=32, base
 b.cylinder((bc.x, bc.y, bc.z + .02), (bc.x, bc.y, bc.z + .12), .02, "emissive_white", segments=12)
 b.tube_path([(CX_, CY_, 17.5), (CX_, CY_, 17.56), (bc.x, bc.y + .03, bc.z - .04)], .008, BLK, bend_radius=.03, segments=8)
 
-# ---------------------------------------------------------------------------------------------- dry riser (west face)
-RX, RY = -4.33, -2.7
-RR = P.OD[4] / 2
-b.box((RX, RY, .7 + .01), (.2, .2, .02), GALV)                                                        # base support on the podium
-b.cylinder((RX, RY, .72), (RX, RY, .8), RR * 1.25, RED, segments=24)
-b.cylinder((RX, RY, .8), (RX, RY, LV[-1] + 1.0), RR, RED, segments=32)
-b.lathe([(RR, 0), (RR * 1.1, .02), (RR * .5, .06), (0, .065)], RED, segments=24, base=(RX, RY, LV[-1] + 1.0))   # top cap / air valve
-b.cylinder((RX, RY, LV[-1] + 1.065), (RX, RY, LV[-1] + 1.1), .012, SS, segments=10)
-# breeching inlet: header across the riser, two 65 mm inlets facing west with caps and chains, drain valve
-ZI = 1.05
-b.cylinder((RX, RY - .2, ZI), (RX, RY + .2, ZI), RR * .85, RED, segments=24)
+# ---------------------------------------------------------------------------------------------- dry riser inlet (west face)
+# The robot drives within 0.5 m of the west wall, where the original wall is flat: the external riser, breeching inlet and
+# landing valves (0.2-0.3 m proud) came up to 17 cm into its clearance (validator, all-step4). The riser now runs inside
+# the tower (as in practice) and the inlets sit in a flush wall cabinet recessed into the 0.25 m wall.
+xb = XW + CD                                                    # cabinet back plane (RY, ZI, CW, CH, CD: wall section)                                                    # cabinet back plane
+b.box((xb + .005, RY, ZI), (.01, CW, CH), GREY)                                                           # back plate
+for sy in (-1, 1):
+    b.box(((XW + xb) / 2, RY + sy * (CW / 2 - .005), ZI), (CD, .01, CH), GREY)                         # cabinet sides
+for sz in (-1, 1):
+    b.box(((XW + xb) / 2, RY, ZI + sz * (CH / 2 - .005)), (CD, CW, .01), GREY)                         # top / bottom
+for sy in (-1, 1):                                                                                    # frame, 1 cm proud
+    b.box((XW - .005, RY + sy * (CW / 2 + .02), ZI), (.01, .04, CH + .08), RED)
+for sz in (-1, 1):
+    b.box((XW - .005, RY, ZI + sz * (CH / 2 + .02)), (.01, CW + .08, .04), RED)
+b.cylinder((xb, RY - .2, ZI - .08), (xb, RY + .2, ZI - .08), .045, RED, segments=24)                    # inlet header (in the recess)
+b.box(((XW + xb) / 2 + .03, RY, ZI - .08), (.04, .06, .06), GALV)
 for dy in (-.13, .13):
-    p0 = V((RX, RY + dy, ZI))
-    b.cylinder(p0, p0 + V((-.09, 0, 0)), .04, RED, segments=24)
-    b.cylinder(p0 + V((-.09, 0, 0)), p0 + V((-.12, 0, 0)), .052, RED, segments=24)                     # non-return body
-    b.cylinder(p0 + V((-.12, 0, 0)), p0 + V((-.15, 0, 0)), .038, SS, segments=24)
-    b.lathe([(.045, 0), (.046, .022), (.04, .03), (0, .032)], YEL, segments=24, base=p0 + V((-.15, 0, 0)), axis=(-1, 0, 0))
-    P.chain(b, p0 + V((-.165, 0, -.05)), V((RX - .02, RY + dy * 1.4, ZI - .12)), sag=.03, link=.02, wire=.0022)
-    b.torus(p0 + V((-.16, 0, -.048)), (0, 1, 0), .007, .002, YEL, segments=10, segments2=4)
-for dz in (-.05, .05):
-    b.box((XW - .03, RY, ZI + dz * 4), (.06, .1, .04), GALV)
-b.cylinder((RX, RY, .86), (RX - .1, RY, .86), .015, SS, segments=10)                                   # drain valve
-b.box((RX - .1, RY, .86), (.04, .04, .04), SS, bevel=.004)
-b.box((RX - .1, RY + .03, .88), (.012, .07, .008), RED)
-P.text_plate(b, (XW - .0, RY + .45, 1.2), (-1, 0, 0), .4, .25, lines=2, border_mat=RED)              # inlet sign (blank)
-# riser brackets + landing valves (65 mm) at each upper floor
-for z in (2.6, 6.1, 9.6, 13.1):
-    b.torus((RX, RY, z), (0, 0, 1), RR + .004, .006, GALV, segments=24, segments2=4)
-    b.box(((RX + XW) / 2, RY, z), (abs(XW - RX) - .03, .05, .04), GALV)
-    b.box((XW - .006, RY, z), (.012, .12, .12), GALV)
-for L in LV[1:]:
-    zl = L + .9
-    p0 = V((RX, RY + RR - .01, zl))
-    b.cylinder(p0, p0 + V((0, .07, 0)), .036, RED, segments=24)                                         # branch (tee)
-    b.cylinder(p0 + V((0, .06, 0)), p0 + V((0, .075, 0)), .05, RED, segments=24)                        # flange
-    vc = p0 + V((0, .13, 0))
-    b.lathe([(.0, -.06), (.04, -.055), (.058, -.02), (.058, .02), (.04, .055), (0, .06)], RED, segments=24, base=vc)   # valve body
-    b.cylinder(vc + V((0, 0, .055)), vc + V((0, 0, .14)), .022, RED, segments=16)                       # bonnet
-    P.handwheel(b, vc + V((0, 0, .15)), (0, 0, 1), .15)
-    d = V((-.6, 0, -.8)).normalized()                                                                   # outlet: down and out
-    o = vc + d * .04
-    b.cylinder(o, o + d * .07, .034, RED, segments=24)
-    b.cylinder(o + d * .07, o + d * .1, .042, SS, segments=24)
-    b.lathe([(.045, 0), (.046, .02), (.04, .028), (0, .03)], YEL, segments=24, base=o + d * .1, axis=d)
+    p0 = V((xb - .01, RY + dy, ZI - .08))
+    b.cylinder(p0, p0 + V((-.07, 0, 0)), .04, RED, segments=24)
+    b.cylinder(p0 + V((-.07, 0, 0)), p0 + V((-.1, 0, 0)), .052, RED, segments=24)                     # non-return body
+    b.cylinder(p0 + V((-.1, 0, 0)), p0 + V((-.13, 0, 0)), .038, SS, segments=24)
+    b.lathe([(.045, 0), (.046, .022), (.04, .03), (0, .032)], YEL, segments=24, base=p0 + V((-.13, 0, 0)), axis=(-1, 0, 0))
+    P.chain(b, p0 + V((-.145, 0, -.05)), V((xb - .01, RY + dy * 1.5, ZI - .2)), sag=.03, link=.02, wire=.0022)
+    b.torus(p0 + V((-.14, 0, -.048)), (0, 1, 0), .007, .002, YEL, segments=10, segments2=4)
+b.cylinder((xb - .01, RY + .2, ZI - .2), (xb - .07, RY + .2, ZI - .2), .015, SS, segments=10)           # drain valve
+b.box((xb - .07, RY + .2, ZI - .2), (.04, .04, .04), SS, bevel=.004)
+P.text_plate(b, (XW - .0, RY, ZI + CH / 2 + .16), (-1, 0, 0), .44, .14, lines=1, border_mat=RED)       # DRY RISER INLET (blank)
 
 # ---------------------------------------------------------------------------------------------- external stair (east)
 XI0, XI1 = XE + .05, 4.88                      # walkway lane (against the wall)
 XO0, XO1 = 4.90, 5.62                          # flight lane
 XC = 5.70                                      # outer column line
 YL0, YL1 = 3.3, 3.85                           # end landings |y|
-CY_LIST = (-3.70, 0.0, 3.70)
+CY_LIST = (-3.70, 0.0, 3.43)              # north column inside the original stair's extent (robot clearance)
 TOPC = LV[-1] + 1.1
 for y in CY_LIST:                                                                                     # columns on pad footings
     b.box((XC, y, .03), (.3, .3, .12), CON, bevel=.02)
@@ -319,9 +306,10 @@ for y in CY_LIST:                                                               
 def level(L, south, north, bridge=None):
     """Walkway (inner lane) at level L + end landings in the flight lane, edge channels, transverse beams."""
     zt = L
-    b.box(((XI0 + XI1) / 2, 0, zt - .02), (XI1 - XI0, 2 * YL1, .04), GRAT)
-    b.channel((XI1, -YL1, zt - .1), (XI1, YL1, zt - .1), .15, .065, .007, GALV, up=(0, 0, 1))
-    b.angle((XI0, YL1, zt - .045), (XI0, -YL1, zt - .045), .06, .006, GALV, up=(0, 0, 1))
+    yn = YN if L == LV[0] else YL1        # ground walkway stops at the north wall line (robot clearance; original extent)
+    b.box(((XI0 + XI1) / 2, (yn - YL1) / 2, zt - .02), (XI1 - XI0, yn + YL1, .04), GRAT)
+    b.channel((XI1, -YL1, zt - .1), (XI1, yn, zt - .1), .15, .065, .007, GALV, up=(0, 0, 1))
+    b.angle((XI0, yn, zt - .045), (XI0, -YL1, zt - .045), .06, .006, GALV, up=(0, 0, 1))
     spans = []
     if south:
         spans.append((-YL1, -YL0))
@@ -408,7 +396,7 @@ P.finish(ASSET, b, {
     "placement": {"upgrade_in_place": "TOWER-T2", "offset": [0, 0, 0], "yaw_deg": 0,
                   "frame": "original TrainingTower mesh frame: Blender +X = scene +x (east), +Y = scene +z (north); pivot is the original pivot (core centre), not the footprint centre"},
     "orientation": "south face (-Y): two window columns with rescue ledges and shutters, blank DRILL TOWER sign board, beacon supply box; "
-                   "west face (-X): dry riser with breeching inlet and landing valves; east (+X): external stair and walkway balconies; "
+                   "west face (-X): flush dry-riser inlet cabinet (riser internal); east (+X): external stair and walkway balconies; "
                    "north (+Y): louvred vents and downpipe",
     "aim_local_m": list(AIM), "landing_local_m": [LAND.x, LAND.y],
     "original_bounds_m": [[-4.6, -3.93, 0], [5.85, 3.90, 18.06]],
