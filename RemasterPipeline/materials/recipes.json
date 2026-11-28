@@ -24,7 +24,8 @@
    "tile_src": "source",
    "tile_note": "ambientCG dimensionX/Y = 250 cm",
    "albedo_target_mean_srgb": 100,
-   "why": "clean dense-graded asphalt with visible fine aggregate, no repeating crack lines (asphalt_02 cracks would tile every 3 m); photographed light-grey so darkened to sun-faded UAE asphalt"
+   "why": "clean dense-graded asphalt with visible fine aggregate, no repeating crack lines (asphalt_02 cracks would tile every 3 m); photographed light-grey so darkened to sun-faded UAE asphalt",
+   "saturation": 0.6
   },
   {
    "id": "concrete",
@@ -40,9 +41,11 @@
    "spec": true,
    "tile_size_m": 2.0,
    "tile_src": "source",
-   "tile_note": "Poly Haven dimensions 2000 mm",
+   "tile_note": "Poly Haven dimensions 2000 mm; sawn control joints remain on the tile edges only (2.0 m spacing) after the centre cross is removed",
    "albedo_target_mean_srgb": 150,
-   "why": "cast-in-place broom-finished slab with sawn control joints; the only light slab candidate with joints; lifted towards light UAE concrete"
+   "why": "cast-in-place broom-finished slab with sawn control joints; the only light slab candidate with joints; lifted towards light UAE concrete",
+   "saturation": 0.55,
+   "remove_centre_joints": true
   },
   {
    "id": "sandstone",
@@ -59,7 +62,9 @@
    "tile_size_m": 3.0,
    "tile_src": "source",
    "tile_note": "Poly Haven dimensions 3000 mm",
-   "why": "pale beige large-format ashlar cladding with thin joints; contemporary, no rustic rubble or European brick"
+   "why": "pale beige large-format ashlar cladding with thin joints; contemporary, no rustic rubble or European brick",
+   "saturation": 0.8,
+   "albedo_target_mean_srgb": 176
   },
   {
    "id": "pavers",
@@ -150,7 +155,9 @@
    "tile_src": "source",
    "tile_note": "ambientCG dimensionX/Y = 75 cm",
    "why": "plain fine-grain black rubber without EPDM flecks",
-   "albedo_target_mean_srgb": 58
+   "albedo_target_mean_srgb": 58,
+   "saturation": 0.25,
+   "albedo_exception": "carbon-black rubber is physically ~0.03-0.05 linear albedo (sRGB ~50-62); mean set to sRGB 58, darkest grains stay below 50"
   },
   {
    "id": "glass",
@@ -253,15 +260,15 @@
    "tile_src": "estimate",
    "tile_note": "autocorrelation of the opacity map gives a 64 px square cell (16 cells per tile); 30 mm press-locked mesh pitch -> 0.48 m",
    "alpha_from": "opacity",
-   "why": "clean galvanised mesh grating with opacity cut-out (no rust)",
+   "why": "clean galvanised square-mesh grating with opacity cut-out; only light rust specks",
    "metal_albedo_target_srgb": 188
   },
   {
    "id": "concrete_kerb",
    "provider": "polyhaven",
    "asset": "granular_concrete",
-   "dl": "1k",
-   "out_res": 1024,
+   "dl": "2k",
+   "out_res": 2048,
    "metallic": 0,
    "roughness_range": [
     0.7,
@@ -272,7 +279,8 @@
    "tile_src": "source",
    "tile_note": "Poly Haven dimensions 2400 mm",
    "albedo_target_mean_srgb": 145,
-   "why": "uniform precast concrete with fine exposed aggregate and no seams (kerb joints come from geometry)"
+   "why": "uniform precast concrete with fine exposed aggregate and no seams (kerb joints come from geometry); fetched at 2K (1K gave 2.3 mm/texel, soft at rover-camera distance; the 1K download is kept and logged as superseded)",
+   "saturation": 0.6
   },
   {
    "id": "plaster_render",
@@ -339,7 +347,8 @@
    "tile_src": "source",
    "tile_note": "ambientCG dimensionX/Y = 120 cm",
    "alpha_from": "opacity",
-   "why": "square repair patch with hairline cracks and alpha; use as URP Decal Projector"
+   "why": "square repair patch with hairline cracks and alpha; use as URP Decal Projector",
+   "albedo_target_mean_srgb": 90
   },
   {
    "id": "dirt_decal",
@@ -373,7 +382,8 @@
    "decal": true,
    "tile_size_m": 1.0,
    "tile_src": "recipe",
-   "why": "no CC0 oil-stain decal on either site (ambientCG 'Leaking' sets are water streaks); generated locally"
+   "why": "no CC0 oil-stain decal on either site (ambientCG 'Leaking' sets are water streaks); generated locally",
+   "albedo_exception": "oil-soaked asphalt is darker than any clean dielectric; the decal is alpha-blended (max alpha ~0.9) so the result over asphalt stays above sRGB ~45"
   },
   {
    "id": "palm_bark",
@@ -391,6 +401,23 @@
    "tile_src": "source",
    "tile_note": "Poly Haven dimensions 1300 mm",
    "why": "extra for date palm trunks (sun-bleached fibrous bark); vegetation leaves themselves are skipped"
+  },
+  {
+   "id": "sand_drift_decal",
+   "provider": "derived",
+   "from": "desert_sand",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.8,
+    0.98
+   ],
+   "spec": false,
+   "decal": true,
+   "tile_size_m": 1.5,
+   "tile_src": "recipe",
+   "tile_note": "same coverage as one desert_sand tile (1.5 m), resampled 2K -> 1K",
+   "why": "art direction asks for sand along road edges / kerbs; the downloaded dirt overlay is dark grime, so a sand-drift decal is derived locally from the CC0 desert_sand set with a procedural edge mask"
   }
  ],
  "hdris": [

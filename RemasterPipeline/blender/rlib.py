@@ -86,8 +86,6 @@ class Builder:
 
     def box(self, center, size, mat, rot=None, bevel=0.0):
         """Axis box (optionally rotated by a Matrix/Euler); bevel in metres (chamfer of all edges)."""
-        geom = bmesh.ops.create_cube(self.bm, size=1.0)
-        verts = geom["verts"]
         if rot is None:
             r4 = Matrix.Identity(4)
         elif isinstance(rot, Matrix):
@@ -95,14 +93,36 @@ class Builder:
         else:   # Euler or Quaternion
             r4 = rot.to_matrix().to_4x4()
         m = Matrix.Translation(Vector(center)) @ r4 @ Matrix.Diagonal((*size, 1))
-        bmesh.ops.transform(self.bm, matrix=m, verts=verts)
-        faces = list({f for v in verts for f in v.link_faces})
         if bevel > 0:
-            edges = list({e for f in faces for e in f.edges})
-            res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=2, profile=.5, affect="EDGES", clamp_overlap=True)
-            faces = list({f for f in faces if f.is_valid} | set(res.get("faces", [])))
+            # Bevel in a scratch bmesh and append the result: the shared bmesh stays append-only, so element order
+            # equals creation order (Builder.frame relies on it) and every face of this box gets its material.
+            # (fix 2026-11-28: bevelling in place left the six main faces on material slot 0)
+            tmp = bmesh.new()
+            geom = bmesh.ops.create_cube(tmp, size=1.0)
+            bmesh.ops.transform(tmp, matrix=m, verts=geom["verts"])
+            bmesh.ops.bevel(tmp, geom=list(tmp.edges), offset=bevel, segments=2, profile=.5, affect="EDGES", clamp_overlap=True)
+            faces = self._append(tmp)
+            tmp.free()
+        else:
+            geom = bmesh.ops.create_cube(self.bm, size=1.0)
+            verts = geom["verts"]
+            bmesh.ops.transform(self.bm, matrix=m, verts=verts)
+            faces = list({f for v in verts for f in v.link_faces})
         self._finish(faces, mat)
         return faces
+
+    def _append(self, other):
+        """Copy all verts/faces of another bmesh into this builder (appending); returns the new faces."""
+        vmap = {}
+        for v in other.verts:
+            vmap[v] = self.bm.verts.new(v.co)
+        out = []
+        for f in other.faces:
+            try:
+                out.append(self.bm.faces.new([vmap[v] for v in f.verts]))
+            except ValueError:
+                pass
+        return out
 
     def cylinder(self, a, b, radius, mat, segments=24, caps=True, r2=None):
         """Cylinder (or cone with r2) between points a and b; UV u = arc length, v = distance along the axis."""
@@ -304,7 +324,9 @@ class Builder:
     @contextmanager
     def frame(self, matrix):
         """Build in a local frame: every vertex created inside the `with` block is transformed by `matrix`
-        (4x4, e.g. from frame_matrix()). Frames nest (inner first, then outer). UVs stay metric (rigid transforms)."""
+        (4x4, e.g. from frame_matrix()). Frames nest (inner first, then outer). UVs stay metric (rigid transforms).
+        Relies on the builder's bmesh being append-only (no element deletion before build()), which all Builder
+        primitives guarantee."""
         self.bm.verts.ensure_lookup_table()
         n0 = len(self.bm.verts)
         yield self
@@ -378,7 +400,6 @@ class Builder:
                     except ValueError:
                         continue
                     for loop in f.loops:
-                        a_ = math.atan2(loop.vert.co.y, loop.vert.co.x)
                         loop[self.uv].uv = (math.hypot(loop.vert.co.x, loop.vert.co.y), loop.vert.co.z)
                     faces.append(f)
         verts = list({v for ring in rings for v in ring})
@@ -460,17 +481,18 @@ class Builder:
 
     def prism(self, poly, z0, z1, mat, bevel=0.0):
         """Vertical extrusion of a closed CCW polygon [(x, y), ...] from z0 to z1 (plates, gussets, slabs)."""
-        bot = [self.bm.verts.new((x, y, z0)) for x, y in poly]
-        top = [self.bm.verts.new((x, y, z1)) for x, y in poly]
-        faces = [self.bm.faces.new(bot[::-1]), self.bm.faces.new(top)]
+        bm = bmesh.new() if bevel > 0 else self.bm
+        bot = [bm.verts.new((x, y, z0)) for x, y in poly]
+        top = [bm.verts.new((x, y, z1)) for x, y in poly]
+        faces = [bm.faces.new(bot[::-1]), bm.faces.new(top)]
         n = len(poly)
         for i in range(n):
             j = (i + 1) % n
-            faces.append(self.bm.faces.new((bot[i], bot[j], top[j], top[i])))
+            faces.append(bm.faces.new((bot[i], bot[j], top[j], top[i])))
         if bevel > 0:
-            edges = list({e for f in faces for e in f.edges})
-            res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=2, profile=.5, affect="EDGES", clamp_overlap=True)
-            faces = list({f for f in faces if f.is_valid} | set(res.get("faces", [])))
+            bmesh.ops.bevel(bm, geom=list(bm.edges), offset=bevel, segments=2, profile=.5, affect="EDGES", clamp_overlap=True)
+            faces = self._append(bm)
+            bm.free()
         self._finish(faces, mat)
         return faces
 
@@ -707,6 +729,9 @@ def preview_views(out_dir, asset_id, objects, views=None, size=(1200, 900)):
     scene.display.shading.cavity_type = "BOTH"
     scene.render.resolution_x, scene.render.resolution_y = size
     scene.render.film_transparent = False
+    if scene.world is None:
+        scene.world = bpy.data.worlds.new("preview_world")
+    scene.world.color = (.58, .64, .7)
     hidden = []
     for o in objects:
         if o.name.endswith(("_LOD1", "_LOD2", "_COL")) and not o.hide_render:
@@ -721,6 +746,14 @@ def preview_views(out_dir, asset_id, objects, views=None, size=(1200, 900)):
     cam = bpy.data.objects.new("preview_cam", bpy.data.cameras.new("preview_cam"))
     scene.collection.objects.link(cam); scene.camera = cam
     cam.data.clip_start = .02; cam.data.clip_end = 500
+    gm = bpy.data.meshes.new("preview_ground"); e = max(r * 4, 20)
+    gm.from_pydata([(c.x - e, c.y - e, -.002), (c.x + e, c.y - e, -.002), (c.x + e, c.y + e, -.002), (c.x - e, c.y + e, -.002)], [], [(0, 1, 2, 3)])
+    gmat = bpy.data.materials.new("preview_ground"); gmat.diffuse_color = (.5, .47, .42, 1); gmat.roughness = .9
+    gm.materials.append(gmat)
+    ground = bpy.data.objects.new("preview_ground", gm); scene.collection.objects.link(ground)
+    metal = {m.name: m.metallic for m in bpy.data.materials}
+    for m in bpy.data.materials:        # Workbench renders metals near-black in studio light; preview only
+        m.metallic = min(m.metallic, .25)
     paths = []
     for name, loc, look, lens in views:
         cam.location = Vector(loc)
@@ -731,6 +764,10 @@ def preview_views(out_dir, asset_id, objects, views=None, size=(1200, 900)):
         bpy.ops.render.render(write_still=True)
         paths.append(str(p))
     bpy.data.objects.remove(cam)
+    bpy.data.objects.remove(ground); bpy.data.meshes.remove(gm); bpy.data.materials.remove(gmat)
+    for m in bpy.data.materials:
+        if m.name in metal:
+            m.metallic = metal[m.name]
     for o in hidden:
         o.hide_render = False
     return paths

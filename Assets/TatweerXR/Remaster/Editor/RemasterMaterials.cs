@@ -39,6 +39,7 @@ namespace TatweerXR.Remaster.EditorTools
             {
                 string id = Path.GetFileName(dir);
                 if (!File.Exists(Path.Combine(dir, id + "_BaseColor.png"))) continue;
+                if (id.EndsWith("_decal") || id.EndsWith("_patch") || id == "oil_stain") continue;   // decals: built by the decal step (alpha blended)
                 var meta = File.Exists(Path.Combine(dir, id + ".json")) ? JsonUtility.FromJson<Meta>(File.ReadAllText(Path.Combine(dir, id + ".json"))) : new Meta();
                 if (meta.tile_size_m <= 0) meta.tile_size_m = 2f;
                 string texDir = TexRoot + id + "/";

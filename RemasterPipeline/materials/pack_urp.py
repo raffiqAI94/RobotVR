@@ -197,7 +197,7 @@ def find_maps(m):
         return {"color": f("Color"), "normal": f("NormalGL"), "rough": f("Roughness"), "ao": f("AmbientOcclusion"),
                 "height": f("Displacement"), "metal": f("Metalness"), "opacity": f("Opacity")}
     if m["provider"] == "polyhaven":
-        g = lambda key: next(iter(sorted(d.glob(f"{m['asset']}_{key}_*.png"))), None)
+        g = lambda key: (d / f"{m['asset']}_{key}_{m['dl']}.png") if (d / f"{m['asset']}_{key}_{m['dl']}.png").exists() else None
         return {"color": g("diff"), "normal": g("nor_gl"), "rough": g("rough"), "ao": g("ao"), "height": g("disp"),
                 "metal": g("metal"), "arm": g("arm"), "opacity": None}
     return {}
@@ -234,17 +234,17 @@ def gen_epoxy(n, seed=7101):
     """Self-levelling epoxy garage floor: neutral light grey, satin, with mottling, scuffs, fine scratches."""
     s = n / 2048
     mott = fbm(n, 3.2, seed, kmin=2)                    # large soft colour mottling
-    fine = fbm(n, 1.2, seed + 1, kmin=40 * s * 32)      # micro speckle
-    peel = fbm(n, 2.0, seed + 2, kmin=60, kmax=260)     # orange-peel ripple (period ~8-30 mm at 2 m tile)
+    fine = fbm(n, 1.2, seed + 1, kmin=300 * s)          # micro speckle
+    peel = fbm(n, 2.0, seed + 2, kmin=250 * s, kmax=650 * s)  # subtle orange-peel, wavelength ~3-8 mm at 2 m tile
     scuff = np.clip(fbm(n, 3.0, seed + 3, kmin=3) - 1.0, 0, None)  # sparse scuff clouds (tyre traffic)
     scuff = scuff / (scuff.max() + 1e-6)
-    scr = scratches(n, int(900 * s * s + 300), 20 * s, 220 * s, seed + 4)
+    scr = scratches(n, int(160 * s * s + 40), 15 * s, 90 * s, seed + 4) * 0.6   # few short fine scratches
     base = 168 / 255.0                                   # neutral light grey epoxy, tint per building in Unity
-    lin = s2l(np.array(base)) * (1 + 0.025 * mott + 0.01 * fine - 0.05 * scuff - 0.03 * scr)
+    lin = s2l(np.array(base)) * (1 + 0.025 * mott + 0.008 * fine - 0.05 * scuff - 0.012 * scr)
     rgb = l2s(np.repeat(lin[..., None], 3, 2))
-    rough = np.clip(0.27 + 0.025 * mott + 0.08 * scuff + 0.14 * scr + 0.01 * fine, 0.2, 0.45)
-    h = 0.5 + 0.06 * peel - 0.25 * scr
-    nrm = n_from_height(h, 6.0 * s * 4)
+    rough = np.clip(0.27 + 0.025 * mott + 0.08 * scuff + 0.10 * scr + 0.01 * fine, 0.2, 0.45)
+    h = 0.5 + 0.02 * peel - 0.04 * scr
+    nrm = n_from_height(h, 8.0)
     return rgb, nrm, rough, np.ones((n, n), np.float32), np.clip(h, 0, 1), None
 
 
@@ -268,7 +268,65 @@ def gen_oil(n, seed=7202):
     return rgb, nrm, rough, np.ones((n, n), np.float32), None, alpha
 
 
+def derive_sand_drift(m, n, adj):
+    """Wind-blown sand accumulation decal along kerbs / wall bases, built from the packed desert_sand set.
+    U tiles (repeat along the edge), V = distance from the edge (v = 0 at the edge, clamp)."""
+    base = OUT / m["from"]
+    bj = json.loads((base / f"{m['from']}.json").read_text())
+    rd = lambda k: np.asarray(Image.open(base / bj["files"][k]["file"])).astype(np.float32) / 255
+    col, nm, ms = rd("BaseColor"), rd("Normal"), rd("MetallicSmoothness")
+    hh = cv2.imread(str(base / bj["files"]["Height"]["file"]), cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535
+    src_n = col.shape[0]
+    rs = lambda a: resize(a, n, n)
+    rgb, nrm, msr, height = rs(col[..., :3]), rs(nm[..., :3]), rs(ms), rs(hh)
+    nrm = n_from_rgb(nrm)
+    yy = np.mgrid[0:n, 0:n][0].astype(np.float32) / n            # 0 at top row
+    v = 1.0 - yy                                                  # image bottom = v 0 = the edge
+    lowf = fbm(n, 3.0, 9301, kmin=1, kmax=12)
+    midf = fbm(n, 2.0, 9302, kmin=6, kmax=60)
+    reach = 0.42 + 0.12 * lowf                                     # drift reaches 0.3-0.55 of the decal height
+    dens = np.clip(1 - v / np.maximum(reach, 0.1) + 0.18 * midf, 0, 1)
+    alpha = np.clip(dens ** 1.4 * 1.15, 0, 1)
+    alpha *= np.clip((1 - v) / 0.06, 0, 1)                         # fade before the far border
+    rough = 1.0 - msr[..., 3]
+    adj.append(f"derived from packed {m['from']} ({src_n}px, {bj['tile_size_m']} m) resampled to {n}px; alpha = edge "
+               "gradient (reach 0.30-0.55 of height) broken up by seeded periodic fBm; U tiles, V clamps")
+    meta = {"provider": "derived (local recipe) from CC0 source", "recipe": "pack_urp.py::derive_sand_drift",
+            "derived_from_material": m["from"], "derived_from_asset": bj["source"].get("asset"),
+            "licence": "CC0 1.0 (source) + original procedural mask", "source_json": bj["source"].get("source_json")}
+    return {"rgb": rgb, "nrm": nrm, "rough": rough, "metal": np.zeros((n, n), np.float32), "ao": np.ones((n, n), np.float32),
+            "height": height, "alpha": alpha}, meta
+
+
 # ---------------------------------------------------------------- material-specific steps
+def remove_centre_joints(F, adj):
+    """Concrete: the source has sawn joints at the tile edges AND through the centre (1 m spacing at 2 m tile).
+    Replace the centre cross with joint-free bands copied from a quarter-tile offset (feathered), so joints are
+    only on the tile edges (2 m spacing). Vertical band copies the same rows, so the horizontal broom grooves continue."""
+    n = F["rgb"].shape[0]
+    nx = np.abs(F["nrm"][..., 0]).mean(0)
+    ny = np.abs(F["nrm"][..., 1]).mean(1)
+    win = slice(n // 2 - n // 16, n // 2 + n // 16)
+    cx = win.start + int(np.argmax(nx[win]))
+    cy = win.start + int(np.argmax(ny[win]))
+    hw, fe = max(8, n // 128), max(4, n // 256)
+    shift = n // 4
+    idx = np.arange(n)
+    for axis, c in ((1, cx), (0, cy)):
+        d = np.abs(idx - c).astype(np.float32)
+        w1 = np.clip((hw + fe - d) / fe, 0, 1)
+        w = w1[None, :] if axis == 1 else w1[:, None]
+        for k in ("rgb", "nrm", "rough", "metal", "ao", "height"):
+            if F.get(k) is None:
+                continue
+            src = np.roll(F[k], -shift, axis)
+            ww = w if F[k].ndim == 2 else w[..., None]
+            F[k] = F[k] * (1 - ww) + src * ww
+    F["nrm"] = F["nrm"] / np.linalg.norm(F["nrm"], axis=2, keepdims=True)
+    adj.append(f"centre control-joint cross removed (column {cx}, row {cy}, band +/-{hw}px feathered {fe}px, copied from a "
+               f"{shift}px offset); remaining sawn joints lie on the tile edges -> 2 m joint spacing")
+
+
 def painted_steel_fix(m, F, adj):
     """Keep small chips, fill large chips/rust runs with nearby paint, then neutralise the paint colour."""
     rgb, metal, n = F["rgb"], F["metal"], F["rgb"].shape[0]
@@ -312,6 +370,11 @@ def painted_steel_fix(m, F, adj):
     lin = s2l(rgb)
     Y = lin @ LUMA
     tgt = float(s2l(np.array(m["paint_neutral_srgb"] / 255.0)))
+    # calm the low-frequency mottling of the coating (keeps chips' halos and fine texture, removes cloudy stains)
+    Yp = np.where(paint, Y, Y[paint].mean())
+    low = ndimage.gaussian_filter(Yp, 24, mode="wrap")
+    Y = np.where(paint, Y - 0.6 * (low - Y[paint].mean()), Y)
+    adj.append("paint low-frequency mottling (gaussian sigma 24 px) reduced by 60% for a maintained coating")
     k = tgt / float(Y[paint].mean())
     neutral = np.repeat((Y * k)[..., None], 3, 2)
     F["rgb"] = np.where(paint[..., None], l2s(neutral), rgb)
@@ -370,7 +433,11 @@ def process(m, spec_ranges):
     od.mkdir(parents=True, exist_ok=True)
     adj, info = [], {}
     N = m["out_res"]
-    if prov == "procedural":
+    if prov == "derived":
+        F, src_meta = derive_sand_drift(m, N, adj)
+        src_rough = F["rough"].copy()
+        normal_check = None
+    elif prov == "procedural":
         rgb, nrm, rough, ao, height, alpha = (gen_epoxy if mid == "epoxy_floor" else gen_oil)(N)
         metal = np.full((N, N), float(m["metallic"]), np.float32)
         src_rough = rough.copy()
@@ -419,6 +486,8 @@ def process(m, spec_ranges):
             cr = float(np.corrcoef(hn[..., 0].ravel(), F["nrm"][..., 0].ravel())[0, 1])
             normal_check = {"corr_green_vs_height_derived_GL": round(cg, 3), "corr_red_vs_height_derived": round(cr, 3),
                             "verdict": "OpenGL Y+ confirmed" if cg > 0.2 else ("DirectX Y- suspected" if cg < -0.2 else "inconclusive")}
+        if m.get("remove_centre_joints"):
+            remove_centre_joints(F, adj)
         src_rough = F["rough"].copy()
         if mid == "painted_steel":
             painted_steel_fix(m, F, adj)
@@ -432,6 +501,11 @@ def process(m, spec_ranges):
     metm = (metal >= 0.5) if mask is None else ((metal >= 0.5) & mask)
 
     albedo_src = albedo_stats(rgb, mask)
+    if m.get("saturation") is not None:
+        lin = s2l(rgb)
+        Y = (lin @ LUMA)[..., None]
+        rgb = l2s(Y + (lin - Y) * float(m["saturation"]))
+        adj.append(f"saturation scaled x{m['saturation']} in linear (luminance preserved) towards a neutral regional palette")
     if m.get("albedo_target_mean_srgb"):
         rgb, note = scale_albedo_to(rgb, m["albedo_target_mean_srgb"], diel if diel.any() else None)
         adj.append(note)
@@ -540,6 +614,10 @@ def process(m, spec_ranges):
                "projector_size_m": [tile, tile, 0.3] if tile else None,
                "mask_map_note": "default decal graph uses Base Map + Normal; MetallicSmoothness (A smoothness) is for a custom decal Shader Graph with MAOS output",
                "draw_distance_m": 30}
+        if mid == "sand_drift_decal":
+            urp["placement"] = ("align the projector's bottom edge (v = 0) with the kerb / wall base; repeat along the edge "
+                                "by placing several projectors or use the map on a thin strip mesh with U tiling")
+            imp["BaseColor"]["wrapMode"] = "U Repeat, V Clamp"
     if mid == "road_paint":
         urp.update({"alpha_clipping": True, "alpha_threshold": 0.4, "uv": "U across the line width (0-1 = strip incl. ragged edges), V along the line, tile V",
                     "base_color_tint_srgb_white": [255, 255, 255], "note": "use on thin line meshes 2-5 mm above asphalt or as a decal; raise render queue/offset to avoid z-fighting"})
@@ -571,7 +649,8 @@ def process(m, spec_ranges):
                       "smoothness_output_mean": round(1 - rough_out["mean"], 4)},
         "albedo": {"source": albedo_src, "output": albedo_out,
                    "dielectric_check": {"rule": "dielectric luma mostly within sRGB 50-240", "frac_within": frac,
-                                         "pass": bool(frac >= 0.9) if m["metallic"] == 0 else None},
+                                         "pass": bool(frac >= 0.9) if m["metallic"] == 0 else None,
+                                         "accepted_exception": m.get("albedo_exception")},
                    "metal_regions": metal_albedo,
                    "metal_check": ({"rule": "bare-metal F0 luma sRGB 180-250 (linear ~0.45-0.95)",
                                     "pass": bool(180 <= metal_albedo["luma_srgb"]["mean"] <= 250)} if metal_albedo else None)},

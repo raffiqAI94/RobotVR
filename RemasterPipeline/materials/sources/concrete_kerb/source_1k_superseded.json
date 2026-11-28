@@ -1,0 +1,77 @@
+{
+ "provider": "Poly Haven",
+ "asset": "granular_concrete",
+ "asset_name": "Granular Concrete",
+ "page_url": "https://polyhaven.com/a/granular_concrete",
+ "api_urls": [
+  "https://api.polyhaven.com/files/granular_concrete",
+  "https://api.polyhaven.com/info/granular_concrete"
+ ],
+ "authors": {
+  "Dario Barresi": "Processing",
+  "Michael Jenkins": "Photography"
+ },
+ "dimensions_mm": [
+  2400.0000953674316,
+  2400.0000953674316
+ ],
+ "scale": null,
+ "files_hash_api": "f732484dd86604392cb3c588724a88b1c7787ec1",
+ "resolution": "1k",
+ "files": [
+  {
+   "map": "Diffuse",
+   "file": "granular_concrete_diff_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_diff_1k.png",
+   "bytes": 5658326,
+   "sha256": "a105afb64bf874f2d00b6601b98d4fe602e4624479b3f791fbf5a818f5d59a14",
+   "md5_verified_against_api": "70bb5528d595351b30ed6d6f1b20e513"
+  },
+  {
+   "map": "nor_gl",
+   "file": "granular_concrete_nor_gl_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_nor_gl_1k.png",
+   "bytes": 5956881,
+   "sha256": "b84b3561b47b21671f3cdeeac9b41fc9ca92a57e26f5f8c004385bc1a98919da",
+   "md5_verified_against_api": "0d53aaec67ec5baf1449a04cdf258ad6"
+  },
+  {
+   "map": "Rough",
+   "file": "granular_concrete_rough_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_rough_1k.png",
+   "bytes": 2329419,
+   "sha256": "c93ddd4e67134b1bb81732201c589181149b9c06ca9f1676a13baaa4952efe11",
+   "md5_verified_against_api": "5ddb881926647dc1f13147b7d66e5d3b"
+  },
+  {
+   "map": "AO",
+   "file": "granular_concrete_ao_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_ao_1k.png",
+   "bytes": 2032918,
+   "sha256": "0b27fe993a632c43d2c6ef8c0f9ecdffd7580295ff2a39e42bf9519ff1117df1",
+   "md5_verified_against_api": "7905033f20b320afd1d88e9c6d14e5c4"
+  },
+  {
+   "map": "Displacement",
+   "file": "granular_concrete_disp_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_disp_1k.png",
+   "bytes": 1837646,
+   "sha256": "e2a28af86c1c366abff15283bed105dca891a01be07a62742a10c5ddafd9435c",
+   "md5_verified_against_api": "20c453974d94e6ac98723ead8f667456"
+  },
+  {
+   "map": "arm",
+   "file": "granular_concrete_arm_1k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/1k/granular_concrete/granular_concrete_arm_1k.png",
+   "bytes": 4385936,
+   "sha256": "3207f427a68fcad166958b348df08e37b5d4c6b84d05a8b514eb76fbd5bb80d8",
+   "md5_verified_against_api": "8f91dff2a1bce80e4c455cb4a7e815c4"
+  }
+ ],
+ "material_id": "concrete_kerb",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "uniform precast concrete with fine exposed aggregate and no seams (kerb joints come from geometry)"
+}
