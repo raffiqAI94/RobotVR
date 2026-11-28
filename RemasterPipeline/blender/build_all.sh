@@ -5,6 +5,7 @@
 #
 # * Shared workstation (production robot node runs here): every Blender runs at the lowest CPU/IO priority
 #   (nice -n 19, ionice -c 3), with at most 4 threads (-t 4) and strictly ONE Blender process at a time.
+# * UV check: manifests record uv_stretched_area per mesh; >1% on a LOD0 is a problem (V-003).
 # * Each recipe runs in its own fresh background Blender (--factory-startup, --python-exit-code 1) and writes
 #   <out>/<asset_id>/{<asset_id>.fbx,.blend,manifest.json,*_preview.png,...}. A recipe fails (non-zero exit) when
 #   its asset breaks a hard limit (box, diagonal, triangle range, material library, floating parts).
@@ -43,9 +44,14 @@ echo "== library self-test"
   > "$OUT/_build/test_lib.log" 2>&1 && echo "OK    test_lib.py" || { echo "FAIL  test_lib.py"; exit 1; }
 echo "== recipes (sequential, low priority)"
 FAILED=0
-for r in recipes/adnoc/*.py recipes/kit/[!_]*.py; do
+for r in recipes/adnoc/*.py recipes/civildefence/*.py recipes/police/*.py recipes/kit/[!_]*.py; do
   run_recipe "$r" || FAILED=1
 done
+
+# Variants used by the integration plans (same recipe, another --variant): adnoc.pipe_rack_16m (rack line modules).
+if "${LOWPRIO[@]}" "$BLENDER" --background --factory-startup -t 4 --python-exit-code 1 --python "$HERE/recipes/adnoc/pipe_rack_p203.py" -- \
+     --out "$OUT" --variant b > "$OUT/_build/adnoc_pipe_rack_16m.log" 2>&1; then echo "OK    recipes/adnoc/pipe_rack_p203.py --variant b"
+else echo "FAIL  recipes/adnoc/pipe_rack_p203.py --variant b"; FAILED=1; fi
 
 python3 - "$OUT" "$FAILED" <<'PY'
 import json, sys, pathlib
@@ -57,7 +63,10 @@ for m in sorted(out.glob("*/manifest.json")):
     d = json.loads(m.read_text())
     t = d.get("triangles", {})
     lod = [t.get(d["id"] + "_LOD%d" % k) for k in range(3)]
-    prob = d.get("checks", {}).get("problems", [])
+    prob = list(d.get("checks", {}).get("problems", []))
+    for name, o in d.get("objects", {}).items():      # V-003: streaked/degenerate UVs on more than 1% of LOD0 surface
+        if name.endswith("_LOD0") and o.get("uv_stretched_area", 0) > .01:
+            prob.append("uv stretch %.1f%% on %s" % (100 * o["uv_stretched_area"], name))
     rows.append({"id": d["id"], "size_m": d["size"], "diagonal_m": d.get("diagonal_m"), "lod_triangles": lod,
                  "materials": d.get("materials"), "problems": prob, "geometry_sha256": d.get("geometry_sha256")})
     if prob:

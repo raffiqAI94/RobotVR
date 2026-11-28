@@ -1,0 +1,254 @@
+{
+ "site": "civildefence",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+ "group": "UAE Remaster ground detail",
+ "proxies": [],
+ "upgrades": [],
+ "placements": [],
+ "decals": [
+  {
+   "decal": "oil_stain",
+   "ground": "asphalt",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 14,
+   "seed": 201,
+   "size": [
+    0.5,
+    1.4
+   ],
+   "aspect": [
+    0.5,
+    0.9
+   ],
+   "strength": [
+    0.7,
+    1
+   ],
+   "uv": "stamp",
+   "tile": 1.0,
+   "edge": false,
+   "zone": "ground detail"
+  },
+  {
+   "decal": "oil_stain",
+   "ground": "concrete",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 14,
+   "seed": 202,
+   "size": [
+    0.5,
+    1.4
+   ],
+   "aspect": [
+    0.5,
+    0.9
+   ],
+   "strength": [
+    0.7,
+    1
+   ],
+   "uv": "stamp",
+   "tile": 1.0,
+   "edge": false,
+   "zone": "ground detail",
+   "on": [
+    "concrete",
+    "concrete_kerb"
+   ]
+  },
+  {
+   "decal": "cracked_asphalt_patch",
+   "ground": "asphalt",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 10,
+   "seed": 203,
+   "size": [
+    1.2,
+    2.6
+   ],
+   "aspect": [
+    0.55,
+    1
+   ],
+   "strength": [
+    0.75,
+    1
+   ],
+   "uv": "stamp",
+   "tile": 1.0,
+   "edge": false,
+   "zone": "ground detail"
+  },
+  {
+   "decal": "dirt_decal",
+   "ground": "concrete",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 26,
+   "seed": 204,
+   "size": [
+    1.5,
+    3.5
+   ],
+   "aspect": [
+    0.5,
+    0.9
+   ],
+   "strength": [
+    0.55,
+    0.9
+   ],
+   "uv": "tile",
+   "tile": 1.2,
+   "edge": false,
+   "zone": "ground detail",
+   "on": [
+    "concrete",
+    "concrete_kerb"
+   ]
+  },
+  {
+   "decal": "sand_drift_decal",
+   "ground": "asphalt",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 34,
+   "seed": 205,
+   "size": [
+    2,
+    4.5
+   ],
+   "aspect": [
+    0.25,
+    0.45
+   ],
+   "strength": [
+    0.6,
+    0.95
+   ],
+   "uv": "tile",
+   "tile": 1.5,
+   "edge": true,
+   "zone": "ground detail"
+  },
+  {
+   "decal": "sand_drift_decal",
+   "ground": "concrete",
+   "area": [
+    -32,
+    -28,
+    35,
+    30
+   ],
+   "count": 24,
+   "seed": 206,
+   "size": [
+    1.8,
+    4
+   ],
+   "aspect": [
+    0.25,
+    0.45
+   ],
+   "strength": [
+    0.6,
+    0.95
+   ],
+   "uv": "tile",
+   "tile": 1.5,
+   "edge": true,
+   "zone": "ground detail",
+   "on": [
+    "concrete",
+    "concrete_kerb"
+   ]
+  },
+  {
+   "decal": "oil_stain",
+   "ground": "concrete",
+   "area": [
+    -12,
+    -5,
+    -2,
+    4
+   ],
+   "count": 5,
+   "seed": 250,
+   "size": [
+    0.5,
+    1.4
+   ],
+   "aspect": [
+    0.5,
+    0.9
+   ],
+   "strength": [
+    0.85,
+    1
+   ],
+   "uv": "stamp",
+   "tile": 1.0,
+   "edge": false,
+   "zone": "ground detail",
+   "on": [
+    "concrete",
+    "concrete_kerb"
+   ]
+  },
+  {
+   "decal": "oil_stain",
+   "ground": "concrete",
+   "area": [
+    7,
+    0,
+    15,
+    7
+   ],
+   "count": 4,
+   "seed": 251,
+   "size": [
+    0.4,
+    1.1
+   ],
+   "aspect": [
+    0.5,
+    0.9
+   ],
+   "strength": [
+    0.85,
+    1
+   ],
+   "uv": "stamp",
+   "tile": 1.0,
+   "edge": false,
+   "zone": "ground detail",
+   "on": [
+    "concrete",
+    "concrete_kerb"
+   ]
+  }
+ ]
+}

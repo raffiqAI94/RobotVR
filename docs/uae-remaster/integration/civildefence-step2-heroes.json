@@ -1,0 +1,64 @@
+{
+ "site": "civildefence",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+ "group": "UAE Remaster",
+ "proxies": [],
+ "placements": [],
+ "upgrades": [
+  {
+   "id": "HYDRANT-H3",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.hydrant_h3/cd.hydrant_h3.fbx",
+   "mesh": "cd.hydrant_h3_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "GEN-G02",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.generator_g02/cd.generator_g02.fbx",
+   "mesh": "cd.generator_g02_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "SCBA-R2",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.scba_rack_r2/cd.scba_rack_r2.fbx",
+   "mesh": "cd.scba_rack_r2_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "HOSE-H4",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.hose_trolley_h4/cd.hose_trolley_h4.fbx",
+   "mesh": "cd.hose_trolley_h4_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -13
+  },
+  {
+   "id": "TOWER-T2",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/cd.training_tower_t2/cd.training_tower_t2.fbx",
+   "mesh": "cd.training_tower_t2_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  }
+ ]
+}

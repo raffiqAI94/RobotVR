@@ -1,6 +1,6 @@
-P3 ADNOC benchmark, independent visual review: RECOMMEND FIXES FIRST (not ready for user approval)
+P3 ADNOC benchmark, independent visual review: RECOMMEND FIXES FIRST. Latest is the re-review of `all-step3` (§10): 4 fixed, 6 major and 11 minor open, 1 of the majors new.
 
-# Independent visual review of the ADNOC benchmark (P3, capture `adnoc-step4`)
+# Independent visual review of the ADNOC benchmark (P3, first review of capture `adnoc-step4`; re-review of `all-step3` in §10)
 
 - **Reviewer:** visual-reviewer. This reviewer is independent of the asset generator and the integrator. Reviewed 2026-11-28.
 - **Method:** read-only.
@@ -197,3 +197,145 @@ All the comparison and crop images used in this review are in `/tmp/claude-1003/
 - The scripts `sbs.py` and `crop.py`.
 
 They can be regenerated from the capture paths in §1.
+
+---
+
+## 10. Re-review, 2026-11-28 (capture `all-step3`, commit `97119f8`)
+
+**Verdict: recommend fixes first, but the benchmark is now much closer.**
+- Every hero view is now better than the baseline.
+- Five fixes and one decision remain before the user should be asked to approve:
+  1. stretched UVs on the P-203 columns and pedestals (V-003);
+  2. the flattened sun and shadow contrast (V-021, new, affects all three sites);
+  3. the ground detail that was not yet done (V-009);
+  4. a deterministic confirmation of the mast label (V-008);
+  5. sand detail at 100 % (V-004);
+  6. the person-model decision (V-010), which can go to the user now in parallel.
+
+**Counts:**
+
+| Status | Count | Defects |
+|---|---|---|
+| Fixed | 4 | V-001, V-002, V-005, V-019 |
+| Major, still open | 6 | V-003, V-004, V-008, V-009, V-010, V-021 (new) |
+| Minor, still open | 11 | V-006 and V-007 (both downgraded from major), V-011 to V-018 except V-019, and V-020 |
+| Blockers | 0 | |
+
+### 10.1 Inputs and checks
+
+| Item | Result |
+|---|---|
+| Candidate | `Captures/all-step3/unity/{adnoc,civildefence,police}/`. `BUILD_INFO`: commit `97119f8`, **dirty 0**, so the provenance note in §1 is resolved. |
+| Browser | `Captures/all-step3/browser/*` (captured 14:12–14:13): wall, headset and decoded atlas for all three sites. |
+| Navigation | For all three sites, every `nav.json` field except the added `paths` is identical to `baseline2`. ADNOC `paths`: HX-E08 and TANK-T101 are still `PathPartial`, which is the known F-005. |
+| Registered detection counts | Unchanged in `Staging/logs/capture-all-step3.log`: 10/2/0/202 (ADNOC), 11/2/2/84, 14/2/5/125. |
+| Robot vision in `manifest.json` | **ADNOC R1:** RACK-P203 0.97, MET-M01 0.97, VALVE-V107 0.91, GAUGE-MET-M01 0.90, HX-E08 0.76, TANK-T101 0.63, PERSON-1 0.49.<br>**ADNOC R2:** PUMP-P14 0.98.<br>**ADNOC R0:** none. The PTZ looks east along the road, and no instrument is in frame. |
+| PTZ gain | ADNOC R1 and R2 are still not exposure-matched with the baseline: 0.923 against 1.749 and 1.148. The candidate scene is brighter, so auto-gain settles lower. |
+| Method | The same method as §2:<br>• stacked frames: baseline, then `adnoc-step4`, then `all-step3`;<br>• 100 % and 2–3× crops of each ledger region;<br>• region statistics with numpy;<br>• edge-map overlap to tell geometry changes from material changes;<br>• source-against-decoded PSNR;<br>• contrast-stretched sky. |
+
+### 10.2 Status per defect
+
+| ID | Was | Status now | Evidence (`all-step3` unless stated) |
+|---|---|---|---|
+| V-001 deck underside | major | **fixed** | **V3 (300–1500, 0–120):** mean sRGB (111, 117, 124). Step4 was (109, 122, 139), so the blue cast is gone (B−R +13 instead of +30). The spangle pattern is replaced by a fine, neutral, mottled finish.<br>It is still lighter than the baseline (79, 83, 80). That is plausible for bounce from a sunlit slab.<br>The R2 atlas (700–1500, 30–300) agrees. |
+| V-002 dark foundations | major | **fixed** | **Shaded faces, mean sRGB (step4 → now):**<br>• V3b plinth side: (47, 51, 55) → (93, 99, 106).<br>• V4 E-08 piers: (47, 50, 53) → (71, 74, 77).<br>• V4 original drum piers: (60, 66, 72) → (84, 92, 100).<br>They now read as concrete with surface texture at 100 %. |
+| V-003 stretched UVs | major | **improved, still open (major)** | **Fixed:**<br>• V-107 plinth faces;<br>• the footing discs (now concrete collars, R1 PTZ (540–880, 540–690));<br>• the E-08 pier front faces.<br>**Unchanged, still smeared horizontally:**<br>• the galvanised P-203 column and its concrete pedestal: V2 (770–820, 0–650) and (734–822, 754–816), and R1 atlas (2427–2489, 8–740);<br>• the side faces of the E-08 piers and the small base plate: V4 (1060–1420, 380–640).<br>The column and pedestal are the nearest objects in V2 and in the R1 surround. |
+| V-004 sand | major | **improved, still open (major)** | **Better at presentation size:** the blotches are lower. 32-px block standard deviation (step4 → now): V1 foreground 15.8 → 8.9; V3 verge 21.4 → 17.2; V7 33.7 → 26.1.<br>**Unchanged at 100 %:** the sand is still a soft blur without grain or pebbles (V1 (200–900, 780–1080); V3b (0–900, 800–1010)). The Laplacian high-frequency measure is unchanged: V1 1.26 → 1.20.<br>The grain layer is not visible at eye or robot height. |
+| V-005 rack continuity | major | **fixed** | V1 (1000–1700, 260–420): the P-203 lines now run continuously through the next modules, with no end caps. V7 agrees. |
+| V-006 P-14 piping | major | **improved, now minor** | **Fixed:**<br>• The discharge now drops into a grade sleeve.<br>• The east gate valve has a vertical stem on a horizontal line.<br>• The riser valve's bonnet is horizontal on a vertical line, so its stem is across the flow.<br>**Remaining:**<br>• The riser valve body also has a horizontal outlet directly opposite its bonnet, so it reads as a 4-way body. See V3 at 2× (700–1150, 180–480).<br>• The overhead line still ends visually at a flange against the deck column in V3 (≈ 1080–1105, 245–315) and R2 PTZ (744–774, 150–215). The header it is said to join cannot be seen from either kit view. |
+| V-007 dark pump | major | **improved, now minor** | **Mean sRGB (step4 → now):** R2 PTZ volute (47, 58, 63) → (82, 97, 106); V3 motor (57, 61, 66) → (70, 78, 86). The green motor and pale riser now read in the PTZ and the stream.<br>**Remaining:**<br>• The baseplate is still near-black: (48, 52, 58).<br>• The galvanised post still stands in front of the casing in R2 PTZ (663–688, 240–630). |
+| V-008 mast label | major | **improved, still open (major until confirmed)** | **Robot captures:** R1 vision lists MET-M01 at 0.97.<br>**Browser, inconsistent:**<br>• The **headset** capture at mission 0:30 shows "Environmental mast · 12.1 V 86%" on the inspection monitor (`browser/adnoc_headset.png`, ≈ 700–1260, 820–1080).<br>• The **wall** capture at mission 0:21, at the same dock pose (heading 086, 1.9×), still has **no mast label**. The new mast is plainly in frame there (≈ 320–520, 560–760). It lists "Valve manifold V-107 · 4.2 bar 72%", "Process technician 60%" and "Transfer gallery P-203 · 5.6 mm/s 57%". The baseline wall showed the mast label at 0:21 (85%).<br>So the label now appears, but not reliably at the first-checkpoint moment. Confidence is also lower: the wall's V-107 label is 72%, against 90–91% in step4. |
+| V-009 ground too clean | major | **open** (not addressed, as stated by the integrator) | V5, R0 PTZ, V1, V3: unchanged. |
+| V-010 low-poly worker | major | **open** (waiting for the user's decision) | V3b, R1, browser wall. |
+| V-011 cool cast | minor | **open** | V7: the left fractionator still has a blue-violet band (100–520, 150–430). B−R on the tank roof is +20 now, against +13 in step4 and −3 in the baseline. The column is +10, against +16 and −6. No warming is measurable on metal. |
+| V-012 plain sky | minor | **open** | No cirrus, no warm horizon band. |
+| V-013 dune ripples | minor | **slightly improved, still open** | V7 horizon (1100–1920, 220–420): the ripples are softer under the haze, but the same pattern still repeats. |
+| V-014 green tree belts | minor | **open** | V7 (0–768, 250–295); V3b left edge; V3 background. |
+| V-015 pipe seam | minor | **open** | V1 (1840–1920, 300–330): the soft dark band on the top pipe is still present. |
+| V-016 V-107 box in the sky | minor | **open** | R1 PTZ: the upper-left bracket is still in empty sky. |
+| V-017 cooler legs | minor | **improved, still open** | The spangle is gone (V3 (240–540, 150–720)). But the legs now have a pale, blotchy finish that reads as plaster or concrete, not steel. One leg is still near-white, and the deck underside matches it. |
+| V-018 tags | minor | **open** | The E-08 plate is still unreadable, and no S-A06 tags are legible. |
+| V-019 monotone rack | minor | **fixed** | Green and yellow service lines are now mixed into the aluminium (V2, R1, V7). |
+| V-020 sky banding | minor | **open** (not addressed, as stated) | The decoded sky (`browser/adnoc_decoded_atlas.png`, 1800–2880, 0–300), contrast-stretched, still shows contour bands. |
+| **V-021** | — | **new, major** | **Flattened sun and shadow contrast after the bounce-led bake.** Shadows are lifted and slightly lavender, and the frames look hazy and washed out instead of a clear desert afternoon.<br>**Sunlit/shadow luminance ratio (p90/p10; baseline → step4 → now):**<br>• V4 slab (0–1920, 700–1080): 1.88 → 2.01 → **1.53**.<br>• V2 road and slab: 2.31 → 2.36 → **1.71**.<br>• V3 lower frame: 3.07 → 2.97 → **2.29**.<br>• V7 slab under the rack: 2.46 → 1.74 → **1.68**.<br>**Median luminance (baseline → now):** V4 92 → 145, V3b 85 → 139, V5 94 → 158.<br>**Effects:** form is lost on foundations and equipment (V4), and contact shadows weaken.<br>**The same lift appears in Civil Defence and Police (§10.4).** CD-V1 p90/p10 3.38 → 1.90, CD-V7 3.41 → 1.91, PO-V4 4.97 → 3.25.<br>**Proposed fix:**<br>• Lower the indirect or bounce multiplier, and the ambient or probe intensity, until the shadow-side concrete sits at about 0.4–0.5× its sunlit value (sRGB p90/p10 ≈ 1.9–2.2 on a sunlit slab).<br>• Keep the V-002 fix by checking the plinth faces at the same time.<br>• Check that the shadow colour is warmer (ground bounce), not lavender. |
+
+### 10.3 Per view, ADNOC (`all-step3` against `baseline2`, with the change from `adnoc-step4`)
+
+| View | Verdict against baseline | Change from step4 |
+|---|---|---|
+| V1-entry | **Better** | Better.<br>• The rack is continuous and colour-coded.<br>• The sand is less blotchy.<br>• Remaining: the pale, flat road and soft sand at 100 %. |
+| V2-process | **Better** | Slightly better.<br>• Coloured service lines.<br>• Remaining: the nearest column and pedestal are still smeared (V-003), and the frame is flatter (V-021). |
+| V3-pump | **Better** (was mixed) | Clearly better.<br>• The blue deck is gone.<br>• The pump reads (green motor, pale riser).<br>• The discharge reaches grade.<br>• Remaining: the overhead flange ends against the column, the legs read as plaster, and the lighting is flatter. |
+| V3b-valve | **Clearly better** | Better.<br>• The plinths and footings read as concrete.<br>• Remaining: the worker (V-010), and the soft sand in the foreground. |
+| V4-foundation | **Better** (was roughly equal) | Better.<br>• The E-08 piers and drum piers read as concrete.<br>• Remaining: the stretched side faces and base plate, the unreadable E-08 plate, and the lifted shadows (V-021). |
+| V5-maintenance | **Slightly better** | About the same. The road is paler and flatter. |
+| V7-elevated | **Better** | Slightly better.<br>• The rack reads as continuous.<br>• Remaining: the green tree belt, blue metal and flat lighting. |
+| R0-dock | **Slightly better** | About the same. The road fills half the PTZ frame with no detail (V-009). |
+| R1-valve | **Clearly better** | Better.<br>• The footing collars are fixed.<br>• Remaining: the smeared column in the surround (V-003). |
+| R2-pump | **Better** (was mixed) | Clearly better.<br>• The deck is fixed.<br>• The pump is readable.<br>• Remaining: the post in front of the casing. |
+| Browser (ADNOC) | **Equal stream quality; label partly recovered** | **Source against decoded PSNR**, same dock pose, not frame-locked (baseline / step4 / now):<br>• surround: 37.7 / 37.5 / 37.5 dB;<br>• rack and road: 34.7 / 35.2 / 35.2 dB;<br>• desert: 39.0 / 38.1 / 38.3 dB.<br>Labels: V-008 (above). Sky: V-020 (above). |
+
+### 10.4 First pass, Civil Defence and Police (re-skin, desert, sky, bake only)
+
+These are first impressions. The hero assets of these scenes are still being built, so the V8 vehicles, carts, people and consoles are expected to look stylised. Ids are provisional, for the integrator.
+
+**Civil Defence (`CD-*` against `baseline2`): slightly better overall.**
+- **Better:**
+  - **Broom-finished apron concrete with saw-cut joints.** It holds up at 100 % (V2, V3b, V4).
+  - **The skyline.** The green hills are now a desert plain with dunes (V7, V4, R0 PTZ).
+  - **Equipment surfaces.** The SCBA rack and the generator have more material detail.
+- **Worse:**
+  - **Flatter lighting (V-021).** CD-V1 p90/p10 3.38 → 1.90; CD-V7 3.41 → 1.91; the cast shadows of the canopy lattice and the light pole are faint.
+  - **Clean concrete against stylised assets.** The realistic concrete now contrasts with the smooth, toy-like appliances and hose carts (expected until their heroes land).
+  - **Trees.** Green, rounded trees remain prominent (V4 skyline, R2).
+  - **Road.** The asphalt is a pale, uniform grey (V1).
+
+| Id | Severity | View | Region | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| V-030 | minor | CD-V3b-hose, CD-V7-elevated | V3b (0–700, 600–1080); V7 (≈ 400–560, 640–760) | The `ApronWetPatch` (WetConcrete, a flush storytelling decal next to HOSE-H4) has effectively disappeared, leaving only a faint ghost in V7. The baseline shows a clear wet area. | Re-skin the `WetConcrete` material as wet concrete (darker albedo, lower roughness), or add `decal.ground.wet_patch` as planned. |
+| V-031 | major (same cause as V-021) | CD-V1, CD-V7, CD-R0 | whole frame | The shadows are lifted, so the bright apron looks flat and hazy. | V-021 |
+| V-032 | minor | CD-V4, CD-R2 | skyline | Lush, rounded green trees against the new desert. | As V-014. |
+
+**Police (`PO-*` against `baseline2`): mixed.**
+- **Better:**
+  - **Interlocking herringbone pavers** on the footpaths (PO-V3, PO-R2). This is regionally right.
+  - **Asphalt detail** at close range.
+  - **Desert at the street ends** instead of a green hill (PO-R1, PO-V2).
+- **Worse:**
+  - **Façades.** Several buildings went from warm cream and beige to near-white or cool grey, which is less regional and more generic.
+  - **Lighting.** Shadows are flatter and slightly violet.
+
+| Id | Severity | View | Region | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| V-040 | major | PO-V7-elevated, PO-R0-dock_ptz, PO-V1-boulevard, PO-V4-road | V7 left building (20–450, 450–700); R0 PTZ right building; V1 right-hand façades | **Façades drifted from cream to white.**<br>• V7 left building, roof and façade, mean sRGB: (191, 182, 162) in the baseline → (223, 219, 215) now.<br>• Several stone and render façades now read as white-washed or cool grey.<br>The art direction asks for sand, beige and cream, varied by building. | Re-tint the re-skinned render and stone materials towards warm sand and cream, with per-building variation. Check the albedo values against the regional palette. Keep pure white only for trims. |
+| V-041 | minor | PO-V2-district | the shadow behind the barrier (1100–1700, 600–760) | The cast shadow on the asphalt has a lavender tint. The ambient light is too blue relative to the ground bounce. | As V-021 (warmer ground bounce). |
+| V-042 | minor | PO-V3-curb, PO-R2-charge_ptz | footpath (0–1100, 600–1080) | The pavers are very bright (mean (226, 214, 205), against (188, 180, 165) before) and read close to white tiles in direct sun. | Lower the paver albedo slightly and add joint dirt and tone variation per paver. |
+
+**Not visual, for the integrator. This is pre-existing: it is also in the baseline browser captures.**
+- The **AI voice assistant** panel on the Civil Defence wall shows ADNOC text: "Drive to checkpoint 1, Environmental mast…".
+- On the Police wall it shows Civil Defence text: "…Water point H-3…".
+- The text seems to carry over from the previous site in the capture sequence. It is out of scope for this visual review.
+
+### 10.5 Top fixes now, in priority order
+
+1. **V-021:** restore the sun and shadow contrast. Rebalance bounce, ambient and probe intensity, make the shadow colour warmer, and re-check V-002 at the same time. All three sites are affected.
+2. **V-003:** use world-scale box or triplanar UVs on the P-203 galvanised columns and concrete pedestals, the E-08 pier side faces and the base plates. Add the UV-stretch check to the validator.
+3. **V-008:** log the detections deterministically at the dock pose with the 1.9× PTZ framing (several seconds of frames). Find out why the mast label is missing at 0:21 on the wall but present at 0:30 in the headset. Check the visible share against the 0.25 threshold, and occlusion by the worker and the board.
+4. **V-009:** flush ground detail (A-07) on the asphalt and slabs: wear, repairs, drifts, stains, edge transitions.
+5. **V-004:** make the sand's detail layer visible at 1.4–1.8 m: grain and pebble normals at a 1–2 m tile.
+6. **V-040 (Police):** return the façade palette to warm sand and cream.
+7. **V-006 and V-007 residue:** show where the P-14 overhead line goes beyond the column flange, give the riser valve a correct body, lighten the baseplate, and move the post off the R2 sightline.
+8. **V-011 and V-012:** warm the metal reflections and build the §6 sky with cirrus.
+9. **V-014 and V-032:** thin the green trees and recolour them for the desert.
+10. **V-030:** bring back the wet apron patch in Civil Defence.
+
+**Decision for the user, in parallel:** the source for the person models (V-010).
+
+### 10.6 Not assessed in this pass
+
+- Temporal behaviour of the new LOD groups: pops, and shadow mismatch with the LOD2 casters.
+- Quest 3 in person.
+- The true bounds classes.
+- The Civil Defence and Police robot atlases, which I only skimmed. Their PTZ tiles and kit views were reviewed.
+
+**Scratch images for this pass:** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review2/` (`s3_*.png` three-way stacks, `grid_*.png` for CD and PO, `br3_*.png` for the browser, crops; scripts `sbs3.py`, `crop3.py`, `grid.py`).

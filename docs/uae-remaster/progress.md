@@ -19,8 +19,23 @@
 | P2 CC0 materials (23) + 3 HDRIs, URP library (31 materials), desert terrain macro | material-specialist + integrator | done | `licences.md`, `Captures/materials/` | — |
 | P2 Blender pipeline: Blender 4.5.17 LTS, rlib/parts, 18 ADNOC/kit assets, deterministic rebuild (18/18 identical) | blender-engineer | done | `RemasterPipeline/out/blender_final/` | — |
 | P2 Unity integration: rebuild-from-baseline, re-skin, upgrades with LODs + LOD2 shadows/colliders, placements, validator (nav hash, corridor intrusions vs originals, ground height), CPU bake | integrator | done | `RemasterScene.cs`, `RemasterLighting.cs` | — |
-| P3 ADNOC benchmark | integrator | iterating | `Captures/adnoc-step*`, `qa/benchmark-visual-review.md` | fix review items; re-review; interleaved perf in a quiet GPU window; then your visual approval |
-| P4 Civil Defence + Police first pass (re-skin, desert, sky, bake) | integrator | first pass captured, fixes running | `Captures/all-step1`, `all-step2` | hero assets in Blender (8 non-vehicle) |
+| P3 ADNOC benchmark | integrator | iterating | `Captures/adnoc-step*`, `all-step3`, `qa/benchmark-visual-review.md` (re-review §10) | round 4 fixes (below) → capture all-step4 → re-review → your visual approval |
+| P4 Civil Defence + Police | integrator | heroes integrated in plans (not yet captured) | `Captures/all-step3`; `integration/*-step2-heroes.json` | capture all-step4 |
+| Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
+| Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
+
+### Round 4 (2026-11-28, after re-review of all-step3) — resume here
+Applied in the working tree, to be built and captured as **all-step4**:
+1. **V-003 UV streaks** (root cause in `rlib._finish`: unset face normals): fixed + `uv_stretch` gate in manifests and `build_all.sh` (> 1 % on LOD0 fails). ADNOC/kit rebuilt into `out/blender_v003` and synced (`RemasterPipeline/unity/sync-models.sh <out> [ids]`).
+2. **V-021 flat lighting:** bake ambient/indirect lowered (ADNOC, Police 0.85/1.2; CD 0.75/1.0). Measure with `RemasterPipeline/qa/shadow_ratio.py Captures/<a> Captures/<b> --site <site>`.
+3. **V-040/V-042/V-030:** plaster warm cream + `plaster_render_sand`, pavers darker, `concrete_wet` (RemasterMaterials Targets/Variants).
+4. **V-009 ground detail:** `GroundDecal.shader` + `RemasterScene.Decals.cs`; plans `<site>-step4-ground.json` (own group "UAE Remaster ground detail" — each plan rebuilds its own group).
+5. **V-014/V-032 trees:** `recolor` rules in the step1 plans (ghaf/palm fronds grey-olive).
+6. **CD/Police heroes:** `civildefence-step2-heroes.json` (5), `police-step2-heroes.json` (3); yaw = original object yaw, offset 0.
+7. V-008 closed as not a defect (mast outside the inspection camera's view at the dock pose).
+Run order: `unity-batch.sh TatweerXR.Remaster.EditorTools.RemasterMaterials.BuildAll`, then
+`multi-pipeline.sh all-step4 adnoc=<step1,step2,step3,step4-ground> civildefence=<step1,step2,step4-ground> police=<step1,step2,step4-ground>` (full paths under docs/uae-remaster/integration/).
+Follow-up (not blocking): `rlib.lathe` uses u = angle × r_max, so flat discs at r/r_max < 0.25 stretch (the hose trolley works around it with `parts.planar_uv_along`); put planar UVs for near-radial profile segments into `lathe` at the next full rebuild.
 
 ## Notes and incidents
 - 2026-11-28 12:45 production stepped down to 30 fps for 4.5 min during a dev bake + build at normal priority (F-006); all dev jobs now run at nice 19 / ionice idle.

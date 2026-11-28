@@ -133,7 +133,7 @@ for eye, d in chains:
     lug = V((0, 0, .5)) + d * .101 + u * .045                    # cast eye lug on the barrel
     b.box(lug - d * .006, (.016 if abs(d.x) > .5 else .02, .016 if abs(d.y) > .5 else .02, .022), RED, bevel=.003)
     b.torus(lug + d * .008, u, .009, .003, RED, segments=12, segments2=6)
-    P.chain(b, eye - V((0, 0, .008)), lug + d * .008 + V((0, 0, -.006)), sag=.035, link=.022, wire=.0024)
+    P.chain(b, eye - V((0, 0, .008)), lug + d * .008 + V((0, 0, -.006)), sag=.035, link=.022, wire=.0024, sides=8)
 
 # ---------------------------------------------------------------------------------------------- bonnet + operating nut
 b.cylinder((0, 0, ZH1), (0, 0, ZH1 + .003), .124, BLK, segments=SEG)                     # bonnet gasket
@@ -185,7 +185,7 @@ P.nameplate(b, (-.0985, .0, .395), (-1, 0, 0), w=.07, h=.05)
 BR = P.OD[4] / 2
 BP = .36
 for i, j in ((-1, -1), (1, -1), (-1, 1)):
-    P.bollard(b, i * BP, j * BP, ZC, .8, r=BR, bands=((.53, .07), (.66, .07)), seg=48)
+    P.bollard(b, i * BP, j * BP, ZC, .8, r=BR, bands=((.53, .07), (.66, .07)), seg=64)
 # marker post (NE corner): DN80 post, red/white bands, square indicator plate facing south-west (H symbol)
 MX, MY = BP, BP
 MR = P.OD[3] / 2
@@ -198,7 +198,6 @@ nd = V((-1, -1, 0)).normalized()
 pc = V((MX, MY, 1.555)) + nd * (MR + .012)
 for z in (1.49, 1.62):                                                                      # band clamps
     b.torus((MX, MY, z), (0, 0, 1), MR + .003, .003, GALV, segments=24, segments2=4)
-    b.box(V((MX, MY, z)) + nd * (MR + .006), (.03, .03, .012), GALV)
 with b.frame(P.wall_frame(pc, nd)):
     b.box((0, 0, -.009), (.08, .06, .018), GALV)                                            # bracket
     b.box((0, 0, .002), (.2, .2, .004), RED, bevel=.0015)
@@ -209,6 +208,48 @@ with b.frame(P.wall_frame(pc, nd)):
     for sx in (-1, 1):
         for sy in (-1, 1):
             b.cylinder((sx * .085, sy * .085, .004), (sx * .085, sy * .085, .007), .004, GALV, segments=8)
+
+# telemetry cabinet ("cabinet reference") clamped to the marker post, door facing south-west
+TZ = 1.1
+with b.frame(P.wall_frame(V((MX, MY, TZ)) + nd * (MR - .002), nd)):
+    b.box((0, 0, .006), (.16, .34, .012), GALV, bevel=.002)                                   # mounting plate
+    for y in (-.1, .1):                                                                       # U-bolts round the post
+        b.torus((0, y, -MR + .002), (0, 1, 0), MR + .006, .004, GALV, segments=20, segments2=6, arc=math.pi, start=math.pi, xdir=(1, 0, 0))
+        for x in (-1, 1):
+            b.cylinder((x * (MR + .006), y, -MR + .002), (x * (MR + .006), y, .02), .004, GALV, segments=8)
+            P.hex_nut(b, (x * (MR + .006), y, .012), (0, 0, 1), .008, GALV)
+    W_, H_, D_ = .22, .3, .12
+    z0 = .012
+    b.box((0, 0, z0 + D_ / 2), (W_, H_, D_), SS, bevel=.006)                                 # body
+    b.box((0, 0, z0 + D_ + .006), (W_ - .02, H_ - .02, .012), SS, bevel=.004)               # door
+    for (cx, cy, sx_, sy_) in ((0, H_ / 2 - .008, W_ - .006, .004), (0, -H_ / 2 + .008, W_ - .006, .004),
+                               (W_ / 2 - .008, 0, .004, H_ - .006), (-W_ / 2 + .008, 0, .004, H_ - .006)):
+        b.box((cx, cy, z0 + D_ + .0015), (sx_, sy_, .003), "rubber")                          # door gasket
+    for y in (-.09, .09):
+        P.hinge(b, (-W_ / 2 + .004, y, z0 + D_ + .004), length=.05, r=.005, axis=(0, 1, 0), mat=SS)
+    b.box((.02, .07, z0 + D_ + .0125), (.12, .07, .002), BLK, bevel=.001)                     # window frame
+    b.box((.02, .07, z0 + D_ + .0138), (.1, .052, .001), "glass")
+    for x in (-.01, .02, .05):
+        b.cylinder((x, .045, z0 + D_ + .013), (x, .045, z0 + D_ + .016), .004, "emissive_white", segments=10)   # status LEDs
+    b.cylinder((.08, -.06, z0 + D_ + .012), (.08, -.06, z0 + D_ + .022), .012, BLK, segments=16)   # quarter-turn lock
+    b.box((.08, -.06, z0 + D_ + .026), (.008, .026, .008), BLK, bevel=.002)
+    P.text_plate(b, (-.01, -.06, z0 + D_ + .012), (0, 0, 1), .11, .05, up=(0, 1, 0), lines=2)   # cabinet reference label
+    b.box((0, H_ / 2 + .006, z0 + D_ / 2 + .01), (W_ + .02, .006, D_ + .04), SS, rot=Euler((-.12, 0, 0)), bevel=.002)   # rain hood
+    b.cylinder((.07, H_ / 2 + .008, z0 + .03), (.07, H_ / 2 + .02, z0 + .03), .012, BLK, segments=12)   # antenna base
+    b.cylinder((.07, H_ / 2 + .02, z0 + .03), (.07, H_ / 2 + .17, z0 + .03), .0055, BLK, segments=10)
+    b.lathe([(.0055, 0), (.004, .006), (0, .008)], BLK, segments=10, base=(.07, H_ / 2 + .17, z0 + .03), axis=(0, 1, 0))
+    P.cable_gland(b, (-.05, -H_ / 2, z0 + .05), (0, -1, 0), r=.01)
+    P.cable_gland(b, (.03, -H_ / 2, z0 + .05), (0, -1, 0), r=.008)
+# conduit from the cabinet gland down the post into the collar, with saddle clips
+cab = V((MX, MY, TZ)) + nd * (MR - .002 + .062)
+p_top = V((cab.x, cab.y, TZ - .15 - .036))
+tside = V((1, -1, 0)).normalized()
+gp = p_top - tside * .05
+b.tube_path([gp, gp - V((0, 0, .1)), V((MX, MY, .8)) + nd * (MR + .012), V((MX, MY, ZC + .03)) + nd * (MR + .012),
+             V((MX, MY, ZC - .01)) + nd * (MR + .012)], .01, GALV, bend_radius=.06, segments=12)
+for z in (.45, .7):
+    b.torus(V((MX, MY, z)) + nd * (MR + .012), (0, 0, 1), .0115, .0025, GALV, segments=12, segments2=4)
+    b.box(V((MX, MY, z)) + nd * (MR + .004), (.03, .03, .014), GALV)
 
 # ---------------------------------------------------------------------------------------------- finish
 ENV = ((-.4727, -.48, -.05), (.4727, .48, 1.75))

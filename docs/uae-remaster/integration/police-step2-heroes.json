@@ -1,0 +1,42 @@
+{
+ "site": "police",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
+ "group": "UAE Remaster",
+ "proxies": [],
+ "placements": [],
+ "upgrades": [
+  {
+   "id": "BARRIER-ZONE-02",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/po.cordon_barrier_b02/po.cordon_barrier_b02.fbx",
+   "mesh": "po.cordon_barrier_b02_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "CHARGE-E3",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/po.ev_charger_e3/po.ev_charger_e3.fbx",
+   "mesh": "po.ev_charger_e3_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "MAST-S3",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/po.lighting_mast_s3/po.lighting_mast_s3.fbx",
+   "mesh": "po.lighting_mast_s3_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 90
+  }
+ ]
+}

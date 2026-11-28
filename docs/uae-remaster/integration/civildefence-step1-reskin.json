@@ -77,7 +77,7 @@
    },
    {
     "from": "WetConcrete",
-    "to": "concrete"
+    "to": "concrete_wet"
    },
    {
     "from": "Greenbelt",
@@ -198,5 +198,34 @@
  },
  "proxies": [],
  "upgrades": [],
- "placements": []
+ "placements": [],
+ "recolor": [
+  {
+   "from": "GhafLeaves",
+   "to": "veg_ghafleaves_desert",
+   "tint": [
+    1.0631,
+    0.9307,
+    1.1576
+   ]
+  },
+  {
+   "from": "Leaf",
+   "to": "veg_leaf_desert",
+   "tint": [
+    1.1507,
+    1.0502,
+    1.2344
+   ]
+  },
+  {
+   "from": "LeafDark",
+   "to": "veg_leafdark_desert",
+   "tint": [
+    1.1205,
+    0.9755,
+    1.0301
+   ]
+  }
+ ]
 }

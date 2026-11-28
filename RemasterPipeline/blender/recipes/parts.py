@@ -707,7 +707,7 @@ def bollard(b, x, y, z0, h, r=None, mat="painted_steel_yellow", band_mat="black_
             b.torus((x, y, ze), (0, 0, 1), r + .0008, .0012, band_mat, segments=seg, segments2=4)
 
 
-def chain(b, p0, p1, sag=.04, link=.024, wire=.0026, mat="galvanized_steel"):
+def chain(b, p0, p1, sag=.04, link=.024, wire=.0026, mat="galvanized_steel", sides=6):
     """Short-link chain hanging from p0 to p1 (parabolic sag at mid-span), links alternate between two planes.
     The first and last links overlap p0/p1 so the chain visibly connects to its eyes."""
     p0, p1 = V(p0), V(p1)
@@ -744,11 +744,11 @@ def chain(b, p0, p1, sag=.04, link=.024, wire=.0026, mat="galvanized_steel"):
         c, t = at(total * k / (n - 1))
         nrm = side if k % 2 == 0 else t.cross(side).normalized()
         u = nrm.cross(t).normalized()
-        b.sweep([c + t * lx + u * ly for lx, ly in loop], wire, mat, segments=6, caps=False)
+        b.sweep([c + t * lx + u * ly for lx, ly in loop], wire, mat, segments=sides, caps=False)
 
 
 def louvre(b, centre, normal, w, h, up=(0, 0, 1), mat="painted_steel", pitch=.045, depth=.035, frame=.03, angle=40,
-           back_mat="black_plastic", screws=True, screw_mat="galvanized_steel"):
+           back_mat="black_plastic", screws=True, screw_mat="galvanized_steel", blade_bevel=0.0):
     """Framed fixed-blade rain louvre on a wall surface (centre on the surface, `normal` outwards). Blades slope down
     towards the outside; a dark insect mesh closes the opening behind them."""
     a = math.radians(angle)
@@ -761,7 +761,7 @@ def louvre(b, centre, normal, w, h, up=(0, 0, 1), mat="painted_steel", pitch=.04
         bw = min(depth / math.sin(a) * .95, pitch * 1.45)
         for k in range(n):
             y = -h / 2 + frame + (k + .5) * (h - 2 * frame) / n
-            b.box((0, y, depth * .5), (w - 2 * frame + .002, bw, .0025), mat, rot=Euler((-a, 0, 0)))
+            b.box((0, y, depth * .5), (w - 2 * frame + .002, bw, max(.0025, blade_bevel * 2.5)), mat, rot=Euler((-a, 0, 0)), bevel=blade_bevel)
         if screws:
             for sx in (-1, 1):
                 for sy in (-1, 1):
@@ -894,8 +894,9 @@ def wheel(b, centre, axis, dia, width, tyre_mat="rubber", rim_mat="galvanized_st
                 b.box((0, 0, .002), (R * .09, W * .34, .006), tyre_mat, rot=Euler((0, 0, s * .45)))
     b.lathe([(Rr * 1.08, -W * .44), (Rr, -W * .4), (Rr * .97, -W * .2), (Rr * .97, W * .2), (Rr, W * .4), (Rr * 1.08, W * .44)],
             rim_mat, segments=seg, base=c, axis=a, caps=False)
-    b.lathe([(Rr * .97, -W * .1), (Rr * .55, -W * .14), (Rr * .35, -W * .3), (Rr * .2, -W * .32), (Rr * .2, W * .32), (Rr * .35, W * .3),
-             (Rr * .55, W * .14), (Rr * .97, W * .1)], rim_mat, segments=seg, base=c, axis=a, caps=False)
+    disc = b.lathe([(Rr * .97, -W * .1), (Rr * .55, -W * .14), (Rr * .35, -W * .3), (Rr * .2, -W * .32), (Rr * .2, W * .32), (Rr * .35, W * .3),
+                    (Rr * .55, W * .14), (Rr * .97, W * .1)], rim_mat, segments=seg, base=c, axis=a, caps=False)
+    planar_uv_along(b, disc, a)                                         # isotropic UVs on the dished disc (V-003)
     hm = hub_mat or rim_mat
     b.cylinder(c - a * W * .36, c + a * W * .36, Rr * .2, hm, segments=24)
     for k in range(nuts):
@@ -903,6 +904,60 @@ def wheel(b, centre, axis, dia, width, tyre_mat="rubber", rim_mat="galvanized_st
         q = c + (u * math.cos(ang) + v * math.sin(ang)) * Rr * .45
         for s in (-1, 1):
             hex_nut(b, q + a * s * W * .2, a * s, max(.006, Rr * .08), "galvanized_steel")
+
+
+def planar_uv_along(b, faces, axis, min_cos=.5):
+    """Re-map UVs of the faces that face along `axis` (|normal . axis| > min_cos) to one continuous metric projection
+    onto the plane normal to the axis. Used on lathed discs/flanges, where the lathe's u (arc length at the largest
+    radius) is strongly anisotropic near the centre and splitting into annuli would add UV seams (V-003 UV gate)."""
+    a, u, v = basis(axis)
+    for f in faces:
+        if not f.is_valid:
+            continue
+        f.normal_update()
+        if abs(f.normal.dot(a)) > min_cos:
+            for loop in f.loops:
+                co = loop.vert.co
+                loop[b.uv].uv = (co.dot(u), co.dot(v))
+
+
+def rounded_rect_loft(b, centre, prof, mat, seg=6, caps=(True, True)):
+    """Vertical loft through rounded rectangles: prof = [(z, half_x, half_y, corner_radius), ...] bottom to top,
+    centred on centre = (x, y). Moulded plastic bodies, cabinets with radiused edges, bollard sleeves.
+    UV: u = perimeter length, v = profile length (metric)."""
+    cx, cy = centre[0], centre[1]
+    rings, vdist, prev = [], [], None
+    for z, hx, hy, r in prof:
+        r = max(1e-4, min(r, hx - 1e-4, hy - 1e-4))
+        pts = []
+        for k, (sx, sy, a0) in enumerate(((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270))):
+            ox, oy = sx * (hx - r), sy * (hy - r)
+            for i in range(seg + 1):
+                a = math.radians(a0 + 90 * i / seg)
+                pts.append((cx + ox + r * math.cos(a), cy + oy + r * math.sin(a), z))
+        rings.append([b.bm.verts.new(p) for p in pts])
+        vdist.append(0.0 if prev is None else vdist[-1] + math.hypot(hx - prev[0], z - prev[1]))
+        prev = (hx, z)
+    n = len(rings[0])
+    faces = []
+    for k in range(len(rings) - 1):
+        ra, rb = rings[k], rings[k + 1]
+        u = 0.0
+        for i in range(n):
+            j = (i + 1) % n
+            seg_len = (ra[j].co - ra[i].co).length
+            f = b.bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+            b._uv_quad(f, [(u, vdist[k]), (u + seg_len, vdist[k]), (u + seg_len, vdist[k + 1]), (u, vdist[k + 1])])
+            faces.append(f)
+            u += seg_len
+    b._finish(faces, mat, uv_done=True)
+    capf = []
+    if caps[0]:
+        capf.append(b.bm.faces.new(rings[0][::-1]))
+    if caps[1]:
+        capf.append(b.bm.faces.new(rings[-1]))
+    b._finish(capf, mat)
+    return faces
 
 
 def band_violations(obj, rect, band=(.3, 1.8)):

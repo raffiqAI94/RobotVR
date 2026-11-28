@@ -17,8 +17,8 @@ nice -n 19 ionice -c 3 Tools/blender-4.5.17-linux-x64/blender --background --fac
 RemasterPipeline/blender/build_all.sh /path/to/new_out_dir
 ```
 
-`build_all.sh` runs `test_lib.py` (calibration cube + library test) and then every `recipes/adnoc/*.py` and
-`recipes/kit/*.py` recipe, each in a fresh background Blender. The Blenders run strictly sequentially at
+`build_all.sh` runs `test_lib.py` (calibration cube + library test) and then every `recipes/adnoc/*.py`,
+`recipes/civildefence/*.py`, `recipes/police/*.py` and `recipes/kit/*.py` recipe, each in a fresh background Blender. The Blenders run strictly sequentially at
 `nice -n 19 ionice -c 3` with 4 threads. The script writes logs and `_build/build_summary.json`, and exits 1 if
 any recipe fails. (A parallel 8-job build took 76 s; the sequential low-priority build is slower.)
 
@@ -94,6 +94,18 @@ bytes, because those files carry timestamps.
   - grade sleeves, pipe shoes, U-bolts, guides, stanchions;
   - caged ladders, guard rails, stairs;
   - `finish()`: build, LODs, colliders, checks, export, previews and fitted overview views.
+- **`recipes/parts.py` v3 additions (2026-11-28, used by `recipes/civildefence` and `recipes/police`).** All additive;
+  existing callers are unchanged (checked: `adnoc.robot_dock_d01` rebuilt with an identical `geometry_sha256`,
+  `test_lib.py` and `_dev/parts_showcase.py` run clean).
+  - `finish(..., envelope=, footprint=, band=(.3, 1.8))`: fails when the LOD0 bounds leave the `envelope` box, or when
+    any face reaching into the robot-height band leaves the `footprint` rectangle. Results go to `fit_checks` in the
+    manifest.
+  - `bollard` (cast-in or base plate, domed cap, marking bands), `chain` (short-link chain with sag), `louvre` (framed
+    rain louvre; optional `blade_bevel`), `hinge`, `stripe_panel` (red/white chevron boards, clipped to a rectangle),
+    `warning_sign` (ISO-style triangle, no text), `text_plate` (blank sign with abstract "lettering" bands), `wheel`
+    (pneumatic tyre with lugs, pressed rim), `rounded_rect_loft` (radiused moulded bodies and cabinets),
+    `planar_uv_along` (continuous metric UVs on lathed discs), `wall_frame`, `clip_convex`, `band_violations`.
+  - `ALLOWED` now also lists `sandstone` and `plaster_render`. Both are in `rlib.PREVIEW` and in the Unity library.
 - **`recipes/kit/_kitlib.py`.** Small helpers for the kit pieces (strut, SHS, flat bar, conduit, recentre, views).
 - **`recipes/_dev/parts_showcase.py`.** A visual check of the parts kit. Its output goes to `out/blender/_test/`
   and it is not an asset.
@@ -180,6 +192,89 @@ Numbers from out/blender manifests (2026-11-28):
   - Contact pads are at z = 0.145 m.
   - Bollards sit at the cabinet corners.
 
+## Civil Defence and Police catalogue heroes (upgrade-in-place)
+
+These eight assets replace the visuals of existing catalogue objects. The integration is
+`RemasterScene` upgrades, which use the object's own transform. The rules are:
+
+- **Original mesh frame.** Each mesh is built in the original mesh's local frame, not in the footprint-centred
+  convention above:
+  - same pivot, same axes (Blender +X = original local +x, Blender +Y = original local +z, Blender +Z = up);
+  - z 0 is the original pivot height.
+  - **Integrator settings: `offset` [0, 0, 0] and `yaw` = the original object's yaw** (column "yaw" below).
+- **Hard limits, checked by the recipe.**
+  - The LOD0 bounds stay inside the original mesh's local bounds. The only exception is a 30-50 mm foundation embed
+    below z 0, which still keeps the total height within the original height.
+  - The bounds class (diagonal < 4.5 / 4.5-9 / 9-30 m) is unchanged.
+  - Every face in the 0.3-1.8 m robot-height band stays inside the original footprint rectangle.
+  - MAST-S3 uses a stricter rule, because the original is slender: within ±0.45 m of the pole, the size of the
+    original base plinth.
+- **Scenario facts.** The robot landing and aim points of `ShowcaseV8/Missions/*.json` are converted into each
+  asset's frame (`landing_local_m` and `aim_local_m` in the manifest). The inspected feature sits at the aim point.
+- **Previews.** Each recipe renders a `robot_view` preview from the landing point at 1.25 m.
+
+Numbers from out/blender manifests (2026-11-28, rebuilt with the V-003 rlib):
+
+| Asset id (catalogue id) | Recipe | yaw | Original bounds x/y/z (m) | New size x/y/z (m) | Diag (m) | Triangles LOD0 / LOD1 / LOD2 | UV stretch LOD0 |
+|---|---|---|---|---|---|---|---|
+| `cd.hydrant_h3` (HYDRANT-H3) | `civildefence/hydrant_h3.py` | 0 | 0.945 x 0.96 x 1.73 | 0.934 x 0.934 x 1.70 | 2.15 | 42,708 / 19,217 / 7,687 | 0.19 % |
+| `cd.generator_g02` (GEN-G02) | `civildefence/generator_g02.py` | 0 | 3.25 x 1.955 x 2.28 (diag 4.42) | 3.23 x 1.94 x 2.24 | **4.384** | 40,724 / 18,325 / 7,329 | 0 % |
+| `cd.scba_rack_r2` (SCBA-R2) | `civildefence/scba_rack_r2.py` | 0 | 4.75 x 1.22 x 2.695 | 4.72 x 1.17 x 2.68 | 5.55 | 90,624 / 40,779 / 16,312 | 0 % |
+| `cd.hose_trolley_h4` (HOSE-H4) | `civildefence/hose_trolley_h4.py` | -13 | 1.46 x 1.064 x 1.22 (local) | 1.30 x 1.06 x 1.10 | 2.00 | 54,430 / 24,492 / 9,796 | 0.08 % |
+| `cd.training_tower_t2` (TOWER-T2) | `civildefence/training_tower_t2.py` | 0 | 10.45 x 7.83 x 18.06 | 10.36 x 7.76 x 18.04 | 22.20 | 75,012 / 33,755 / 13,502 | 0 % |
+| `po.cordon_barrier_b02` (BARRIER-ZONE-02) | `police/cordon_barrier_b02.py` | 0 | 3.2 x 0.95 x 1.48 | 3.18 x 0.52 x 1.47 | 3.55 | 50,560 / 22,752 / 9,100 | 0 % |
+| `po.ev_charger_e3` (CHARGE-E3) | `police/ev_charger_e3.py` | -90 | 1.152 x 0.82 x 2.28 (local) | 1.14 x 0.81 x 2.20 | 2.60 | 42,366 / 19,064 / 7,624 | 0 % |
+| `po.lighting_mast_s3` (MAST-S3) | `police/lighting_mast_s3.py` | 90 | 3.81 x 1.26 x 6.9 (local) | 3.76 x 1.12 x 6.87 | 7.91 | 40,258 / 18,116 / 7,246 | 0 % |
+
+### Orientation and design notes (scene axes: +x east, +z north)
+
+- **cd.hydrant_h3** (pillar hydrant, red body, yellow bonnet and caps).
+  - West (-X) faces the robot. That side has the 65 mm outlet, the 100 mm gauge, the pressure transmitter and the ID
+    plate.
+  - The second 65 mm outlet faces east (+X). The 100 mm Storz pumper faces south (-Y, towards HydrantTag).
+  - Three DN100 guard bollards stand on the collar corners. The NE corner has a marker post with an "H" plate facing
+    south-west, and a telemetry cabinet (the "cabinet reference") with an antenna.
+- **cd.generator_g02** (canopied standby set on a sub-base tank and plinth).
+  - The radiator and engine end is **west (-X)**: the discharge louvre, the battery access hatch (the aim point) and the
+    **amber exercise lamp**. An amber roof beacon sits at the SW corner.
+  - The fire FX point (local -1.13, 0.08, 1.11) is inside the radiator end.
+  - South (-Y) carries the control panel window, the emergency stop and the cable gland box, with cables into plinth
+    ducts. East (+X) carries the inlet louvre and the blank S-C18 sign board.
+  - The exhaust outlet with its rain cap stays on the roof, below 2.22 m. The diagonal is 4.384 m, against the 4.5 m
+    limit.
+- **cd.scba_rack_r2** (wall-type readiness rack, free-standing in bay 3).
+  - The rack **faces south (-Y)**, towards the bay door and the robot.
+  - It holds 8 SCBA sets on the back board, 8 masks on hooks, 8 helmets on the shelf, a blank readiness header and
+    16 spare cylinders, valves out, in the lower cradles.
+- **cd.hose_trolley_h4** (twin-reel hose trolley).
+  - The wheels are at -X and the handle and branch pipes at +X. The reel shaft runs along Y.
+  - Place it with **yaw -13**, the object's own yaw. The -Y side (reel flange, lock plunger, ID plate) is the side the
+    robot sees.
+- **cd.training_tower_t2** (5-storey RC drill tower). The pivot is the original pivot, not the footprint centre.
+  - South (-Y) has the window columns at the original positions, with rescue ledges and steel shutters (open, closed
+    or none, varying by floor). It also has the blank S-C07 board between the floor-3 windows and the training-beacon
+    supply box beside the ground-floor west window (the aim point).
+  - West (-X) has the dry riser with its breeching inlet and landing valves.
+  - East (+X) has the external stair: four straight flights in the outer lane and walkway balconies at every floor,
+    with a caged ladder to the roof.
+  - North (+Y) has louvred vents and a downpipe. The beacon is on the SW column below the parapet top. Nothing is above
+    18.01 m.
+- **po.cordon_barrier_b02** (two interlocked water-filled barriers with barricade panels).
+  - The barrier line runs along X (across the street). The red unit is west and the white unit east.
+  - The south face (-Y, robot side) has the solar beacon and its battery box at x +0.57 (the aim point). A second
+    beacon faces north on the red unit.
+  - CordonTag (B-02) stays a separate object.
+- **po.ev_charger_e3** (dual-outlet DC charging pedestal). Place it with **yaw -90**.
+  - The user face is **+Y, which is scene west, towards the road and the robot**. It carries the display, RFID, two
+    holstered connectors with cables, the emergency stop, the robot docking module on the pad and both bollards.
+  - **The original had its screen on -Y, facing the plots.** It is turned to the road on purpose, because the robot
+    aims at the +Y face.
+  - The service door is on -Y.
+- **po.lighting_mast_s3** (twin-arm solar LED column). Place it with **yaw 90**.
+  - The arms run along X, which is scene north-south. The solar panel tilts towards +X, scene south.
+  - The hand-hole door, ID plate, battery box (the aim point, 1.86-2.36 m), CCTV camera and sensor pod face **+Y,
+    which is scene east, the carriageway and the robot side**.
+
 ## Known limitations
 
 - **Workbench previews are not evidence.** Real acceptance needs Unity captures with the URP library
@@ -205,3 +300,16 @@ Numbers from out/blender manifests (2026-11-28):
   - windsock: the sock is rigid.
 - **Bounding-box floating check.** The check is lenient for diagonal parts, so previews were also reviewed by
   eye for every asset.
+- **Civil Defence and Police heroes.**
+  - Amber lamps and beacons use the `painted_steel_yellow` lens with a small `emissive_white` core. The library has
+    no amber emissive material.
+  - The steel shutters, rails and grating rely on the Unity `steel_grating` cut-out for the see-through look; the
+    Workbench previews show them solid.
+  - The drill tower has no soot staining. Use Unity decals (`dirt_decal`) above the south openings.
+  - The tower walls are flat rendered blockwork. Close up, their detail depends on the `plaster_render` texture.
+  - Glass (displays, visors, solar cells) previews opaque. The cells and displays behind it are modelled.
+  - The hose trolley's tread lugs touch 2 mm into the ground.
+  - The barrier is narrower (0.52 m) than the original 0.95 m block. It stays inside the footprint but fills less of it.
+  - The barrier recipe has no plain variant for the two neighbouring barriers yet.
+  - Sign boards (S-C07, S-C18, S-P11), the hydrant "H" plate and the labels are blank or abstract, for the signage
+    pipeline.

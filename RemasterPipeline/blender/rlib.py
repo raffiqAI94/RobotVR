@@ -215,8 +215,7 @@ class Builder:
             for ring, flip in ((rings[0][0], True), (rings[-1][0], False)):
                 vs = ring[:-1][::-1] if flip else ring[:-1]
                 f = self.bm.faces.new(vs)
-                for loop in f.loops:
-                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
+                self._planar_uv(f)
                 faces.append(f)
         self._finish(faces, mat, uv_done=True)
         return centre
@@ -430,8 +429,7 @@ class Builder:
             for ring, flip in ((rings[0], True), (rings[-1], False)):
                 vs = ring[:-1][::-1] if flip else ring[:-1]
                 f = self.bm.faces.new(vs)
-                for loop in f.loops:
-                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.z)
+                self._planar_uv(f)
                 faces.append(f)
         verts = list({v for ring in rings for v in ring})
         bmesh.ops.transform(self.bm, matrix=frame_matrix(center, z=axis, x=xdir), verts=verts)
@@ -473,8 +471,7 @@ class Builder:
             for ring, flip in ((rings[0][0], True), (rings[-1][0], False)):
                 vs = ring[:-1][::-1] if flip else ring[:-1]
                 f = self.bm.faces.new(vs)
-                for loop in f.loops:
-                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
+                self._planar_uv(f)
                 faces.append(f)
         self._finish(faces, mat, uv_done=True)
         return faces
@@ -498,6 +495,18 @@ class Builder:
 
     # --- internals ---
 
+    def _planar_uv(self, f):
+        """Metric UVs in the face's own plane (caps of pipes/elbows facing any direction)."""
+        f.normal_update()
+        n = f.normal
+        t = n.cross(Vector((0, 0, 1)))
+        if t.length < 1e-4:
+            t = Vector((1, 0, 0))
+        t.normalize(); bt = n.cross(t)
+        for loop in f.loops:
+            co = loop.vert.co
+            loop[self.uv].uv = (co.dot(t), co.dot(bt))
+
     def _uv_quad(self, f, uvs):
         for loop, uv in zip(f.loops, uvs):
             loop[self.uv].uv = uv
@@ -509,6 +518,9 @@ class Builder:
                 continue
             f.material_index = idx
             if not uv_done:
+                # Faces made by bm.faces.new (bevelled boxes via _append, prisms) have no normal yet: without this
+                # update the axis choice fell back to X and ~2/3 of those faces got streaked UVs (V-003, 2026-11-28).
+                f.normal_update()
                 n = f.normal
                 ax = max(range(3), key=lambda k: abs(n[k]))
                 for loop in f.loops:
@@ -570,6 +582,43 @@ def collider_box(name, center, size):
 
 # ---------------------------------------------------------------------------------------------------------- export
 
+def uv_stretch(obj, limit=.25):
+    """Fraction of surface area whose UV0 mapping is degenerate or strongly anisotropic: per triangle, the ratio of the
+    smaller to the larger singular value of the surface->UV Jacobian is below `limit` (a metric box projection is never
+    below cos 54.7 deg = .58; uniform scaling, e.g. a 0-1 mapped sign, is not penalised). V-003 check, 2026-11-28."""
+    me = obj.data
+    if not me.uv_layers:
+        return 1.0
+    me.calc_loop_triangles()
+    uv = me.uv_layers[0].data
+    total = bad = 0.0
+    for t in me.loop_triangles:
+        p = [me.vertices[i].co for i in t.vertices]
+        q = [uv[l].uv for l in t.loops]
+        e1, e2 = p[1] - p[0], p[2] - p[0]
+        area = e1.cross(e2).length / 2
+        if area < 1e-10:
+            continue
+        x = e1.normalized(); y = e1.cross(e2).cross(e1).normalized()
+        a, b, c, d = e1.dot(x), e2.dot(x), e1.dot(y), e2.dot(y)        # 3D edges in the triangle plane: [[a, b], [c, d]]
+        u1, u2 = q[1] - q[0], q[2] - q[0]
+        det = a * d - b * c
+        if abs(det) < 1e-12:
+            continue
+        # J = U @ inverse(P): columns of U are the UV edges
+        ia, ib, ic, id_ = d / det, -b / det, -c / det, a / det
+        j00, j01 = u1.x * ia + u2.x * ic, u1.x * ib + u2.x * id_
+        j10, j11 = u1.y * ia + u2.y * ic, u1.y * ib + u2.y * id_
+        fro = j00 * j00 + j01 * j01 + j10 * j10 + j11 * j11
+        dj = abs(j00 * j11 - j01 * j10)
+        disc = math.sqrt(max(fro * fro - 4 * dj * dj, 0))
+        smax, smin = math.sqrt((fro + disc) / 2), math.sqrt(max((fro - disc) / 2, 0))
+        total += area
+        if smax < 1e-9 or smin / smax < limit:
+            bad += area
+    return round(bad / total, 5) if total else 0.0
+
+
 def export(out_dir, asset_id, objects, meta):
     """FBX for Unity (Y up, -Z forward, scale applied, transforms baked) + .blend + manifest.json + preview."""
     out_dir = Path(out_dir); out_dir.mkdir(parents=True, exist_ok=True)
@@ -587,6 +636,8 @@ def export(out_dir, asset_id, objects, meta):
         if o.type != "MESH":
             continue
         stats[o.name] = {"triangles": triangles(o), "materials": [m.name for m in o.data.materials]}
+        if not o.name.endswith("_COL"):
+            stats[o.name]["uv_stretched_area"] = uv_stretch(o)
         if o.name.endswith("_LOD0") or not any(o.name.endswith(s) for s in ("_LOD1", "_LOD2", "_COL")):
             for v in o.bound_box:
                 w = o.matrix_world @ Vector(v)
