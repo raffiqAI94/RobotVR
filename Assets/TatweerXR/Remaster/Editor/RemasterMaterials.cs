@@ -22,7 +22,7 @@ namespace TatweerXR.Remaster.EditorTools
         // texture's measured mean (Unity converts the colour to linear). Concrete read mauve, then brown-pink.
         static readonly Dictionary<string, Color> Targets = new Dictionary<string, Color>
         {
-            { "concrete", new Color32(166, 162, 152, 255) },
+            { "concrete", new Color32(158, 154, 145, 255) },
             { "concrete_kerb", new Color32(170, 166, 156, 255) },
             // metals reflect the HDR sky: physically bright albedos clipped to white in the stream grade
             { "aluminium_cladding", new Color32(176, 178, 181, 255) },
@@ -157,7 +157,7 @@ namespace TatweerXR.Remaster.EditorTools
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailNormal.png");
             if (!albedo || detailTile <= 0) { mat.DisableKeyword("_DETAIL_MULX2"); return; }
             mat.SetTexture("_DetailAlbedoMap", albedo); mat.SetFloat("_DetailAlbedoMapScale", 1f);
-            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1.6f); }
+            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", .8f); }
             // _DetailAlbedoMap_ST applies to UV0 directly (not on top of the base tiling)
             mat.SetTextureScale("_DetailAlbedoMap", Vector2.one / detailTile);
             mat.EnableKeyword("_DETAIL_MULX2");

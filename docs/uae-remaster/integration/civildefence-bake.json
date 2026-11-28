@@ -9,7 +9,7 @@
  "indirectSamples": 512,
  "environmentSamples": 512,
  "maxLightmapSize": 2048,
- "ambientIntensity": 1.2,
- "indirectScale": 1.6,
+ "ambientIntensity": 0.9,
+ "indirectScale": 1.2,
  "heroLightmapScale": 3
 }
