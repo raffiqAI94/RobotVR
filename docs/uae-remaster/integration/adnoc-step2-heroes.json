@@ -71,5 +71,12 @@
    ],
    "yaw": -4
   }
+ ],
+ "colliders": [
+  {
+   "name": "PlantIDBoard@-4,-31",
+   "mode": "mesh",
+   "why": "V-008: its solid 4.8 x 3.35 m box blocked all five vision rays to the mast from the dock; the detector resolves at most four box-blocked rays per call, so the mast was never detected"
+  }
  ]
 }

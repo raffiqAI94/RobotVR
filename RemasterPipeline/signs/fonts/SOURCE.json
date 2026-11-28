@@ -1,0 +1,36 @@
+{
+ "about": "Provenance of the OFL Arabic fonts used by RemasterPipeline/signs/render_signs.py (user approval relayed by the coordinator, 2026-11-28). Files were extracted with Python zipfile by exact member name; nothing in the archives was executed.",
+ "downloaded": "2026-11-28",
+ "licence": "SIL Open Font License 1.1 (OFL.txt in this folder, identical in both archives, sha256 a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af)",
+ "files": [
+  {
+   "file": "NotoSansArabic-Bold.ttf",
+   "family": "Noto Sans Arabic Bold",
+   "version": "2.013",
+   "release_page": "https://github.com/notofonts/arabic/releases/tag/NotoSansArabic-v2.013",
+   "archive_url": "https://github.com/notofonts/arabic/releases/download/NotoSansArabic-v2.013/NotoSansArabic-v2.013.zip",
+   "archive_bytes": 18777381,
+   "archive_sha256": "1301aceaea84c501cf2e6dcfb3182e2328c8eae5725817fcb239672bda7154f1",
+   "member": "NotoSansArabic/full/ttf/NotoSansArabic-Bold.ttf",
+   "sha256": "5ccd1a8914f7c7e8aa8050f2c7c37b10fc5e855f06583c2a2248a436aad3fc0f",
+   "why_full": "the 'full' build includes Latin letters and the · – … punctuation used inside Arabic phrases; the 'hinted' build does not"
+  },
+  {
+   "file": "NotoKufiArabic-Bold.ttf",
+   "family": "Noto Kufi Arabic Bold",
+   "version": "2.110",
+   "release_page": "https://github.com/notofonts/arabic/releases/tag/NotoKufiArabic-v2.110",
+   "archive_url": "https://github.com/notofonts/arabic/releases/download/NotoKufiArabic-v2.110/NotoKufiArabic-v2.110.zip",
+   "archive_bytes": 4810990,
+   "archive_sha256": "34390882c196f032811f2a3db8982c1e839f69aae3e4c2c1fdd63203150690df",
+   "member": "NotoKufiArabic/full/ttf/NotoKufiArabic-Bold.ttf",
+   "sha256": "ffd4190ce8cb521cb186cc2cbaca2a2fdff1d848d1189bb499ded060ce3517d9"
+  },
+  {
+   "file": "OFL.txt",
+   "member": "OFL.txt (NotoSansArabic-v2.013.zip; byte-identical in NotoKufiArabic-v2.110.zip)",
+   "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+  }
+ ],
+ "runtime_modification": "render_signs.py builds an in-memory copy of each font (never written to disk) adding U+2190-2193 arrows and remapping ASCII 0-9 A-Z a-z - . to scaled DejaVu Sans Bold outlines, so Latin IDs and arrows inside Arabic lines match the English line. OFL 1.1 permits modification; no font file is redistributed, only rendered textures."
+}

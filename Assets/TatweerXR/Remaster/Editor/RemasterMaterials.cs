@@ -41,7 +41,7 @@ namespace TatweerXR.Remaster.EditorTools
             { "concrete_wet", ("concrete", new Color32(118, 116, 112, 255), .7f) },                // V-030 wash-down apron patch (all-step4: 104,101,96 read as a brown spill)
             // vertical cast faces of generated models (rlib VERTICAL_VARIANT): isotropic granular scan in the slab tone;
             // the brushed slab scan shows its broom lines as horizontal streaks on piers and plinths
-            { "concrete_formed", ("concrete_kerb", new Color32(160, 156, 148, 255), -1f) },
+            { "concrete_formed", ("concrete_kerb", new Color32(182, 177, 168, 255), -1f) },   // V-002: lifted from 160,156,148 (shaded foundation faces) instead of global bounce
         };
         // smoothness multipliers (rougher, broader highlights)
         static readonly Dictionary<string, float> Smooth = new Dictionary<string, float>
@@ -252,9 +252,11 @@ namespace TatweerXR.Remaster.EditorTools
             var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailNormal.png");
             if (!albedo || detailTile <= 0) { mat.DisableKeyword("_DETAIL_MULX2"); return; }
             mat.SetTexture("_DetailAlbedoMap", albedo); mat.SetFloat("_DetailAlbedoMapScale", 1f);
-            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1.5f); }   // V-004: grain must catch the low sun
-            // _DetailAlbedoMap_ST applies to UV0 directly (not on top of the base tiling)
-            mat.SetTextureScale("_DetailAlbedoMap", Vector2.one / detailTile);
+            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1.2f); }   // V-004: grain catches the low sun (1.5 was tuned while the detail scale bug hid it)
+            // URP Lit: detailUv = (base-tiled uv) * _DetailAlbedoMap_ST (LitInput.hlsl), so the scale is relative to the base
+            // tile. (Until round 7 this was 1/detailTile, i.e. the 1.5 m grain was stretched over 180 m: V-004 no grain,
+            // V-047 blotches.)
+            mat.SetTextureScale("_DetailAlbedoMap", Vector2.one * (tile / detailTile));
             mat.EnableKeyword("_DETAIL_MULX2");
             EditorUtility.SetDirty(mat);
         }

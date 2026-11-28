@@ -135,6 +135,9 @@ namespace TatweerXR.LiveOps
                     break;
 
                 case "robotSettle":
+                    // As the live node does: the AI vision runs about ten times a second, so its sight cache and its
+                    // per-call exact-check budget behave as in operation when the capture's own Detect() runs.
+                    if (wait % 6 == 0) site.Detect();
                     if (++wait < spec.settleFrames) break;
                     var rs = spec.sites[siteIndex].robot[robotIndex];
                     string dir = Path.Combine(outDir, site.Script.id);

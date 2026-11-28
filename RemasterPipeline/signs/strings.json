@@ -1,0 +1,5449 @@
+{
+ "schema": 1,
+ "about": "Single UTF-8 source for every sign string (TatweerXR UAE remaster). Strings are parsed verbatim from the spec by build_strings.py; edit the spec, then rebuild. Never edit Arabic here by hand.",
+ "source": {
+  "file": "docs/uae-remaster/design/signage.md",
+  "sha256": "ba050233e9217d97c8a497ff5c274b24817fa3b497cb1ec64cdc9b7eec588d06"
+ },
+ "frozen_texts": [
+  "4.2 bar",
+  "P-203",
+  "T-101",
+  "R-01",
+  "H-3",
+  "AMBER",
+  "P-12",
+  "BLUE",
+  "B-02"
+ ],
+ "real_names_blocklist": [
+  "ADNOC",
+  "ABU DHABI",
+  "ABUDHABI",
+  "CIVIL DEFENCE",
+  "CIVIL DEFENSE",
+  "POLICE",
+  "الدفاع المدني",
+  "أبوظبي",
+  "أبو ظبي",
+  "ابوظبي",
+  "ابو ظبي",
+  "شرطة",
+  "أدنوك",
+  "ادنوك"
+ ],
+ "glossary": [
+  {
+   "id": "G01",
+   "en": "PROCESS AREA 4",
+   "ar": "منطقة المعالجة ٤",
+   "used_by": [
+    "S-A01",
+    "S-A11"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G02",
+   "en": "SOUTH ACCESS",
+   "ar": "المدخل الجنوبي",
+   "used_by": [
+    "S-A01"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G03",
+   "en": "PPE REQUIRED BEYOND THIS POINT",
+   "ar": "معدات الوقاية الشخصية إلزامية بعد هذه النقطة",
+   "used_by": [
+    "S-A02"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G04",
+   "en": "NO SMOKING",
+   "ar": "ممنوع التدخين",
+   "used_by": [
+    "S-A03",
+    "S-C17"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G05",
+   "en": "TRANSFER GALLERY B",
+   "ar": "ممر الأنابيب ب",
+   "used_by": [
+    "S-A04",
+    "S-A11"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G06",
+   "en": "ASSEMBLY POINT A2",
+   "ar": "نقطة التجمع A2",
+   "used_by": [
+    "S-A08"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G07",
+   "en": "ROBOT DOCK",
+   "ar": "محطة الروبوت",
+   "used_by": [
+    "S-A09"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G08",
+   "en": "KEEP CLEAR",
+   "ar": "اترك المكان خالياً",
+   "used_by": [
+    "S-A09",
+    "S-C04"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G09",
+   "en": "INSPECTION ROUTE",
+   "ar": "مسار الفحص",
+   "used_by": [
+    "S-A10"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G10",
+   "en": "CONTROL ROOM",
+   "ar": "غرفة التحكم",
+   "used_by": [
+    "S-A12"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G11",
+   "en": "AUTHORISED PERSONNEL ONLY",
+   "ar": "للمصرح لهم فقط",
+   "used_by": [
+    "S-A13"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G12",
+   "en": "ADMINISTRATION",
+   "ar": "الإدارة",
+   "used_by": [
+    "S-A14",
+    "S-C08"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G13",
+   "en": "RECEPTION",
+   "ar": "الاستقبال",
+   "used_by": [
+    "S-A14",
+    "S-C08"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G14",
+   "en": "MAIN GATE",
+   "ar": "البوابة الرئيسية",
+   "used_by": [
+    "S-A15"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G15",
+   "en": "GATE 1",
+   "ar": "البوابة ١",
+   "used_by": [
+    "S-A15"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G16",
+   "en": "ALL VISITORS REPORT TO SECURITY",
+   "ar": "على جميع الزوار مراجعة الأمن",
+   "used_by": [
+    "S-A16"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G17",
+   "en": "STOP",
+   "ar": "قف",
+   "used_by": [
+    "S-A17",
+    "S-P07"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G18",
+   "en": "NO ENTRY WITHOUT PERMIT",
+   "ar": "ممنوع الدخول بدون تصريح",
+   "used_by": [
+    "S-A18"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G19",
+   "en": "SUBSTATION",
+   "ar": "محطة كهرباء فرعية",
+   "used_by": [
+    "S-A19"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G20",
+   "en": "DANGER – HIGH VOLTAGE",
+   "ar": "خطر – جهد عالٍ",
+   "used_by": [
+    "S-A20"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G21",
+   "en": "WORKSHOP",
+   "ar": "الورشة",
+   "used_by": [
+    "S-A21"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G22",
+   "en": "TANK FARM",
+   "ar": "منطقة الخزانات",
+   "used_by": [
+    "S-A22"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G23",
+   "en": "FLARE AREA – NO ENTRY",
+   "ar": "منطقة الشعلة – ممنوع الدخول",
+   "used_by": [
+    "S-A23"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G24",
+   "en": "STAFF PARKING",
+   "ar": "مواقف الموظفين",
+   "used_by": [
+    "S-A24",
+    "S-C29"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G25",
+   "en": "SITE SPEED LIMIT 15",
+   "ar": "حد السرعة في الموقع ١٥",
+   "used_by": [
+    "S-A25"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G26",
+   "en": "FIRE EXTINGUISHER",
+   "ar": "طفاية حريق",
+   "used_by": [
+    "S-A26",
+    "S-C15"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G27",
+   "en": "EMERGENCY RESPONSE STATION 07",
+   "ar": "محطة الاستجابة للطوارئ ٠٧",
+   "used_by": [
+    "S-C01",
+    "S-C02"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G28",
+   "en": "TRAINING DISTRICT",
+   "ar": "منطقة التدريب",
+   "used_by": [
+    "S-C02"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G29",
+   "en": "APPLIANCE BAY 1 … 4",
+   "ar": "موقف الآليات ١ … ٤",
+   "used_by": [
+    "S-C03"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G30",
+   "en": "APPLIANCES ONLY",
+   "ar": "للآليات فقط",
+   "used_by": [
+    "S-C05"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G31",
+   "en": "EQUIPMENT STORE",
+   "ar": "مخزن المعدات",
+   "used_by": [
+    "S-C06"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G32",
+   "en": "DRILL TOWER",
+   "ar": "برج التدريب",
+   "used_by": [
+    "S-C07"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G33",
+   "en": "ENTRANCE",
+   "ar": "مدخل",
+   "used_by": [
+    "S-C09"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G34",
+   "en": "EMERGENCY VEHICLE EXIT – KEEP CLEAR",
+   "ar": "مخرج آليات الطوارئ – اترك المكان خالياً",
+   "used_by": [
+    "S-C10"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G35",
+   "en": "ASSEMBLY POINT",
+   "ar": "نقطة التجمع",
+   "used_by": [
+    "S-C11"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G36",
+   "en": "FIRE EXIT",
+   "ar": "مخرج الطوارئ",
+   "used_by": [
+    "S-C12"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G37",
+   "en": "FIRE DOOR – KEEP CLOSED",
+   "ar": "باب مقاوم للحريق – يبقى مغلقاً",
+   "used_by": [
+    "S-C13"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G38",
+   "en": "FIRE HOSE REEL",
+   "ar": "بكرة خرطوم الحريق",
+   "used_by": [
+    "S-C14"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G39",
+   "en": "ELECTRICAL PANEL – AUTHORISED PERSONNEL ONLY",
+   "ar": "لوحة كهربائية – للمصرح لهم فقط",
+   "used_by": [
+    "S-C16"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G40",
+   "en": "STANDBY GENERATOR G-02",
+   "ar": "مولد احتياطي G-02",
+   "used_by": [
+    "S-C18"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G41",
+   "en": "DANGER",
+   "ar": "خطر",
+   "used_by": [
+    "S-C18"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G42",
+   "en": "MECHANICAL ROOM",
+   "ar": "غرفة المعدات الميكانيكية",
+   "used_by": [
+    "S-C19"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G43",
+   "en": "ELECTRICAL ROOM",
+   "ar": "غرفة الكهرباء",
+   "used_by": [
+    "S-C20"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G44",
+   "en": "FIRE PUMP ROOM",
+   "ar": "غرفة مضخات الحريق",
+   "used_by": [
+    "S-C21"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G45",
+   "en": "WATER TANK",
+   "ar": "خزان المياه",
+   "used_by": [
+    "S-C22"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G46",
+   "en": "UNDERGROUND PARKING",
+   "ar": "مواقف سيارات تحت الأرض",
+   "used_by": [
+    "S-C23"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G47",
+   "en": "MAX HEADROOM 2.2 m",
+   "ar": "أقصى ارتفاع ٢٫٢ م",
+   "used_by": [
+    "S-C24"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G48",
+   "en": "EXIT",
+   "ar": "مخرج",
+   "used_by": [
+    "S-C25"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G49",
+   "en": "STAIRS",
+   "ar": "الدرج",
+   "used_by": [
+    "S-C25"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G50",
+   "en": "LIFT",
+   "ar": "المصعد",
+   "used_by": [
+    "S-C25"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G51",
+   "en": "NO PARKING – EMERGENCY EXIT",
+   "ar": "ممنوع الوقوف – مخرج طوارئ",
+   "used_by": [
+    "S-C26"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G52",
+   "en": "BUS STOP",
+   "ar": "موقف الحافلات",
+   "used_by": [
+    "S-C27",
+    "S-P10"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G53",
+   "en": "PHARMACY",
+   "ar": "صيدلية",
+   "used_by": [
+    "S-C28",
+    "S-P17"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G54",
+   "en": "CAFÉ",
+   "ar": "مقهى",
+   "used_by": [
+    "S-C28",
+    "S-P17"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G55",
+   "en": "BAKERY",
+   "ar": "مخبز",
+   "used_by": [
+    "S-C28"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G56",
+   "en": "LAUNDRY",
+   "ar": "مغسلة",
+   "used_by": [
+    "S-C28"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G57",
+   "en": "PUBLIC SAFETY CENTRE",
+   "ar": "مركز السلامة العامة",
+   "used_by": [
+    "S-P01"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G58",
+   "en": "TRAFFIC OPERATIONS",
+   "ar": "عمليات المرور",
+   "used_by": [
+    "S-P02"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G59",
+   "en": "PUBLIC ENTRANCE",
+   "ar": "مدخل الجمهور",
+   "used_by": [
+    "S-P02"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G60",
+   "en": "AL WAHA STREET",
+   "ar": "شارع الواحة",
+   "used_by": [
+    "S-P03",
+    "S-P04"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G61",
+   "en": "CIVIC CENTRE",
+   "ar": "المركز المدني",
+   "used_by": [
+    "S-P03"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G62",
+   "en": "AL SAHIL AVENUE",
+   "ar": "شارع الساحل",
+   "used_by": [
+    "S-P04"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G63",
+   "en": "CITY CENTRE ↑",
+   "ar": "وسط المدينة ↑",
+   "used_by": [
+    "S-P05"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G64",
+   "en": "AL WAHA STREET ← →",
+   "ar": "شارع الواحة ← →",
+   "used_by": [
+    "S-P05"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G65",
+   "en": "VISITORS – REPORT HERE",
+   "ar": "الزوار – يرجى المراجعة هنا",
+   "used_by": [
+    "S-P06"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G66",
+   "en": "AUTHORISED VEHICLES ONLY",
+   "ar": "للمركبات المصرح لها فقط",
+   "used_by": [
+    "S-P08"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G67",
+   "en": "NO ENTRY",
+   "ar": "ممنوع الدخول",
+   "used_by": [
+    "S-P09"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G68",
+   "en": "EV CHARGING",
+   "ar": "شحن المركبات الكهربائية",
+   "used_by": [
+    "S-P11"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G69",
+   "en": "MOBILITY POINT M4",
+   "ar": "نقطة التنقل M4",
+   "used_by": [
+    "S-P12"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G70",
+   "en": "MOBILE INCIDENT OFFICE",
+   "ar": "مكتب الحوادث المتنقل",
+   "used_by": [
+    "S-P13"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G71",
+   "en": "TRAFFIC PATROL 12",
+   "ar": "الدورية المرورية ١٢",
+   "used_by": [
+    "S-P14"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G72",
+   "en": "INCIDENT AREA – DO NOT CROSS",
+   "ar": "منطقة حادث – ممنوع العبور",
+   "used_by": [
+    "S-P15"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G73",
+   "en": "BUILDING 14",
+   "ar": "مبنى ١٤",
+   "used_by": [
+    "S-P16"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G74",
+   "en": "SUPERMARKET",
+   "ar": "سوبرماركت",
+   "used_by": [
+    "S-P17"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G75",
+   "en": "OPTICIAN",
+   "ar": "بصريات",
+   "used_by": [
+    "S-P17"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G76",
+   "en": "PARKING",
+   "ar": "مواقف السيارات",
+   "used_by": [
+    "S-P18"
+   ],
+   "status": "needs fluent reviewer"
+  },
+  {
+   "id": "G77",
+   "en": "GIVE WAY",
+   "ar": "أفسح الطريق",
+   "used_by": [
+    "S-P20"
+   ],
+   "status": "needs fluent reviewer"
+  }
+ ],
+ "reviewer_points": [
+  {
+   "topic": "Fire exit and emergency exit",
+   "text": "\"مخرج الطوارئ\" (G36, definite) and \"مخرج طوارئ\" (in G51) are both used. Choose one form.",
+   "arabic_quoted": [
+    "مخرج الطوارئ",
+    "مخرج طوارئ"
+   ],
+   "alternatives": []
+  },
+  {
+   "topic": "Mobility point",
+   "text": "the existing atlas tile uses \"مركز التنقل\", while S-P12 proposes \"نقطة التنقل\". Choose one.",
+   "arabic_quoted": [
+    "مركز التنقل",
+    "نقطة التنقل"
+   ],
+   "alternatives": [
+    "مركز التنقل"
+   ]
+  },
+  {
+   "topic": "High voltage",
+   "text": "\"جهد عالٍ\" or the common Gulf signage form \"ضغط عالي\". Confirm which to use.",
+   "arabic_quoted": [
+    "جهد عالٍ",
+    "ضغط عالي"
+   ],
+   "alternatives": [
+    "ضغط عالي"
+   ]
+  },
+  {
+   "topic": "Keep clear",
+   "text": "check that \"اترك المكان خالياً\" is natural for a floor stencil and on the vehicle-exit sign.",
+   "arabic_quoted": [
+    "اترك المكان خالياً"
+   ],
+   "alternatives": []
+  },
+  {
+   "topic": "Numerals",
+   "text": "confirm Arabic-Indic digits in the Arabic line: ٤ ١ ١٥ ٠٧ ٢٫٢ ١٢ ١٤.",
+   "arabic_quoted": [],
+   "alternatives": []
+  },
+  {
+   "topic": "Latin IDs inside Arabic text",
+   "text": "\"G-02\", \"A2\" and \"M4\" sit inside Arabic phrases. Confirm the bidi placement in the rendered proof.",
+   "arabic_quoted": [],
+   "alternatives": []
+  }
+ ],
+ "signs": [
+  {
+   "id": "S-A01",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`PlantIDBoard` replacement (−4,−31), monument, same base",
+    "english": "PROCESS AREA 4 · SOUTH ACCESS",
+    "arabic": "منطقة المعالجة ٤ · المدخل الجنوبي",
+    "size": "4.8 × 3.35",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "PlantIDBoard"
+   ],
+   "en": "PROCESS AREA 4 · SOUTH ACCESS",
+   "en_note": null,
+   "ar": "منطقة المعالجة ٤ · المدخل الجنوبي",
+   "phrases": [
+    "G01",
+    "G02"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "monument",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A01",
+     "en": "PROCESS AREA 4 · SOUTH ACCESS",
+     "ar": "منطقة المعالجة ٤ · المدخل الجنوبي",
+     "phrases": [
+      "G01",
+      "G02"
+     ],
+     "derived": null,
+     "size_m": [
+      4.8,
+      3.35
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "monument",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A02",
+   "site": "adnoc",
+   "spec": {
+    "placement": "rear face of S-A01",
+    "english": "PPE REQUIRED BEYOND THIS POINT (helmet, glasses, safety shoes pictograms)",
+    "arabic": "معدات الوقاية الشخصية إلزامية بعد هذه النقطة",
+    "size": "1.2 × 0.9 panel",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "PPE REQUIRED BEYOND THIS POINT",
+   "en_note": "helmet, glasses, safety shoes pictograms",
+   "ar": "معدات الوقاية الشخصية إلزامية بعد هذه النقطة",
+   "phrases": [
+    "G03"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "mandatory",
+   "pictograms": [
+    {
+     "name": "helmet",
+     "source": "spec"
+    },
+    {
+     "name": "glasses",
+     "source": "spec"
+    },
+    {
+     "name": "safety_shoe",
+     "source": "spec"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A02",
+     "en": "PPE REQUIRED BEYOND THIS POINT",
+     "ar": "معدات الوقاية الشخصية إلزامية بعد هذه النقطة",
+     "phrases": [
+      "G03"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.9
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_row",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A03",
+   "site": "adnoc",
+   "spec": {
+    "placement": "S-A01 lower panel",
+    "english": "NO SMOKING",
+    "arabic": "ممنوع التدخين",
+    "size": "0.4 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "NO SMOKING",
+   "en_note": null,
+   "ar": "ممنوع التدخين",
+   "phrases": [
+    "G04"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [
+    {
+     "name": "no_smoking",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A03",
+     "en": "NO SMOKING",
+     "ar": "ممنوع التدخين",
+     "phrases": [
+      "G04"
+     ],
+     "derived": null,
+     "size_m": [
+      0.4,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A04",
+   "site": "adnoc",
+   "spec": {
+    "placement": "rack P-203 column faces (−8,−24.4) and (8,−24.4)",
+    "english": "TRANSFER GALLERY B",
+    "arabic": "ممر الأنابيب ب",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "TRANSFER GALLERY B",
+   "en_note": null,
+   "ar": "ممر الأنابيب ب",
+   "phrases": [
+    "G05"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 2,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A04",
+     "en": "TRANSFER GALLERY B",
+     "ar": "ممر الأنابيب ب",
+     "phrases": [
+      "G05"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A05",
+   "site": "adnoc",
+   "spec": {
+    "placement": "support stencil on P-203 (x ≈ 7.5)",
+    "english": "P-203",
+    "arabic": "— (ID only)",
+    "size": "0.5 × 0.15",
+    "status": "ID only; must match the quiz"
+   },
+   "attach_to": [],
+   "en": "P-203",
+   "en_note": null,
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "ID only",
+   "status_note": "must match the quiz",
+   "style": "id_stencil",
+   "pictograms": [],
+   "paint": "black",
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [
+    "P-203"
+   ],
+   "quiz_link": true,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A05",
+     "en": "P-203",
+     "ar": null,
+     "phrases": [],
+     "derived": null,
+     "size_m": [
+      0.5,
+      0.15
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A06",
+   "site": "adnoc",
+   "spec": {
+    "placement": "equipment tags: skid, pumps, exchanger, mast, dock",
+    "english": "V-107 · P-14 · P-15 · E-08 · M-01 · D-01",
+    "arabic": "— (ID only)",
+    "size": "0.25 × 0.12",
+    "status": "ID only"
+   },
+   "attach_to": [],
+   "en": "V-107 · P-14 · P-15 · E-08 · M-01 · D-01",
+   "en_note": null,
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "ID only",
+   "status_note": null,
+   "style": "id_tag",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "V-107",
+     "tex_id": "S-A06_V-107",
+     "en": "V-107",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 1 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "P-14",
+     "tex_id": "S-A06_P-14",
+     "en": "P-14",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 2 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "P-15",
+     "tex_id": "S-A06_P-15",
+     "en": "P-15",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 3 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "E-08",
+     "tex_id": "S-A06_E-08",
+     "en": "E-08",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 4 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "M-01",
+     "tex_id": "S-A06_M-01",
+     "en": "M-01",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 5 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "D-01",
+     "tex_id": "S-A06_D-01",
+     "en": "D-01",
+     "ar": null,
+     "phrases": [],
+     "derived": "phrase 6 of the sign string (split at '·')",
+     "size_m": [
+      0.25,
+      0.12
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A07",
+   "site": "adnoc",
+   "spec": {
+    "placement": "tank shell beside the stair foot (≈ −30,−3)",
+    "english": "T-101",
+    "arabic": "— (ID only)",
+    "size": "0.8 × 0.3 stencil + plate",
+    "status": "ID only; must match the quiz"
+   },
+   "attach_to": [],
+   "en": "T-101",
+   "en_note": null,
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "ID only",
+   "status_note": "must match the quiz",
+   "style": "id_stencil",
+   "pictograms": [],
+   "paint": "black",
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [
+    "T-101"
+   ],
+   "quiz_link": true,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A07",
+     "en": "T-101",
+     "ar": null,
+     "phrases": [],
+     "derived": null,
+     "size_m": [
+      0.8,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": [
+      "'+ plate' read as the existing functional TankTag (T-101), which stays unchanged (§1.2 frozen); only the new shell stencil is rendered"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S-A08",
+   "site": "adnoc",
+   "spec": {
+    "placement": "pole-mounted on `SolarMast` (−16,−30) and (14,−30)",
+    "english": "ASSEMBLY POINT A2",
+    "arabic": "نقطة التجمع A2",
+    "size": "0.6 × 0.9",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "SolarMast"
+   ],
+   "en": "ASSEMBLY POINT A2",
+   "en_note": null,
+   "ar": "نقطة التجمع A2",
+   "phrases": [
+    "G06"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "safe_condition",
+   "pictograms": [
+    {
+     "name": "assembly_point",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 2,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A08",
+     "en": "ASSEMBLY POINT A2",
+     "ar": "نقطة التجمع A2",
+     "phrases": [
+      "G06"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.9
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A09",
+   "site": "adnoc",
+   "spec": {
+    "placement": "floor stencil next to `DOCK-D01` (yellow hatch)",
+    "english": "ROBOT DOCK · KEEP CLEAR",
+    "arabic": "محطة الروبوت · اترك المكان خالياً",
+    "size": "3.0 × 0.74",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "DOCK-D01"
+   ],
+   "en": "ROBOT DOCK · KEEP CLEAR",
+   "en_note": null,
+   "ar": "محطة الروبوت · اترك المكان خالياً",
+   "phrases": [
+    "G07",
+    "G08"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "floor_stencil",
+   "pictograms": [],
+   "paint": "yellow",
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A09",
+     "en": "ROBOT DOCK · KEEP CLEAR",
+     "ar": "محطة الروبوت · اترك المكان خالياً",
+     "phrases": [
+      "G07",
+      "G08"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.74
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A10",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`ProcessStencil` replacements (−11.5,−27.3), (−31,−10.8)",
+    "english": "INSPECTION ROUTE",
+    "arabic": "مسار الفحص",
+    "size": "3.0 × 0.74",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "ProcessStencil"
+   ],
+   "en": "INSPECTION ROUTE",
+   "en_note": null,
+   "ar": "مسار الفحص",
+   "phrases": [
+    "G09"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "floor_stencil",
+   "pictograms": [],
+   "paint": "white",
+   "illuminated": false,
+   "count": 2,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A10",
+     "en": "INSPECTION ROUTE",
+     "ar": "مسار الفحص",
+     "phrases": [
+      "G09"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.74
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A11",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`AccessGantry` panel (2,7.2)",
+    "english": "TRANSFER GALLERY B · PROCESS AREA 4",
+    "arabic": "ممر الأنابيب ب · منطقة المعالجة ٤",
+    "size": "4.0 × 1.0",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "AccessGantry"
+   ],
+   "en": "TRANSFER GALLERY B · PROCESS AREA 4",
+   "en_note": null,
+   "ar": "ممر الأنابيب ب · منطقة المعالجة ٤",
+   "phrases": [
+    "G05",
+    "G01"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A11",
+     "en": "TRANSFER GALLERY B · PROCESS AREA 4",
+     "ar": "ممر الأنابيب ب · منطقة المعالجة ٤",
+     "phrases": [
+      "G05",
+      "G01"
+     ],
+     "derived": null,
+     "size_m": [
+      4.0,
+      1.0
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A12",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`ControlGallery` fascia (plaza side)",
+    "english": "CONTROL ROOM",
+    "arabic": "غرفة التحكم",
+    "size": "letters 0.45 high, 3.5 m long",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "ControlGallery"
+   ],
+   "en": "CONTROL ROOM",
+   "en_note": null,
+   "ar": "غرفة التحكم",
+   "phrases": [
+    "G10"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fascia_letters",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A12",
+     "en": "CONTROL ROOM",
+     "ar": "غرفة التحكم",
+     "phrases": [
+      "G10"
+     ],
+     "derived": null,
+     "size_m": null,
+     "size_basis": "derived from spec 'letters 0.45 high, 3.5 m long' by the renderer (letter fit)",
+     "size_rule": {
+      "type": "letters",
+      "cap_height_m": 0.45,
+      "length_m": 3.5
+     },
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A13",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`ControlGallery` door",
+    "english": "AUTHORISED PERSONNEL ONLY",
+    "arabic": "للمصرح لهم فقط",
+    "size": "0.4 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "ControlGallery"
+   ],
+   "en": "AUTHORISED PERSONNEL ONLY",
+   "en_note": null,
+   "ar": "للمصرح لهم فقط",
+   "phrases": [
+    "G11"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A13",
+     "en": "AUTHORISED PERSONNEL ONLY",
+     "ar": "للمصرح لهم فقط",
+     "phrases": [
+      "G11"
+     ],
+     "derived": null,
+     "size_m": [
+      0.4,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "text_only",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A14",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`OperationsWing` entrance canopy",
+    "english": "ADMINISTRATION · RECEPTION",
+    "arabic": "الإدارة · الاستقبال",
+    "size": "3.0 × 0.5",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "OperationsWing"
+   ],
+   "en": "ADMINISTRATION · RECEPTION",
+   "en_note": null,
+   "ar": "الإدارة · الاستقبال",
+   "phrases": [
+    "G12",
+    "G13"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A14",
+     "en": "ADMINISTRATION · RECEPTION",
+     "ar": "الإدارة · الاستقبال",
+     "phrases": [
+      "G12",
+      "G13"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A15",
+   "site": "adnoc",
+   "spec": {
+    "placement": "gatehouse A-10, facing east",
+    "english": "MAIN GATE · GATE 1",
+    "arabic": "البوابة الرئيسية · البوابة ١",
+    "size": "3.0 × 1.0",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "MAIN GATE · GATE 1",
+   "en_note": null,
+   "ar": "البوابة الرئيسية · البوابة ١",
+   "phrases": [
+    "G14",
+    "G15"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A15",
+     "en": "MAIN GATE · GATE 1",
+     "ar": "البوابة الرئيسية · البوابة ١",
+     "phrases": [
+      "G14",
+      "G15"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      1.0
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A16",
+   "site": "adnoc",
+   "spec": {
+    "placement": "gatehouse A-10",
+    "english": "ALL VISITORS REPORT TO SECURITY",
+    "arabic": "على جميع الزوار مراجعة الأمن",
+    "size": "1.5 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "ALL VISITORS REPORT TO SECURITY",
+   "en_note": null,
+   "ar": "على جميع الزوار مراجعة الأمن",
+   "phrases": [
+    "G16"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A16",
+     "en": "ALL VISITORS REPORT TO SECURITY",
+     "ar": "على جميع الزوار مراجعة الأمن",
+     "phrases": [
+      "G16"
+     ],
+     "derived": null,
+     "size_m": [
+      1.5,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A17",
+   "site": "adnoc",
+   "spec": {
+    "placement": "boom barriers A-10",
+    "english": "STOP",
+    "arabic": "قف",
+    "size": "Ø0.75 octagon",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "STOP",
+   "en_note": null,
+   "ar": "قف",
+   "phrases": [
+    "G17"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A17",
+     "en": "STOP",
+     "ar": "قف",
+     "phrases": [
+      "G17"
+     ],
+     "derived": null,
+     "size_m": [
+      0.75,
+      0.75
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "octagon",
+     "layout": "stop",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A18",
+   "site": "adnoc",
+   "spec": {
+    "placement": "perimeter fence, every 50 m",
+    "english": "NO ENTRY WITHOUT PERMIT",
+    "arabic": "ممنوع الدخول بدون تصريح",
+    "size": "0.6 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "NO ENTRY WITHOUT PERMIT",
+   "en_note": null,
+   "ar": "ممنوع الدخول بدون تصريح",
+   "phrases": [
+    "G18"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [
+    {
+     "name": "no_entry_person",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": "every 50 m",
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A18",
+     "en": "NO ENTRY WITHOUT PERMIT",
+     "ar": "ممنوع الدخول بدون تصريح",
+     "phrases": [
+      "G18"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A19",
+   "site": "adnoc",
+   "spec": {
+    "placement": "substation gate A-12",
+    "english": "SUBSTATION",
+    "arabic": "محطة كهرباء فرعية",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "SUBSTATION",
+   "en_note": null,
+   "ar": "محطة كهرباء فرعية",
+   "phrases": [
+    "G19"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A19",
+     "en": "SUBSTATION",
+     "ar": "محطة كهرباء فرعية",
+     "phrases": [
+      "G19"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A20",
+   "site": "adnoc",
+   "spec": {
+    "placement": "substation fence",
+    "english": "DANGER – HIGH VOLTAGE",
+    "arabic": "خطر – جهد عالٍ",
+    "size": "0.4 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "DANGER – HIGH VOLTAGE",
+   "en_note": null,
+   "ar": "خطر – جهد عالٍ",
+   "phrases": [
+    "G20"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "warning",
+   "pictograms": [
+    {
+     "name": "lightning",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A20",
+     "en": "DANGER – HIGH VOLTAGE",
+     "ar": "خطر – جهد عالٍ",
+     "phrases": [
+      "G20"
+     ],
+     "derived": null,
+     "size_m": [
+      0.4,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A21",
+   "site": "adnoc",
+   "spec": {
+    "placement": "maintenance shed (65,2)",
+    "english": "WORKSHOP",
+    "arabic": "الورشة",
+    "size": "letters 0.5 high",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "WORKSHOP",
+   "en_note": null,
+   "ar": "الورشة",
+   "phrases": [
+    "G21"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fascia_letters",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A21",
+     "en": "WORKSHOP",
+     "ar": "الورشة",
+     "phrases": [
+      "G21"
+     ],
+     "derived": null,
+     "size_m": null,
+     "size_basis": "derived from spec 'letters 0.5 high' by the renderer (letter fit)",
+     "size_rule": {
+      "type": "letters",
+      "cap_height_m": 0.5,
+      "length_m": null
+     },
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A22",
+   "site": "adnoc",
+   "spec": {
+    "placement": "rack and gantry facing the tank areas (north plots)",
+    "english": "TANK FARM",
+    "arabic": "منطقة الخزانات",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "TANK FARM",
+   "en_note": null,
+   "ar": "منطقة الخزانات",
+   "phrases": [
+    "G22"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A22",
+     "en": "TANK FARM",
+     "ar": "منطقة الخزانات",
+     "phrases": [
+      "G22"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A23",
+   "site": "adnoc",
+   "spec": {
+    "placement": "around the flare (40,93), r ≈ 15 m",
+    "english": "FLARE AREA – NO ENTRY",
+    "arabic": "منطقة الشعلة – ممنوع الدخول",
+    "size": "0.6 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FLARE AREA – NO ENTRY",
+   "en_note": null,
+   "ar": "منطقة الشعلة – ممنوع الدخول",
+   "phrases": [
+    "G23"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [
+    {
+     "name": "no_entry_person",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A23",
+     "en": "FLARE AREA – NO ENTRY",
+     "ar": "منطقة الشعلة – ممنوع الدخول",
+     "phrases": [
+      "G23"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A24",
+   "site": "adnoc",
+   "spec": {
+    "placement": "car park A-13",
+    "english": "STAFF PARKING",
+    "arabic": "مواقف الموظفين",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "STAFF PARKING",
+   "en_note": null,
+   "ar": "مواقف الموظفين",
+   "phrases": [
+    "G24"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [
+    {
+     "name": "parking_p",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A24",
+     "en": "STAFF PARKING",
+     "ar": "مواقف الموظفين",
+     "phrases": [
+      "G24"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A25",
+   "site": "adnoc",
+   "spec": {
+    "placement": "`SolarMast` poles on the spine road",
+    "english": "SITE SPEED LIMIT 15",
+    "arabic": "حد السرعة في الموقع ١٥",
+    "size": "Ø0.6 + plate 0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "SolarMast"
+   ],
+   "en": "SITE SPEED LIMIT 15",
+   "en_note": null,
+   "ar": "حد السرعة في الموقع ١٥",
+   "phrases": [
+    "G25"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "disc",
+     "tex_id": "S-A25_disc",
+     "en": "15",
+     "ar": "١٥",
+     "phrases": [
+      "G25"
+     ],
+     "derived": "number of G25 (substring of both lines)",
+     "size_m": [
+      0.6,
+      0.6
+     ],
+     "size_basis": "spec (Ø0.6)",
+     "size_rule": null,
+     "shape": "disc",
+     "layout": "speed_disc",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "plate",
+     "tex_id": "S-A25_plate",
+     "en": "SITE SPEED LIMIT 15",
+     "ar": "حد السرعة في الموقع ١٥",
+     "phrases": [
+      "G25"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec (plate 0.6 × 0.2)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A26",
+   "site": "adnoc",
+   "spec": {
+    "placement": "rack columns, every second bent",
+    "english": "FIRE EXTINGUISHER",
+    "arabic": "طفاية حريق",
+    "size": "0.2 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE EXTINGUISHER",
+   "en_note": null,
+   "ar": "طفاية حريق",
+   "phrases": [
+    "G26"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fire",
+   "pictograms": [
+    {
+     "name": "fire_extinguisher",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-A26",
+     "en": "FIRE EXTINGUISHER",
+     "ar": "طفاية حريق",
+     "phrases": [
+      "G26"
+     ],
+     "derived": null,
+     "size_m": [
+      0.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-A27",
+   "site": "adnoc",
+   "spec": {
+    "placement": "pipe markers on rack lines and risers",
+    "english": "service code + flow arrow (e.g. \"PW-201 →\")",
+    "arabic": "— (code only)",
+    "size": "band 0.3",
+    "status": "ID only"
+   },
+   "attach_to": [],
+   "en": null,
+   "en_note": "e.g. \"PW-201 →\"",
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "ID only",
+   "status_note": null,
+   "style": "pipe_marker",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "PW-201",
+     "tex_id": "S-A27_PW-201",
+     "en": "PW-201 →",
+     "ar": null,
+     "phrases": [],
+     "derived": "the spec's example code",
+     "size_m": [
+      0.3,
+      0.3
+     ],
+     "size_basis": "assumed (see notes)",
+     "size_rule": {
+      "type": "band_tile"
+     },
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": [
+      "spec gives only the example 'PW-201 →'; further service codes are not specified",
+      "band 0.3 m along the pipe; v repeats around the circumference every 0.3 m"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S-C01",
+   "site": "civildefence",
+   "spec": {
+    "placement": "hall fascia (`RescueHallCrest` replacement), centre (−11, 18.5, h ≈ 8)",
+    "english": "EMERGENCY RESPONSE STATION 07",
+    "arabic": "محطة الاستجابة للطوارئ ٠٧",
+    "size": "6.0 × 1.2",
+    "status": "needs fluent reviewer; **replaces a real-agency name, needs your decision**"
+   },
+   "attach_to": [
+    "RescueHallCrest"
+   ],
+   "en": "EMERGENCY RESPONSE STATION 07",
+   "en_note": null,
+   "ar": "محطة الاستجابة للطوارئ ٠٧",
+   "phrases": [
+    "G27"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": "replaces a real-agency name, needs your decision",
+   "style": "fascia_letters",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": "replaces RescueHallCrest (real-agency graphic, §4): integrate only after the user's decision",
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C01",
+     "en": "EMERGENCY RESPONSE STATION 07",
+     "ar": "محطة الاستجابة للطوارئ ٠٧",
+     "phrases": [
+      "G27"
+     ],
+     "derived": null,
+     "size_m": [
+      6.0,
+      1.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C02",
+   "site": "civildefence",
+   "spec": {
+    "placement": "`StationIDBoard` replacement (−31,−15), monument",
+    "english": "EMERGENCY RESPONSE STATION 07 · TRAINING DISTRICT",
+    "arabic": "محطة الاستجابة للطوارئ ٠٧ · منطقة التدريب",
+    "size": "4.8 × 3.35",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "StationIDBoard"
+   ],
+   "en": "EMERGENCY RESPONSE STATION 07 · TRAINING DISTRICT",
+   "en_note": null,
+   "ar": "محطة الاستجابة للطوارئ ٠٧ · منطقة التدريب",
+   "phrases": [
+    "G27",
+    "G28"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "monument",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": "replaces StationIDBoard / StationID.jpg (real-agency name, §4): integrate only after the user's decision",
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C02",
+     "en": "EMERGENCY RESPONSE STATION 07 · TRAINING DISTRICT",
+     "ar": "محطة الاستجابة للطوارئ ٠٧ · منطقة التدريب",
+     "phrases": [
+      "G27",
+      "G28"
+     ],
+     "derived": null,
+     "size_m": [
+      4.8,
+      3.35
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "monument",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C03",
+   "site": "civildefence",
+   "spec": {
+    "placement": "above each bay (x ≈ −25, −16, −6, 3; z 18; h 5.5)",
+    "english": "APPLIANCE BAY 1 … 4",
+    "arabic": "موقف الآليات ١ … ٤",
+    "size": "1.4 × 0.5 each",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "APPLIANCE BAY 1 … 4",
+   "en_note": null,
+   "ar": "موقف الآليات ١ … ٤",
+   "phrases": [
+    "G29"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "BAY1",
+     "tex_id": "S-C03_BAY1",
+     "en": "APPLIANCE BAY 1",
+     "ar": "موقف الآليات ١",
+     "phrases": [
+      "G29"
+     ],
+     "derived": "range '1 … 4' expanded to 1",
+     "size_m": [
+      1.4,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "BAY2",
+     "tex_id": "S-C03_BAY2",
+     "en": "APPLIANCE BAY 2",
+     "ar": "موقف الآليات ٢",
+     "phrases": [
+      "G29"
+     ],
+     "derived": "range '1 … 4' expanded to 2",
+     "size_m": [
+      1.4,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "BAY3",
+     "tex_id": "S-C03_BAY3",
+     "en": "APPLIANCE BAY 3",
+     "ar": "موقف الآليات ٣",
+     "phrases": [
+      "G29"
+     ],
+     "derived": "range '1 … 4' expanded to 3",
+     "size_m": [
+      1.4,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "BAY4",
+     "tex_id": "S-C03_BAY4",
+     "en": "APPLIANCE BAY 4",
+     "ar": "موقف الآليات ٤",
+     "phrases": [
+      "G29"
+     ],
+     "derived": "range '1 … 4' expanded to 4",
+     "size_m": [
+      1.4,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C04",
+   "site": "civildefence",
+   "spec": {
+    "placement": "floor stencils at the bay fronts (`BayApronStencil` ×4, z 11)",
+    "english": "KEEP CLEAR",
+    "arabic": "اترك المكان خالياً",
+    "size": "3.0 × 0.74",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "BayApronStencil"
+   ],
+   "en": "KEEP CLEAR",
+   "en_note": null,
+   "ar": "اترك المكان خالياً",
+   "phrases": [
+    "G08"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "floor_stencil",
+   "pictograms": [],
+   "paint": "yellow",
+   "illuminated": false,
+   "count": 4,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C04",
+     "en": "KEEP CLEAR",
+     "ar": "اترك المكان خالياً",
+     "phrases": [
+      "G08"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.74
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C05",
+   "site": "civildefence",
+   "spec": {
+    "placement": "floor stencil (`ApronClearStencil` (11,9.5))",
+    "english": "APPLIANCES ONLY",
+    "arabic": "للآليات فقط",
+    "size": "3.0 × 0.74",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "ApronClearStencil"
+   ],
+   "en": "APPLIANCES ONLY",
+   "en_note": null,
+   "ar": "للآليات فقط",
+   "phrases": [
+    "G30"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "floor_stencil",
+   "pictograms": [],
+   "paint": "yellow",
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C05",
+     "en": "APPLIANCES ONLY",
+     "ar": "للآليات فقط",
+     "phrases": [
+      "G30"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.74
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C06",
+   "site": "civildefence",
+   "spec": {
+    "placement": "`EquipmentAnnex` fascia",
+    "english": "EQUIPMENT STORE",
+    "arabic": "مخزن المعدات",
+    "size": "2.4 × 0.5",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "EquipmentAnnex"
+   ],
+   "en": "EQUIPMENT STORE",
+   "en_note": null,
+   "ar": "مخزن المعدات",
+   "phrases": [
+    "G31"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fascia_panel",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C06",
+     "en": "EQUIPMENT STORE",
+     "ar": "مخزن المعدات",
+     "phrases": [
+      "G31"
+     ],
+     "derived": null,
+     "size_m": [
+      2.4,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "slate",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C07",
+   "site": "civildefence",
+   "spec": {
+    "placement": "`TOWER-T2` face (south)",
+    "english": "DRILL TOWER",
+    "arabic": "برج التدريب",
+    "size": "2.4 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "TOWER-T2"
+   ],
+   "en": "DRILL TOWER",
+   "en_note": null,
+   "ar": "برج التدريب",
+   "phrases": [
+    "G32"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C07",
+     "en": "DRILL TOWER",
+     "ar": "برج التدريب",
+     "phrases": [
+      "G32"
+     ],
+     "derived": null,
+     "size_m": [
+      2.4,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C08",
+   "site": "civildefence",
+   "spec": {
+    "placement": "`OperationsWing` entrance canopy",
+    "english": "RECEPTION · ADMINISTRATION",
+    "arabic": "الاستقبال · الإدارة",
+    "size": "3.0 × 0.5",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "OperationsWing"
+   ],
+   "en": "RECEPTION · ADMINISTRATION",
+   "en_note": null,
+   "ar": "الاستقبال · الإدارة",
+   "phrases": [
+    "G13",
+    "G12"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C08",
+     "en": "RECEPTION · ADMINISTRATION",
+     "ar": "الاستقبال · الإدارة",
+     "phrases": [
+      "G13",
+      "G12"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C09",
+   "site": "civildefence",
+   "spec": {
+    "placement": "entrance canopy C-03",
+    "english": "ENTRANCE",
+    "arabic": "مدخل",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "ENTRANCE",
+   "en_note": null,
+   "ar": "مدخل",
+   "phrases": [
+    "G33"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C09",
+     "en": "ENTRANCE",
+     "ar": "مدخل",
+     "phrases": [
+      "G33"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C10",
+   "site": "civildefence",
+   "spec": {
+    "placement": "vehicle exit (south kerb line, x −30..8), on the boundary wall end piers",
+    "english": "EMERGENCY VEHICLE EXIT – KEEP CLEAR",
+    "arabic": "مخرج آليات الطوارئ – اترك المكان خالياً",
+    "size": "2.0 × 0.6 ×2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "EMERGENCY VEHICLE EXIT – KEEP CLEAR",
+   "en_note": null,
+   "ar": "مخرج آليات الطوارئ – اترك المكان خالياً",
+   "phrases": [
+    "G34"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fire",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 2,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C10",
+     "en": "EMERGENCY VEHICLE EXIT – KEEP CLEAR",
+     "ar": "مخرج آليات الطوارئ – اترك المكان خالياً",
+     "phrases": [
+      "G34"
+     ],
+     "derived": null,
+     "size_m": [
+      2.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "text_only",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C11",
+   "site": "civildefence",
+   "spec": {
+    "placement": "pole-mounted on `SolarMast` (−37,−14)",
+    "english": "ASSEMBLY POINT",
+    "arabic": "نقطة التجمع",
+    "size": "0.6 × 0.9",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "SolarMast"
+   ],
+   "en": "ASSEMBLY POINT",
+   "en_note": null,
+   "ar": "نقطة التجمع",
+   "phrases": [
+    "G35"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "safe_condition",
+   "pictograms": [
+    {
+     "name": "assembly_point",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C11",
+     "en": "ASSEMBLY POINT",
+     "ar": "نقطة التجمع",
+     "phrases": [
+      "G35"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.9
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C12",
+   "site": "civildefence",
+   "spec": {
+    "placement": "rear-wall doors in the bays (C-01)",
+    "english": "FIRE EXIT",
+    "arabic": "مخرج الطوارئ",
+    "size": "0.4 × 0.2 (illuminated)",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE EXIT",
+   "en_note": null,
+   "ar": "مخرج الطوارئ",
+   "phrases": [
+    "G36"
+   ],
+   "size_note": "illuminated",
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "safe_condition",
+   "pictograms": [
+    {
+     "name": "fire_exit",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": true,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C12",
+     "en": "FIRE EXIT",
+     "ar": "مخرج الطوارئ",
+     "phrases": [
+      "G36"
+     ],
+     "derived": null,
+     "size_m": [
+      0.4,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C13",
+   "site": "civildefence",
+   "spec": {
+    "placement": "fire doors (C-01)",
+    "english": "FIRE DOOR – KEEP CLOSED",
+    "arabic": "باب مقاوم للحريق – يبقى مغلقاً",
+    "size": "0.3 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE DOOR – KEEP CLOSED",
+   "en_note": null,
+   "ar": "باب مقاوم للحريق – يبقى مغلقاً",
+   "phrases": [
+    "G37"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "mandatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C13",
+     "en": "FIRE DOOR – KEEP CLOSED",
+     "ar": "باب مقاوم للحريق – يبقى مغلقاً",
+     "phrases": [
+      "G37"
+     ],
+     "derived": null,
+     "size_m": [
+      0.3,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "text_only",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C14",
+   "site": "civildefence",
+   "spec": {
+    "placement": "hose reel cabinets",
+    "english": "FIRE HOSE REEL",
+    "arabic": "بكرة خرطوم الحريق",
+    "size": "0.3 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE HOSE REEL",
+   "en_note": null,
+   "ar": "بكرة خرطوم الحريق",
+   "phrases": [
+    "G38"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fire",
+   "pictograms": [
+    {
+     "name": "hose_reel",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C14",
+     "en": "FIRE HOSE REEL",
+     "ar": "بكرة خرطوم الحريق",
+     "phrases": [
+      "G38"
+     ],
+     "derived": null,
+     "size_m": [
+      0.3,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C15",
+   "site": "civildefence",
+   "spec": {
+    "placement": "beside cabinets and doors",
+    "english": "FIRE EXTINGUISHER",
+    "arabic": "طفاية حريق",
+    "size": "0.2 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE EXTINGUISHER",
+   "en_note": null,
+   "ar": "طفاية حريق",
+   "phrases": [
+    "G26"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fire",
+   "pictograms": [
+    {
+     "name": "fire_extinguisher",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C15",
+     "en": "FIRE EXTINGUISHER",
+     "ar": "طفاية حريق",
+     "phrases": [
+      "G26"
+     ],
+     "derived": null,
+     "size_m": [
+      0.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C16",
+   "site": "civildefence",
+   "spec": {
+    "placement": "electrical panel (C-01)",
+    "english": "ELECTRICAL PANEL – AUTHORISED PERSONNEL ONLY",
+    "arabic": "لوحة كهربائية – للمصرح لهم فقط",
+    "size": "0.3 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "ELECTRICAL PANEL – AUTHORISED PERSONNEL ONLY",
+   "en_note": null,
+   "ar": "لوحة كهربائية – للمصرح لهم فقط",
+   "phrases": [
+    "G39"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "warning",
+   "pictograms": [
+    {
+     "name": "lightning",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C16",
+     "en": "ELECTRICAL PANEL – AUTHORISED PERSONNEL ONLY",
+     "ar": "لوحة كهربائية – للمصرح لهم فقط",
+     "phrases": [
+      "G39"
+     ],
+     "derived": null,
+     "size_m": [
+      0.3,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C17",
+   "site": "civildefence",
+   "spec": {
+    "placement": "in the bays (wall)",
+    "english": "NO SMOKING",
+    "arabic": "ممنوع التدخين",
+    "size": "0.4 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "NO SMOKING",
+   "en_note": null,
+   "ar": "ممنوع التدخين",
+   "phrases": [
+    "G04"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [
+    {
+     "name": "no_smoking",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C17",
+     "en": "NO SMOKING",
+     "ar": "ممنوع التدخين",
+     "phrases": [
+      "G04"
+     ],
+     "derived": null,
+     "size_m": [
+      0.4,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_top",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C18",
+   "site": "civildefence",
+   "spec": {
+    "placement": "generator G-02 enclosure, east end",
+    "english": "STANDBY GENERATOR G-02 · DANGER",
+    "arabic": "مولد احتياطي G-02 · خطر",
+    "size": "0.6 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "STANDBY GENERATOR G-02 · DANGER",
+   "en_note": null,
+   "ar": "مولد احتياطي G-02 · خطر",
+   "phrases": [
+    "G40",
+    "G41"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "warning",
+   "pictograms": [
+    {
+     "name": "lightning",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C18",
+     "en": "STANDBY GENERATOR G-02 · DANGER",
+     "ar": "مولد احتياطي G-02 · خطر",
+     "phrases": [
+      "G40",
+      "G41"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C19",
+   "site": "civildefence",
+   "spec": {
+    "placement": "MEP building C-06 doors",
+    "english": "MECHANICAL ROOM",
+    "arabic": "غرفة المعدات الميكانيكية",
+    "size": "0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "MECHANICAL ROOM",
+   "en_note": null,
+   "ar": "غرفة المعدات الميكانيكية",
+   "phrases": [
+    "G42"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C19",
+     "en": "MECHANICAL ROOM",
+     "ar": "غرفة المعدات الميكانيكية",
+     "phrases": [
+      "G42"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C20",
+   "site": "civildefence",
+   "spec": {
+    "placement": "MEP building C-06",
+    "english": "ELECTRICAL ROOM",
+    "arabic": "غرفة الكهرباء",
+    "size": "0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "ELECTRICAL ROOM",
+   "en_note": null,
+   "ar": "غرفة الكهرباء",
+   "phrases": [
+    "G43"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C20",
+     "en": "ELECTRICAL ROOM",
+     "ar": "غرفة الكهرباء",
+     "phrases": [
+      "G43"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C21",
+   "site": "civildefence",
+   "spec": {
+    "placement": "MEP building C-06",
+    "english": "FIRE PUMP ROOM",
+    "arabic": "غرفة مضخات الحريق",
+    "size": "0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "FIRE PUMP ROOM",
+   "en_note": null,
+   "ar": "غرفة مضخات الحريق",
+   "phrases": [
+    "G44"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C21",
+     "en": "FIRE PUMP ROOM",
+     "ar": "غرفة مضخات الحريق",
+     "phrases": [
+      "G44"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C22",
+   "site": "civildefence",
+   "spec": {
+    "placement": "water tanks C-06",
+    "english": "WATER TANK",
+    "arabic": "خزان المياه",
+    "size": "0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "WATER TANK",
+   "en_note": null,
+   "ar": "خزان المياه",
+   "phrases": [
+    "G45"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C22",
+     "en": "WATER TANK",
+     "ar": "خزان المياه",
+     "phrases": [
+      "G45"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C23",
+   "site": "civildefence",
+   "spec": {
+    "placement": "parking portal C-05",
+    "english": "UNDERGROUND PARKING",
+    "arabic": "مواقف سيارات تحت الأرض",
+    "size": "3.0 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "UNDERGROUND PARKING",
+   "en_note": null,
+   "ar": "مواقف سيارات تحت الأرض",
+   "phrases": [
+    "G46"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [
+    {
+     "name": "parking_p",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C23",
+     "en": "UNDERGROUND PARKING",
+     "ar": "مواقف سيارات تحت الأرض",
+     "phrases": [
+      "G46"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C24",
+   "site": "civildefence",
+   "spec": {
+    "placement": "portal headroom bar C-05",
+    "english": "MAX HEADROOM 2.2 m",
+    "arabic": "أقصى ارتفاع ٢٫٢ م",
+    "size": "2.0 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "MAX HEADROOM 2.2 m",
+   "en_note": null,
+   "ar": "أقصى ارتفاع ٢٫٢ م",
+   "phrases": [
+    "G47"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "warning",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C24",
+     "en": "MAX HEADROOM 2.2 m",
+     "ar": "أقصى ارتفاع ٢٫٢ م",
+     "phrases": [
+      "G47"
+     ],
+     "derived": null,
+     "size_m": [
+      2.0,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "hazard_band",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C25",
+   "site": "civildefence",
+   "spec": {
+    "placement": "stair kiosk C-05",
+    "english": "EXIT · STAIRS · LIFT",
+    "arabic": "مخرج · الدرج · المصعد",
+    "size": "0.9 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "EXIT · STAIRS · LIFT",
+   "en_note": null,
+   "ar": "مخرج · الدرج · المصعد",
+   "phrases": [
+    "G48",
+    "G49",
+    "G50"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C25",
+     "en": "EXIT · STAIRS · LIFT",
+     "ar": "مخرج · الدرج · المصعد",
+     "phrases": [
+      "G48",
+      "G49",
+      "G50"
+     ],
+     "derived": null,
+     "size_m": [
+      0.9,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C26",
+   "site": "civildefence",
+   "spec": {
+    "placement": "south street, in front of the station",
+    "english": "NO PARKING – EMERGENCY EXIT",
+    "arabic": "ممنوع الوقوف – مخرج طوارئ",
+    "size": "0.6 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "NO PARKING – EMERGENCY EXIT",
+   "en_note": null,
+   "ar": "ممنوع الوقوف – مخرج طوارئ",
+   "phrases": [
+    "G51"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [
+    {
+     "name": "no_parking",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C26",
+     "en": "NO PARKING – EMERGENCY EXIT",
+     "ar": "ممنوع الوقوف – مخرج طوارئ",
+     "phrases": [
+      "G51"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C27",
+   "site": "civildefence",
+   "spec": {
+    "placement": "bus shelter C-07",
+    "english": "BUS STOP",
+    "arabic": "موقف الحافلات",
+    "size": "1.2 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "BUS STOP",
+   "en_note": null,
+   "ar": "موقف الحافلات",
+   "phrases": [
+    "G52"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C27",
+     "en": "BUS STOP",
+     "ar": "موقف الحافلات",
+     "phrases": [
+      "G52"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C28",
+   "site": "civildefence",
+   "spec": {
+    "placement": "commercial frontage (building zone)",
+    "english": "PHARMACY · CAFÉ · BAKERY · LAUNDRY (generic, no brands)",
+    "arabic": "صيدلية · مقهى · مخبز · مغسلة",
+    "size": "fascia 3.0 × 0.6 each",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "PHARMACY · CAFÉ · BAKERY · LAUNDRY",
+   "en_note": "generic, no brands",
+   "ar": "صيدلية · مقهى · مخبز · مغسلة",
+   "phrases": [
+    "G53",
+    "G54",
+    "G55",
+    "G56"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fascia_panel",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "PHARMACY",
+     "tex_id": "S-C28_PHARMACY",
+     "en": "PHARMACY",
+     "ar": "صيدلية",
+     "phrases": [
+      "G53"
+     ],
+     "derived": "phrase 1 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "green",
+     "notes": []
+    },
+    {
+     "variant": "CAFE",
+     "tex_id": "S-C28_CAFE",
+     "en": "CAFÉ",
+     "ar": "مقهى",
+     "phrases": [
+      "G54"
+     ],
+     "derived": "phrase 2 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "brown",
+     "notes": []
+    },
+    {
+     "variant": "BAKERY",
+     "tex_id": "S-C28_BAKERY",
+     "en": "BAKERY",
+     "ar": "مخبز",
+     "phrases": [
+      "G55"
+     ],
+     "derived": "phrase 3 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "terracotta",
+     "notes": []
+    },
+    {
+     "variant": "LAUNDRY",
+     "tex_id": "S-C28_LAUNDRY",
+     "en": "LAUNDRY",
+     "ar": "مغسلة",
+     "phrases": [
+      "G56"
+     ],
+     "derived": "phrase 4 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "steel",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-C29",
+   "site": "civildefence",
+   "spec": {
+    "placement": "parking C-08",
+    "english": "STAFF PARKING",
+    "arabic": "مواقف الموظفين",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "STAFF PARKING",
+   "en_note": null,
+   "ar": "مواقف الموظفين",
+   "phrases": [
+    "G24"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [
+    {
+     "name": "parking_p",
+     "source": "inferred from style (spec names no pictogram)"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-C29",
+     "en": "STAFF PARKING",
+     "ar": "مواقف الموظفين",
+     "phrases": [
+      "G24"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "symbol_left",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P01",
+   "site": "police",
+   "spec": {
+    "placement": "HQ fascia, boulevard side (x −15, z −8, h 7)",
+    "english": "PUBLIC SAFETY CENTRE",
+    "arabic": "مركز السلامة العامة",
+    "size": "6.0 × 1.0",
+    "status": "needs fluent reviewer; **replaces a real-place prefix, needs your decision**"
+   },
+   "attach_to": [],
+   "en": "PUBLIC SAFETY CENTRE",
+   "en_note": null,
+   "ar": "مركز السلامة العامة",
+   "phrases": [
+    "G57"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": "replaces a real-place prefix, needs your decision",
+   "style": "fascia_letters",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": "replaces the PoliceID.jpg place-name prefix (§4): integrate only after the user's decision",
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P01",
+     "en": "PUBLIC SAFETY CENTRE",
+     "ar": "مركز السلامة العامة",
+     "phrases": [
+      "G57"
+     ],
+     "derived": null,
+     "size_m": [
+      6.0,
+      1.0
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P02",
+   "site": "police",
+   "spec": {
+    "placement": "HQ entrance canopy",
+    "english": "TRAFFIC OPERATIONS · PUBLIC ENTRANCE",
+    "arabic": "عمليات المرور · مدخل الجمهور",
+    "size": "3.0 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "TRAFFIC OPERATIONS · PUBLIC ENTRANCE",
+   "en_note": null,
+   "ar": "عمليات المرور · مدخل الجمهور",
+   "phrases": [
+    "G58",
+    "G59"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": "replaces PoliceID.jpg lines (§4, needs user decision)",
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P02",
+     "en": "TRAFFIC OPERATIONS · PUBLIC ENTRANCE",
+     "ar": "عمليات المرور · مدخل الجمهور",
+     "phrases": [
+      "G58",
+      "G59"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P03",
+   "site": "police",
+   "spec": {
+    "placement": "`TrafficIDBoard` replacement (15.5, 25), street-name monument facing the east–west street",
+    "english": "AL WAHA STREET · CIVIC CENTRE",
+    "arabic": "شارع الواحة · المركز المدني",
+    "size": "4.8 × 3.35",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "TrafficIDBoard"
+   ],
+   "en": "AL WAHA STREET · CIVIC CENTRE",
+   "en_note": null,
+   "ar": "شارع الواحة · المركز المدني",
+   "phrases": [
+    "G60",
+    "G61"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "monument",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P03",
+     "en": "AL WAHA STREET · CIVIC CENTRE",
+     "ar": "شارع الواحة · المركز المدني",
+     "phrases": [
+      "G60",
+      "G61"
+     ],
+     "derived": null,
+     "size_m": [
+      4.8,
+      3.35
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "monument",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P04",
+   "site": "police",
+   "spec": {
+    "placement": "street-name plates on the `Signal` poles (6.7,7.7), (−6.7,24.3)",
+    "english": "AL SAHIL AVENUE / AL WAHA STREET",
+    "arabic": "شارع الساحل / شارع الواحة",
+    "size": "1.2 × 0.3 each",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "Signal"
+   ],
+   "en": "AL SAHIL AVENUE / AL WAHA STREET",
+   "en_note": null,
+   "ar": "شارع الساحل / شارع الواحة",
+   "phrases": [
+    "G62",
+    "G60"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "road_guide",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "AL-SAHIL",
+     "tex_id": "S-P04_AL-SAHIL",
+     "en": "AL SAHIL AVENUE",
+     "ar": "شارع الساحل",
+     "phrases": [
+      "G62"
+     ],
+     "derived": "phrase 1 of the sign string (split at '/')",
+     "size_m": [
+      1.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "AL-WAHA",
+     "tex_id": "S-P04_AL-WAHA",
+     "en": "AL WAHA STREET",
+     "ar": "شارع الواحة",
+     "phrases": [
+      "G60"
+     ],
+     "derived": "phrase 2 of the sign string (split at '/')",
+     "size_m": [
+      1.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P05",
+   "site": "police",
+   "spec": {
+    "placement": "overhead gantry P-06 (z 70), northbound",
+    "english": "CITY CENTRE ↑ · AL WAHA STREET ← →",
+    "arabic": "وسط المدينة ↑ · شارع الواحة ← →",
+    "size": "6.0 × 2.0",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "CITY CENTRE ↑ · AL WAHA STREET ← →",
+   "en_note": null,
+   "ar": "وسط المدينة ↑ · شارع الواحة ← →",
+   "phrases": [
+    "G63",
+    "G64"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "road_guide",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P05",
+     "en": "CITY CENTRE ↑ · AL WAHA STREET ← →",
+     "ar": "وسط المدينة ↑ · شارع الواحة ← →",
+     "phrases": [
+      "G63",
+      "G64"
+     ],
+     "derived": null,
+     "size_m": [
+      6.0,
+      2.0
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "pairs",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P06",
+   "site": "police",
+   "spec": {
+    "placement": "checkpoint booth P-02",
+    "english": "VISITORS – REPORT HERE",
+    "arabic": "الزوار – يرجى المراجعة هنا",
+    "size": "1.2 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "VISITORS – REPORT HERE",
+   "en_note": null,
+   "ar": "الزوار – يرجى المراجعة هنا",
+   "phrases": [
+    "G65"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P06",
+     "en": "VISITORS – REPORT HERE",
+     "ar": "الزوار – يرجى المراجعة هنا",
+     "phrases": [
+      "G65"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P07",
+   "site": "police",
+   "spec": {
+    "placement": "boom gate P-02",
+    "english": "STOP",
+    "arabic": "قف",
+    "size": "Ø0.75 octagon",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "STOP",
+   "en_note": null,
+   "ar": "قف",
+   "phrases": [
+    "G17"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P07",
+     "en": "STOP",
+     "ar": "قف",
+     "phrases": [
+      "G17"
+     ],
+     "derived": null,
+     "size_m": [
+      0.75,
+      0.75
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "octagon",
+     "layout": "stop",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P08",
+   "site": "police",
+   "spec": {
+    "placement": "compound gate P-02",
+    "english": "AUTHORISED VEHICLES ONLY",
+    "arabic": "للمركبات المصرح لها فقط",
+    "size": "0.9 × 0.6",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "AUTHORISED VEHICLES ONLY",
+   "en_note": null,
+   "ar": "للمركبات المصرح لها فقط",
+   "phrases": [
+    "G66"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "prohibition",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P08",
+     "en": "AUTHORISED VEHICLES ONLY",
+     "ar": "للمركبات المصرح لها فقط",
+     "phrases": [
+      "G66"
+     ],
+     "derived": null,
+     "size_m": [
+      0.9,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "text_only",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P09",
+   "site": "police",
+   "spec": {
+    "placement": "compound exit P-02",
+    "english": "NO ENTRY",
+    "arabic": "ممنوع الدخول",
+    "size": "Ø0.75 (regulatory) + plate",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "NO ENTRY",
+   "en_note": null,
+   "ar": "ممنوع الدخول",
+   "phrases": [
+    "G67"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "disc",
+     "tex_id": "S-P09_disc",
+     "en": null,
+     "ar": null,
+     "phrases": [],
+     "derived": "symbol only (road no-entry disc)",
+     "size_m": [
+      0.75,
+      0.75
+     ],
+     "size_basis": "spec (Ø0.75)",
+     "size_rule": null,
+     "shape": "disc",
+     "layout": "no_entry_disc",
+     "palette": null,
+     "notes": []
+    },
+    {
+     "variant": "plate",
+     "tex_id": "S-P09_plate",
+     "en": "NO ENTRY",
+     "ar": "ممنوع الدخول",
+     "phrases": [
+      "G67"
+     ],
+     "derived": null,
+     "size_m": [
+      0.75,
+      0.25
+     ],
+     "size_basis": "assumed (see notes)",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": [
+      "plate size not given in the spec; assumed 0.75 × 0.25 (disc width)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S-P10",
+   "site": "police",
+   "spec": {
+    "placement": "bus shelters P-04",
+    "english": "BUS STOP",
+    "arabic": "موقف الحافلات",
+    "size": "1.2 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "BUS STOP",
+   "en_note": null,
+   "ar": "موقف الحافلات",
+   "phrases": [
+    "G52"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P10",
+     "en": "BUS STOP",
+     "ar": "موقف الحافلات",
+     "phrases": [
+      "G52"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P11",
+   "site": "police",
+   "spec": {
+    "placement": "EV chargers (CHARGE-E3, 2 others)",
+    "english": "EV CHARGING",
+    "arabic": "شحن المركبات الكهربائية",
+    "size": "0.6 × 0.2",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "EV CHARGING",
+   "en_note": null,
+   "ar": "شحن المركبات الكهربائية",
+   "phrases": [
+    "G68"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 3,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P11",
+     "en": "EV CHARGING",
+     "ar": "شحن المركبات الكهربائية",
+     "phrases": [
+      "G68"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.2
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P12",
+   "site": "police",
+   "spec": {
+    "placement": "`MobilityPavilion` fascia",
+    "english": "MOBILITY POINT M4",
+    "arabic": "نقطة التنقل M4",
+    "size": "3.0 × 0.5",
+    "status": "needs fluent reviewer (the existing tile uses \"مركز التنقل\"; choose one)"
+   },
+   "attach_to": [
+    "MobilityPavilion"
+   ],
+   "en": "MOBILITY POINT M4",
+   "en_note": null,
+   "ar": "نقطة التنقل M4",
+   "phrases": [
+    "G69"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": "(the existing tile uses \"مركز التنقل\"; choose one)",
+   "style": "fascia_panel",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P12",
+     "en": "MOBILITY POINT M4",
+     "ar": "نقطة التنقل M4",
+     "phrases": [
+      "G69"
+     ],
+     "derived": null,
+     "size_m": [
+      3.0,
+      0.5
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "teal",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P13",
+   "site": "police",
+   "spec": {
+    "placement": "`VAN-C1` side",
+    "english": "MOBILE INCIDENT OFFICE",
+    "arabic": "مكتب الحوادث المتنقل",
+    "size": "2.0 × 0.4",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [
+    "VAN-C1"
+   ],
+   "en": "MOBILE INCIDENT OFFICE",
+   "en_note": null,
+   "ar": "مكتب الحوادث المتنقل",
+   "phrases": [
+    "G70"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "livery_decal",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P13",
+     "en": "MOBILE INCIDENT OFFICE",
+     "ar": "مكتب الحوادث المتنقل",
+     "phrases": [
+      "G70"
+     ],
+     "derived": null,
+     "size_m": [
+      2.0,
+      0.4
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P14",
+   "site": "police",
+   "spec": {
+    "placement": "`PATROL-UNIT-01` livery",
+    "english": "TRAFFIC PATROL 12",
+    "arabic": "الدورية المرورية ١٢",
+    "size": "doors 1.4 × 0.3",
+    "status": "needs fluent reviewer; **P-12 must match the quiz**"
+   },
+   "attach_to": [
+    "PATROL-UNIT-01"
+   ],
+   "en": "TRAFFIC PATROL 12",
+   "en_note": null,
+   "ar": "الدورية المرورية ١٢",
+   "phrases": [
+    "G71"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": "P-12 must match the quiz",
+   "style": "livery_decal",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 2,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": true,
+   "notes": [
+    "same texture on both doors; keep UVs un-mirrored on the left side"
+   ],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P14",
+     "en": "TRAFFIC PATROL 12",
+     "ar": "الدورية المرورية ١٢",
+     "phrases": [
+      "G71"
+     ],
+     "derived": null,
+     "size_m": [
+      1.4,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P15",
+   "site": "police",
+   "spec": {
+    "placement": "barricades and barrier boards (incident)",
+    "english": "INCIDENT AREA – DO NOT CROSS",
+    "arabic": "منطقة حادث – ممنوع العبور",
+    "size": "1.2 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "INCIDENT AREA – DO NOT CROSS",
+   "en_note": null,
+   "ar": "منطقة حادث – ممنوع العبور",
+   "phrases": [
+    "G72"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "warning",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P15",
+     "en": "INCIDENT AREA – DO NOT CROSS",
+     "ar": "منطقة حادث – ممنوع العبور",
+     "phrases": [
+      "G72"
+     ],
+     "derived": null,
+     "size_m": [
+      1.2,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "hazard_band",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P16",
+   "site": "police",
+   "spec": {
+    "placement": "building entrances (each block)",
+    "english": "BUILDING 14 (numbers vary)",
+    "arabic": "مبنى ١٤",
+    "size": "0.6 × 0.3",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "BUILDING 14",
+   "en_note": "numbers vary",
+   "ar": "مبنى ١٤",
+   "phrases": [
+    "G73"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "wayfinding",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [
+    "spec: numbers vary; only the spec string 'BUILDING 14' is rendered"
+   ],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P16",
+     "en": "BUILDING 14",
+     "ar": "مبنى ١٤",
+     "phrases": [
+      "G73"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.3
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P17",
+   "site": "police",
+   "spec": {
+    "placement": "retail fascias (ground-floor frontage)",
+    "english": "PHARMACY · CAFÉ · SUPERMARKET · OPTICIAN (generic, no brands)",
+    "arabic": "صيدلية · مقهى · سوبرماركت · بصريات",
+    "size": "3.0 × 0.6 each",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "PHARMACY · CAFÉ · SUPERMARKET · OPTICIAN",
+   "en_note": "generic, no brands",
+   "ar": "صيدلية · مقهى · سوبرماركت · بصريات",
+   "phrases": [
+    "G53",
+    "G54",
+    "G74",
+    "G75"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "fascia_panel",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": "PHARMACY",
+     "tex_id": "S-P17_PHARMACY",
+     "en": "PHARMACY",
+     "ar": "صيدلية",
+     "phrases": [
+      "G53"
+     ],
+     "derived": "phrase 1 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "green",
+     "notes": []
+    },
+    {
+     "variant": "CAFE",
+     "tex_id": "S-P17_CAFE",
+     "en": "CAFÉ",
+     "ar": "مقهى",
+     "phrases": [
+      "G54"
+     ],
+     "derived": "phrase 2 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "brown",
+     "notes": []
+    },
+    {
+     "variant": "SUPERMARKET",
+     "tex_id": "S-P17_SUPERMARKET",
+     "en": "SUPERMARKET",
+     "ar": "سوبرماركت",
+     "phrases": [
+      "G74"
+     ],
+     "derived": "phrase 3 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "olive",
+     "notes": []
+    },
+    {
+     "variant": "OPTICIAN",
+     "tex_id": "S-P17_OPTICIAN",
+     "en": "OPTICIAN",
+     "ar": "بصريات",
+     "phrases": [
+      "G75"
+     ],
+     "derived": "phrase 4 of the sign string (split at '·')",
+     "size_m": [
+      3.0,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "auto",
+     "palette": "charcoal",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P18",
+   "site": "police",
+   "spec": {
+    "placement": "parking behind blocks (P-07)",
+    "english": "PARKING",
+    "arabic": "مواقف السيارات",
+    "size": "0.6 × 0.6 (P symbol + text)",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "PARKING",
+   "en_note": null,
+   "ar": "مواقف السيارات",
+   "phrases": [
+    "G76"
+   ],
+   "size_note": "P symbol + text",
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [
+    {
+     "name": "parking_p",
+     "source": "spec"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P18",
+     "en": "PARKING",
+     "ar": "مواقف السيارات",
+     "phrases": [
+      "G76"
+     ],
+     "derived": null,
+     "size_m": [
+      0.6,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "info_square",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P19",
+   "site": "police",
+   "spec": {
+    "placement": "crossings",
+    "english": "pedestrian-crossing symbol signs (no text)",
+    "arabic": "—",
+    "size": "0.6 × 0.6",
+    "status": "symbol only"
+   },
+   "attach_to": [],
+   "en": null,
+   "en_note": "no text",
+   "ar": null,
+   "phrases": [],
+   "size_note": null,
+   "review_status": "symbol only",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [
+    {
+     "name": "pedestrian_crossing",
+     "source": "spec"
+    }
+   ],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P19",
+     "en": null,
+     "ar": null,
+     "phrases": [],
+     "derived": "symbol only (spec: no text)",
+     "size_m": [
+      0.6,
+      0.6
+     ],
+     "size_basis": "spec",
+     "size_rule": null,
+     "shape": "rect",
+     "layout": "crossing_square",
+     "palette": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "S-P20",
+   "site": "police",
+   "spec": {
+    "placement": "junction approaches",
+    "english": "GIVE WAY (inverted triangle)",
+    "arabic": "أفسح الطريق",
+    "size": "0.9 triangle",
+    "status": "needs fluent reviewer"
+   },
+   "attach_to": [],
+   "en": "GIVE WAY",
+   "en_note": "inverted triangle",
+   "ar": "أفسح الطريق",
+   "phrases": [
+    "G77"
+   ],
+   "size_note": null,
+   "review_status": "needs fluent reviewer",
+   "status_note": null,
+   "style": "regulatory",
+   "pictograms": [],
+   "paint": null,
+   "illuminated": false,
+   "count": 1,
+   "integration_gate": null,
+   "frozen_texts": [],
+   "quiz_link": false,
+   "notes": [],
+   "faces": [
+    {
+     "variant": null,
+     "tex_id": "S-P20",
+     "en": "GIVE WAY",
+     "ar": "أفسح الطريق",
+     "phrases": [
+      "G77"
+     ],
+     "derived": null,
+     "size_m": [
+      0.9,
+      0.7794
+     ],
+     "size_basis": "derived (see notes)",
+     "size_rule": null,
+     "shape": "triangle_down",
+     "layout": "give_way",
+     "palette": null,
+     "notes": [
+      "equilateral inverted triangle, side 0.9 m: face height 0.9·√3/2 = 0.7794 m"
+     ]
+    }
+   ]
+  }
+ ],
+ "section4_existing_graphics": [
+  {
+   "texture": "GraphicsAtlas: site crest, ADNOC",
+   "current_text": "\"ADNOC · عمليات المصفاة · Process operations 04\"",
+   "seen_on": "`ControlGallery` or `CompressionModule`",
+   "issue": "real company name",
+   "proposal": "\"PROCESS OPERATIONS · UNIT 04 / عمليات المعالجة · الوحدة ٠٤\"",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "GraphicsAtlas: site crest, CD",
+   "current_text": "\"ABU DHABI · Civil Defence · الدفاع المدني · 07\"",
+   "seen_on": "`RescueHallCrest`",
+   "issue": "real agency name",
+   "proposal": "S-C01 \"EMERGENCY RESPONSE STATION 07 / محطة الاستجابة للطوارئ ٠٧\"",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "GraphicsAtlas: appliance band",
+   "current_text": "\"الدفاع المدني · FIRE & RESCUE · 01\"",
+   "seen_on": "`RescueApplianceMarkings`",
+   "issue": "real agency name",
+   "proposal": "\"FIRE & RESCUE 01 / إطفاء وإنقاذ ٠١\" on the new appliance livery",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "GraphicsAtlas: police crest",
+   "current_text": "\"ABU DHABI · عمليات المرور · Traffic operations 12\"",
+   "seen_on": "`VAN-C1` or `MobilityPavilion`",
+   "issue": "real place and agency style",
+   "proposal": "\"TRAFFIC OPERATIONS 12 / عمليات المرور ١٢\" (no place name)",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "GraphicsAtlas: console headers",
+   "current_text": "\"PROCESS OPERATIONS · Field inspection\", \"CIVIL DEFENCE · Rescue readiness\", \"TRAFFIC OPERATIONS · Incident survey\"",
+   "seen_on": "consoles (V8 contract objects)",
+   "issue": "\"CIVIL DEFENCE\" is an agency name",
+   "proposal": "keep (consoles are kept); optionally \"EMERGENCY RESPONSE\"",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "GraphicsAtlas: patrol band",
+   "current_text": "\"الدورية المرورية · TRAFFIC PATROL · 12\"",
+   "seen_on": "`PatrolDoorGraphics`",
+   "issue": "generic; must keep **12** (P-12)",
+   "proposal": "S-P14",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "GraphicsAtlas: mobility",
+   "current_text": "\"AL SAHIL AVENUE · مركز التنقل · Mobility point · M4\"",
+   "seen_on": "`MobilityPavilion`",
+   "issue": "fictional",
+   "proposal": "S-P12",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "GraphicsAtlas: transfer gallery",
+   "current_text": "\"P-203 · ممر الأنابيب · Transfer gallery · B\"",
+   "seen_on": "`AccessGantry`",
+   "issue": "fictional",
+   "proposal": "S-A04 / S-A11",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "GraphicsAtlas: equipment bay",
+   "current_text": "\"APPARATUS SUPPORT · معدات الإنقاذ · Equipment bay · 02\"",
+   "seen_on": "`EquipmentAnnex`",
+   "issue": "fictional",
+   "proposal": "S-C06",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "GraphicsAtlas: floor stencils",
+   "current_text": "\"KEEP CLEAR\", \"APPLIANCES ONLY\", \"INSPECTION / 04\" (English only)",
+   "seen_on": "stencils",
+   "issue": "no Arabic",
+   "proposal": "S-A10, S-C04, S-C05",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "`PlantID.jpg`",
+   "current_text": "\"PROCESS OPERATIONS / UNIT 04 · FRACTIONATION · FIELD OPERATIONS / SOUTH ACCESS\" (English only)",
+   "seen_on": "`PlantIDBoard`",
+   "issue": "no Arabic",
+   "proposal": "S-A01",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "`StationID.jpg`",
+   "current_text": "\"CIVIL DEFENCE / TRAINING DISTRICT · RESCUE STATION 04 · APPARATUS HALL / OPERATIONS\"",
+   "seen_on": "`StationIDBoard`",
+   "issue": "agency name; station number 04 conflicts with the crest's 07",
+   "proposal": "S-C02 (unified on 07)",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "`TowerID.jpg`",
+   "current_text": "\"FIRE & RESCUE / TRAINING · DRILL TOWER · EXERCISE GROUND / SECTOR B\"",
+   "seen_on": "`TOWER-T2`",
+   "issue": "no Arabic",
+   "proposal": "S-C07",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "`TrafficID.jpg`",
+   "current_text": "\"MUNICIPAL ROADS / DISTRICT 04 · AL SAHIL AVENUE · CIVIC CENTRE / EASTBOUND\"",
+   "seen_on": "`TrafficIDBoard`",
+   "issue": "no Arabic",
+   "proposal": "S-P03",
+   "decision": "review only",
+   "rendered": false,
+   "reason": "not re-rendered here: review-only row; the new bilingual text is carried by the §3 sign(s) named in the proposal"
+  },
+  {
+   "texture": "`PoliceID.jpg`",
+   "current_text": "\"ABU DHABI / TRAINING DISTRICT · TRAFFIC OPERATIONS · PATROL SERVICES / PUBLIC ENTRANCE\"",
+   "seen_on": "`CivicHeadquarters`",
+   "issue": "place-name prefix",
+   "proposal": "S-P01, S-P02",
+   "decision": "**needs user decision**",
+   "rendered": false,
+   "reason": "real-name graphic / replacement proposal: pending user decision (§1.1, §4), not rendered"
+  },
+  {
+   "texture": "`AssetID.jpg`",
+   "current_text": "\"PROCESS / DISTILLATION · C-204 · FRACTIONATION / TRAINING\"",
+   "seen_on": "`Fractionator`",
+   "issue": "fictional",
+   "proposal": "keep as an ID plate",
+   "decision": "—",
+   "rendered": false,
+   "reason": "existing graphic kept as is (spec: keep)"
+  },
+  {
+   "texture": "GraphicsAtlas: quiz cards",
+   "current_text": "4.2 bar, P-203, T-101, R-01, H-3, AMBER, P-12, BLUE, B-02 (with headers)",
+   "seen_on": "V8 plates",
+   "issue": "**frozen** (mission content)",
+   "proposal": "unchanged",
+   "decision": "—",
+   "rendered": false,
+   "reason": "frozen mission content (§1.2): existing graphic stays unchanged, not re-rendered"
+  }
+ ],
+ "counts": {
+  "glossary": 77,
+  "signs": 76,
+  "faces": 93,
+  "declared": {
+   "total": 76,
+   "adnoc": 27,
+   "civildefence": 29,
+   "police": 20
+  }
+ },
+ "parse_problems": []
+}

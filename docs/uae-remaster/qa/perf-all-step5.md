@@ -34,3 +34,24 @@ The proposed budget, still awaiting the user's approval:
 - stayed configured at 60 fps in every run;
 - measured minimum per run was 50–59 fps, in original-player and remaster runs alike, from the staging node running beside it on the shared GPU;
 - no headset was connected.
+
+## Police bisect (2026-11-28, after all-step5)
+
+Each A/B pair below ran interleaved in the same window: original, variant, full, original, variant, full (120 s each).
+
+| Window | Original fps | Variant | Variant − original | Full − original | Full − variant |
+|---|---|---|---|---|---|
+| all-step6 Police-only re-run (busy GPU) | 56.08 | – | – | −2.16 | – |
+| `Captures/bisect3` (quiet) | 59.20 | A: no ground decals | −0.77 | −0.66 | +0.11 |
+| `Captures/bisectB` (quiet) | 58.90 | B: re-skin only (no heroes, no decals) | −0.16 | −0.40 | −0.24 |
+
+**Conclusion (P-001).**
+- **No single culprit:**
+  - ground decals ≈ 0 fps;
+  - the re-skin ≈ −0.16 fps, with CPU main +0.65 ms from per-face vertex splitting;
+  - the three Police heroes ≈ −0.24 fps, from LOD0 meshes of 40–50k triangles.
+- **Against the proposed budget:** in quiet windows the full Police remaster costs −0.4 to −0.7 fps against the −0.5 tolerance; under heavy contention from other users the same cost grows to about −2 fps.
+- **Optimisation levers for P5 (quality profiles):**
+  - weld vertices after the re-skin projection (identical position, normal and UV);
+  - per-camera LOD bias, so the wide surround cameras switch to LOD1 sooner;
+  - an earlier LOD0→LOD1 switch on the Police heroes.

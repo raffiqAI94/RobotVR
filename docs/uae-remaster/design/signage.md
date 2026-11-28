@@ -260,3 +260,16 @@ These are found in `ShowcaseV8/Surfaces/GraphicsAtlas.jpg`, `PlantID.jpg`, `Stat
 3. Correct the strings and re-render. Record the reviewer's name and date in `progress.md`, without personal contact details.
 4. Bake the sign faces (sRGB) and their roughness/normal; map them in Blender (meshes) and Unity (materials). Arabic is never typed into Blender.
 5. Check readability in an actual Unity capture and in a browser capture at the intended inspection distance (rule 7). Log any failures in `defects.md`.
+
+## 6. Status: sign-texture pipeline (P2, 2026-11-28)
+
+- **Rendered, not reviewed.** `RemasterPipeline/signs/` is the pipeline: `build_strings.py` parses §1.2, §2, §3 and §4 of this file into `strings.json`, the single UTF-8 source. `render_signs.py` renders. `check_signs.py` runs the self-checks, all of which pass, including a byte-identical re-render.
+- **Outputs.** `RemasterPipeline/out/signs/` holds 93 faces for all 76 signs. Multi-face signs: S-A06 has 6 tags, S-A25 a disc and a plate, S-C03 four bays, S-C28 and S-P17 four shops each, S-P04 two plates, S-P09 a disc and a plate. The folder also has `manifest.json`, `contact_sheet.jpg`, and **`proof_sheet_ar.png` / `.pdf`**: 84 rows (77 phrases, 5 derived strings, the 2 §2 alternatives) with empty OK / Fix boxes, for the fluent reviewer.
+- **Not rendered.** The §4 real-name graphics and replacement proposals (pending your decision) are not rendered. Neither is the "+ plate" of S-A07, read as the existing frozen `TankTag`.
+- **Integration gate.** S-C01, S-C02, S-P01 and S-P02 replace real-name graphics. Integrate them only after the user's decision.
+- **Fonts.** Arabic uses Noto Sans Arabic Bold 2.013 on signs and Noto Kufi Arabic Bold 2.110 on titles (OFL 1.1). Latin uses DejaVu Sans Bold. See `licences.md`.
+- **Legibility (rule 7).** 42 faces meet a Latin cap ≥ 8 cm. 49 are below; most are close-range safety, door and ID signs at their spec sizes, flagged per face in the JSON with the maximum PTZ reading distance.
+- **Reviewer additions.**
+  - In G63 / G64 the arrows are neutral characters, so the right-to-left line shows "← →" as "→ ←" (arrows facing inward). Decide whether to keep, swap the order in the Arabic source, or draw the arrows as graphics.
+  - The proof shows bidi placement of A2, G-02 and M4 as correct.
+- Status column above: unchanged ("needs fluent reviewer") until the proof sheet comes back.

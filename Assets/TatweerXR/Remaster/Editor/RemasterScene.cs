@@ -27,11 +27,15 @@ namespace TatweerXR.Remaster.EditorTools
         [Serializable] public sealed class Reskin { public MapEntry[] map; public string[] exclude; }
         // Material swap that keeps the original textures and UVs (vegetation): <to> = copy of <from> with _BaseColor x tint.
         [Serializable] public sealed class Recolor { public string from, to; public float[] tint; }
+        // Line-of-sight collider swap for an original object ("Name" or "Name@x,z"): its box colliders are replaced by a
+        // mesh collider of its own render mesh. Navigation is built from render meshes, so it is unaffected.
+        [Serializable] public sealed class ColliderSwap { public string name; public string mode = "mesh"; public string why; }
         [Serializable] public sealed class Plan
         {
             public string site, scene, group = "UAE Remaster";
             public Reskin reskin;
             public Recolor[] recolor;
+            public ColliderSwap[] colliders;
             public string[] proxies;
             public Upgrade[] upgrades;
             public Placement[] placements;
@@ -113,6 +117,31 @@ namespace TatweerXR.Remaster.EditorTools
                     var mats = r.sharedMaterials;
                     for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].name == rc.from) mats[i] = mat;
                     Undo.RecordObject(r, "remaster recolor"); r.sharedMaterials = mats;
+                }
+            }
+
+            // 0c. line-of-sight collider swaps (box -> own mesh)
+            foreach (var cs in plan.colliders ?? new ColliderSwap[0])
+            {
+                string name = cs.name.Split('@')[0];
+                var found = FindAll(env, name);
+                if (cs.name.Contains("@"))
+                {
+                    var xz = cs.name.Split('@')[1].Split(',');
+                    var at = new Vector2(float.Parse(xz[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(xz[1], System.Globalization.CultureInfo.InvariantCulture));
+                    found = found.Where(t => (new Vector2(t.position.x, t.position.z) - at).magnitude < 1.5f).OrderBy(t => (new Vector2(t.position.x, t.position.z) - at).magnitude).Take(1).ToList();
+                }
+                if (found.Count == 0) { report.Error("collider swap target not found: " + cs.name); continue; }
+                foreach (var t in found)
+                {
+                    var mf = t.GetComponent<MeshFilter>();
+                    if (!mf || !mf.sharedMesh) { report.Error("collider swap without a mesh: " + t.name); continue; }
+                    if (catalogue.Contains(t.name) || IsRover(plan.site, t.name)) { report.Error("collider swap not allowed on catalogue/rover: " + t.name); continue; }
+                    var boxes = t.GetComponents<BoxCollider>();
+                    report.Change("collider", t.name, boxes.Length + " box collider(s) -> mesh collider (" + (cs.why ?? "") + ")");
+                    if (!apply) continue;
+                    foreach (var bc in boxes) Undo.DestroyObjectImmediate(bc);
+                    if (!t.GetComponent<MeshCollider>()) { var mc = Undo.AddComponent<MeshCollider>(t.gameObject); mc.sharedMesh = mf.sharedMesh; }
                 }
             }
 

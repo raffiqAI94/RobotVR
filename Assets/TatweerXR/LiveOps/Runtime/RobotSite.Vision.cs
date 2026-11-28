@@ -201,9 +201,10 @@ namespace TatweerXR.LiveOps
                         var mesh = picker.Pick(ray, entry + .05f);
                         bool hidden = mesh != null && !near.Contains(mesh.point) && Vector3.Distance(ray.origin, mesh.point) < entry - .15f
                             && !(selfId != null && mesh.profile != null && mesh.profile.id == selfId);
+                        if (VisionDebug) Debug.Log("Live Ops vision debug · " + id + " ray " + k + " exact check: " + (mesh == null ? "no mesh before the target" : (mesh.profile != null ? mesh.profile.id : "?") + " at " + Vector3.Distance(ray.origin, mesh.point).ToString("0.00") + " m") + " → " + (hidden ? "hidden" : "clear"));
                         if (!hidden) clear++;
                     }
-                    else unsure++;
+                    else { unsure++; if (VisionDebug) Debug.Log("Live Ops vision debug · " + id + " ray " + k + " unsure (exact-check budget used " + (stale ? "" : "or result still fresh") + ")"); }
                 }
             }
             if (tried == 0) return;
@@ -214,6 +215,7 @@ namespace TatweerXR.LiveOps
                 visible = (float)clear / tried;
                 if (unsure == 0) sight[id] = new Vector2(visible, Time.time);
             }
+            if (VisionDebug) Debug.Log("Live Ops vision debug · " + id + " visible " + visible.ToString("0.00") + " (clear " + clear + ", tried " + tried + ", unsure " + unsure + ")");
             if (visible < .25f) return;
 
             float distance = Vector3.Distance(camera.transform.position, bounds.center);
