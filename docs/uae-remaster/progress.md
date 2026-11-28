@@ -8,7 +8,7 @@
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
-  - benchmark: **submitted for the user's approval on 2026-11-28** (all-step10, commit 3773980; independent review §14: ADNOC 0 blockers, 0 open major build defects; browser evidence `Captures/all-step10/browser`); V-010 people models is a user decision;
+  - benchmark: **APPROVED by the user on 2026-11-28** (standard for all three sites); was submitted (all-step10, commit 3773980; independent review §14: ADNOC 0 blockers, 0 open major build defects; browser evidence `Captures/all-step10/browser`); V-010 people models is a user decision;
   - release: not requested.
 
 | Task | Owner | Status | Evidence path | Blocker / next action |
@@ -19,7 +19,7 @@
 | P2 CC0 materials (23) + 3 HDRIs, URP library (31 materials), desert terrain macro | material-specialist + integrator | done | `licences.md`, `Captures/materials/` | — |
 | P2 Blender pipeline: Blender 4.5.17 LTS, rlib/parts, 18 ADNOC/kit assets, deterministic rebuild (18/18 identical) | blender-engineer | done | `RemasterPipeline/out/blender_final/` | — |
 | P2 Unity integration: rebuild-from-baseline, re-skin, upgrades with LODs + LOD2 shadows/colliders, placements, validator (nav hash, corridor intrusions vs originals, ground height), CPU bake | integrator | done | `RemasterScene.cs`, `RemasterLighting.cs` | — |
-| P3 ADNOC benchmark | integrator | iterating | `Captures/adnoc-step*`, `all-step3`, `qa/benchmark-visual-review.md` (re-review §10) | round 4 fixes (below) → capture all-step4 → re-review → your visual approval |
+| P3 ADNOC benchmark | integrator | **approved by the user 2026-11-28** | `Captures/adnoc-step*`, `all-step3`, `qa/benchmark-visual-review.md` (re-review §10) | round 4 fixes (below) → capture all-step4 → re-review → your visual approval |
 | P4 Civil Defence + Police | integrator | heroes integrated in plans (not yet captured) | `Captures/all-step3`; `integration/*-step2-heroes.json` | capture all-step4 |
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
@@ -80,3 +80,5 @@ Follow-up (not blocking): `rlib.lathe` uses u = angle × r_max, so flat discs at
   - From `baseline2` onward, its **measured** fps is logged during every capture and benchmark: 58–61 fps so far.
   - Before that, only its configured rate was watched. During the first benchmark it never stepped down, but its measured rate was not recorded.
 - **Not yet tested:** Quest 3 in person (P6). Source vs decoded comparison at the same frame (P6).
+
+- 2026-11-28: user approved ADNOC as the benchmark, approved CC0 people and vehicle models, and asked to complete all remaining phases in one pass (production switch still needs explicit approval; real-name and Arabic-review decisions still open).

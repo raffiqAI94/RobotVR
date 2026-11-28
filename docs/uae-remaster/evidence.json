@@ -28,7 +28,7 @@
    "reviewer": ""
   },
   "benchmark": {
-   "status": "awaiting_user_approval",
+   "status": "pass",
    "artifacts": [
     "Captures/baseline2/unity",
     "Captures/baseline/browser",
@@ -37,8 +37,8 @@
     "docs/uae-remaster/qa/benchmark-visual-review.md",
     "docs/uae-remaster/qa/perf-all-step5.md"
    ],
-   "note": "all-step10 (commit 3773980): independent visual review \u00a714 - ADNOC 0 blockers, 0 open major build defects; navigation identical on all sites; V-008 confirmed in the browser (mast 95 % wall, 96 % headset). Open: V-010 people models (user decision), Police P-001 performance (-0.4...-0.7 fps quiet). Review page: claude.ai artifact SnVt7K5nXZRsDGuSBFNZRX.",
-   "reviewer": ""
+   "note": "all-step10 (commit 3773980): independent visual review \u00a714 - ADNOC 0 blockers, 0 open major build defects; navigation identical on all sites; V-008 confirmed in the browser (mast 95 % wall, 96 % headset). Open: V-010 people models (user decision), Police P-001 performance (-0.4...-0.7 fps quiet). Review page: claude.ai artifact SnVt7K5nXZRsDGuSBFNZRX. APPROVED by the user on 2026-11-28 as the visual standard for all three sites.",
+   "reviewer": "user (visual approval, 2026-11-28) + independent visual review \u00a714"
   },
   "adnoc": {
    "status": "not_run",

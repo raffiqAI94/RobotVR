@@ -730,3 +730,132 @@ Motion and LOD pops, Quest 3 in person, source-against-decoded PSNR, Arabic word
 - `ad_signs1-5.png`, `cd_signs1-3.png`, `po_signs1.png`, `misc_signs.png`, `floors.png`: sign crops, step8 against step9.
 - `sand.png`, `sand2.png`, `full_ad.png`: step7 against step9.
 - Scripts: `signdiff.py`, `signdiff_atlas.py` (sign location masks), `rsheet.py`, `shcore.py`, `light.py`.
+
+---
+
+## 14. Re-review of `all-step10` (commit `3773980`), 2026-11-28
+
+**Verdict: ADNOC is ready to show to the user for benchmark approval, on two conditions (§14.5).** No blocker and no open major build defect remains on ADNOC.
+- **Fixed this round:** the sign legibility problems (V-049, V-050, V-051, V-052).
+- **Mast label confirmed** in the browser (V-008).
+- **V-002 closes** as physically correct shade.
+- **What remains on ADNOC:** the user's decision on the worker model (V-010), and minor items.
+
+**Counts after this pass:**
+
+| Status | Count | Defects |
+|---|---|---|
+| Fixed or closed this round | 6 | V-002 (closed as correct shade), V-008 (browser confirmed), V-049, V-050, V-051, V-052 |
+| Major, open | 2 | V-010 (user decision), V-045 (Civil Defence tower walls) |
+| Minor, open | 15 | V-006, V-007, V-009, V-011, V-012, V-013, V-015, V-016, V-017, V-018, V-020, V-053, **V-054**, **V-055** (new), and V-045's sign size residue folded into V-045 |
+| Blockers | 0 | |
+
+### 14.1 Inputs and checks
+
+| Item | Result |
+|---|---|
+| Candidate | `Captures/all-step10/unity/*`. `BUILD_INFO`: commit `3773980`, dirty 0. No browser capture. |
+| Browser (V-008) | `Captures/all-step9/browser/*`, captured 18:34–18:36 local time. That is after the step 9 build (18:19 local) and before step 10 (18:57 local), so it shows step 9. |
+| Isolation | The step9 → step10 difference is confined to the signs: mean \|Δ\| on V views is 0.04–0.83. The lighting, sand and geometry results of §13 therefore carry over unchanged. |
+| Navigation | For all three sites, `nav.json` is identical to `baseline2` apart from `paths`. |
+| Vision | Identical to step9 within ±0.01, including `ADNOC-R0-dock-sel`: MET-M01 0.95, VALVE-V107 0.71, PERSON-1 0.66, RACK-P203 0.58. |
+| Method | • step9-against-step10 sign crops at 1–3×.<br>• Sign-text Weber contrast, (p95 − p5)/p95.<br>• For V-002, linear-luminance ratios of each surface against the sunlit slab p90 in the same frame (§14.3). |
+
+### 14.2 Status per item
+
+| ID | Was | Now | Evidence |
+|---|---|---|---|
+| V-008 mast label | fixed robot-side | **fixed** | `all-step9/browser/adnoc_wall.png` at 0:21: "Environmental mast · 12.1 V **94%**" at (≈ 324–512, 348–364), with the mast and the M-01 cabinet in frame. The baseline showed 85 % at the same time.<br>The headset at 0:31 shows "Environmental mast · 12.1 V **96%**" at (≈ 698–842, 948–958).<br>Step10 vision is unchanged. |
+| V-049 sign template | major | **fixed** | **S-A11 gantry:** now ADNOC green with white text, "TRANSFER GALLERY B \| PROCESS AREA 4" plus Arabic. Weber contrast 0.25 → **0.60**, measured at V2 (1020–1130, 455–478). Legible at V2 (1017–1201, 444–486) and V7 (779–880, 352–385). The S-A22 "TANK FARM" plate is green too.<br>**S-C07 tower:** dark text with a red band, readable at 2–3× (CD-V4 (240–310, 165–205); CD-R0 PTZ (320–420, 70–120)). It is still small at these distances (see V-045).<br>**Light-panel signs** (S-C03, S-P03) have near-black text: Weber 0.75 and 0.80. |
+| V-050 bay headers | major | **fixed** | All four S-C03 headers now sit on the fascia, over the old bay-number tiles and clear of the slats: CD-V2 (≈ 300–360, 365–395), (≈ 650–710, 330–350), (≈ 1110–1246, 258–307), (1710–1895, 194–264); also CD-V5 and CD-V7. Legible "APPLIANCE BAY 1–4" with numerals. The canopy rafters crop the top of bay 2, which is correct occlusion. |
+| V-051 glazing rectangle | minor | **fixed** | V5 (790–870, 365–435): panel p75 **53** against glazing 55 (step9: 62). The backing rectangle is gone. But see the new V-054. |
+| V-052 rack plates | minor | **fixed** | 0.8 m green plates. Legible in R1 PTZ (715–772, 299–359). Overhang beyond the flange is now about 0.28 m. V3b (1425–1463, 251–348) still shows the plate edge-on beside the column, which is acceptable at that angle. |
+| V-002 foundations | minor | **closed: physically correct shade** | See §14.3. |
+| V-045 TOWER-T2 | major (Civil Defence) | **improved, still major** | The sign is now real and dark-on-light (above). The walls are unchanged from §13 (Laplacian 0.49 on the wall patch). |
+| V-018 tags and plates | minor | improved (§13), still open | The SCBA-R2 header plates are still placeholders: CD-V3 (≈ 520–1330, 240–290); no change since step9. |
+| V-053 uniform sand | minor | unchanged | Not addressed this round. |
+| V-020 sky banding | minor | **unchanged** | `all-step9/browser/adnoc_decoded_atlas.png` (1800–2880, 0–300): 96 distinct levels, the same contour bands as step7. |
+| V-004, V-021, V-047, V-048, and all earlier fixes | fixed | still fixed | No change between step 9 and step 10 outside the signs. |
+| V-006, V-007, V-009, V-011 to V-017 | minor | unchanged | As in §13. |
+| V-010 worker | major | unchanged | Waiting for the user's decision. |
+
+### 14.3 V-002: can it close? Yes
+
+The coordinator is right: my V4 box was not like-for-like with the baseline.
+- It mixed the E-08 pier block with the galvanised column's near-black base band and the shade under the exchanger.
+- The baseline was not a valid reference either. In `baseline2` the pier face was as bright as the slab below it (both 0.28 of sunlit). The baseline's slab shadows are also flat (shadow p5 is 0.25 of sunlit, against 0.18 now). So the baseline had little or no occlusion under the shell.
+- The V3b "plinth" in the baseline was a different object (the orange box).
+
+**Linear luminance, divided by the sunlit slab p90 of the same frame (`all-step10`):**
+
+| Surface | Region | Ratio | Reading |
+|---|---|---|---|
+| Sunlit slab | V4 (0–1920, 700–1080) p90 | 1.00 | reference |
+| Shaded slab, frame | V4 slab p5 | 0.18 | open-sky shade |
+| Shaded slab directly below the E-08 pier, under the shell | (1250–1540, 600–640) | 0.17 | |
+| E-08 pier face under the shell | (1410–1540, 475–555) | **0.11** | 0.65× the slab below it |
+| E-08 pier, left face | (1180–1250, 480–560) | 0.15 | |
+| Original drum piers | (215–330, 375–445) and (350–440, 375–445) | 0.18 / 0.15 | equal to open-sky slab shade |
+| Smaller E-08 piers, sunlit side | (590–750, 480–560) | 0.36 | |
+| V3b plinth front face | (950–1125, 695–785) | 0.17 of the V3b sunlit p95 | the skid shade beside it is 0.05 |
+
+**Why this is correct shade:**
+- A vertical face under the exchanger shell loses most of its sky to the shell above it. Its light is bounce from the shaded slab and from the sunlit slab beyond. Sitting at about 0.65 of the shaded slab below it (0.11 against 0.17) is therefore what this geometry should produce.
+- The other vertical shade faces (0.15–0.18) match open-sky slab shade.
+- The colour is neutral: (62, 62, 61).
+
+**No surface is still wrong in lighting terms. Two material notes, not ledgered:**
+- The column's near-black band at grade reads as a wrap or coating, which is plausible.
+- The new formed-concrete scan has a coarse speckle that reads slightly like exposed-aggregate or granite at 100 % (V3b plinth, E-08 piers). That is acceptable.
+
+### 14.4 New defects and sign checks
+
+| ID | Severity | View | Region | Observation | Proposed fix |
+|---|---|---|---|---|---|
+| **V-054** | minor | `ADNOC-V5-maintenance` | (783–875, 358–441) | S-A12 "Control Room" is now dark-grey lettering on dark glazing. Weber contrast **0.35** (p5 37 against p95 57). It is hard to read at V5's distance, and darker than step9's 0.43. | Use white or frosted (light) letters, for example sRGB ≈ 200 at 70–80 % opacity, as on real control-room glazing. |
+| **V-055** | minor | `ADNOC-V2-process`, `ADNOC-V1-entry`, `ADNOC-V7-elevated` | V2 (≈ 1180–1205, 455–478) | The old gantry "B" box is kept beside the new green panel, whose text already reads "TRANSFER GALLERY B", so the B is duplicated. The planner flagged this. | Hide the box (renderer off, keeping name and collider), or cover it with a green blank. |
+
+**Other sign checks, all good:**
+- **S-A01:** the ADNOC monument face, "PROCESS AREA 4 \| SOUTH ACCESS" with Arabic. It fits the printed board exactly (V1 (522–788, 418–495)) and is large and sharp in the dock-sel PTZ (0–508, 0–301).
+- **S-P03:** "AL WAHA STREET \| CIVIC CENTRE" at PO-V1 (1163–1252, 486–523) and PO-R0 PTZ (740–900, 240–310). Consistent with the S-P04 blades: Al Waha names the east–west street the board stands on.
+- No floating, z-fighting or mis-scaled sign was found.
+
+**Not assessable from stills:** the −0.5 mip bias may add shimmer on sign text in motion and through the stream. Check during the browser run.
+
+### 14.5 Per-site verdict and ADNOC readiness
+
+| Site | vs original (`baseline2`) | vs `all-step9` |
+|---|---|---|
+| **ADNOC** | **Better.** Visuals, regional read, hero equipment, legible bilingual signage; the interaction is at parity or better (mast label 94 % against 85 %). | **Better:** gantry, rack plates, monument and glazing. |
+| **Civil Defence** | **Better** | **Better:** bay headers fixed, tower sign real. V-045 (flat tower walls) remains major. |
+| **Police** | **Better** | **Better:** monument and street-name boards consistent and legible. |
+
+**ADNOC ready for the user's benchmark approval: YES, with two conditions:**
+1. **Before showing,** capture one `all-step10` browser set (wall, headset, decoded atlas) with `browser_shots.py`. It must confirm, through the stream, the mast label (step 10 vision is unchanged) and the sign legibility and stability after the mip bias. No browser evidence exists yet for the step 10 signs.
+2. **Present V-010 (the worker model source) as an explicit decision** for the user. It is the one remaining major item on ADNOC, and it is a user decision, not a build defect.
+
+**Known minor items to disclose (none blocking):**
+- V-053: sand uniform from V7.
+- V-012: plain sky.
+- V-020: sky banding in the stream.
+- V-011: slightly cool V5.
+- V-009: hard road-to-sand edge.
+- V-054 and V-055: the glazing lettering and the "B" box.
+- V-006, V-007 and V-015 to V-017: pump piping, post, seam, box and legs.
+- Real-name graphics: the user's decision.
+
+### 14.6 Top 6 fixes
+
+1. **Step10 browser capture** to confirm the stream (condition 1 above).
+2. **V-054:** light or frosted glazing letters.
+3. **V-055:** hide the old gantry "B" box.
+4. **V-045 (Civil Defence):** a texture scale and grime layer on the TOWER-T2 render; walls with σ ≥ 10 on the wall patch.
+5. **V-053:** a low-amplitude macro tint on the sand (block σ about 4–6 at V1).
+6. **V-018 residue:** real SCBA-R2 header plates.
+
+**Scratch images (session scratchpad, not durable):** `/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/review6/`
+- `v008_s9.png`: baseline and step9 wall and headset labels.
+- `ad1.png`, `ad2.png`, `cd1.png`, `cd2.png`, `po1.png`, `v051.png`, `rest.png`: step9 against step10 signs.
+- `v4_boxes.png`, `v3b_pl.png`: the V-002 analysis.
+- `sky9.png`: the decoded sky.
+- Scripts: `signdiff.py`, `rsheet.py`.
