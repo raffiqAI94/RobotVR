@@ -227,23 +227,24 @@ namespace TatweerXR.Remaster.EditorTools
                 var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) continue;
                 var mats = r.sharedMaterials; bool any = false;
                 var next = (Material[])mats.Clone();
+                var mapped = new bool[mats.Length];
                 for (int i = 0; i < mats.Length; i++)
                 {
                     string from = mats[i] ? mats[i].name.Replace(" (Instance)", "") : "";
-                    if (map.TryGetValue(from, out var to)) { next[i] = to; any = true; }
+                    if (map.TryGetValue(from, out var to)) { next[i] = to; any = true; mapped[i] = true; }
                 }
                 if (!any) continue;
                 objects++;
                 var source = f.sharedMesh;
                 bool already = AssetDatabase.GetAssetPath(source).StartsWith(folder);
                 Vector3 scale = r.transform.lossyScale;
-                string key = (already ? AssetDatabase.GetAssetPath(source) : AssetDatabase.GetAssetPath(source) + "#" + source.name) + "@" + scale.ToString("F3");
+                string key = (already ? AssetDatabase.GetAssetPath(source) : AssetDatabase.GetAssetPath(source) + "#" + source.name) + "@" + scale.ToString("F3") + "/" + string.Concat(mapped.Select(m => m ? '1' : '0'));
                 if (!cache.TryGetValue(key, out var mesh))
                 {
                     if (already) mesh = source;
                     else
                     {
-                        mesh = MetricCopy(source, scale);
+                        mesh = MetricCopy(source, scale, mapped);
                         meshes++;
                         if (apply)
                         {
@@ -269,9 +270,11 @@ namespace TatweerXR.Remaster.EditorTools
         // Same positions and triangles (navigation and picking unchanged). UV0 becomes a metric box projection chosen per
         // triangle by its face normal (object space scaled to metres); a vertex shared by triangles projected along
         // different axes is duplicated (same position) so no triangle is smeared. UV2 is a fresh lightmap unwrap.
-        static Mesh MetricCopy(Mesh source, Vector3 scale)
+        // Only submeshes whose material is re-mapped get the metric projection; the others (sign graphics, glass, atlases)
+        // keep their original UVs.
+        static Mesh MetricCopy(Mesh source, Vector3 scale, bool[] mapped)
         {
-            var v = source.vertices; var n = source.normals; var t = source.tangents; var c = source.colors32;
+            var v = source.vertices; var n = source.normals; var t = source.tangents; var c = source.colors32; var uv0 = source.uv;
             var outV = new List<Vector3>(v.Length); var outN = new List<Vector3>(v.Length); var outT = new List<Vector4>(v.Length);
             var outC = new List<Color32>(v.Length); var outUV = new List<Vector2>(v.Length);
             var remap = new Dictionary<long, int>();
@@ -285,11 +288,12 @@ namespace TatweerXR.Remaster.EditorTools
                     Vector3 a = Vector3.Scale(v[tri[i]], scale), b = Vector3.Scale(v[tri[i + 1]], scale), cc = Vector3.Scale(v[tri[i + 2]], scale);
                     var fn = Vector3.Cross(b - a, cc - a);
                     float ax = Mathf.Abs(fn.x), ay = Mathf.Abs(fn.y), az = Mathf.Abs(fn.z);
-                    int axis = ay >= ax && ay >= az ? 1 : ax >= az ? 0 : 2;
+                    bool project = s < mapped.Length && mapped[s];
+                    int axis = !project ? 3 : ay >= ax && ay >= az ? 1 : ax >= az ? 0 : 2;
                     for (int k = 0; k < 3; k++)
                     {
                         int src = tri[i + k];
-                        long key = (long)src * 3 + axis;
+                        long key = (long)src * 4 + axis;
                         if (!remap.TryGetValue(key, out int idx))
                         {
                             idx = outV.Count; remap[key] = idx;
@@ -298,7 +302,7 @@ namespace TatweerXR.Remaster.EditorTools
                             if (n.Length == v.Length) outN.Add(n[src]);
                             if (t.Length == v.Length) outT.Add(t[src]);
                             if (c.Length == v.Length) outC.Add(c[src]);
-                            outUV.Add(axis == 1 ? new Vector2(p.x, p.z) : axis == 0 ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y));
+                            outUV.Add(axis == 3 ? (uv0.Length == v.Length ? uv0[src] : Vector2.zero) : axis == 1 ? new Vector2(p.x, p.z) : axis == 0 ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y));
                         }
                         res[i + k] = idx;
                     }

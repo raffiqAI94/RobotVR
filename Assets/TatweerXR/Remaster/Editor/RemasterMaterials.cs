@@ -18,11 +18,12 @@ namespace TatweerXR.Remaster.EditorTools
 
         [Serializable] sealed class Meta { public string id; public float tile_size_m = 2f; }
 
-        // Look corrections after in-scene review (sRGB multipliers). Concrete read cool/mauve under the sky light.
-        static readonly Dictionary<string, Color> Tints = new Dictionary<string, Color>
+        // Look corrections after in-scene review: target sRGB mean albedo; the tint is computed in linear light from the
+        // texture's measured mean (Unity converts the colour to linear). Concrete read mauve, then brown-pink.
+        static readonly Dictionary<string, Color> Targets = new Dictionary<string, Color>
         {
-            { "concrete", new Color(1.05f, 1.0f, .91f) },
-            { "concrete_kerb", new Color(1.04f, 1.0f, .92f) },
+            { "concrete", new Color32(166, 162, 152, 255) },
+            { "concrete_kerb", new Color32(170, 166, 156, 255) },
         };
 
         // Painted variants share the painted_steel texture set; colours are sRGB targets for the mean albedo.
@@ -31,7 +32,7 @@ namespace TatweerXR.Remaster.EditorTools
             { "painted_steel_yellow", new Color32(214, 168, 36, 255) },
             { "painted_steel_green", new Color32(78, 110, 96, 255) },
             { "painted_steel_grey", new Color32(104, 110, 114, 255) },
-            { "painted_steel_blue", new Color32(44, 78, 122, 255) },
+            { "painted_steel_blue", new Color32(50, 72, 96, 255) },
             { "painted_steel_red", new Color32(160, 34, 28, 255) },
             { "painted_steel_oxide", new Color32(112, 54, 40, 255) },      // red-oxide primer (pipe supports, steelwork)
             { "painted_steel_ivory", new Color32(214, 207, 186, 255) },    // off-white vessel / tank coating
@@ -59,7 +60,7 @@ namespace TatweerXR.Remaster.EditorTools
                     File.Copy(file, texDir + Path.GetFileName(file), true);
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 var mat = Lit(id);
-                Apply(mat, texDir, id, meta.tile_size_m, Tints.TryGetValue(id, out var tintColor) ? tintColor : Color.white);
+                Apply(mat, texDir, id, meta.tile_size_m, Targets.TryGetValue(id, out var target0) ? TintFor(target0, MeanAlbedo(Path.Combine(dir, id + "_BaseColor.png"))) : Color.white);
                 built.Add(id + " tile " + meta.tile_size_m + " m");
                 if (id == "painted_steel")
                 {
@@ -67,9 +68,7 @@ namespace TatweerXR.Remaster.EditorTools
                     foreach (var paint in Paints)
                     {
                         var v = Lit(paint.Key);
-                        var target = paint.Value.linear;
-                        var tint = new Color(Mathf.Clamp(target.r / Mathf.Max(.02f, mean.linear.r), 0, 4), Mathf.Clamp(target.g / Mathf.Max(.02f, mean.linear.g), 0, 4), Mathf.Clamp(target.b / Mathf.Max(.02f, mean.linear.b), 0, 4), 1).gamma;
-                        Apply(v, texDir, id, meta.tile_size_m, tint);
+                        Apply(v, texDir, id, meta.tile_size_m, TintFor(paint.Value, mean));
                         built.Add(paint.Key + " (tinted painted_steel)");
                     }
                 }
@@ -132,6 +131,13 @@ namespace TatweerXR.Remaster.EditorTools
             if (cutout) { mat.EnableKeyword("_ALPHATEST_ON"); mat.renderQueue = (int)RenderQueue.AlphaTest; mat.SetFloat("_Cull", 0); }
             else { mat.DisableKeyword("_ALPHATEST_ON"); mat.renderQueue = -1; }
             EditorUtility.SetDirty(mat);
+        }
+
+        // sRGB tint that moves the texture's mean albedo to the target (computed in linear light).
+        static Color TintFor(Color targetSrgb, Color meanSrgb)
+        {
+            Color t = targetSrgb.linear, m = meanSrgb.linear;
+            return new Color(Mathf.Clamp(t.r / Mathf.Max(.02f, m.r), 0, 4), Mathf.Clamp(t.g / Mathf.Max(.02f, m.g), 0, 4), Mathf.Clamp(t.b / Mathf.Max(.02f, m.b), 0, 4), 1).gamma;
         }
 
         static Color MeanAlbedo(string pngPath)
