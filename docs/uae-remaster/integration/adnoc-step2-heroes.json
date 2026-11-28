@@ -70,6 +70,28 @@
     0
    ],
    "yaw": -4
+  },
+  {
+   "id": "ProcessTechnician@-3.1,-29.26",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.technician_adnoc/people.technician_adnoc.fbx",
+   "mesh": "people.technician_adnoc_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -42.0
+  },
+  {
+   "id": "ProcessTechnician@15.0,-46.6",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.technician_adnoc/people.technician_adnoc.fbx",
+   "mesh": "people.technician_adnoc_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 34.0
   }
  ],
  "colliders": [

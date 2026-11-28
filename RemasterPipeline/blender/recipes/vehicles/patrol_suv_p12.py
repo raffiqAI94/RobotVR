@@ -243,6 +243,7 @@ if __name__ == "__main__":
         sys.exit(0)
     ENV = ((-2.431, -1.238, 0.0), (2.455, 1.238, 1.901))
     bpy.context.scene.display.shading.show_backface_culling = True
+    VL.preview_colours()
     P.finish(ASSET, b, {
         "semantic": "vehicle_patrol_suv", "name": "Electric traffic-patrol SUV P-12 (PATROL-UNIT-01)", "scenario": "police",
         "catalogue_id": "PATROL-UNIT-01",
@@ -261,6 +262,7 @@ if __name__ == "__main__":
         "original_bounds_m": [[-2.431, -1.238, 0], [2.455, 1.238, 1.901]]},
         box=(4.886, 2.476, 1.901), diag=(4.5, 9.0), tris=(30000, 90000), envelope=ENV, footprint=(-2.431, -1.238, 2.455, 1.238),
         colliders=[("body", (0, 0, .85), (4.76, 1.92, 1.6))], views=views())
-    obj = bpy.data.objects[ASSET + "_LOD0"]
-    print("UVSTRETCH_EXCL_SIGN", VL.uv_stretch_excluding(obj))
-    print("MATAREA", VL.material_area(obj))
+    chk = VL.post_checks(ASSET)
+    liv = VL.textured_livery_views(a.out / ASSET, ASSET, [("livery_left", V((-.06, 2.7, .95)), V((-.06, .9, .86)), 40), ("livery_right", V((-.06, -2.7, .95)), V((-.06, -.9, .86)), 40), ("livery_robot_landing", V((LAND[0], LAND[1], 1.25)), V((-.06, .9, .86)), 35)], os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "out", "signs", "police"))
+    chk["livery_previews_textured"] = [os.path.basename(x) for x in liv]
+    VL.update_manifest(a.out / ASSET, {"post_checks": chk})

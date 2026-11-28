@@ -209,6 +209,7 @@ if __name__ == "__main__":
     ENV = ((-2.431, -1.238, 0.0), (2.455, 1.238, 1.649))
     bpy = __import__("bpy")
     bpy.context.scene.display.shading.show_backface_culling = True
+    VL.preview_colours()
     man = P.finish(ASSET, b, {
         "semantic": "vehicle_sedan", "name": "Mid-size sedan (TouringSedan / VEHICLE-A01)", "scenario": "police",
         "catalogue_id": "VEHICLE-A01",
@@ -227,6 +228,4 @@ if __name__ == "__main__":
         "original_bounds_m": [[-2.431, -1.238, 0], [2.455, 1.238, 1.649]]},
         box=(4.886, 2.476, 1.649), diag=(4.5, 9.0), tris=(30000, 90000), envelope=ENV, footprint=(-2.431, -1.238, 2.455, 1.238),
         colliders=[("body", (0, 0, .75), (4.8, 1.84, 1.4))], views=views(LAND))
-    obj = bpy.data.objects[ASSET + "_LOD0"]
-    print("UVSTRETCH_EXCL_SIGN", VL.uv_stretch_excluding(obj))
-    print("MATAREA", VL.material_area(obj))
+    VL.update_manifest(a.out / ASSET, {"post_checks": VL.post_checks(ASSET)})

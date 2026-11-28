@@ -37,6 +37,28 @@
     0
    ],
    "yaw": 90
+  },
+  {
+   "id": "TrafficOfficer@-5.53,-2.9",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.traffic_officer/people.traffic_officer.fbx",
+   "mesh": "people.traffic_officer_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -135.0
+  },
+  {
+   "id": "TrafficOfficer@2.72,8.26",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.traffic_officer/people.traffic_officer.fbx",
+   "mesh": "people.traffic_officer_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": -37.0
   }
  ]
 }

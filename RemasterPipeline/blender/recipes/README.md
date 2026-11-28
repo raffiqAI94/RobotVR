@@ -313,3 +313,44 @@ Numbers from out/blender manifests (2026-11-28, rebuilt with the V-003 rlib):
   - The barrier recipe has no plain variant for the two neighbouring barriers yet.
   - Sign boards (S-C07, S-C18, S-P11), the hydrant "H" plate and the labels are blank or abstract, for the signage
     pipeline.
+
+
+## People (upgrade-in-place, MakeHuman CC0 + procedural PPE, 2026-11-28)
+
+Recipes in `recipes/people/` (helper `_peoplelib.py`). Build: `recipes/people/build_people.sh <out>` (texture sets first,
+then the three recipes, one low-priority Blender at a time). The people are **not** in `build_all.sh`.
+
+- **Sources.** CC0 MakeHuman data in `RemasterPipeline/people/src/` (hm08 base mesh, macro targets, default skeleton and
+  weights, eyes, garments `male_casualsuit03/05`, boots `shoes03`, skins), recorded in `docs/uae-remaster/licences.md`.
+  Meshes come in through Blender's OBJ importer; targets, proxy fitting, skeleton and weights are parsed as numbers.
+- **Pipeline.** Macro morph (male, age/muscle/weight per character) -> garments, boots and eyes fitted with the mhclo
+  reference-vertex method -> rest-pose edits (hi-vis vest shell over the shirt, bisect-cut reflective bands, inflated
+  glove hands) -> skeleton from the joint helpers, skin weights (garments inherit the body weights) -> relaxed pose with
+  Blender's armature modifier, baked; **no armature is exported** -> hidden skin and helpers removed -> normalised in the
+  original mesh frame -> rigid PPE (hard hat, rescue helmet with draped chin strap, peaked cap, wrap spectacles, tablet,
+  radio, breathing apparatus) on head/hand/body-surface frames -> `parts.finish(envelope=, footprint=)`.
+- **Frame.** Original mesh frame (Blender +X = local x, +Y = local z, +Z up, pivot = original pivot). The figures face
+  **-Y** like the originals. Integrator: offset [0, 0, 0], yaw = the object's own yaw. Envelope = original bounds + 0.05 m
+  in x/y, z 0..1.82 (feet on z 0); the robot-band footprint is the same rectangle.
+- **UVs.** MakeHuman 0..1 UVs on skin, eyes and garments (their texture sets have `tile_size_m` 1); metric box UVs on
+  everything added here (vest, bands, gloves, boots, PPE).
+- **Materials.** New sets from `tools/make_textures.py` in `RemasterPipeline/out/materials/<id>/` (BaseColor, Normal,
+  MetallicSmoothness with R metallic / G occlusion / A smoothness, json with licence): `skin_medium_a`, `skin_tan_a`,
+  `skin_brown_a`, `eye_brown`, `fabric_coverall_blue`, `fabric_navy_rescue`, `fabric_police_khaki`, `fabric_police_navy`,
+  `fabric_hivis_yellow`, `fabric_reflective_silver`, `fabric_glove_grey`, `fabric_cap_white`. Library slots used:
+  `black_plastic`, `rubber`, `glass`, `brushed_steel`, `painted_steel_yellow`, `car_paint_white` (hard hat),
+  `car_paint_red` (rescue helmet).
+- **Previews.** `<id>_full_front`, `_robot_4m` (1.25 m camera, 4 m), `_full_back`, `_close_head`, `_close_torso`; the
+  `_tex_*` versions show the BaseColor textures (Workbench, development aid only, not evidence).
+
+| Asset id (objects) | Recipe | Original bounds x/y/z (m) | New size x/y/z (m) | Triangles LOD0 / LOD1 / LOD2 | UV stretch LOD0 |
+|---|---|---|---|---|---|
+| `people.technician_adnoc` (ProcessTechnician x2) | `people/technician_adnoc.py` | 0.661 x 0.412 x 1.815 | 0.573 x 0.407 x 1.778 | 32,046 / 14,419 / 5,768 | 0.10 % |
+| `people.rescue_specialist` (RescueSpecialist x2) | `people/rescue_specialist.py` | 0.640 x 0.523 x 1.815 | 0.598 x 0.608 x 1.780 | 33,090 / 14,889 / 5,955 | 0.67 % |
+| `people.traffic_officer` (TrafficOfficer x2) | `people/traffic_officer.py` | 0.661 x 0.412 x 1.815 | 0.581 x 0.406 x 1.763 | 27,362 / 12,311 / 4,924 | 0.21 % |
+
+Known limitations: static relaxed poses (LBS skinning; slight shoulder/armpit compression under the sleeves); faces are
+the neutral MakeHuman face (no expression, no beard, no eyebrow cards; painted stubble/hairline only, mostly under the
+headwear); shirts are worn untucked; the vest is a single-sided shell (no thickness); straps are round sweeps; Unity Lit
+cannot show retro-reflection of the tape. Rescue y size 0.608 m includes the breathing apparatus (inside the original
+0.523 m + 2 x 0.05 m).

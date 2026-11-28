@@ -1,0 +1,221 @@
+{
+ "semantic": "person",
+ "name": "Rescue specialist (Civil Defence site)",
+ "scenario": "civildefence",
+ "catalogue_object": "RescueSpecialist (2 instances)",
+ "placement": {
+  "upgrade_in_place": "RescueSpecialist",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": "object's own yaw (22 and -116)",
+  "frame": "original RescueSpecialist mesh frame: Blender +X = local x, +Y = local z, pivot = original pivot; faces -Y"
+ },
+ "original_bounds_m": [
+  [
+   -0.3201,
+   -0.2709,
+   0.005
+  ],
+  [
+   0.3201,
+   0.252,
+   1.82
+  ]
+ ],
+ "envelope_rule": "original footprint + 0.05 m, feet on z 0, height <= original 1.82 m",
+ "sources": {
+  "body/garment/boots/eyes": "MakeHuman CC0 (hm08 base mesh, male_casualsuit05, shoes03, low-poly eyes), RemasterPipeline/people/src; licence record docs/uae-remaster/licences.md",
+  "kit": "procedural (this recipe / _peoplelib.py)"
+ },
+ "character": {
+  "morph": {
+   "age": 0.6,
+   "muscle": 0.68,
+   "weight": 0.5
+  },
+  "targets": [
+   [
+    "macrodetails/caucasian-male-young.target",
+    0.2667
+   ],
+   [
+    "macrodetails/african-male-young.target",
+    0.2667
+   ],
+   [
+    "macrodetails/asian-male-young.target",
+    0.2667
+   ],
+   [
+    "macrodetails/universal-male-young-maxmuscle-averageweight.target",
+    0.288
+   ],
+   [
+    "macrodetails/caucasian-male-old.target",
+    0.0667
+   ],
+   [
+    "macrodetails/african-male-old.target",
+    0.0667
+   ],
+   [
+    "macrodetails/asian-male-old.target",
+    0.0667
+   ],
+   [
+    "macrodetails/universal-male-old-maxmuscle-averageweight.target",
+    0.072
+   ]
+  ],
+  "scale_to_height": 0.9988
+ },
+ "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 35 years, athletic), garment male_casualsuit05 re-coloured as a dark navy rescue uniform (zip jacket + trousers, fictional, no insignia) with reflective bands on the chest, waist, arms and lower legs, black gloves, black boots with rubber soles; procedural kit: red rescue helmet with a reflective band and chin strap, radio on the left chest, breathing apparatus on the back (backplate, yellow cylinder valve-down, reducer, hose, shoulder straps). Relaxed standing pose, weight on the left leg.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.3701,
+    -0.32089999999999996,
+    0.0
+   ],
+   [
+    0.3701,
+    0.302,
+    1.82
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.3701,
+   -0.32089999999999996,
+   0.3701,
+   0.302
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "people.rescue_specialist_LOD0": "a182e9d7057d8e41",
+  "people.rescue_specialist_LOD1": "73c6187132343c25",
+  "people.rescue_specialist_LOD2": "b81bebc9a19f74a1"
+ },
+ "dimensions_m": {
+  "x": 0.5978,
+  "y": 0.6084,
+  "z": 1.7799
+ },
+ "diagonal_m": 1.974,
+ "limits": {
+  "box_max_m": [
+   0.7402,
+   0.6229,
+   1.82
+  ],
+  "diagonal_range_m": [
+   0,
+   4.5
+  ],
+  "lod0_triangles_range": [
+   15000,
+   40000
+  ]
+ },
+ "triangles": {
+  "people.rescue_specialist_LOD0": 33090,
+  "people.rescue_specialist_LOD1": 14889,
+  "people.rescue_specialist_LOD2": 5955
+ },
+ "materials": [
+  "skin_brown_a",
+  "black_plastic",
+  "fabric_navy_rescue",
+  "fabric_reflective_silver",
+  "eye_brown",
+  "rubber",
+  "car_paint_red",
+  "brushed_steel",
+  "painted_steel_yellow"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 41,
+  "floating_groups": []
+ },
+ "recipe": "recipes/people/rescue_specialist.py",
+ "id": "people.rescue_specialist",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2829362839,
+ "files": [
+  "people.rescue_specialist.fbx",
+  "people.rescue_specialist.blend"
+ ],
+ "objects": {
+  "people.rescue_specialist_LOD0": {
+   "triangles": 33090,
+   "materials": [
+    "skin_brown_a",
+    "black_plastic",
+    "fabric_navy_rescue",
+    "fabric_reflective_silver",
+    "eye_brown",
+    "rubber",
+    "car_paint_red",
+    "brushed_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.0067
+  },
+  "people.rescue_specialist_LOD1": {
+   "triangles": 14889,
+   "materials": [
+    "skin_brown_a",
+    "black_plastic",
+    "fabric_navy_rescue",
+    "fabric_reflective_silver",
+    "eye_brown",
+    "rubber",
+    "car_paint_red",
+    "brushed_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.01016
+  },
+  "people.rescue_specialist_LOD2": {
+   "triangles": 5955,
+   "materials": [
+    "skin_brown_a",
+    "black_plastic",
+    "fabric_navy_rescue",
+    "fabric_reflective_silver",
+    "eye_brown",
+    "rubber",
+    "car_paint_red",
+    "brushed_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.02104
+  }
+ },
+ "bounds_min": [
+  -0.2896,
+  -0.3172,
+  0.0
+ ],
+ "bounds_max": [
+  0.3082,
+  0.2913,
+  1.7799
+ ],
+ "size": [
+  0.5978,
+  0.6084,
+  1.7799
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

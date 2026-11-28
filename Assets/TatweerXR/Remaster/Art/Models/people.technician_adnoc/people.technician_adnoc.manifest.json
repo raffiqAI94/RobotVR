@@ -1,0 +1,241 @@
+{
+ "semantic": "person",
+ "name": "Process technician (ADNOC site)",
+ "scenario": "adnoc",
+ "catalogue_object": "ProcessTechnician (2 instances)",
+ "placement": {
+  "upgrade_in_place": "ProcessTechnician",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": "object's own yaw (-42 and 34)",
+  "frame": "original ProcessTechnician mesh frame: Blender +X = local x, +Y = local z, pivot = original pivot; faces -Y"
+ },
+ "original_bounds_m": [
+  [
+   -0.3201,
+   -0.2709,
+   0.005
+  ],
+  [
+   0.341,
+   0.141,
+   1.82
+  ]
+ ],
+ "envelope_rule": "original footprint + 0.05 m, feet on z 0, height <= original 1.82 m",
+ "sources": {
+  "body/garment/boots/eyes": "MakeHuman CC0 (hm08 base mesh, male_casualsuit03, shoes03, low-poly eyes), RemasterPipeline/people/src; licence record docs/uae-remaster/licences.md",
+  "ppe": "procedural (this recipe / _peoplelib.py)"
+ },
+ "character": {
+  "morph": {
+   "age": 0.55,
+   "muscle": 0.56,
+   "weight": 0.56
+  },
+  "targets": [
+   [
+    "macrodetails/caucasian-male-young.target",
+    0.3
+   ],
+   [
+    "macrodetails/african-male-young.target",
+    0.3
+   ],
+   [
+    "macrodetails/asian-male-young.target",
+    0.3
+   ],
+   [
+    "macrodetails/universal-male-young-averagemuscle-maxweight.target",
+    0.095
+   ],
+   [
+    "macrodetails/universal-male-young-maxmuscle-averageweight.target",
+    0.095
+   ],
+   [
+    "macrodetails/universal-male-young-maxmuscle-maxweight.target",
+    0.013
+   ],
+   [
+    "macrodetails/caucasian-male-old.target",
+    0.0333
+   ],
+   [
+    "macrodetails/african-male-old.target",
+    0.0333
+   ],
+   [
+    "macrodetails/asian-male-old.target",
+    0.0333
+   ],
+   [
+    "macrodetails/universal-male-old-averagemuscle-maxweight.target",
+    0.0106
+   ],
+   [
+    "macrodetails/universal-male-old-maxmuscle-averageweight.target",
+    0.0106
+   ],
+   [
+    "macrodetails/universal-male-old-maxmuscle-maxweight.target",
+    0.0014
+   ]
+  ],
+  "scale_to_height": 0.9946
+ },
+ "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 32 years, medium build), garment male_casualsuit03 re-coloured as a two-piece blue work uniform (fictional colour, no logos) with reflective bands on both lower legs and both arms, knitted grey work gloves, black ankle boots with rubber soles, procedural PPE: white cap-style hard hat, wraparound safety spectacles, hi-vis vest (fluorescent yellow-green with reflective bands and shoulder braces) and a rugged tablet held palm-up in the left hand. Relaxed standing pose, head slightly lowered.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.3701,
+    -0.32089999999999996,
+    0.0
+   ],
+   [
+    0.391,
+    0.191,
+    1.82
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.3701,
+   -0.32089999999999996,
+   0.391,
+   0.191
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "people.technician_adnoc_LOD0": "43c5408724435db0",
+  "people.technician_adnoc_LOD1": "bd4dc3d745c8d948",
+  "people.technician_adnoc_LOD2": "5657fc5b91b22f1c"
+ },
+ "dimensions_m": {
+  "x": 0.5732,
+  "y": 0.4068,
+  "z": 1.7782
+ },
+ "diagonal_m": 1.912,
+ "limits": {
+  "box_max_m": [
+   0.7611,
+   0.5119,
+   1.82
+  ],
+  "diagonal_range_m": [
+   0,
+   4.5
+  ],
+  "lod0_triangles_range": [
+   15000,
+   40000
+  ]
+ },
+ "triangles": {
+  "people.technician_adnoc_LOD0": 32046,
+  "people.technician_adnoc_LOD1": 14419,
+  "people.technician_adnoc_LOD2": 5768
+ },
+ "materials": [
+  "skin_medium_a",
+  "fabric_glove_grey",
+  "fabric_coverall_blue",
+  "fabric_hivis_yellow",
+  "fabric_reflective_silver",
+  "black_plastic",
+  "eye_brown",
+  "rubber",
+  "car_paint_white",
+  "glass"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 35,
+  "floating_groups": []
+ },
+ "recipe": "recipes/people/technician_adnoc.py",
+ "id": "people.technician_adnoc",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2920400770,
+ "files": [
+  "people.technician_adnoc.fbx",
+  "people.technician_adnoc.blend"
+ ],
+ "objects": {
+  "people.technician_adnoc_LOD0": {
+   "triangles": 32046,
+   "materials": [
+    "skin_medium_a",
+    "fabric_glove_grey",
+    "fabric_coverall_blue",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "car_paint_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00104
+  },
+  "people.technician_adnoc_LOD1": {
+   "triangles": 14419,
+   "materials": [
+    "skin_medium_a",
+    "fabric_glove_grey",
+    "fabric_coverall_blue",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "car_paint_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00839
+  },
+  "people.technician_adnoc_LOD2": {
+   "triangles": 5768,
+   "materials": [
+    "skin_medium_a",
+    "fabric_glove_grey",
+    "fabric_coverall_blue",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "car_paint_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.0172
+  }
+ },
+ "bounds_min": [
+  -0.2974,
+  -0.3109,
+  0.0
+ ],
+ "bounds_max": [
+  0.2758,
+  0.0959,
+  1.7782
+ ],
+ "size": [
+  0.5732,
+  0.4068,
+  1.7782
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

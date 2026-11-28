@@ -1,0 +1,241 @@
+{
+ "semantic": "person",
+ "name": "Traffic officer (Police site, fictional generic uniform)",
+ "scenario": "police",
+ "catalogue_object": "TrafficOfficer (2 instances)",
+ "placement": {
+  "upgrade_in_place": "TrafficOfficer",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": "object's own yaw (-135 and -37)",
+  "frame": "original TrafficOfficer mesh frame: Blender +X = local x, +Y = local z, pivot = original pivot; faces -Y"
+ },
+ "original_bounds_m": [
+  [
+   -0.3201,
+   -0.2709,
+   0.005
+  ],
+  [
+   0.341,
+   0.141,
+   1.82
+  ]
+ ],
+ "envelope_rule": "original footprint + 0.05 m, feet on z 0, height <= original 1.82 m",
+ "sources": {
+  "body/garment/boots/eyes": "MakeHuman CC0 (hm08 base mesh, male_casualsuit03, shoes03, low-poly eyes), RemasterPipeline/people/src; licence record docs/uae-remaster/licences.md",
+  "kit": "procedural (this recipe / _peoplelib.py)"
+ },
+ "character": {
+  "morph": {
+   "age": 0.68,
+   "muscle": 0.52,
+   "weight": 0.64
+  },
+  "targets": [
+   [
+    "macrodetails/caucasian-male-young.target",
+    0.2133
+   ],
+   [
+    "macrodetails/african-male-young.target",
+    0.2133
+   ],
+   [
+    "macrodetails/asian-male-young.target",
+    0.2133
+   ],
+   [
+    "macrodetails/universal-male-young-averagemuscle-maxweight.target",
+    0.172
+   ],
+   [
+    "macrodetails/universal-male-young-maxmuscle-averageweight.target",
+    0.0184
+   ],
+   [
+    "macrodetails/universal-male-young-maxmuscle-maxweight.target",
+    0.0072
+   ],
+   [
+    "macrodetails/caucasian-male-old.target",
+    0.12
+   ],
+   [
+    "macrodetails/african-male-old.target",
+    0.12
+   ],
+   [
+    "macrodetails/asian-male-old.target",
+    0.12
+   ],
+   [
+    "macrodetails/universal-male-old-averagemuscle-maxweight.target",
+    0.0968
+   ],
+   [
+    "macrodetails/universal-male-old-maxmuscle-averageweight.target",
+    0.0104
+   ],
+   [
+    "macrodetails/universal-male-old-maxmuscle-maxweight.target",
+    0.004
+   ]
+  ],
+  "scale_to_height": 0.9922
+ },
+ "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 40 years, solid build), garment male_casualsuit03 re-coloured as a fictional generic traffic uniform (light khaki shirt, dark navy trousers; no insignia, badges, emblems or text), bare hands, black boots with rubber soles; procedural kit: white-topped peaked cap with black band and visor (no badge), hi-vis traffic vest (fluorescent yellow-green, two reflective bands), radio on the left chest. Relaxed standing pose, weight on the right leg, head turned slightly.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.3701,
+    -0.32089999999999996,
+    0.0
+   ],
+   [
+    0.391,
+    0.191,
+    1.82
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.3701,
+   -0.32089999999999996,
+   0.391,
+   0.191
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "people.traffic_officer_LOD0": "295fe6dee9f36669",
+  "people.traffic_officer_LOD1": "9660627cc1dbb6c7",
+  "people.traffic_officer_LOD2": "ed4db82e3b1f5468"
+ },
+ "dimensions_m": {
+  "x": 0.581,
+  "y": 0.4057,
+  "z": 1.7627
+ },
+ "diagonal_m": 1.9,
+ "limits": {
+  "box_max_m": [
+   0.7611,
+   0.5119,
+   1.82
+  ],
+  "diagonal_range_m": [
+   0,
+   4.5
+  ],
+  "lod0_triangles_range": [
+   15000,
+   40000
+  ]
+ },
+ "triangles": {
+  "people.traffic_officer_LOD0": 27362,
+  "people.traffic_officer_LOD1": 12311,
+  "people.traffic_officer_LOD2": 4924
+ },
+ "materials": [
+  "skin_tan_a",
+  "fabric_police_khaki",
+  "fabric_police_navy",
+  "fabric_hivis_yellow",
+  "fabric_reflective_silver",
+  "black_plastic",
+  "eye_brown",
+  "rubber",
+  "fabric_cap_white",
+  "brushed_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 29,
+  "floating_groups": []
+ },
+ "recipe": "recipes/people/traffic_officer.py",
+ "id": "people.traffic_officer",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 554496137,
+ "files": [
+  "people.traffic_officer.fbx",
+  "people.traffic_officer.blend"
+ ],
+ "objects": {
+  "people.traffic_officer_LOD0": {
+   "triangles": 27362,
+   "materials": [
+    "skin_tan_a",
+    "fabric_police_khaki",
+    "fabric_police_navy",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "fabric_cap_white",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.00207
+  },
+  "people.traffic_officer_LOD1": {
+   "triangles": 12311,
+   "materials": [
+    "skin_tan_a",
+    "fabric_police_khaki",
+    "fabric_police_navy",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "fabric_cap_white",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0025
+  },
+  "people.traffic_officer_LOD2": {
+   "triangles": 4924,
+   "materials": [
+    "skin_tan_a",
+    "fabric_police_khaki",
+    "fabric_police_navy",
+    "fabric_hivis_yellow",
+    "fabric_reflective_silver",
+    "black_plastic",
+    "eye_brown",
+    "rubber",
+    "fabric_cap_white",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.00616
+  }
+ },
+ "bounds_min": [
+  -0.3013,
+  -0.3111,
+  0.0
+ ],
+ "bounds_max": [
+  0.2797,
+  0.0946,
+  1.7627
+ ],
+ "size": [
+  0.581,
+  0.4057,
+  1.7627
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

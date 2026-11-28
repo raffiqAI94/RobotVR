@@ -45,3 +45,8 @@ __pycache__/
 # Pose-finding trial captures (not evidence)
 /Captures/probe*/
 /RemasterPipeline/out/blender/_test/
+
+# People source data (CC0 MakeHuman downloads; URLs and SHA-256 in each SOURCE.json and docs/uae-remaster/licences.md)
+/RemasterPipeline/people/src/**
+!/RemasterPipeline/people/src/**/
+!/RemasterPipeline/people/src/**/SOURCE.json

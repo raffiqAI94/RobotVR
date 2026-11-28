@@ -135,6 +135,29 @@
     0
    ],
    "yaw": 78.0
+  },
+  {
+   "id": "RescueSpecialist@-11.72,-1.91",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.rescue_specialist/people.rescue_specialist.fbx",
+   "mesh": "people.rescue_specialist_LOD0",
+   "offset": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 22.0
+  },
+  {
+   "id": "RescueSpecialist@12.84,15.88",
+   "model": "Assets/TatweerXR/Remaster/Art/Models/people.rescue_specialist/people.rescue_specialist.fbx",
+   "mesh": "people.rescue_specialist_LOD0",
+   "offset": [
+    -0.135,
+    0,
+    -0.066
+   ],
+   "yaw": -116.0,
+   "note": "15 cm back along its facing: the new body sits further forward than the original (breathing apparatus on the back) and came 7 cm into the robot's clearance in front"
   }
  ]
 }

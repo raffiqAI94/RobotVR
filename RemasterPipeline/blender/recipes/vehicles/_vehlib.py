@@ -283,6 +283,7 @@ class Body:
         self.t_rows, self.u_rows, self.n_d, self.f_u = list(t_rows), list(u_rows), n_d, list(f_u)
         self.paint, self.inner = paint, inner
         self.arch_margin, self.arch_flare = arch_margin, arch_flare
+        self.tip_w = .003
         self.rules = []          # material rules
         self.grooves = []        # panel gaps
         self.recesses = []       # lamps / grilles
@@ -482,7 +483,9 @@ class Body:
         G, base, clamp, meta = [], [], [], []
         for s in self.S:
             x = self.x_of_sigma(s)
-            Wst = self.half_width(x) if 1e-9 < s < self.total - 1e-9 else 0.0
+            # the end stations keep a 3 mm half-width and are closed by a strip (below): collapsing them onto the
+            # centre line made degenerate faces at the nose/tail tip, which can flip Blender's normal recalculation
+            Wst = self.half_width(x) if 1e-9 < s < self.total - 1e-9 else self.tip_w
             sec, prof = self.section(x, Wst)
             za, zl = self.arch_z(x)
             zs_, zb_ = prof[0], prof[2]
@@ -561,8 +564,10 @@ class Body:
         bm = b.bm
         nl = len(labels)
         groups = {}
+        VS = {}
         for side in (1, -1):
             vs = [[bm.verts.new((x, side * y, z)) for (x, y, z) in row] for row in P3]
+            VS[side] = vs
             for i in range(len(P3) - 1):
                 for j in range(nl - 1):
                     a, b_, c, d = vs[i][j], vs[i][j + 1], vs[i + 1][j + 1], vs[i + 1][j]
@@ -570,6 +575,16 @@ class Body:
                     if f is None:
                         continue
                     groups.setdefault(self._mat(i, j, gface, rface, clamp), []).append(f)
+        for i in (0, len(P3) - 1):                       # tip closing strips (nose, tail)
+            ii = 0 if i == 0 else len(P3) - 2
+            for j in range(nl - 1):
+                a, b_ = VS[1][i][j], VS[1][i][j + 1]
+                c, d = VS[-1][i][j + 1], VS[-1][i][j]
+                if len({a.co.to_tuple(6), b_.co.to_tuple(6), c.co.to_tuple(6), d.co.to_tuple(6)}) < 3:
+                    continue
+                f = quad(bm, a, b_, c, d)
+                if f is not None:
+                    groups.setdefault(self._mat(ii, j, gface, rface, clamp), []).append(f)
         finish_groups(b, groups)
         # lens slabs and projector modules
         for rc, I, J in self._rec_regions:
@@ -1307,3 +1322,105 @@ def livery_on(surf, x_c, z_c, w, h, side, nx=20, ny=4):
             row.append(p); nr.append(n)
         grid.append(row); nrm.append(nr)
     return grid, nrm, (lambda rr, cc: (cc / nx, rr / ny))
+
+
+def preview_colours():
+    """Workbench preview colours for slots rlib.PREVIEW does not know (preview only; Unity maps slots by name)."""
+    rlib.material(RED).diffuse_color = (.55, .04, .04, 1)
+    for sid in ("sign.S-P13", "sign.S-P14"):
+        m = rlib.material(sid)
+        m.diffuse_color = (.86, .87, .87, 1)
+
+
+def post_checks(asset_id, paint="car_paint_white"):
+    """After parts.finish(): livery face orientation (front faces must face outwards, +-Y), UV stretch without the
+    0..1 sign faces, material areas and per-LOD sign-face survival. Returns a dict (also printed)."""
+    out = {}
+    for lod in ("_LOD0", "_LOD1", "_LOD2"):
+        ob = bpy.data.objects.get(asset_id + lod)
+        if ob is None:
+            continue
+        names = [m.name for m in ob.data.materials]
+        area = {}
+        for p in ob.data.polygons:
+            if names[p.material_index].startswith("sign."):
+                area[names[p.material_index]] = area.get(names[p.material_index], 0) + p.area
+        out["sign_area" + lod] = {k: round(v, 3) for k, v in area.items()}
+    ob = bpy.data.objects[asset_id + "_LOD0"]
+    names = [m.name for m in ob.data.materials]
+    sign = [n for n in names if n.startswith("sign.")]
+    if sign:
+        frac, tot = check_orientation(ob, sign, lambda c: (0, 1 if c.y > 0 else -1, 0))
+        out["sign_faces_outward_area_fraction"] = frac
+        if frac < .99:
+            raise RuntimeError("%s: livery faces face inwards (%.3f)" % (asset_id, frac))
+    if paint in names:
+        lo = min(v.co.z for v in ob.data.vertices); hi = max(v.co.z for v in ob.data.vertices)
+        zc = lo + (hi - lo) * .45
+        frac, tot = check_orientation(ob, [paint], lambda c: (c.x * .3, c.y, c.z - zc))
+        out["paint_faces_outward_area_fraction"] = frac
+        if frac < .8:
+            raise RuntimeError("%s: body paint faces face inwards (%.3f)" % (asset_id, frac))
+    out["uv_stretched_area_lod0_excluding_sign_faces"] = uv_stretch_excluding(ob)
+    out["material_area_m2"] = material_area(ob)
+    print("POSTCHECK", asset_id, out)
+    return out
+
+
+def textured_livery_views(out_dir, asset_id, views, sign_dir):
+    """Workbench close-ups with the sign faces textured (preview copy composited over white): development aid."""
+    import numpy as np
+    from pathlib import Path
+    scene = bpy.context.scene
+    ob = bpy.data.objects[asset_id + "_LOD0"]
+    hidden = []
+    for o in scene.objects:
+        if o is not ob and o.type == "MESH" and not o.hide_render:
+            o.hide_render = True; hidden.append(o)
+    for m in ob.data.materials:
+        if not m.name.startswith("sign."):
+            continue
+        tex = m.name[5:]
+        src = Path(sign_dir) / tex / (tex + "_BaseColor.png")
+        img = bpy.data.images.load(str(src))
+        px = np.array(img.pixels[:]).reshape(-1, 4)
+        a = px[:, 3:4]
+        px[:, :3] = px[:, :3] * a + (1 - a) * np.array([.86, .87, .87])
+        px[:, 3] = 1
+        img.pixels[:] = px.ravel().tolist()
+        m.use_nodes = True
+        nt = m.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        tn = nt.nodes.new("ShaderNodeTexImage"); tn.image = img
+        nt.links.new(tn.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.nodes.active = tn
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.color_type = "TEXTURE"
+    scene.render.resolution_x, scene.render.resolution_y = 1200, 900
+    cam = bpy.data.objects.new("liv_cam", bpy.data.cameras.new("liv_cam"))
+    scene.collection.objects.link(cam); scene.camera = cam
+    paths = []
+    for name, loc, look, lens in views:
+        cam.location = V(loc)
+        cam.rotation_euler = (V(look) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens
+        p = Path(out_dir) / ("%s_%s.png" % (asset_id, name))
+        scene.render.filepath = str(p)
+        bpy.ops.render.render(write_still=True)
+        paths.append(str(p))
+    bpy.data.objects.remove(cam)
+    for o in hidden:
+        o.hide_render = False
+    print("LIVERY_PREVIEWS", paths)
+    return paths
+
+
+def update_manifest(out_dir, extra):
+    """Merge extra keys into <out_dir>/manifest.json (post-export checks, notes)."""
+    import json
+    from pathlib import Path
+    f = Path(out_dir) / "manifest.json"
+    m = json.loads(f.read_text())
+    m.update(extra)
+    f.write_text(json.dumps(m, indent=1))

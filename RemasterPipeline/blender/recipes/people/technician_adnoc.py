@@ -72,11 +72,7 @@ eyes = []
 for s in "LR":
     pb = rig.pose.bones["eye." + s]
     eyes.append(Fi @ (rig.matrix_world @ pb.head))
-b.bm.verts.ensure_lookup_table(); _n0 = len(b.bm.verts)
 L.safety_glasses(b, F, eyes)
-b.bm.verts.ensure_lookup_table()
-_g = [v.co for v in b.bm.verts[_n0:]]
-print("GLASSES", [round(min(c[k] for c in _g), 3) for k in range(3)], [round(max(c[k] for c in _g), 3) for k in range(3)], "eyes local", [tuple(round(x, 3) for x in e) for e in eyes], "F", [round(x, 3) for x in F.translation], dims)
 w, fdir, n, across = L.hand_frame_world(rig, "L")
 z_ax = n                                                     # screen faces where the palm faces: up and towards the face
 y_ax = (Vector((0, -1, 0)) - z_ax * -z_ax.y).normalized()     # top edge away from the holder
@@ -84,7 +80,6 @@ x_ax = y_ax.cross(z_ax).normalized()                         # long side across 
 Mt = Matrix((x_ax, y_ax, z_ax)).transposed().to_4x4()
 Mt.translation = w + fdir * .06 + n * (.0095 + .013)
 L.tablet(b, Mt)
-print("TABLET centre", [round(x, 3) for x in Mt.translation], "normal", [round(x, 2) for x in z_ax])
 
 L.kit_materials(b.slots)
 views = L.standard_views(TOP + .06, centre=CENTRE)

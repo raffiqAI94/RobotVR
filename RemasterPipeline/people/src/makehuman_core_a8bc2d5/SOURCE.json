@@ -1,0 +1,155 @@
+{
+ "name": "MakeHuman core data (hm08 base mesh, macro targets, default skeleton + weights, eyes)",
+ "provider": "MakeHuman community (official repository github.com/makehumancommunity/makehuman)",
+ "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+ "downloaded": "2026-11-28",
+ "licence": "CC0 1.0 Universal: LICENSE.md section C 'The license for the bundled assets' (base mesh, proxies, targets, textures, clothes, poses) + LICENSE.ASSETS.md (CC0 legal text); base.obj header: 'explicitly released as CC0 in september 2020'",
+ "handling": "data only: .obj read with Blender's built-in OBJ importer; .target/.mhclo text and .mhskel/.mhw JSON parsed as numbers by RemasterPipeline/blender/recipes/people/_peoplelib.py; nothing executed",
+ "files": {
+  "LICENSE.ASSETS.md": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+   "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+   "bytes": 6962
+  },
+  "LICENSE.md": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md",
+   "sha256": "edd99571ca62698f78c943fd4fffb159a413c315fa0d4819d3cec5cadaf8b4f1",
+   "bytes": 3598
+  },
+  "eyes/low-poly/low-poly.mhclo": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/low-poly/low-poly.mhclo",
+   "sha256": "68582e28e9176cba7cfcf35208f671b6201b8d1bc95c32decff61a3160ec34d8",
+   "bytes": 1344
+  },
+  "eyes/low-poly/low-poly.obj": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/low-poly/low-poly.obj",
+   "sha256": "783fe1e6331162c876520b4c2bed7a8ca06354ca15497e8ebd68bb1b59f4d3de",
+   "bytes": 6604
+  },
+  "eyes/high-poly/high-poly.mhclo": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/high-poly/high-poly.mhclo",
+   "sha256": "b183cfe37120ab726f9b3f2ea6cd3a64c44ce7b4bd91a77c841cf70c04f83a0d",
+   "bytes": 72490
+  },
+  "eyes/high-poly/high-poly.obj": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/high-poly/high-poly.obj",
+   "sha256": "da2493215b708a344c33dc72f2a9a5b8fa985dcc5a70ad3b208995cf871da8e1",
+   "bytes": 100882
+  },
+  "eyes/materials/brown.mhmat": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/materials/brown.mhmat",
+   "sha256": "4abad93ce50541c08127721e77bce035640c9f16bed16cd0f5524b1cd5908465",
+   "bytes": 1247
+  },
+  "eyes/materials/brown_eye.png": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes/materials/brown_eye.png",
+   "sha256": "4659691c7295ad6206c78b003e5fd0e5f91dcd53032fa914a229bb48cabe424b",
+   "bytes": 610817
+  },
+  "rigs/default.mhskel": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/rigs/default.mhskel",
+   "sha256": "99f179bce0aa850b45d4191a1d0d234c5851f881c057439470ded3bddf729a24",
+   "bytes": 117790
+  },
+  "rigs/default_weights.mhw": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/rigs/default_weights.mhw",
+   "sha256": "0f3641d651ae3d00ad6b4ccee43142edb109d3bd909d27d9e4139ef1beed8625",
+   "bytes": 897521
+  },
+  "targets/macrodetails/african-male-old.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/african-male-old.target",
+   "sha256": "59ec94956b3525dbb30238d1239b2bce52adc3bfae091f12cd85d2570aa1933c",
+   "bytes": 411367
+  },
+  "targets/macrodetails/african-male-young.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/african-male-young.target",
+   "sha256": "894abc1fbb3d28543a51fef16f89d5d4bdf9aa2e1534413339811a3d47818b7d",
+   "bytes": 406170
+  },
+  "targets/macrodetails/asian-male-old.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-male-old.target",
+   "sha256": "36dc5a3a135ded33885e814806b0e3668ca5bf44bddcebdee48ae75ae68bc3d3",
+   "bytes": 427966
+  },
+  "targets/macrodetails/asian-male-young.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-male-young.target",
+   "sha256": "ed2e8c191cb6b87b4a2d97c80486acb2604fa549316c7aa2a738a5d5a14334dc",
+   "bytes": 421040
+  },
+  "targets/macrodetails/caucasian-male-old.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-old.target",
+   "sha256": "b0d2b1d58cba0358af59833740e70229265f7da1c20a11240f4123b7192cfd6d",
+   "bytes": 400125
+  },
+  "targets/macrodetails/caucasian-male-young.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-young.target",
+   "sha256": "70e228ba7164737dae664454394536fc5935fa48d333c1a97d77e2dc6eacc5f5",
+   "bytes": 396479
+  },
+  "targets/macrodetails/universal-male-old-averagemuscle-maxweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-old-averagemuscle-maxweight.target",
+   "sha256": "ac49086cf6a33f38fa3e0208c3036d335a70529e22f15f0836244b7c7448c10b",
+   "bytes": 154294
+  },
+  "targets/macrodetails/universal-male-old-maxmuscle-averageweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-old-maxmuscle-averageweight.target",
+   "sha256": "6385a3125af0dbc445b8f2a10100166ba93a7c62ac2d49a13557feb3791f2c74",
+   "bytes": 149874
+  },
+  "targets/macrodetails/universal-male-old-maxmuscle-maxweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-old-maxmuscle-maxweight.target",
+   "sha256": "cf232cbd26aff7177ec6e264e0a1024a4bb7696168c8040270f1990711cb1d49",
+   "bytes": 175314
+  },
+  "targets/macrodetails/universal-male-young-averagemuscle-maxweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-young-averagemuscle-maxweight.target",
+   "sha256": "3e77ff5a07a9b870db5226507e1cf8a295f0e09c109fb72142770f5f50427b5e",
+   "bytes": 155861
+  },
+  "targets/macrodetails/universal-male-young-maxmuscle-averageweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-averageweight.target",
+   "sha256": "c171ff9cc95e96273beb3e3b1969a01988c2d4982ebc6fe04bf81cf72ee3b295",
+   "bytes": 147110
+  },
+  "targets/macrodetails/universal-male-young-maxmuscle-maxweight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/universal-male-young-maxmuscle-maxweight.target",
+   "sha256": "95392741389537889a37dc67a7d8453c93b30f27131e3e622bee3f30d1d8738c",
+   "bytes": 175015
+  },
+  "targets/macrodetails/height/male-old-averagemuscle-averageweight-maxheight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/height/male-old-averagemuscle-averageweight-maxheight.target",
+   "sha256": "3baacc70187410ebba2b62c56a53775266ab859b7844d47e658d36ee78493621",
+   "bytes": 420920
+  },
+  "targets/macrodetails/height/male-old-averagemuscle-averageweight-minheight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/height/male-old-averagemuscle-averageweight-minheight.target",
+   "sha256": "76a79d873dc0820ae336645903591f8e6a8adc69865210a6a66f49908caa810b",
+   "bytes": 444375
+  },
+  "targets/macrodetails/height/male-young-averagemuscle-averageweight-maxheight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/height/male-young-averagemuscle-averageweight-maxheight.target",
+   "sha256": "3baacc70187410ebba2b62c56a53775266ab859b7844d47e658d36ee78493621",
+   "bytes": 420920
+  },
+  "targets/macrodetails/height/male-young-averagemuscle-averageweight-minheight.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/height/male-young-averagemuscle-averageweight-minheight.target",
+   "sha256": "76a79d873dc0820ae336645903591f8e6a8adc69865210a6a66f49908caa810b",
+   "bytes": 444375
+  },
+  "targets/macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions.target",
+   "sha256": "d9452857903d18a2100ca26105d5a61083e7064fbe16f035863446728755ec20",
+   "bytes": 164317
+  },
+  "targets/macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target",
+   "sha256": "7bbd790604c908417ff8ca11e566e3577508d92a4f397a2ace0f89f4cc3aa373",
+   "bytes": 164124
+  },
+  "3dobjs/base.obj": {
+   "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj",
+   "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+   "bytes": 1749303
+  }
+ }
+}
