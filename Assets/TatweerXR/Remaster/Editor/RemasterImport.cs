@@ -69,7 +69,7 @@ namespace TatweerXR.Remaster.EditorTools
             t.mipmapEnabled = true; t.anisoLevel = 8; t.wrapMode = TextureWrapMode.Repeat;
             t.textureCompression = TextureImporterCompression.CompressedHQ;
             t.maxTextureSize = 2048;
-            if (name.EndsWith("_Normal")) { t.textureType = TextureImporterType.NormalMap; t.sRGBTexture = false; }
+            if (name.EndsWith("_Normal") || name.EndsWith("_DetailNormal")) { t.textureType = TextureImporterType.NormalMap; t.sRGBTexture = false; }
             else if (name.EndsWith("_BaseColor") || name.EndsWith("_Albedo") || name.Contains("_Sign")) { t.textureType = TextureImporterType.Default; t.sRGBTexture = true; t.alphaIsTransparency = true; }
             else if (name.EndsWith("_MetallicSmoothness") || name.EndsWith("_Occlusion") || name.EndsWith("_Height") || name.EndsWith("_Mask") || name.EndsWith("_PaintMask"))
             { t.textureType = TextureImporterType.Default; t.sRGBTexture = false; }

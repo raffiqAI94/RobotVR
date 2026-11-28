@@ -83,6 +83,10 @@
    {
     "from": "WetConcrete",
     "to": "concrete"
+   },
+   {
+    "from": "Greenbelt",
+    "to": "desert_terrain"
    }
   ],
   "exclude": [

@@ -16,7 +16,7 @@ namespace TatweerXR.Remaster.EditorTools
     {
         const string TexRoot = RemasterImport.ArtRoot + "Textures/";
 
-        [Serializable] sealed class Meta { public string id; public float tile_size_m = 2f; }
+        [Serializable] sealed class Meta { public string id; public float tile_size_m = 2f; public float detail_tile_m; }
 
         // Look corrections after in-scene review: target sRGB mean albedo; the tint is computed in linear light from the
         // texture's measured mean (Unity converts the colour to linear). Concrete read mauve, then brown-pink.
@@ -61,6 +61,7 @@ namespace TatweerXR.Remaster.EditorTools
                 AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 var mat = Lit(id);
                 Apply(mat, texDir, id, meta.tile_size_m, Targets.TryGetValue(id, out var target0) ? TintFor(target0, MeanAlbedo(Path.Combine(dir, id + "_BaseColor.png"))) : Color.white);
+                ApplyDetail(mat, texDir, id, meta.tile_size_m, meta.detail_tile_m);
                 built.Add(id + " tile " + meta.tile_size_m + " m");
                 if (id == "painted_steel")
                 {
@@ -138,6 +139,21 @@ namespace TatweerXR.Remaster.EditorTools
         {
             Color t = targetSrgb.linear, m = meanSrgb.linear;
             return new Color(Mathf.Clamp(t.r / Mathf.Max(.02f, m.r), 0, 4), Mathf.Clamp(t.g / Mathf.Max(.02f, m.g), 0, 4), Mathf.Clamp(t.b / Mathf.Max(.02f, m.b), 0, 4), 1).gamma;
+        }
+
+        // URP Lit detail maps (x2 albedo + normal) on the same metric UV0 at a finer tile: large ground keeps fine grain
+        // without repeating its macro texture.
+        static void ApplyDetail(Material mat, string texDir, string id, float tile, float detailTile)
+        {
+            var albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailAlbedo.png");
+            var normal = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + id + "_DetailNormal.png");
+            if (!albedo || detailTile <= 0) { mat.DisableKeyword("_DETAIL_MULX2"); return; }
+            mat.SetTexture("_DetailAlbedoMap", albedo); mat.SetFloat("_DetailAlbedoMapScale", 1f);
+            if (normal) { mat.SetTexture("_DetailNormalMap", normal); mat.SetFloat("_DetailNormalMapScale", 1f); }
+            // _DetailAlbedoMap_ST applies to UV0 directly (not on top of the base tiling)
+            mat.SetTextureScale("_DetailAlbedoMap", Vector2.one / detailTile);
+            mat.EnableKeyword("_DETAIL_MULX2");
+            EditorUtility.SetDirty(mat);
         }
 
         static Color MeanAlbedo(string pngPath)

@@ -12,6 +12,8 @@ Shader "TatweerXR/LiveOps/Sky"
         _SunDir ("Towards the sun", Vector) = (0.4, 0.6, 0.4, 0)
         _SunColor ("Sun colour x strength", Vector) = (2.15, 2.06, 1.9, 0)
         _SkyLook ("Exposure, deepen, disc, glow", Vector) = (1.1, 0.5, 6, 1)
+        _SkyRotation ("Panorama rotation about up (degrees)", Float) = 0
+        _SkyGain ("Panorama gain (HDR panoramas)", Float) = 1
     }
     SubShader
     {
@@ -29,13 +31,17 @@ Shader "TatweerXR/LiveOps/Sky"
             float4 _SunDir;     // xyz towards the sun
             float4 _SunColor;   // rgb sun colour times strength
             float4 _SkyLook;    // exposure, zenith deepening, sun disc strength, glow strength
+            float _SkyRotation; // remaster: aligns an HDR panorama's own sun with the scene sun (0 = as before)
+            float _SkyGain;     // remaster: brings an HDR panorama to the LDR panoramas' level (1 = as before)
             Output vert(float4 vertex : POSITION) { Output o; o.pos = UnityObjectToClipPos(vertex); o.ray = vertex.xyz; return o; }
             half4 frag(Output i) : SV_Target
             {
                 float3 d = normalize(i.ray);
                 // Level 0 on purpose: the wrap of the longitude would otherwise pick the smallest mip and draw a seam line.
-                float2 uv = float2(.5 + atan2(d.z, d.x) / 6.2831853, .5 + asin(clamp(d.y, -1, 1)) / 3.14159265);
-                float3 sky = tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb * _SkyLook.x;
+                float r = radians(_SkyRotation), cr = cos(r), sr = sin(r);
+                float3 p = float3(cr * d.x - sr * d.z, d.y, sr * d.x + cr * d.z);
+                float2 uv = float2(.5 + atan2(p.z, p.x) / 6.2831853, .5 + asin(clamp(p.y, -1, 1)) / 3.14159265);
+                float3 sky = tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb * _SkyLook.x * _SkyGain;
                 sky *= lerp(1, .78, saturate(d.y) * _SkyLook.y);                     // a deeper blue overhead
                 float haze = pow(1 - saturate(d.y / _Haze.a), 2.4);
                 sky = lerp(sky, _Haze.rgb, d.y > 0 ? haze * .92 : 1);
