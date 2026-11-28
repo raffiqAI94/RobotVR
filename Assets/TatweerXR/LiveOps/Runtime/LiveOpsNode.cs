@@ -23,6 +23,7 @@ namespace TatweerXR.LiveOps
         string quality = "std", dumpFolder;
         bool tour, loop, attract, deferredReadback, firstRowIsBottom = true, halfRateTiles = true, holdRate, throttled;
         float autoAck = 30f, panoDetail = .8f, slowFor, steadyAfter, workMs, easyFor, retryAfter, backOff = 30f;
+        const float RecoverWorkMs = 14.5f;   // smoothed frame work under which a 30 fps fall-back returns to 60 (see Update)
 
         GatewayLink link;
         FramePump pump;
@@ -216,9 +217,12 @@ namespace TatweerXR.LiveOps
             }
             // And back: once a frame's work has fitted well inside a 60 fps frame for a while, the full rate returns.
             // Each fall-back doubles the wait before the next attempt, so the rate cannot flap.
+            // Remaster: 14.5 ms (87 % of a 60 fps frame; was 13). The remastered sites hold 59-59.6 fps at the std preset
+            // with 12.4-13.8 ms median work, far from the 51.6 fps fall-back; at 13 ms they never returned from a forced
+            // fall-back (all-step11 recovery A/B: original back in 30-32 s, remaster not within 120 s at 13.4-13.9 ms).
             if (!holdRate && throttled && pump != null && pump.Open && Time.unscaledTime > retryAfter)
             {
-                easyFor = workMs < 13f ? easyFor + Time.unscaledDeltaTime : 0;
+                easyFor = workMs < RecoverWorkMs ? easyFor + Time.unscaledDeltaTime : 0;
                 if (easyFor > 20f)
                 {
                     throttled = false; ApplyRate();
