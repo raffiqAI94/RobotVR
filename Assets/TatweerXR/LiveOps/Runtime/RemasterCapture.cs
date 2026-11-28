@@ -139,6 +139,13 @@ namespace TatweerXR.LiveOps
                     string atlas = Path.Combine(dir, rs.id + "_atlas.png"), ptz = Path.Combine(dir, rs.id + "_ptz.png");
                     Note("robot-atlas", site.Script.id, rs.id, atlas, node.Cams.SaveAtlas(atlas), Pose(site) + ",\"exposure\":" + node.Cams.Exposure.ToString("0.###", C) + ",\"ptzGain\":" + node.Cams.PtzGain.ToString("0.###", C));
                     Note("robot-ptz", site.Script.id, rs.id, ptz, node.Cams.SavePtzTile(ptz), Pose(site));
+                    // What the AI vision reports in this robot view (regression check: the remaster must not hide or add
+                    // detections). The debug pass logs every blocked ray to the player log.
+                    site.VisionDebug = true;
+                    var seen = site.Detect();
+                    var list = new StringBuilder();
+                    foreach (var d in seen) list.Append(list.Length > 0 ? "," : "").Append("\"").Append(d.id).Append(':').Append(d.conf.ToString("0.00", C)).Append('"');
+                    Note("robot-vision", site.Script.id, rs.id, "", true, ",\"detections\":[" + list + "]");
                     Go("robot");
                     break;
 

@@ -6,6 +6,9 @@ DEV="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 SITE="$1"; LABEL="$2"; ASSET="${3:-VALVE-V107}"
 S="$DEV/LiveOpsStaging/scripts/staging.sh"
 wait_prod() { for i in $(seq 1 60); do f=$(curl -fs -m 2 http://127.0.0.1:8600/api/status | python3 -c "import json,sys; print(json.load(sys.stdin)['video']['fps'])" 2>/dev/null); [ "$f" = "60" ] && return 0; sleep 10; done; return 1; }
+# Evidence only from a reproducible build: the candidate player must be built from HEAD with a clean tree.
+head=$(git -C "$DEV" rev-parse HEAD); built=$(sed -n 's/^commit //p' "$DEV/Staging/player/BUILD_INFO"); dirty=$(sed -n 's/^dirty \([0-9]*\).*/\1/p' "$DEV/Staging/player/BUILD_INFO")
+[ "$built" = "$head" ] && [ "$dirty" = "0" ] || { echo "refusing: player built from $built (dirty $dirty), HEAD is $head"; exit 1; }
 wait_prod || { echo "production not at 60 fps"; exit 1; }
 "$S" stop >/dev/null; "$S" start >/dev/null
 timeout 600 python3 "$DEV/RemasterPipeline/qa/browser_shots.py" "$DEV/Captures/$LABEL/browser" "$SITE:$ASSET" | tail -2

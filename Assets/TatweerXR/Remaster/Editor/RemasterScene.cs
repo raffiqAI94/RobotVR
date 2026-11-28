@@ -23,7 +23,7 @@ namespace TatweerXR.Remaster.EditorTools
     {
         [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; }
         [Serializable] public sealed class Placement { public string name, model, zone; public float[] pos; public float yaw; public float[] scale; public bool ground, noShadows; public string collider = "none"; }
-        [Serializable] public sealed class MapEntry { public string from, to; }
+        [Serializable] public sealed class MapEntry { public string from, to; public string[] objects; }   // objects: exact names (optional)
         [Serializable] public sealed class Reskin { public MapEntry[] map; public string[] exclude; }
         [Serializable] public sealed class Plan
         {
@@ -173,11 +173,11 @@ namespace TatweerXR.Remaster.EditorTools
                         sr.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                     }
                 }
-                var group = t.GetComponent<LODGroup>() ?? Undo.AddComponent<LODGroup>(t.gameObject);
+                var lodGroup = t.GetComponent<LODGroup>() ?? Undo.AddComponent<LODGroup>(t.gameObject);
                 var levels = new List<LOD> { new LOD(.30f, new[] { lodRenderers[0] }) };
                 if (lodRenderers.Count > 1) levels.Add(new LOD(.10f, new[] { lodRenderers[1] }));
                 if (lodRenderers.Count > 2) levels.Add(new LOD(.012f, new[] { lodRenderers[2] }));
-                group.SetLODs(levels.ToArray()); group.RecalculateBounds();
+                lodGroup.SetLODs(levels.ToArray()); lodGroup.RecalculateBounds();
             }
 
             // 3. new Scenery: rebuilt from the plan under one group under the environment root
@@ -244,12 +244,13 @@ namespace TatweerXR.Remaster.EditorTools
 
         static void ReskinAll(Plan plan, Transform env, HashSet<string> catalogue, Report report, bool apply)
         {
-            var map = new Dictionary<string, Material>();
+            // First matching entry wins; entries with an object list apply only to those objects.
+            var entries = new List<(MapEntry e, Material m, HashSet<string> only)>();
             foreach (var e in plan.reskin.map)
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(RemasterImport.MaterialRoot + e.to + ".mat");
                 if (!m) { report.Error("re-skin target material missing: " + e.to); continue; }
-                map[e.from] = m;
+                entries.Add((e, m, e.objects != null && e.objects.Length > 0 ? new HashSet<string>(e.objects) : null));
             }
             var exclude = new HashSet<string>(plan.reskin.exclude ?? new string[0]);
             var cache = new Dictionary<string, Mesh>();
@@ -265,7 +266,8 @@ namespace TatweerXR.Remaster.EditorTools
                 for (int i = 0; i < mats.Length; i++)
                 {
                     string from = mats[i] ? mats[i].name.Replace(" (Instance)", "") : "";
-                    if (map.TryGetValue(from, out var to)) { next[i] = to; any = true; mapped[i] = true; }
+                    foreach (var (e, to, only) in entries)
+                        if (e.from == from && (only == null || only.Contains(r.name))) { next[i] = to; any = true; mapped[i] = true; break; }
                 }
                 if (!any) continue;
                 objects++;
