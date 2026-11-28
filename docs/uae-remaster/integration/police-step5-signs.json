@@ -1,0 +1,292 @@
+{
+ "site": "police",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
+ "group": "UAE Remaster signs",
+ "proxies": [],
+ "upgrades": [],
+ "placements": [],
+ "signs": [
+  {
+   "tex": "S-P04_AL-WAHA",
+   "kind": "panel",
+   "pos": [
+    8.9,
+    5.45,
+    7.427
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Signal@8.9,7.6",
+   "replaces": null,
+   "note": "SE signal pole (round, r 0.123, centre 8.9,7.6): street-name blade clamped to the pole, centred on its axis, y 5.30..5.60 (pole-mounted signal head ends at 4.4, mast arm starts at ~6.1); the two blades of a pole are stacked 0.4 m apart at right angles. faces south: read by northbound avenue traffic and by the robot driving north along the east kerb (CHARGE-E3 -> VEHICLE-A01 passes this pole)."
+  },
+  {
+   "tex": "S-P04_AL-SAHIL",
+   "kind": "panel",
+   "pos": [
+    8.727,
+    5.05,
+    7.6
+   ],
+   "yaw": 270.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Signal@8.9,7.6",
+   "replaces": null,
+   "note": "SE signal pole (round, r 0.123, centre 8.9,7.6): street-name blade clamped to the pole, centred on its axis, y 4.90..5.20 (pole-mounted signal head ends at 4.4, mast arm starts at ~6.1); the two blades of a pole are stacked 0.4 m apart at right angles. faces west over the junction: read by eastbound cross-street traffic; seen obliquely from the VEHICLE-A01 stop."
+  },
+  {
+   "tex": "S-P04_AL-WAHA",
+   "kind": "panel",
+   "pos": [
+    -8.9,
+    5.45,
+    24.573
+   ],
+   "yaw": 0.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Signal@-8.9,24.4",
+   "replaces": null,
+   "note": "NW signal pole (round, r 0.123, centre -8.9,24.4): street-name blade clamped to the pole, centred on its axis, y 5.30..5.60 (pole-mounted signal head ends at 4.4, mast arm starts at ~6.1); the two blades of a pole are stacked 0.4 m apart at right angles. faces north: read by southbound avenue traffic."
+  },
+  {
+   "tex": "S-P04_AL-SAHIL",
+   "kind": "panel",
+   "pos": [
+    -8.727,
+    5.05,
+    24.4
+   ],
+   "yaw": 90.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Signal@-8.9,24.4",
+   "replaces": null,
+   "note": "NW signal pole (round, r 0.123, centre -8.9,24.4): street-name blade clamped to the pole, centred on its axis, y 4.90..5.20 (pole-mounted signal head ends at 4.4, mast arm starts at ~6.1); the two blades of a pole are stacked 0.4 m apart at right angles. faces east over the junction: read by westbound cross-street traffic; seen from the BARRIER-ZONE-02 stop (11 m)."
+  },
+  {
+   "tex": "S-P11",
+   "kind": "panel",
+   "pos": [
+    9.846,
+    2.24,
+    -22.7
+   ],
+   "yaw": 270.0,
+   "size": [
+    0.6,
+    0.2
+   ],
+   "host": "CHARGE-E3@10.04,-22.7",
+   "replaces": null,
+   "note": "hero po.ev_charger_e3: the recipe's blank S-P11 board is only 0.49 x 0.06 (y 2.21..2.27) on a 0.52 m flat glass front, so a 0.6 x 0.2 plate is fixed over it on the road (west) face, y 2.14..2.34, back on the frontmost point (x 9.866); it overlaps the top cap edge. Faces the CHARGE-E3 stop 2.9 m west (read max 3.9 m)."
+  },
+  {
+   "tex": "S-P11",
+   "kind": "panel",
+   "pos": [
+    9.67,
+    2.35,
+    -29.8
+   ],
+   "yaw": 270.0,
+   "size": [
+    0.6,
+    0.2
+   ],
+   "host": "RapidCharger@9.9,-29.8",
+   "replaces": null,
+   "note": "original charger (screen faces the plots): plate on the road (west) face at the top, y 2.25..2.45 (cabinet top 2.525); the flat face is 0.50 wide with rounded corners, the plate overhangs them by 0.05 each side."
+  },
+  {
+   "tex": "S-P11",
+   "kind": "panel",
+   "pos": [
+    -9.87,
+    2.41,
+    41.6
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.6,
+    0.2
+   ],
+   "host": "RapidCharger@-10.1,41.6",
+   "replaces": null,
+   "note": "original charger on the west sidewalk (screen faces the road, east): plate above the screen bezel (bezel top 2.25), y 2.31..2.51, on the 0.50 m flat body face (x -9.890). 24 m from the nearest stop."
+  },
+  {
+   "tex": "S-P12",
+   "kind": "panel",
+   "pos": [
+    -11.48,
+    3.8,
+    -27.2
+   ],
+   "yaw": 90.0,
+   "size": [
+    3.0,
+    0.5
+   ],
+   "host": "MobilityPavilion@-14.8,-27.2",
+   "replaces": null,
+   "note": "no vertical fascia exists (the roof is a curved 'wave' surface, east edge band only 0.25 m tall, x -11.50, y 3.80..4.05); plate back on that edge, top flush with it (y 3.55..4.05), centred on the pavilion (z -25.7..-28.7), facing the boulevard. Overhead of the sidewalk; 6-7 m from the MAST-S3 / Briefing landings (read max 13.1)."
+  },
+  {
+   "tex": "S-P15",
+   "kind": "face",
+   "pos": [
+    3.0,
+    1.01,
+    22.66
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Traffic_Control_Barrier@3,23",
+   "replaces": null,
+   "note": "centre of the barrier board's south face (board ~3.0 x 0.95, face z 22.66), y 0.86..1.16; faces the incident side where the robot works (BARRIER-ZONE-02 stop ~3-6 m, read max 4.7). The catalogue BARRIER-ZONE-02 hero (between them) has no flat 1.2 x 0.3 area and its CordonTag (B-02) stays untouched."
+  },
+  {
+   "tex": "S-P15",
+   "kind": "face",
+   "pos": [
+    -5.0,
+    1.01,
+    22.66
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.3
+   ],
+   "host": "Traffic_Control_Barrier@-5,23",
+   "replaces": null,
+   "note": "centre of the barrier board's south face (board ~3.0 x 0.95, face z 22.66), y 0.86..1.16; faces the incident side where the robot works (BARRIER-ZONE-02 stop ~3-6 m, read max 4.7). The catalogue BARRIER-ZONE-02 hero (between them) has no flat 1.2 x 0.3 area and its CordonTag (B-02) stays untouched."
+  },
+  {
+   "tex": "S-P19",
+   "kind": "panel",
+   "pos": [
+    8.9,
+    2.54,
+    7.427
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.6,
+    0.6
+   ],
+   "host": "Signal@8.9,7.6",
+   "replaces": null,
+   "note": "symbol plate clamped to the SE signal pole (r 0.123), lower edge 2.00 m above the sidewalk (0.24), below the pole-mounted head (starts 3.06); faces northbound traffic at the south zebra (z 4..7) just before it; the robot meets it head-on on the east-kerb leg. Zebras exist in PolicePaint31/25."
+  },
+  {
+   "tex": "S-P19",
+   "kind": "panel",
+   "pos": [
+    -8.9,
+    2.54,
+    24.573
+   ],
+   "yaw": 0.0,
+   "size": [
+    0.6,
+    0.6
+   ],
+   "host": "Signal@-8.9,24.4",
+   "replaces": null,
+   "note": "symbol plate clamped to the NW signal pole (r 0.123), lower edge 2.00 m above the sidewalk (0.24), below the pole-mounted head (starts 3.06); faces southbound traffic at the north zebra (z 25..28). Zebras exist in PolicePaint31/25."
+  }
+ ],
+ "deferred": [
+  {
+   "tex": "S-P01",
+   "reason": "integration_gate: replaces the PoliceID.jpg place-name prefix (§4) - waits for the user's decision"
+  },
+  {
+   "tex": "S-P02",
+   "reason": "integration_gate: replaces PoliceID.jpg lines (§4) - waits for the user's decision; also no entrance canopy on the current CivicHeadquarters mesh"
+  },
+  {
+   "tex": "S-P03",
+   "reason": "SIZE/GEOMETRY CONFLICT: TrafficIDBoard is a 4.8 x 1.35 board (y 2.235..3.585) on two posts standing on the walkable north sidewalk, not a 4.8 x 3.35 monument; its printed south face is 4.64 x 1.19 (centre 15.500, 2.920, 24.899, yaw 180). A ground-standing 4.8 x 3.35 panel would block the walkable gap between the posts (police rule: no new free-standing objects on sidewalks inside the volume). Re-render at 4.64 x 1.19 or 4.8 x 1.35 (board face centre 15.500, 2.910, 24.905, yaw 180) and place as 'face'"
+  },
+  {
+   "tex": "S-P05",
+   "reason": "overhead gantry P-06 (z 70, outside the volume) not built (P4)"
+  },
+  {
+   "tex": "S-P06",
+   "reason": "HQ vehicle compound P-02 (booth, boom gate, gates) not built (P4)"
+  },
+  {
+   "tex": "S-P07",
+   "reason": "HQ vehicle compound P-02 (booth, boom gate, gates) not built (P4)"
+  },
+  {
+   "tex": "S-P08",
+   "reason": "HQ vehicle compound P-02 (booth, boom gate, gates) not built (P4)"
+  },
+  {
+   "tex": "S-P09_disc",
+   "reason": "HQ vehicle compound P-02 (booth, boom gate, gates) not built (P4)"
+  },
+  {
+   "tex": "S-P09_plate",
+   "reason": "HQ vehicle compound P-02 (booth, boom gate, gates) not built (P4)"
+  },
+  {
+   "tex": "S-P10",
+   "reason": "bus shelters P-04 not built (P4)"
+  },
+  {
+   "tex": "S-P13",
+   "reason": "no fitting surface: the van's only flat side area is the existing 2.07 x 0.70 print (console-header tile 'TRAFFIC OPERATIONS / Incident survey', centre -7.375, 2.060, -3.301, yaw 95) - a 2.0 x 0.4 face would leave half the old text visible - and the flat rear face is 1.835 x 1.58 (< 2.0 m). Re-render at 2.07 x 0.70 to cover the print, or integrate with the van hero (veh.van.mobile_incident_office#C1)"
+  },
+  {
+   "tex": "S-P14",
+   "reason": "livery belongs to the patrol SUV hero (veh.car.suv_patrol#P01, not built); the current car already shows 'TRAFFIC PATROL 12' via PatrolDoorGraphics (2.1 x 0.28 bands both sides) - a 1.4 x 0.3 decal over it would leave the old band ends visible. Integrate with the hero and hide PatrolDoorGraphics (zone doc: remove-visual)"
+  },
+  {
+   "tex": "S-P16",
+   "reason": "existing Residences/Offices meshes have no modelled entrances (ground floor is a window band from 0.87 m); entrances come with the facade kit / forecourts (P-01)"
+  },
+  {
+   "tex": "S-P17_CAFE",
+   "reason": "ground-floor retail frontage not in the scene (facade kit P4)"
+  },
+  {
+   "tex": "S-P17_OPTICIAN",
+   "reason": "ground-floor retail frontage not in the scene (facade kit P4)"
+  },
+  {
+   "tex": "S-P17_PHARMACY",
+   "reason": "ground-floor retail frontage not in the scene (facade kit P4)"
+  },
+  {
+   "tex": "S-P17_SUPERMARKET",
+   "reason": "ground-floor retail frontage not in the scene (facade kit P4)"
+  },
+  {
+   "tex": "S-P18",
+   "reason": "rear parking P-07 not built (P4)"
+  },
+  {
+   "tex": "S-P20",
+   "reason": "the only junction is signal-controlled (Signal x2) - a GIVE WAY on its approaches would contradict the signals; no slip lane / uncontrolled approach exists, and new sidewalk posts inside the volume are not allowed"
+  }
+ ]
+}

@@ -1,0 +1,424 @@
+{
+ "site": "civildefence",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+ "group": "UAE Remaster signs",
+ "proxies": [],
+ "upgrades": [],
+ "placements": [],
+ "signs": [
+  {
+   "tex": "S-C03_BAY1",
+   "kind": "face",
+   "pos": [
+    -24.5,
+    5.835,
+    18.81
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.4,
+    0.5
+   ],
+   "host": "ApplianceHall@-11,27",
+   "replaces": null,
+   "note": "bay 1: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+  },
+  {
+   "tex": "S-C03_BAY2",
+   "kind": "face",
+   "pos": [
+    -15.5,
+    5.835,
+    18.81
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.4,
+    0.5
+   ],
+   "host": "ApplianceHall@-11,27",
+   "replaces": null,
+   "note": "bay 2: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+  },
+  {
+   "tex": "S-C03_BAY3",
+   "kind": "face",
+   "pos": [
+    -6.5,
+    5.835,
+    18.81
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.4,
+    0.5
+   ],
+   "host": "ApplianceHall@-11,27",
+   "replaces": null,
+   "note": "bay 3: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+  },
+  {
+   "tex": "S-C03_BAY4",
+   "kind": "face",
+   "pos": [
+    2.5,
+    5.835,
+    18.81
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.4,
+    0.5
+   ],
+   "host": "ApplianceHall@-11,27",
+   "replaces": null,
+   "note": "bay 4: charcoal lintel over the bay opening (lintel face z 18.81, y 5.41..6.26, continuous), centred on the bay (same x as the kept Bay numeral print above it at y 6.5..7.16), y 5.585..6.085. Under the RescueHallCrest canopy soffit (>= 6.44), so visible from the apron; canopy posts only at x -30.1 / 7.9."
+  },
+  {
+   "tex": "S-C04",
+   "kind": "floor",
+   "pos": [
+    -24.5,
+    0.22,
+    11.0
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-4,12",
+   "replaces": "BayApronStencil@-24.5,11",
+   "note": "replaces the English-only stencil in place (decoded UVs: reads facing north toward the bay); y 0.220 = top of the highest flush layer under the footprint (slab 0.220, wet-patch decal 0.240, paint 0.227) so it is not hidden."
+  },
+  {
+   "tex": "S-C04",
+   "kind": "floor",
+   "pos": [
+    -15.5,
+    0.22,
+    11.0
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-4,12",
+   "replaces": "BayApronStencil@-15.5,11",
+   "note": "replaces the English-only stencil in place (decoded UVs: reads facing north toward the bay); y 0.220 = top of the highest flush layer under the footprint (slab 0.220, wet-patch decal 0.240, paint 0.227) so it is not hidden."
+  },
+  {
+   "tex": "S-C04",
+   "kind": "floor",
+   "pos": [
+    -6.5,
+    0.24,
+    11.0
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-4,12",
+   "replaces": "BayApronStencil@-6.5,11",
+   "note": "replaces the English-only stencil in place (decoded UVs: reads facing north toward the bay); y 0.240 = top of the highest flush layer under the footprint (slab 0.220, wet-patch decal 0.240, paint 0.227) so it is not hidden."
+  },
+  {
+   "tex": "S-C04",
+   "kind": "floor",
+   "pos": [
+    2.5,
+    0.227,
+    11.0
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-4,12",
+   "replaces": "BayApronStencil@2.5,11",
+   "note": "replaces the English-only stencil in place (decoded UVs: reads facing north toward the bay); y 0.227 = top of the highest flush layer under the footprint (slab 0.220, wet-patch decal 0.240, paint 0.227) so it is not hidden."
+  },
+  {
+   "tex": "S-C05",
+   "kind": "floor",
+   "pos": [
+    11.0,
+    0.22,
+    9.5
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-4,12",
+   "replaces": "ApronClearStencil@11,9.5",
+   "note": "replaces the stencil in place, reading north; y 0.220. As in the original, its north edge (z 9.87) runs 0.13 m under the raised base of the hose-reel station at (11,10) (station bottom 0.33): shift to z 9.35 if that shows in captures."
+  },
+  {
+   "tex": "S-C06",
+   "kind": "face",
+   "pos": [
+    8.7,
+    3.05,
+    22.38
+   ],
+   "yaw": 270.0,
+   "size": [
+    2.4,
+    0.5
+   ],
+   "host": "EquipmentAnnex@13.05,22.2",
+   "replaces": null,
+   "note": "west wall (faces the apron / SCBA-R2 stop, 12 m, read max 12.7) at the top, y 2.80..3.30 under the roof overhang (3.36); the south 'fascia' board already carries the fictional 'Equipment bay 02' tile (4.59 x 1.05) which a 2.4 x 0.5 sign would only half cover, and the open front has no other band."
+  },
+  {
+   "tex": "S-C07",
+   "kind": "face",
+   "pos": [
+    29.65,
+    12.73,
+    22.47
+   ],
+   "yaw": 180.0,
+   "size": [
+    2.4,
+    0.6
+   ],
+   "host": "TOWER-T2@30,26",
+   "replaces": null,
+   "note": "hero cd.training_tower_t2 (blender_tower8): covers the blank 2.4 x 0.6 S-C07 board the recipe built for it on the south face (board inner plate z 22.471, red border 3 mm behind; board edge = sign edge, wall 3 cm behind). 14.5 m from the TOWER-T2 stop (read max 16.3)."
+  },
+  {
+   "tex": "S-C14",
+   "kind": "face",
+   "pos": [
+    11.0,
+    2.2,
+    9.74
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.3,
+    0.2
+   ],
+   "host": "Fire_Hose_Reel_Station@11,10",
+   "replaces": null,
+   "note": "top of the plain red back (south) face of the free-standing cabinet (2.0 x 2.1), y 2.10..2.30, centred - the side that faces the yard and robot route; the north front is glazing + reel with no 0.2 m strip free."
+  },
+  {
+   "tex": "S-C14",
+   "kind": "face",
+   "pos": [
+    20.0,
+    2.2,
+    15.74
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.3,
+    0.2
+   ],
+   "host": "Fire_Hose_Reel_Station@20,16",
+   "replaces": null,
+   "note": "top of the plain red back (south) face of the free-standing cabinet (2.0 x 2.1), y 2.10..2.30, centred - the side that faces the yard and robot route; the north front is glazing + reel with no 0.2 m strip free."
+  },
+  {
+   "tex": "S-C14",
+   "kind": "face",
+   "pos": [
+    27.0,
+    2.2,
+    15.74
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.3,
+    0.2
+   ],
+   "host": "Fire_Hose_Reel_Station@27,16",
+   "replaces": null,
+   "note": "top of the plain red back (south) face of the free-standing cabinet (2.0 x 2.1), y 2.10..2.30, centred - the side that faces the yard and robot route; the north front is glazing + reel with no 0.2 m strip free."
+  },
+  {
+   "tex": "S-C14",
+   "kind": "face",
+   "pos": [
+    34.0,
+    2.2,
+    15.74
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.3,
+    0.2
+   ],
+   "host": "Fire_Hose_Reel_Station@34,16",
+   "replaces": null,
+   "note": "top of the plain red back (south) face of the free-standing cabinet (2.0 x 2.1), y 2.10..2.30, centred - the side that faces the yard and robot route; the north front is glazing + reel with no 0.2 m strip free."
+  },
+  {
+   "tex": "S-C15",
+   "kind": "face",
+   "pos": [
+    10.0,
+    2.12,
+    10.0
+   ],
+   "yaw": 270.0,
+   "size": [
+    0.2,
+    0.3
+   ],
+   "host": "Fire_Hose_Reel_Station@11,10",
+   "replaces": null,
+   "note": "'beside cabinets': west end face (0.52 wide) of the hose-reel cabinet at (11,10), centre 1.90 m above the slab; faces the apron and the SCBA-R2 -> GEN-G02 leg (about 4 m away). No extinguisher modelled yet."
+  },
+  {
+   "tex": "S-C17",
+   "kind": "face",
+   "pos": [
+    -3.2,
+    1.88,
+    35.12
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.4,
+    0.6
+   ],
+   "host": "ApplianceHall@-11,27",
+   "replaces": null,
+   "note": "bay 3 rear brick wall (z 35.12) beside the locker row (lockers end at x -4.36), centre 1.65 m above the bay floor; the most-viewed bay (V3-scba). Read max 4.0 m, so only legible when the robot is inside the bay."
+  },
+  {
+   "tex": "S-C18",
+   "kind": "face",
+   "pos": [
+    16.484,
+    1.05,
+    4.11
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.6,
+    0.3
+   ],
+   "host": "GEN-G02@15,4",
+   "replaces": null,
+   "note": "hero cd.generator_g02: covers the blank 0.6 x 0.3 red-bordered S-C18 board the recipe put on the east end (z 3.81..4.41, y 0.90..1.20) next to the electric-hazard triangle; enclosure wall x 16.480."
+  },
+  {
+   "tex": "S-C26",
+   "kind": "post",
+   "pos": [
+    -11.0,
+    1.96,
+    -18.3
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.6,
+    0.4
+   ],
+   "host": "Landscape@0,0",
+   "replaces": null,
+   "note": "single galvanised post on the 2 m sand verge (ground -0.24) between the slab edge (z -17.0) and the street (z -19.0), centred on the hall / vehicle exit (x -30..8), 0.5 m south of the planned C-04 kerb+bollard line (z -17.8..-17.3); faces the street (V1-approach sees it). Verge is not reachable; 8 m from the nearest landing.",
+   "bottom": 2.0
+  }
+ ],
+ "deferred": [
+  {
+   "tex": "S-C01",
+   "reason": "integration_gate: replaces the real-agency RescueHallCrest graphic (\u00a74) - waits for the user's decision"
+  },
+  {
+   "tex": "S-C02",
+   "reason": "integration_gate: replaces StationIDBoard / StationID.jpg (real-agency name) - waits for the user's decision. Also note: StationIDBoard is the same 4.8 x 1.35 board-on-posts as PlantIDBoard, not a 4.8 x 3.35 monument face"
+  },
+  {
+   "tex": "S-C08",
+   "reason": "host not built: the current OperationsWing mesh (same asset as ADNOC) has no entrance canopy; the covered entrance comes with arch.bldg.ops_wing"
+  },
+  {
+   "tex": "S-C09",
+   "reason": "entrance canopy C-03 not built (P4)"
+  },
+  {
+   "tex": "S-C10",
+   "reason": "boundary wall end piers C-04 not built (P4)"
+  },
+  {
+   "tex": "S-C12",
+   "reason": "no rear-wall doors exist: the red items on the bay rear walls are 0.98 x 2.08 x 0.65 lockers; fire doors come with fit-out C-01"
+  },
+  {
+   "tex": "S-C13",
+   "reason": "fire doors (C-01 fit-out) not built"
+  },
+  {
+   "tex": "S-C16",
+   "reason": "electrical panel (C-01 fit-out) not built"
+  },
+  {
+   "tex": "S-C19",
+   "reason": "MEP / fire-pump building and water tanks C-06 not built (P4)"
+  },
+  {
+   "tex": "S-C20",
+   "reason": "MEP / fire-pump building and water tanks C-06 not built (P4)"
+  },
+  {
+   "tex": "S-C21",
+   "reason": "MEP / fire-pump building and water tanks C-06 not built (P4)"
+  },
+  {
+   "tex": "S-C22",
+   "reason": "MEP / fire-pump building and water tanks C-06 not built (P4)"
+  },
+  {
+   "tex": "S-C23",
+   "reason": "underground car-park portal C-05 not built (P4)"
+  },
+  {
+   "tex": "S-C24",
+   "reason": "underground car-park portal C-05 not built (P4)"
+  },
+  {
+   "tex": "S-C25",
+   "reason": "underground car-park portal C-05 not built (P4)"
+  },
+  {
+   "tex": "S-C27",
+   "reason": "bus shelter C-07 not built (P4)"
+  },
+  {
+   "tex": "S-C28_BAKERY",
+   "reason": "commercial frontage not built (the four Workshop sheds at z 65 are still in place; arch.bldg.commercial_block P4)"
+  },
+  {
+   "tex": "S-C28_CAFE",
+   "reason": "commercial frontage not built (the four Workshop sheds at z 65 are still in place; arch.bldg.commercial_block P4)"
+  },
+  {
+   "tex": "S-C28_LAUNDRY",
+   "reason": "commercial frontage not built (the four Workshop sheds at z 65 are still in place; arch.bldg.commercial_block P4)"
+  },
+  {
+   "tex": "S-C28_PHARMACY",
+   "reason": "commercial frontage not built (the four Workshop sheds at z 65 are still in place; arch.bldg.commercial_block P4)"
+  },
+  {
+   "tex": "S-C29",
+   "reason": "staff parking C-08 not built (P4)"
+  },
+  {
+   "tex": "S-C11",
+   "reason": "plate on the SolarMast came 7-9 cm into the robot's clearance (validator, all-step9) and is unreadable from the route (5.5 m reading distance vs 27 m); needs a free-standing assembly-point post off the walkable apron"
+  }
+ ]
+}

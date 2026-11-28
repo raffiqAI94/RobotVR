@@ -1,0 +1,468 @@
+{
+ "site": "adnoc",
+ "scene": "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+ "group": "UAE Remaster signs",
+ "proxies": [],
+ "upgrades": [],
+ "placements": [],
+ "signs": [
+  {
+   "tex": "S-A02",
+   "kind": "face",
+   "pos": [
+    -4.0,
+    2.68,
+    -30.905
+   ],
+   "yaw": 0.0,
+   "size": [
+    1.2,
+    0.9
+   ],
+   "host": "PlantIDBoard@-4,-31",
+   "replaces": null,
+   "note": "rear (north, yaw 0) face of the 4.8 x 1.35 board (y 2.005..3.355), centred; covers y 2.23..3.13. Spec 'rear face of S-A01'. Note: it reads to people walking south out of the process area; flip to the front only if S-A01 is re-sized smaller."
+  },
+  {
+   "tex": "S-A04",
+   "kind": "panel",
+   "pos": [
+    -7.25,
+    2.83,
+    -24.02
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.4
+   ],
+   "host": "RACK-P203@0,-22",
+   "replaces": null,
+   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. WEST end bent column (-7.5,-23.875): centre shifted +0.25 m east so the plate clears the rack ladder rungs at x -7.92 (ladder stringers x -7.96..-7.89, z -24.21..-23.74); valve skid top is 2.16 so the plate is above it. Future A-01 risers (x -9..-3, z -24.6..-24.0, y 3.4+) pass just above: re-check when they are built."
+  },
+  {
+   "tex": "S-A04",
+   "kind": "panel",
+   "pos": [
+    7.5,
+    2.83,
+    -24.02
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.4
+   ],
+   "host": "RACK-P203@0,-22",
+   "replaces": null,
+   "note": "hero adnoc.pipe_rack_p203: plate clamped to the column's south flange (0.25 m wide H-section, face z -24.000); lower edge 2.40 m above the slab (0.23) so it is overhead, not in walkable space. EAST end bent column (7.5,-23.875), centred on the flange."
+  },
+  {
+   "tex": "S-A05",
+   "kind": "face",
+   "pos": [
+    7.5,
+    0.36,
+    -24.175
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.5,
+    0.15
+   ],
+   "host": "RACK-P203@0,-22",
+   "replaces": null,
+   "note": "hero rack: south face of the pedestal of the support nearest SupportTag (east bent, column 7.5,-23.875); pedestal face 0.60 wide, vertical from slab 0.23 to 0.50 (chamfer above). The 0.25 m column flange is too narrow for 0.5 m. Faces the RACK-P203 stop (8.3 m, read max 13.0 m)."
+  },
+  {
+   "tex": "S-A06_V-107",
+   "kind": "face",
+   "pos": [
+    -3.618,
+    0.38,
+    -26.145
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "VALVE-V107@-6,-26",
+   "replaces": null,
+   "note": "hero adnoc.valve_manifold_v107 has no cabinet/nameplate: east face of the east concrete sleeper (0.75 x 0.35), the only flat area >= 0.25 x 0.12 on the skid; faces the VALVE-V107 stop (3.7 m). Low (0.38 m) by necessity."
+  },
+  {
+   "tex": "S-A06_P-14",
+   "kind": "face",
+   "pos": [
+    9.425,
+    0.64,
+    -0.482
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "PUMP-P14@10,2",
+   "replaces": null,
+   "note": "hero adnoc.pump_skid_p14: south (pump-end) face of the baseplate channel (flat 0.88 x 0.24, y 0.52..0.76); faces the PUMP-P14 stop 5.5 m south (read max 6.4 m). No flat 0.25 x 0.12 area at 1.2-1.8 m faces the stop."
+  },
+  {
+   "tex": "S-A06_P-15",
+   "kind": "face",
+   "pos": [
+    20.0,
+    0.7,
+    -1.1
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "Pump_Motor_Package@20,2",
+   "replaces": null,
+   "note": "original Pump_Motor_Package (no hero yet; ind.pump.package_oh2 planned): south face of the baseplate (flat y ~0.61..0.79), same treatment as P-14; the higher south faces are a ribbed casing and a round nozzle flange. Re-place if P-15 gets a hero."
+  },
+  {
+   "tex": "S-A06_E-08",
+   "kind": "face",
+   "pos": [
+    -14.892,
+    1.58,
+    -14.245
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "HX-E08@-15,-13",
+   "replaces": null,
+   "note": "hero adnoc.exchanger_e08: covers the blank 0.26 x 0.16 nameplate on unit A's shell bracket (south side, 1.35 m above the pier ground); rivets sit outside the tag. Seen from the HX-E08 stop at 8.6 m (read max 6.5 m)."
+  },
+  {
+   "tex": "S-A06_M-01",
+   "kind": "face",
+   "pos": [
+    -5.07,
+    1.2,
+    -28.76
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "MET-M01@-5.04,-28.45",
+   "replaces": null,
+   "note": "hero instrument mast (blender_mast2): south face of the instrument enclosure (flat x -5.335..-4.760, y 0.75..1.485; clear of fittings below y 1.30); faces the MET-M01 stop 3.1 m SE."
+  },
+  {
+   "tex": "S-A06_D-01",
+   "kind": "face",
+   "pos": [
+    -1.025,
+    0.741,
+    -35.12
+   ],
+   "yaw": 176.0,
+   "size": [
+    0.25,
+    0.12
+   ],
+   "host": "DOCK-D01@-0.2,-34.8",
+   "replaces": null,
+   "note": "hero adnoc.robot_dock_d01: south side of the stainless charger cabinet above the louvred vent (flat 0.25-0.26 wide, exactly the tag width; hinge leaf at the east edge stands 2-4 mm proud, the 5 mm offset clears it). Dock is 0.84 m tall, so 1.2-1.8 m is impossible. Yellow bollard 0.23 m in front shades part of it from due south; clear from the DOCK-D01 landing (SE)."
+  },
+  {
+   "tex": "S-A07",
+   "kind": "face",
+   "pos": [
+    -30.503,
+    1.6,
+    -0.694
+   ],
+   "yaw": 247.5,
+   "size": [
+    0.8,
+    0.3
+   ],
+   "host": "TANK-T101@-24,2",
+   "replaces": null,
+   "note": "original FloatingRoofTank (56-facet shell, r 7.05, centre -24,2): centred on the facet at bearing 247.5 (facet 0.79 m wide; 0.8 m stencil overhangs 5 mm onto the next facets), y 1.45..1.75 below the first zinc band (1.98). Stair foot spans bearings 220-236 (TankTag at 231.6), so this is the nearest clear facet. From the Station 3 landing the TankTag's west edge grazes the sight line. Re-place if the tank hero is built."
+  },
+  {
+   "tex": "S-A08",
+   "kind": "panel",
+   "pos": [
+    -15.826,
+    2.01,
+    -30.0
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.6,
+    0.9
+   ],
+   "host": "SolarMast@-16,-30",
+   "replaces": null,
+   "note": "plate clamped to the pole (radius 0.124 at this height, 30 mm bracket), lower edge 1.80 m above the sand (-0.24); faces east toward the central N-S road / Station 1 area. Pole is the original SolarMast (urb.light.pole_twin_7m replacement keeps the base position)."
+  },
+  {
+   "tex": "S-A08",
+   "kind": "panel",
+   "pos": [
+    13.826,
+    2.01,
+    -30.0
+   ],
+   "yaw": 270.0,
+   "size": [
+    0.6,
+    0.9
+   ],
+   "host": "SolarMast@14,-30",
+   "replaces": null,
+   "note": "plate clamped to the pole (radius 0.124 at this height, 30 mm bracket), lower edge 1.80 m above the sand (-0.24); faces west toward the central N-S road / Station 2 area. Pole is the original SolarMast (urb.light.pole_twin_7m replacement keeps the base position)."
+  },
+  {
+   "tex": "S-A09",
+   "kind": "floor",
+   "pos": [
+    1.482,
+    0.075,
+    -34.683
+   ],
+   "yaw": 266.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitTar@0,-36",
+   "replaces": null,
+   "note": "next to DOCK-D01@-0.2,-34.8: flush on the spine-road asphalt (top 0.075) 0.25 m beyond the dock's east (bay-entry) end, long axis across the dock axis; reads for the rover/vehicles approaching the entry from the east (RACK-P203->dock path passes over it, flush). No yellow hatch exists in the scene; the white dashed line at z -36 ends at x 0.5 (clear)."
+  },
+  {
+   "tex": "S-A10",
+   "kind": "floor",
+   "pos": [
+    -11.5,
+    0.22,
+    -27.3
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-22,-10",
+   "replaces": "ProcessStencil@-11.5,-27.3",
+   "note": "replaces the English-only atlas stencil in place; same centre and reading direction (decoded UVs: text +u east, +v north); y 0.220 = highest flush surface under the 3.0 x 0.74 footprint (plot slab 0.220; a 7 mm paint line under the west end at the second site); the old quad floated at 0.239."
+  },
+  {
+   "tex": "S-A10",
+   "kind": "floor",
+   "pos": [
+    -31.0,
+    0.227,
+    -10.8
+   ],
+   "yaw": 0.0,
+   "size": [
+    3.0,
+    0.74
+   ],
+   "host": "UnitSlab@-22,-10",
+   "replaces": "ProcessStencil@-31,-10.8",
+   "note": "replaces the English-only atlas stencil in place; same centre and reading direction (decoded UVs: text +u east, +v north); y 0.227 = highest flush surface under the 3.0 x 0.74 footprint (plot slab 0.220; a 7 mm paint line under the west end at the second site); the old quad floated at 0.239."
+  },
+  {
+   "tex": "S-A11",
+   "kind": "panel",
+   "pos": [
+    1.35,
+    6.006,
+    6.82
+   ],
+   "yaw": 180.0,
+   "size": [
+    4.0,
+    1.0
+   ],
+   "host": "AccessGantry@2,7.2",
+   "replaces": null,
+   "note": "gantry sign box x -0.66..4.36, y 5.506..6.506 (front face 6.865, only 0.93 flat) sits behind the beam (front 6.840, top 5.776), so a 1.0 m face cannot lie on one surface -> plate on beam+box, back at z 6.840, left-aligned at x -0.65..3.35 so it hides the old dark-green 'P-203 / Transfer gallery' field; the old white 'B' box (x 3.30..4.35) stays visible beside it."
+  },
+  {
+   "tex": "S-A12",
+   "kind": "face",
+   "pos": [
+    21.225,
+    4.1,
+    -41.746
+   ],
+   "yaw": 6.0,
+   "size": [
+    3.5,
+    1.062
+   ],
+   "host": "ControlGallery@21,-45",
+   "replaces": null,
+   "note": "fascia band is only 0.49 m tall (4.765..5.255) and the solid sign board on the south side carries the gated ADNOC crest (\u00a74, not touched), so the cut-out letters go on the north (plaza / spine-road) glazing just under the fascia, centred on the facade, y 3.57..4.63 (glass flat to ~4.69). Seen from the dock area at ~22 m (read max 32.7 m)."
+  },
+  {
+   "tex": "S-A13",
+   "kind": "face",
+   "pos": [
+    24.924,
+    2.23,
+    -48.469
+   ],
+   "yaw": 186.0,
+   "size": [
+    0.4,
+    0.3
+   ],
+   "host": "ControlGallery@21,-45",
+   "replaces": null,
+   "note": "south entrance (steps, x 23.27..25.48): on the east glass leaf at 1.5 m above the door sill (0.73). Not visible from the robot route (south side of the building, outside the NavMesh)."
+  },
+  {
+   "tex": "S-A21",
+   "kind": "face",
+   "pos": [
+    56.0,
+    4.6,
+    2.0
+   ],
+   "yaw": 270.0,
+   "size": [
+    4.628,
+    1.857
+   ],
+   "host": "Workshop@65,2",
+   "replaces": null,
+   "note": "original Workshop (A-15 open-sided shed not built): plain west wall (x 56.0, 10 x 5.6 m), letters y 3.67..5.53 under the roof overhang (5.83); the south face is a roller door + window with only 1.2 m above. Re-place when A-15 replaces the shed."
+  },
+  {
+   "tex": "S-A22",
+   "kind": "panel",
+   "pos": [
+    5.35,
+    5.556,
+    6.782
+   ],
+   "yaw": 180.0,
+   "size": [
+    1.2,
+    0.4
+   ],
+   "host": "AccessGantry@2,7.2",
+   "replaces": null,
+   "note": "plate on the gantry beam's south face (beam y 5.336..5.776, face z 6.840) east of the sign box, over the N-S road that leads north to the tank plots; a light strip runs along the beam 38 mm proud (y 5.43..5.50), so a plate, back on the strip, not a face. Faces south (northbound traffic / robot)."
+  },
+  {
+   "tex": "S-A25_plate",
+   "kind": "panel",
+   "pos": [
+    80.176,
+    1.86,
+    -30.0
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.6,
+    0.2
+   ],
+   "host": "SolarMast@80,-30",
+   "replaces": null,
+   "note": "supplementary plate under the disc, lower edge 2.00 m above the sand; pole radius 0.126. Pole on the north verge = right-hand side for westbound traffic entering from gate A-10 (x 110+); poles at z -41 are on the wrong side and (48,-30) stands in the service road. Not visible from the route (by design)."
+  },
+  {
+   "tex": "S-A25_disc",
+   "kind": "panel",
+   "pos": [
+    80.172,
+    2.31,
+    -30.0
+   ],
+   "yaw": 90.0,
+   "size": [
+    0.6,
+    0.6
+   ],
+   "host": "SolarMast@80,-30",
+   "replaces": null,
+   "note": "disc (cut-out) above the plate with a 50 mm gap; pole radius 0.122."
+  },
+  {
+   "tex": "S-A26",
+   "kind": "face",
+   "pos": [
+    0.0,
+    2.13,
+    -24.0
+   ],
+   "yaw": 180.0,
+   "size": [
+    0.2,
+    0.3
+   ],
+   "host": "RACK-P203@0,-22",
+   "replaces": null,
+   "note": "hero rack: south flange (0.25 wide) of the middle bent column, centre 1.90 m above the slab; 3.3 m from the VALVE-V107 stop. No extinguisher is modelled yet (zone doc \u00a73.4 option b: wall-mount on rack columns) - add kit.fire_extinguisher_stand or a wall unit below it, or hold this sign until then."
+  }
+ ],
+ "deferred": [
+  {
+   "tex": "S-A01",
+   "reason": "SIZE/GEOMETRY CONFLICT: PlantIDBoard is not a 4.8 x 3.35 monument but a 4.8 x 1.35 board (y 2.005..3.355) on two 0.13 m posts; its printed front face is 4.64 x 1.19 (centre -4.000, 2.690, -31.101, yaw 180). The MET-M01 stop (-2.967, -31.053) is UNDER the board between the posts, and the dock->mast view passes under it (V-008), so a ground-standing 4.8 x 3.35 face/panel would stand in the robot's stop and hide the mast. Re-render S-A01 at 4.64 x 1.19 (covers the print) or 4.8 x 1.35 (whole board face, centre -4.000, 2.680, -31.095) and place as 'face' yaw 180; or build sign.monument.site_id with a nav decision first."
+  },
+  {
+   "tex": "S-A14",
+   "reason": "host not built: the current OperationsWing mesh has no entrance canopy (stone box with a south curtain wall); canopy comes with arch.bldg.ops_wing"
+  },
+  {
+   "tex": "S-A15",
+   "reason": "gatehouse / boom barriers A-10 not built (P4)"
+  },
+  {
+   "tex": "S-A16",
+   "reason": "gatehouse / boom barriers A-10 not built (P4)"
+  },
+  {
+   "tex": "S-A17",
+   "reason": "gatehouse / boom barriers A-10 not built (P4)"
+  },
+  {
+   "tex": "S-A18",
+   "reason": "perimeter fence A-11 not built (P4)"
+  },
+  {
+   "tex": "S-A19",
+   "reason": "substation A-12 not built (P4)"
+  },
+  {
+   "tex": "S-A20",
+   "reason": "substation fence A-12 not built (P4)"
+  },
+  {
+   "tex": "S-A23",
+   "reason": "no flare-area barrier/fence exists; the derrick and its KO drum (A-19, free ground 44..52 x 86..96, the natural sign spot by the x 46.5..53.5 road) are P4 work, so a post now would likely clash; place with the flare upgrade"
+  },
+  {
+   "tex": "S-A24",
+   "reason": "car park A-13 not built (P4)"
+  },
+  {
+   "tex": "S-A27_PW-201",
+   "reason": "pipe marker is a 0.3 m band wrapped round a pipe; none of the four kinds (face/panel/post/floor) can wrap a cylinder and the rack hero has no pipe-run metadata; needs a band kind with pipe axis + radius"
+  },
+  {
+   "tex": "S-A03",
+   "reason": "the spec's host (an S-A01 lower panel) does not exist; the plate on the board's west post came 20 cm into the robot's clearance at the MET-M01 stop (validator, all-step9). Place with the S-A01 re-render."
+  }
+ ]
+}
