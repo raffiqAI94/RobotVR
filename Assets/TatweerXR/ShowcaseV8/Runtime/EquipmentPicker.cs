@@ -75,8 +75,18 @@ namespace TatweerXR.Showcase8
                     entry.profile=new Instrument{id=id,label=f.name.Replace("_"," "),check="Review the visible condition and capture the inspected viewpoint.",prior="Scenery item. Visual findings can be documented.",task="Record visual follow-up."};
                 }
                 entries.Add(entry);
+                // Remastered (upgraded) objects are also hit through their invisible original mesh: a ray along an
+                // asset's reported bearing (aimed at a point on the original) must still select it when it passes a
+                // gap in the new, more open model (P6 pickdir: V-107's bearing hit the vessel behind it).
+                if(p!=null || upgraded)
+                {
+                    var nav=f.transform.Find(f.name+".nav");
+                    var navFilter=nav?nav.GetComponent<MeshFilter>():null; var navRenderer=nav?nav.GetComponent<Renderer>():null;
+                    if(navFilter && navFilter.sharedMesh && navRenderer && navFilter!=entry.test)
+                        entries.Add(new Entry{filter=f, renderer=navRenderer, profile=entry.profile, test=navFilter, proxy=true, primary=r});
+                }
             }
-            foreach(var e in entries) e.primary=main.TryGetValue(e.profile.id,out var r)?r:e.renderer;
+            foreach(var e in entries) if(!e.primary) e.primary=main.TryGetValue(e.profile.id,out var r)?r:e.renderer;
             if(main.Count!=instruments.Length)throw new InvalidOperationException("One or more physical inspection targets are missing.");
         }
 

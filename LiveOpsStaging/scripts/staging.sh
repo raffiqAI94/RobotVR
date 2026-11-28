@@ -12,7 +12,7 @@
 CHECKOUT="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 ROOT="$CHECKOUT/LiveOpsStaging"
 STAGE="$CHECKOUT/Staging"
-RUN="$STAGE/run"; LOGS="$STAGE/logs"; PLAYER="$STAGE/player/TatweerRobotNode.x86_64"
+RUN="$STAGE/run"; LOGS="$STAGE/logs"; PLAYER="$STAGE/${STAGING_PLAYER:-player}/TatweerRobotNode.x86_64"   # STAGING_PLAYER=player-baseline for A/B checks
 PORT=8700; CONTROL=9710; FRAMES=9711
 [ "$PORT" = 8600 ] && { echo "refusing: 8600 is production"; exit 2; }
 mkdir -p "$RUN" "$LOGS" "$STAGE/data" "$STAGE/tmp" "$STAGE/xdg"
