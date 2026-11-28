@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using Unity.Profiling;
 using UnityEngine;
+using UnityEngine.Profiling;
 
 namespace TatweerXR.LiveOps
 {
@@ -29,7 +30,9 @@ namespace TatweerXR.LiveOps
         static readonly CultureInfo C = CultureInfo.InvariantCulture;
         LiveOpsNode node;
         CaptureSpec spec;
-        string outDir, benchOut;
+        string outDir, benchOut, benchFrames, commit = "unknown";
+        StreamWriter frames;
+        float loadStarted, loadSeconds;
         float benchSeconds;
         string[] benchSites = { "adnoc", "civildefence", "police" };
         readonly StringBuilder manifest = new StringBuilder();
@@ -58,13 +61,23 @@ namespace TatweerXR.LiveOps
                     case "-liveopsBench": float.TryParse(next, NumberStyles.Float, C, out benchSeconds); break;
                     case "-liveopsBenchOut": benchOut = next; break;
                     case "-liveopsQaSites": benchSites = next.Split(','); break;
+                    case "-liveopsBenchFrames": benchFrames = next; break;
+                    case "-liveopsQaCommit": commit = next; break;
                 }
             }
             if (spec != null && string.IsNullOrEmpty(outDir)) outDir = Path.Combine(Application.persistentDataPath, "remaster-capture");
             if (spec == null && benchSeconds <= 0) { Debug.LogError("Remaster QA: nothing to do"); enabled = false; return; }
-            Debug.Log("Remaster QA: " + (spec != null ? "capture → " + outDir : "benchmark " + benchSeconds + " s per site → " + benchOut));
+            Debug.Log("Remaster QA: " + (spec != null ? "capture → " + outDir : "benchmark " + benchSeconds + " s per site → " + benchOut) + " · build " + commit);
+            // Captures run on a fixed simulation clock (1/60 s per frame) so animated effects are repeatable.
+            if (spec != null) Time.captureDeltaTime = 1f / 60f;
+            if (!string.IsNullOrEmpty(benchFrames))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(benchFrames)));
+                frames = new StreamWriter(benchFrames, false);
+                frames.WriteLine("site,frame,frame_ms,work_ms,cpu_main_ms,cpu_render_ms,gpu_ms,draw_calls,setpass,triangles,batches");
+            }
             manifest.Append("{\"unity\":\"").Append(Application.unityVersion).Append("\",\"gpu\":\"").Append(SystemInfo.graphicsDeviceName)
-                .Append("\",\"api\":\"").Append(SystemInfo.graphicsDeviceType).Append("\",\"started\":\"").Append(DateTime.UtcNow.ToString("o", C)).Append("\",\"files\":[");
+                .Append("\",\"api\":\"").Append(SystemInfo.graphicsDeviceType).Append("\",\"commit\":\"").Append(commit).Append("\",\"quality\":\"").Append(node.Quality).Append("\",\"fixedDeltaPerFrame\":").Append(spec != null ? "\"1/60\"" : "null").Append(",\"started\":\"").Append(DateTime.UtcNow.ToString("o", C)).Append("\",\"files\":[");
         }
 
         int SiteCount => spec != null ? spec.sites.Length : benchSites.Length;
@@ -86,11 +99,11 @@ namespace TatweerXR.LiveOps
             switch (stage)
             {
                 case "start":
-                    siteIndex = 0; Go("load"); break;
+                    siteIndex = 0; loadStarted = Time.realtimeSinceStartup; Go("load"); break;
 
                 case "load":
                     string want = SiteId(siteIndex);
-                    if (site && site.Ready && site.Script.id == want && node.Cams) { Go("warmup"); break; }
+                    if (site && site.Ready && site.Script.id == want && node.Cams) { loadSeconds = Time.realtimeSinceStartup - loadStarted; SeedEffects(); Go("warmup"); break; }
                     if (InStage > 120f) { Debug.LogError("Remaster QA: site " + want + " did not become ready"); Go("nextSite"); break; }
                     if ((!site || site.Script.id != want) && wait++ % 120 == 0) node.LoadSiteForQa(want);
                     break;
@@ -124,7 +137,7 @@ namespace TatweerXR.LiveOps
                     var rs = spec.sites[siteIndex].robot[robotIndex];
                     string dir = Path.Combine(outDir, site.Script.id);
                     string atlas = Path.Combine(dir, rs.id + "_atlas.png"), ptz = Path.Combine(dir, rs.id + "_ptz.png");
-                    Note("robot-atlas", site.Script.id, rs.id, atlas, node.Cams.SaveAtlas(atlas), Pose(site));
+                    Note("robot-atlas", site.Script.id, rs.id, atlas, node.Cams.SaveAtlas(atlas), Pose(site) + ",\"exposure\":" + node.Cams.Exposure.ToString("0.###", C) + ",\"ptzGain\":" + node.Cams.PtzGain.ToString("0.###", C));
                     Note("robot-ptz", site.Script.id, rs.id, ptz, node.Cams.SavePtzTile(ptz), Pose(site));
                     Go("robot");
                     break;
@@ -141,12 +154,25 @@ namespace TatweerXR.LiveOps
 
                 case "nextSite":
                     if (++siteIndex >= SiteCount) { Finish(); Go("done"); break; }
-                    Go("load");
+                    loadStarted = Time.realtimeSinceStartup; Go("load");
                     break;
             }
         }
 
         bool Dock(RobotSite site) { site.PlaceAtDock(); return true; }
+
+        // Repeatable particle effects in captures: fixed seeds, restarted when the site is ready.
+        void SeedEffects()
+        {
+            if (spec == null) return;
+            foreach (var ps in FindObjectsByType<ParticleSystem>(FindObjectsSortMode.InstanceID))
+            {
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ps.useAutoRandomSeed = false;
+                ps.randomSeed = (uint)(ps.name.GetHashCode() & 0x7fffffff);
+                ps.Play(true);
+            }
+        }
 
         static string Pose(RobotSite site)
         {
@@ -187,18 +213,23 @@ namespace TatweerXR.LiveOps
 
         void Sample()
         {
-            frameMs.Add(Time.unscaledDeltaTime * 1000f);
-            workMs.Add(node.LastWorkMs);
+            float fm = Time.unscaledDeltaTime * 1000f, wm = node.LastWorkMs, cm = -1, cr = -1, gm = -1;
+            frameMs.Add(fm);
+            workMs.Add(wm);
             FrameTimingManager.CaptureFrameTimings();
             if (FrameTimingManager.GetLatestTimings(1, timing) == 1)
             {
-                if (timing[0].cpuFrameTime > 0) cpuMs.Add((float)timing[0].cpuFrameTime);
-                if (timing[0].gpuFrameTime > 0) gpuMs.Add((float)timing[0].gpuFrameTime);
+                // main-thread time (the frame's own CPU work, without the wait for the next frame)
+                if (timing[0].cpuMainThreadFrameTime > 0) { cm = (float)timing[0].cpuMainThreadFrameTime; cpuMs.Add(cm); }
+                if (timing[0].cpuRenderThreadFrameTime > 0) cr = (float)timing[0].cpuRenderThreadFrameTime;
+                if (timing[0].gpuFrameTime > 0) { gm = (float)timing[0].gpuFrameTime; gpuMs.Add(gm); }
             }
             if (rDraw.Valid) drawCalls.Add(rDraw.LastValue);
             if (rSetPass.Valid) setPass.Add(rSetPass.LastValue);
             if (rTris.Valid) triangles.Add(rTris.LastValue);
             if (rBatches.Valid) batches.Add(rBatches.LastValue);
+            frames?.WriteLine(node.Site.Script.id + "," + node.FrameNumber + "," + fm.ToString("0.###", C) + "," + wm.ToString("0.###", C) + "," + cm.ToString("0.###", C) + "," + cr.ToString("0.###", C) + "," + gm.ToString("0.###", C)
+                + "," + (rDraw.Valid ? rDraw.LastValue : -1) + "," + (rSetPass.Valid ? rSetPass.LastValue : -1) + "," + (rTris.Valid ? rTris.LastValue : -1) + "," + (rBatches.Valid ? rBatches.LastValue : -1));
         }
 
         static string Stats(List<float> values)
@@ -225,8 +256,10 @@ namespace TatweerXR.LiveOps
             return "{\"site\":\"" + site.Script.id + "\",\"seconds\":" + duration.ToString("0.0", C) + ",\"frames\":" + frameMs.Count
                 + ",\"fps\":" + (frameMs.Count / Mathf.Max(.001f, duration)).ToString("0.00", C) + ",\"targetFps\":" + node.Fps + ",\"quality\":\"" + node.Quality + "\""
                 + ",\"streaming\":" + (node.Streaming ? "true" : "false") + ",\"throttled\":" + (node.Throttled ? "true" : "false")
-                + ",\"framesOver25ms\":" + over
-                + ",\"frameMs\":" + Stats(frameMs) + ",\"workMs\":" + Stats(workMs) + ",\"cpuFrameMs\":" + Stats(cpuMs) + ",\"gpuFrameMs\":" + Stats(gpuMs)
+                + ",\"framesOver25ms\":" + over + ",\"siteLoadSeconds\":" + loadSeconds.ToString("0.00", C)
+                + ",\"allocatedMB\":" + (Profiler.GetTotalAllocatedMemoryLong() / 1048576).ToString(C) + ",\"reservedMB\":" + (Profiler.GetTotalReservedMemoryLong() / 1048576).ToString(C)
+                + ",\"gfxDriverMB\":" + (Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576).ToString(C)
+                + ",\"frameMs\":" + Stats(frameMs) + ",\"workMs\":" + Stats(workMs) + ",\"cpuMainThreadMs\":" + Stats(cpuMs) + ",\"gpuFrameMs\":" + Stats(gpuMs)
                 + ",\"drawCalls\":" + Stats(drawCalls) + ",\"setPassCalls\":" + Stats(setPass) + ",\"triangles\":" + Stats(triangles) + ",\"batches\":" + Stats(batches)
                 + ",\"startedUtc\":\"" + DateTime.UtcNow.AddSeconds(-duration).ToString("o", C) + "\",\"endedUtc\":\"" + DateTime.UtcNow.ToString("o", C) + "\"}";
         }
@@ -242,7 +275,8 @@ namespace TatweerXR.LiveOps
             if (benchSeconds > 0 && !string.IsNullOrEmpty(benchOut))
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(benchOut)));
-                File.WriteAllText(benchOut, "{\"unity\":\"" + Application.unityVersion + "\",\"gpu\":\"" + SystemInfo.graphicsDeviceName + "\",\"api\":\"" + SystemInfo.graphicsDeviceType
+                frames?.Flush(); frames?.Dispose(); frames = null;
+                File.WriteAllText(benchOut, "{\"commit\":\"" + commit + "\",\"unity\":\"" + Application.unityVersion + "\",\"gpu\":\"" + SystemInfo.graphicsDeviceName + "\",\"api\":\"" + SystemInfo.graphicsDeviceType
                     + "\",\"frameTimingStats\":" + (FrameTimingManager.IsFeatureEnabled() ? "true" : "false") + ",\"sites\":[" + string.Join(",", benchResults) + "]}");
                 Debug.Log("Remaster QA: benchmark finished → " + benchOut);
             }

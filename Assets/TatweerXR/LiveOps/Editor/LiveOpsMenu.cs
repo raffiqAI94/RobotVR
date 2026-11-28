@@ -37,6 +37,20 @@ namespace TatweerXR.LiveOps.Editor
             EditorApplication.EnterPlaymode();
         }
 
+        // Builds stay inside this checkout. Anything else (the production Live Ops package in particular) needs the explicit
+        // -liveopsAllowProduction flag of an approved release. Symlinked folders on the way are refused outright.
+        static void GuardDestination(string destination, bool allowOutside)
+        {
+            string checkout = Path.GetFullPath(Path.Combine(Application.dataPath, "..")).TrimEnd('/') + "/";
+            string full = Path.GetFullPath(destination);
+            for (var dir = new DirectoryInfo(Path.GetDirectoryName(full)); dir != null; dir = dir.Parent)
+                if (dir.Exists && (dir.Attributes & FileAttributes.ReparsePoint) != 0)
+                    throw new BuildFailedException("Refusing to build through a symbolic link: " + dir.FullName);
+            bool inside = full.StartsWith(checkout);
+            if (!inside && !allowOutside)
+                throw new BuildFailedException("Refusing to build outside this checkout (" + checkout + "): " + full + ". Production builds need -liveopsAllowProduction (approved release only).");
+        }
+
         [MenuItem("Tatweer XR/Live Ops/Build robot node player (Linux)")]
         public static void BuildRobotNode()
         {
@@ -46,8 +60,7 @@ namespace TatweerXR.LiveOps.Editor
             // Writing into the live Live Ops package needs the explicit -liveopsAllowProduction flag (release only).
             string destination = index >= 0 && index + 1 < args.Length ? Path.GetFullPath(args[index + 1])
                 : Path.GetFullPath(Path.Combine(Application.dataPath, "../Staging/player/TatweerRobotNode.x86_64"));
-            if (destination.Replace('\\', '/').Contains("/TatweerXR_LiveOps/player/") && Array.IndexOf(args, "-liveopsAllowProduction") < 0)
-                throw new BuildFailedException("Refusing to overwrite the production robot node at " + destination + " (pass -liveopsAllowProduction for an approved release).");
+            GuardDestination(destination, Array.IndexOf(args, "-liveopsAllowProduction") >= 0);
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

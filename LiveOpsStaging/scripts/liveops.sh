@@ -1,4 +1,5 @@
 #!/bin/bash
+echo "This is the remaster STAGING copy of a production script: use LiveOpsStaging/scripts/staging.sh and RemasterPipeline/unity/unity-batch.sh instead."; exit 2
 # Tatweer Live Ops · robot-site workstation launcher
 #
 #   liveops.sh start [options]   start the gateway and the robot node

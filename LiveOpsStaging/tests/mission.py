@@ -76,7 +76,7 @@ async def main():
             for k, d in sorted(seen.items()): print("   %-8s %-20s %-36s conf %.2f box %s value %r" % (k, d["id"], d["label"][:36], d["conf"], [round(x, 2) for x in d["box"]], d["value"]))
             print("detections during the alert:", json.dumps(alert_seen))
             import subprocess as _sp
-            lines = _sp.run(["grep", "-a", "assistant (guide)", "/data/Raffiq/TatweerXR_LiveOps/logs/gateway.log"], capture_output=True, text=True).stdout.splitlines()
+            lines = _sp.run(["grep", "-a", "assistant (guide)", "/data/Raffiq/TatweerXR_Remaster/Staging/logs/gateway.log"], capture_output=True, text=True).stdout.splitlines()
             begin = time.strftime("%H:%M:%S", time.localtime(t0)); end = time.strftime("%H:%M:%S", time.localtime(time.time()))
             print("assistant lines during the mission (from %s):" % begin)
             for l in lines:

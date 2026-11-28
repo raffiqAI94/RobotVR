@@ -13,8 +13,9 @@ import aiohttp
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("LIVEOPS_URL", "http://127.0.0.1:8700").rstrip("/")
-if ":8600" in BASE:
-    sys.exit("refusing: 8600 is production")
+import re as _re
+if not _re.fullmatch(r"http://127\.0\.0\.1:87\d\d", BASE):
+    sys.exit("refusing: staging only (http://127.0.0.1:87xx), got " + BASE)
 out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 pairs = [a.split(":") for a in (sys.argv[2:] or ["adnoc:VALVE-V107", "civildefence:HYDRANT-H3", "police:VAN-C1"])]
 
