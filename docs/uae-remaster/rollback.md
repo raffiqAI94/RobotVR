@@ -34,3 +34,24 @@ Commands run:
 4. `scripts/liveops.sh start`. Check `curl http://127.0.0.1:8600/api/status` shows `"robot": true`.
 
 The release step will add its own pre-release snapshot of the then-current production and a rehearsal of this procedure (P7).
+
+## Production release, 2026-11-28 (approved by the user)
+
+Production (`/data/Raffiq/TatweerXR_LiveOps/player/`) was switched twice with `RemasterPipeline/release/release.sh --production`
+(pre-release snapshot of the replaced player, stop, install, file-by-file verification against the RC's SHA256SUMS, start,
+wait for `"robot": true`). The gateway, web client, scripts and network setup were not changed. Snapshots (folder mode 700):
+
+| When | Installed | Replaced player saved as (in `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/`) |
+|---|---|---|
+| 22:47 | RC3 `Staging/rc-20261128-rc3` (commit 04559c2, bilingual signs) | `pre-release-20261128_224733-player.tar.zst` = **the original pre-remaster player** |
+| 23:08 | `Staging/rc-20261128-en` (commit 1b2107b, English-only signs) — **live** | `pre-release-20261128_230758-player.tar.zst` = RC3 |
+
+Rehearsed on a simulated copy first (`docs/uae-remaster/qa/rollback-rehearsal.md`: install 6 s, restore 2 s, byte-identical).
+
+**Back to the original demo:**
+```
+RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production \
+  --snapshot /data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/pre-release-20261128_224733-player.tar.zst
+```
+It stops the service, restores the player in a private temp folder with `rsync --delete` (player logs untouched), verifies
+every file against the snapshot's manifest, starts the service and waits for the robot node.

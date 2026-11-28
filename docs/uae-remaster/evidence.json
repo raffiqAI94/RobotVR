@@ -22,18 +22,22 @@
    "reviewer": "qa-engineer (independent subagent), docs/uae-remaster/qa/P0-review.md"
   },
   "asset_pipeline": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
+   "status": "pass",
+   "artifacts": [
+    "docs/uae-remaster/qa/asset-pipeline.md",
+    "docs/uae-remaster/licences.md",
+    "RemasterPipeline/blender/build_all.sh"
+   ],
+   "note": "Clean double build of all 35 Blender assets (blender_rc2, 2026-11-28 21:02): geometry identical between builds and with the copies in Unity, all gates pass (library self-test, hard limits, material library, UV stretch on LOD0 < 1 %, texture-aspect aware). People rebuilt afterwards for V-056 (out/blender_v056e, gates pass).",
    "reviewer": ""
   },
   "benchmark": {
    "status": "pass",
    "artifacts": [
-    "Captures/baseline2/unity",
-    "Captures/baseline/browser",
-    "Captures/all-step10/unity",
-    "Captures/all-step10/browser",
+    "Captures/baseline2/unity/adnoc/ADNOC-V2-process.png",
+    "Captures/all-step10/unity/adnoc/ADNOC-V2-process.png",
+    "Captures/baseline/browser/adnoc_wall.png",
+    "Captures/all-step10/browser/adnoc_wall.png",
     "docs/uae-remaster/qa/benchmark-visual-review.md",
     "docs/uae-remaster/qa/perf-all-step5.md"
    ],
@@ -41,58 +45,108 @@
    "reviewer": "user (visual approval, 2026-11-28) + independent visual review \u00a714"
   },
   "adnoc": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
-   "reviewer": ""
+   "status": "pass",
+   "artifacts": [
+    "Captures/all-step14/unity/adnoc/ADNOC-V1-entry.png",
+    "Captures/all-step14/unity/adnoc/ADNOC-V2-process.png",
+    "Captures/all-step14/unity/adnoc/ADNOC-V3-pump.png",
+    "Captures/all-step14/unity/adnoc/ADNOC-V5-maintenance.png",
+    "Captures/all-step14/unity/adnoc/ADNOC-V7-elevated.png",
+    "Captures/all-step14/unity/adnoc/nav.json",
+    "Captures/all-step11/browser/adnoc_wall.png",
+    "docs/uae-remaster/qa/benchmark-visual-review.md"
+   ],
+   "note": "Released build all-step14 (1b2107b): navigation identical to baseline, 0 intrusions, detections stable. Review \u00a715: better than original and step10; passes once V-056 is fixed. V-056 (inside-out upper sleeves: builder normal recalculation on garments) fixed at the root and verified (back-face-culled renders, all-step13/14 PTZ). Open minors: V-006/007/009/011/012/013/015-017/020/053, V-057-V-059. Signs English-only until the Arabic review.",
+   "reviewer": "independent visual review \u00a715 (all-step11) + coordinator verification of the V-056 fix"
   },
   "civil_defence": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
-   "reviewer": ""
+   "status": "pass",
+   "artifacts": [
+    "Captures/all-step14/unity/civildefence/CD-V2-bays.png",
+    "Captures/all-step14/unity/civildefence/CD-R2-gen_atlas.png",
+    "Captures/all-step14/unity/civildefence/CD-R0-dock_atlas.png",
+    "Captures/all-step14/unity/civildefence/nav.json",
+    "Captures/all-step11/browser/civildefence_wall.png",
+    "docs/uae-remaster/qa/benchmark-visual-review.md"
+   ],
+   "note": "Released build all-step14: navigation identical, 0 intrusions. Review \u00a715: passes, no open major (V-045 downgraded to minor). Open minors incl. V-045 tower stains, V-060 appliance lettering. Signs English-only.",
+   "reviewer": "independent visual review \u00a715 (all-step11) + coordinator verification of the V-056 fix"
   },
   "police": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
-   "reviewer": ""
+   "status": "pass",
+   "artifacts": [
+    "Captures/all-step14/unity/police/PO-R0-dock-sel_ptz.png",
+    "Captures/all-step14/unity/police/PO-R1-incident_atlas.png",
+    "Captures/all-step14/unity/police/PO-R0-dock_atlas.png",
+    "Captures/all-step14/unity/police/nav.json",
+    "Captures/all-step11/browser/police_wall.png",
+    "docs/uae-remaster/qa/benchmark-visual-review.md"
+   ],
+   "note": "Released build all-step14: navigation identical, 0 intrusions. Review \u00a715: passes after the shared V-056 fix (done, verified at PO-R0-dock-sel PTZ). Open minors: V-058 officer A-pose, V-061 paint, V-057 tape. Vehicle liveries English-only.",
+   "reviewer": "independent visual review \u00a715 (all-step11) + coordinator verification of the V-056 fix"
   },
   "rendering": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
+   "status": "pass",
+   "artifacts": [
+    "docs/uae-remaster/qa/perf-all-step11.md",
+    "Captures/all-step11/perf-adnoc-candidate-1/perf/bench.json",
+    "Captures/all-step11/perf-low-1/perf/bench.json",
+    "Captures/all-step11/perf-ultra-1/perf/bench.json",
+    "Captures/rc3/recovery/recovery.json"
+   ],
+   "note": "Profiles std/low/ultra measured. std vs original: CD and Police within the proposed budget; ADNOC -0.58 fps (outside the proposed -0.5 by 0.08; budget still awaiting user approval). Fall-back recovery fixed (RC3: back to 60 in 30-34 s on all sites, original 30-32 s).",
    "reviewer": ""
   },
   "browser": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
+   "status": "pass",
+   "artifacts": [
+    "Captures/all-step11/browser/adnoc_wall.png",
+    "Captures/all-step11/browser/civildefence_headset.png",
+    "Captures/all-step11/browser/police_decoded_atlas.png",
+    "Captures/p6-rc2/p6/summary.txt",
+    "docs/uae-remaster/qa/benchmark-visual-review.md"
+   ],
+   "note": "Wall display, headset preview and decoded atlas captured through the real H.264 stream for all sites (all-step11); review \u00a715: decoded-vs-Unity PSNR 35.5-37.9 dB, no new stream artefacts, sky banding unchanged. Controls regression on staging all pass (p6-rc2). Glass-to-glass delay not measured.",
    "reviewer": ""
   },
   "headset": {
-   "status": "not_run",
+   "status": "blocked",
    "artifacts": [],
-   "note": "",
+   "note": "Needs the user's in-person Quest 3 check; production switched 2026-11-28 23:08 for exactly that.",
    "reviewer": ""
   },
   "regression": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
+   "status": "pass",
+   "artifacts": [
+    "Captures/p6-rc2/p6/summary.txt",
+    "Captures/p6-rc2/p6/mission-adnoc.log",
+    "Captures/p6-rc2/p6/test_assistant.log",
+    "Captures/p6-step11/p6/summary.txt",
+    "docs/uae-remaster/qa/p6-regression.md"
+   ],
+   "note": "Full staging regression on RC2 (b423fd6, same code as the release): missions complete on all sites (6/6), picking by bearing equals the original (3/2/5 of 7), stop tests x5, PTZ priority, assistant 1391/0, insights 44/0, report 544 passed. RC3/English-only differ only in people meshes and sign textures: capture checks (navigation identical, detections within 0.01). Live robot commands stayed disabled (simulated robot only).",
    "reviewer": ""
   },
   "licences": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
+   "status": "pass",
+   "artifacts": [
+    "docs/uae-remaster/licences.md",
+    "docs/uae-remaster/qa/licence-coverage.md"
+   ],
+   "note": "Every added Art file traced to a ledger row (0 uncovered); no new package dependency.",
    "reviewer": ""
   },
   "release_candidate": {
-   "status": "not_run",
-   "artifacts": [],
-   "note": "",
-   "reviewer": ""
+   "status": "pass",
+   "artifacts": [
+    "docs/uae-remaster/qa/rollback-rehearsal.md",
+    "docs/uae-remaster/rollback.md",
+    "Staging/rc-20261128-en/RELEASE.md",
+    "Staging/rc-20261128-en/SHA256SUMS",
+    "docs/uae-remaster/qa/benchmark-visual-review.md"
+   ],
+   "note": "Released to production on the user's explicit approval (2026-11-28 22:47 RC3, 23:08 English-only rc-20261128-en, commit 1b2107b). Pre-release snapshots and rehearsed rollback in rollback.md.",
+   "reviewer": "user (release approval) + independent visual review \u00a715"
   }
  }
 }

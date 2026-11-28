@@ -4,12 +4,12 @@
 - **Baseline:** commit `8595562` (copy of production). Snapshot at `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_remaster/`; restore-tested, see `rollback.md`.
 - **Unity / pipeline:** 6000.3.28f1, URP 17.3 (Forward+, render graph), Linear colour. Robot node on Vulkan, headless.
 - **Delivery mode:** server-rendered H.264 atlas (NVENC) to the browser (WebCodecs). The Quest 3 shows a mono surround of that video. See `architecture.md`.
-- **Current phase:** P5–P7 (benchmark approved 2026-11-28; all three sites built to all-step11 with people and vehicles). Release candidate, rollback rehearsal and evidence ledger in progress; production switch awaits explicit approval.
+- **Current phase:** **released to production 2026-11-28 23:08** (English-only signs, commit `1b2107b`, `Staging/rc-20261128-en`). All gates pass except `headset` (blocked: the user's in-person Quest check). Rollback commands in `rollback.md`.
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
   - benchmark: **APPROVED by the user on 2026-11-28** (standard for all three sites); was submitted (all-step10, commit 3773980; independent review §14: ADNOC 0 blockers, 0 open major build defects; browser evidence `Captures/all-step10/browser`); V-010 people models is a user decision;
-  - release: **approved by the user on 2026-11-28 (20:55): switch production at ~22:40 after verification finishes** (performance, regression, visual review, rollback rehearsal); not to be done if verification fails.
+  - release: **approved by the user on 2026-11-28** (20:55, conditional on verification; 22:42 "switch it when RC3 is ready", accepting the 30->60 fps recovery risk if the RC3 recovery test is only partial). Hold if the RC3 capture check fails (navigation, detections, visuals).
 
 | Task | Owner | Status | Evidence path | Blocker / next action |
 |---|---|---|---|---|
@@ -24,7 +24,15 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
-### State at all-step11 (2026-11-28 night) — resume here
+### State after the production release (2026-11-28 23:08) — resume here
+- **Live in production:** `rc-20261128-en` (commit `1b2107b`): all-step13 scenes (people with fixed garment winding) + English-only sign textures + live-node fall-back recovery at 14.5 ms smoothed work with a leaky count. Verified after the switch: robot up, NVENC, 60 fps, 0 player-log errors.
+- **Snapshots / rollback:** `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/` — `..._224733` = original pre-remaster player, `..._230758` = RC3 (bilingual). Commands in `rollback.md`.
+- **Evidence:** `evidence.json` (check_evidence: only `headset` not pass), `qa/perf-all-step11.md` (P5), `qa/asset-pipeline.md`, `qa/licence-coverage.md`, `qa/rollback-rehearsal.md`, `Captures/p6-rc2` (regression), `Captures/all-step13/14` (final captures), review §15.
+- **Lessons:** V-056 was misdiagnosed once (vest rim); root cause was `rlib.Builder.build()` recalculating normals on imported garments — check people with back-face culling (`side_cull.py`-style render), not Workbench previews. Unreviewed Arabic briefly reached production (22:47–23:08) before the English-only switch.
+- **Open (user):** VR check (headset gate); Arabic fluent review of `RemasterPipeline/out/signs/proof_sheet_ar.pdf` (then remove `out/signs_en`, rebuild, re-release); real agency names; performance budget approval (ADNOC −0.58 fps vs proposed −0.5).
+- **Open (next work):** ADNOC/Police +1.2–1.5 ms CPU main thread (profile per change); minors V-057–V-061 (officer pose, tape, CD lettering, paint grime, contact shadows), V-045 stains, V-053 sand; independent re-review of the V-056 fix.
+
+### State at all-step11 (2026-11-28 night)
 - **Latest build:** commit `588e333` (player `Staging/player`, clean), `Captures/all-step11` (Unity + browser). People (CC0 MakeHuman data, procedural PPE), CD heavy vehicles and Police light vehicles are all integrated as upgrades; navigation identical to step10/baseline on all sites (hash, dock, stops, paths); 0 intrusions.
 - **Validator change (48ea622):** the corridor check samples only NavMesh triangles reachable from home or a catalogue stop point (unreachable roof/vehicle islands were false errors); control run proved a real 6 cm VAN-C1 hit is still caught.
 - **Detections vs step10:** stable; two explained changes (PO-R1 BARRIER-ZONE-02 is behind the sedans, step10's 0.96 was a stale cached score; ADNOC-R1 PERSON-1 was a bounds-edge false positive outside the PTZ frame).
