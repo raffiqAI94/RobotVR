@@ -1,0 +1,66 @@
+# Proposed add-new placements per site (x0, z0, x1, z1) in scene metres; +z = north.
+ADD = {
+    "adnoc": [
+        ("A-01", "Riser spools V-107 -> rack tier 1", (-9.0, -24.6, -3.0, -24.0), "P3"),
+        ("A-02", "Cable ladder tier + drops on P-203 and 2 neighbour modules", (-24.0, -24.4, 24.0, -19.6), "P3"),
+        ("A-03", "Manifold -> rack risers", (-5.4, -20.45, 5.6, -19.6), "P3"),
+        ("A-04", "Overhead connector drum -> manifold (>=2.6 m)", (-3.0, -16.2, -1.0, -15.2), "P3"),
+        ("A-05", "P-14 discharge -> fin-fan header riser", (8.25, -1.4, 11.75, 0.65), "P3"),
+        ("A-06", "P-14/P-15 overhead suction header (3.0 m)", (11.75, 0.0, 18.25, 2.0), "P3"),
+        ("A-10", "Main gate: gatehouse, road canopy, barriers", (110.0, -46.0, 126.0, -28.0), "P4"),
+        ("A-12", "Substation compound", (33.0, -56.0, 46.0, -44.0), "P4"),
+        ("A-13", "Staff car park + shade canopies", (-63.0, -57.0, -40.0, -43.0), "P4"),
+        ("A-14", "Laydown / staging yard", (89.0, -28.0, 97.0, -16.0), "P4"),
+    ],
+    "civildefence": [
+        ("C-01", "Garage interior fit-out (inside hall)", (-29.5, 18.0, 7.5, 36.0), "P4"),
+        ("C-03", "Street entrance canopy (posts on sand)", (-42.0, -19.5, -26.0, -15.5), "P4"),
+        ("C-04s", "Boundary wall / kerb line (south)", (-53.5, -17.8, 45.5, -17.3), "P4"),
+        ("C-04w", "Boundary wall (west)", (-54.3, -17.0, -53.8, 41.0), "P4"),
+        ("C-04e", "Boundary wall (east)", (45.8, -17.0, 46.3, 41.0), "P4"),
+        ("C-04n", "Boundary wall (north)", (-53.5, 41.3, 45.5, 41.8), "P4"),
+        ("C-05", "Underground parking portal + stair kiosk", (-76.0, -6.0, -65.0, 12.0), "P4"),
+        ("C-06", "MEP / fire pump building + tanks", (57.0, 15.0, 69.0, 35.0), "P4"),
+        ("C-07", "Bus shelter (AC) on south verge", (19.0, -33.0, 27.0, -30.6), "P4"),
+        ("C-08", "Staff parking + shade canopies (slab strip outside NavMesh volume)", (-53.0, -16.0, -41.0, 12.0), "P4"),
+    ],
+    "police": [
+        ("P-02", "HQ compound + checkpoint (booth, boom gate)", (-33.0, -46.0, -18.5, -25.0), "P4"),
+        ("P-02d", "Compound driveway (flush across sidewalk)", (-18.5, -44.0, -8.1, -38.0), "P4"),
+        ("P-03", "Ops-room dressing behind HQ east glazing", (-16.0, -20.0, -15.0, 4.0), "P4"),
+        ("P-04a", "Bus shelter (AC) east", (11.2, 56.0, 12.8, 60.0), "P4"),
+        ("P-04b", "Bus shelter (AC) west", (-12.8, -58.5, -11.2, -54.5), "P4"),
+        ("P-05n", "Planted median north", (-0.9, 46.0, 0.9, 95.0), "P4"),
+        ("P-05s", "Planted median south", (-0.9, -95.0, 0.9, -50.0), "P4"),
+        ("P-06", "Overhead direction sign gantry", (-8.5, 69.5, 8.5, 70.5), "P4"),
+    ],
+}
+
+ZONE_RECTS = {
+    "adnoc": [
+        ("inspection", (-21.6, -38.8, 13.8, 3.3)),
+        ("utilities", (12.0, -58.0, 50.0, -38.8)),
+        ("entry", (-125.0, -75.0, 125.0, -32.0)),
+        ("maintenance", (47.0, -28.5, 100.0, 8.5)),
+        ("process", (-100.0, -28.5, 100.0, 112.0)),
+    ],
+    "civildefence": [
+        ("entry", (-90.0, -32.0, 90.0, -8.5)),
+        ("admin", (-53.5, -8.5, -30.0, 41.0)),
+        ("garage", (-30.0, -8.5, 7.5, 41.0)),
+        ("services", (7.5, -8.5, 47.7, 41.0)),
+        ("building", (-60.0, 44.0, 60.0, 80.0)),
+        ("parking*", (-78.0, -8.0, -64.0, 14.0)),
+    ],
+    "police": [
+        ("checkpoint", (-35.5, -46.0, -15.0, 8.5)),
+        ("streets", (-8.1, -97.0, 8.1, 97.0)),
+        ("streets", (-97.5, 8.5, 97.5, 23.5)),
+        ("public_realm", (-13.2, -97.0, -8.1, 97.0)),
+        ("public_realm", (8.1, -97.0, 13.2, 97.0)),
+        ("public_realm", (-97.5, 4.0, -8.1, 8.5)),
+        ("public_realm", (8.1, 4.0, 97.5, 8.5)),
+        ("public_realm", (-97.5, 23.5, -8.1, 28.2)),
+        ("public_realm", (8.1, 23.5, 97.5, 28.2)),
+    ],
+}

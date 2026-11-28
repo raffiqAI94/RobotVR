@@ -24,7 +24,8 @@
   - All six kit heroes can be built inside the hall footprint without changing walkable space: fire-rated door, sprinkler branch, HVAC duct, hose reel, vehicle bay assembly, electrical panel.
 - **Kit zones not in the scene:**
   - Underground parking: not in the current scene. It becomes background and visible context only. New traversable space needs your approval.
-  - Accessible interiors of the adjacent commercial building and the admin reception: these are proposed as non-traversable dressing (C-05, C-08, C-09).
+  - The underground parking is represented by the non-traversable portal C-05 plus surface parking C-08.
+  - Accessible interiors of the adjacent commercial building and the admin reception do not exist. They are proposed as non-traversable dressing: shallow shopfront dressing in the building zone, and the reception behind the glazing (C-09).
 - **Real-name signs.** The hall crest reads "ABU DHABI · Civil Defence · الدفاع المدني · 07". Fictional replacements are proposed in §5 and **need your decision**.
   - The station numbering is also inconsistent: the crest says 07 and the ID board says "RESCUE STATION 04". The proposal is to unify on **07**.
 
@@ -55,7 +56,7 @@
 | **admin** | Reception, administration, connected corridors | −53.5..−30, −8.5..41 | `OperationsWing` (−39,25.7), `CoveredWalk` (−37,15), `Louvers` ×2 (z 36) | slab with x > −39.6 yes; building no | Admin and reception block with a covered entrance (cantilever, no posts on reachable slab). Reception dressing behind the glazing (C-09). **Surface staff parking with shade canopies on the slab strip outside the volume (C-08)**, which also makes the NavMesh edge at x −39.6 legible. |
 | **services** | Mechanical/electrical rooms, HVAC, fire systems | 7.5..47.7, −8.5..41 | `GEN-G02` (15,4), Station 3 + `GenLamp`, `HYDRANT-H3` (8,−3), `Fire_Hose_Reel_Station` ×4, `Emergency_Incident_Cone` ×12 (drill lane), `EquipmentAnnex` (13.1,21.9) + `ReadinessRack`, `HoseTrolley` ×2, `PortableLamp`, `RescueSpecialist` (12.8,15.9), `TOWER-T2` (30.6,26), `Traffic_Control_Barrier` ×4 (z 38), `Louvers` ×2 | yes (slab) | Generator yard detail (drip tray, cable, wall-mounted distribution board on the annex). **MEP and fire-pump building with water tanks and chillers, east of the yard and outside the volume (C-06)**, non-traversable. Drill tower with dry riser. |
 | **building** | Adjacent commercial building and existing accessible interiors | −60..60, 44..80 | North street (170 × 9), `Workshop` ×4 (z 65) | no | Replace the four workshop sheds with a 2–3 storey commercial frontage: shopfronts, offices, roof screens, and a basement ramp. **No accessible interiors exist.** Shopfront interiors are shallow dressing only. |
-| **parking** | Underground parking, exits and stairwells | **not in current scene** | — | — | **Not in the current scene: background and visible context only. New traversable space needs user approval.** Represented by C-05, an underground car-park portal (ramp, headroom frame, stair/lift kiosk with EXIT signs) at x −68..−56, z −6..12. It is outside the volume and on unreachable sand. Plus C-08 surface parking. |
+| **parking** | Underground parking, exits and stairwells | **not in current scene** | — | — | **Not in the current scene: background and visible context only. New traversable space needs user approval.** Represented by C-05, an underground car-park portal (ramp, headroom frame, stair/lift kiosk with EXIT signs) at x −76..−65, z −6..12 (west of the date-palm row at x −59.6). It is outside the volume and on unreachable sand. Plus C-08 surface parking. |
 | **context** | Parking, landscape, neighbouring architecture | everything else | `Landscape` (green), `GhafTree` ×129 (rows around the site), `DatePalm` ×10 (x −59.6 / 53.4), `CivilDefenceGreenbelt0-17` (z 95–110), road ends | no | Desert terrain, thinned ghaf belts with irrigated beds, palm rows, low-rise villa context N and E, dunes S and SW |
 
 **Kit views and zones.**
@@ -111,63 +112,65 @@ The action legend and table columns are as in `adnoc-zones.md` §3.
 
 ### 3.1 Every environment object, grouped
 
-| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | GEN-G02 / Portable_Industrial_Generator | 1 | (15.0, 4.0) | 3.2×2.3×1.9 | catalogue | services | 1/1 | 1 | upgrade-in-place | `cd.gen.trailer_genset#G02` | bounds class <4.5 m (4.42!): keep within 3.25x2.28x1.95 |
-| 2 | HOSE-H4 / HoseTrolley | 1 | (-19.8, 8.0) yaw -13 | 1.7×1.2×1.4 | catalogue | garage | 1/1 | 1 | upgrade-in-place | `cd.fire.hose_trolley#H4` | bounds class <4.5 m (2.5) |
-| 3 | HYDRANT-H3 / Fire_Hydrant | 1 | (8.0, -3.0) | 0.95×1.7×0.96 | catalogue | services | 1/1 | 1 | upgrade-in-place | `urb.hydrant.pillar_cabinet#H3` | bounds class <4.5 m (2.2) |
-| 4 | RESCUE-UNIT-01 / AerialRescueAppliance | 1 | (-15.5, 1.2) yaw 78 | 5×5.4×9.9 | catalogue | garage | 1/1 | 1 | upgrade-in-place | `veh.fire.aerial_rescue_10m#R01` | bounds class 9-30 m (12.3) |
-| 5 | SCBA-R2 / ReadinessRack | 1 | (-2.5, 22.3) | 4.8×2.7×1.2 | catalogue | garage | 1/1 | 0 | upgrade-in-place | `cd.rack.scba_readiness_4m#R2` | bounds class 4.5-9 m (5.6) |
-| 6 | TOWER-T2 / TrainingTower | 1 | (30.6, 26.0) | 10×18×7.8 | catalogue | services | 1/1 | 0 | upgrade-in-place | `arch.bldg.drill_tower#T2` | bounds class 9-30 m (22.3) |
-| 7 | ROVER-R2 / InspectionRover | 1 | (0.5, -9.9) yaw -28 | 1.4×1.1×1.3 | rover+catalogue | entry | 1/1 | 1 | keep | — | never modified (rover contract) |
-| 8 | Briefing console / RescueConsole | 1 | (-3.4, -12.9) | 2.5×2.1×0.87 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 9 | CivilDefenceReliefMap | 1 | (-0.0, -14.2) | 2.9×1.2×2 | functional | entry | 1/1 | 1 | keep | — | overview table (with Overview console) |
-| 10 | EngineTag | 1 | (-16.4, -4.2) | 1.2×1.7×0.67 | functional | garage | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 11 | GenLamp | 1 | (14.3, 2.7) | 1.2×1.7×0.67 | functional | services | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
-| 12 | HydrantTag | 1 | (7.8, -4.1) | 1.2×1.7×0.67 | functional | context | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
-| 13 | Overview console / RescueConsole | 1 | (-0.0, -12.7) | 2.5×2.1×0.87 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 14 | RobotServiceCradle | 1 | (1.1, -9.0) yaw -170 | 2.2×0.86×1.4 | functional | entry | 1/1 | 1 | replace-visual | `rob.dock.service_cradle` | same envelope |
-| 15 | Station 1 / RescueConsole | 1 | (-18.6, -5.2) | 2.5×2.1×0.87 | functional | garage | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 16 | Station 2 / RescueConsole | 1 | (5.2, -5.5) | 2.5×2.1×0.87 | functional | garage | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 17 | Station 3 / RescueConsole | 1 | (11.8, 2.0) | 2.5×2.1×0.87 | functional | services | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 18 | ApronClearStencil | 1 | (11.0, 9.5) | 3×0×0.74 | signage | services | 1/1 | 0 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
-| 19 | BayApronStencil | 4 | x -24..2, z 11..11 | 3×0×0.74 | signage | garage 4 | 4/4 | 3 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
-| 20 | RescueHallCrest | 1 | (-11.0, 25.6) | 39×8.7×21 | signage | garage | 1/1 | 1 | replace-visual | `arch.canopy.apron_crest_39m`, `sign.fascia.station_name` | real-agency text: needs user decision |
-| 21 | StationIDBoard | 1 | (-31.0, -15.0) | 4.8×3.4×0.2 | signage | entry | 1/1 | 0 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
-| 22 | ApronWetPatch | 2 | (-21.4, 5.5) yaw -72; (-8.2, 11.5) yaw 22 | 5.4×0×8.5 (+1 variants) | ground | garage 2 | 2/2 | 2 | replace-visual | `decal.ground.wet_patch` | decal |
-| 23 | CivilDefencePaint / CivilDefencePaintNN (unique meshes) | 16 | x -76..74, z -24..51 | 8×0.01×58 (+8 variants) | ground | entry 6, building 4, context 2, services 2, admin 1, garage 1 | 9/16 | 4 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
-| 24 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | ground | context | 1/1 | 1 | replace-visual | `terr.desert.base_civildefence` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
-| 25 | TrenchDrain | 10 | x -29..7, z 16..16 | 4.2×0.03×0.28 | ground | garage 10 | 10/10 | 3 | replace-visual | `urb.drain.trench_grate_4m` | flush |
-| 26 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-0.0, -12.8) | 2.5×0.18×0.91 | ground | entry | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 27 | UnitSlab (plot slab) / UnitSlab_* (1 meshes) | 1 | (-4.0, 12.0) | 99×0.14×58 | ground | garage | 1/1 | 1 | replace-visual | `ind.slab.plot_fit` | same footprint and top |
-| 28 | UnitTar / UnitTar_* (2 meshes) | 2 | (0.0, -24.0); (0.0, 51.0) | 170×0.08×9 (+1 variants) | ground | entry 1, building 1 | 1/2 | 0 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
-| 29 | Fire_Hose_Reel_Station | 4 | x 11..34, z 10..16 | 2×2.1×1.1 | services | services 4 | 4/4 | 1 | replace-visual | `cd.fire.hose_reel_cabinet` |  |
-| 30 | Louvers | 4 | x -37..24, z 36..36 | 3.3×2.4×1.5 | utility | admin 2, services 2 | 4/4 | 0 | replace-visual | `arch.hvac.condenser_bank_louvred` | same box |
-| 31 | SolarMast | 4 | x -37..43, z -14..-14 | 3.8×6.9×1.3 | utility | entry 4 | 4/4 | 0 | replace-visual | `urb.light.pole_twin_7m` | same base position |
-| 32 | ApplianceHall | 1 | (-11.0, 27.0) | 37×8.5×18 | building | garage | 1/1 | 1 | replace-visual | `arch.bldg.appliance_hall_4bay`, `arch.door.roller_shutter_bay` | 4 bays; Bay1-4 numerals kept |
-| 33 | CoveredWalk | 1 | (-37.0, 15.0) | 10×3.3×3.2 | building | admin | 1/1 | 0 | replace-visual | `arch.canopy.covered_walk_10m` | posts at original post positions |
-| 34 | EquipmentAnnex | 1 | (13.1, 21.9) | 9.2×4.5×7.2 | building | services | 1/1 | 0 | replace-visual | `arch.bldg.equipment_annex` |  |
-| 35 | HallRoofDetails | 1 | (-11.4, 27.0) | 35×0.27×18 | building | garage | 1/1 | 1 | remove-visual | — | absorbed into arch.bldg.appliance_hall_4bay roof |
-| 36 | OperationsWing | 1 | (-39.0, 25.7) | 16×8.2×11 | building | admin | 1/1 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
-| 37 | Workshop | 4 | x -41..37, z 65..65 | 19×7×11 | building | building 4 | 0/4 | 0 | replace-visual | `arch.bldg.commercial_block` | adjacent commercial buildings |
-| 38 | Fire_Engine_7m | 2 | (-24.5, 14.1) yaw 90; (-6.5, 24.1) yaw 90 | 2.9×3.3×7.6 | vehicle | garage 2 | 2/2 | 0 | upgrade-in-place | `veh.fire.pumper_7m` | keyword 'Fire_Engine' -> vehicle + heat; keep renderer |
-| 39 | RescueApplianceMarkings | 1 | (-15.6, 1.9) yaw 78 | 4.1×1.7×8.4 | vehicle | garage | 1/1 | 1 | remove-visual | — | absorbed into the RESCUE-UNIT-01 hero mesh |
-| 40 | RescueCabGlazing | 1 | (-14.9, -1.4) yaw 78 | 3.4×2.5×3.8 | vehicle | garage | 1/1 | 0 | remove-visual | — | absorbed into the RESCUE-UNIT-01 hero mesh |
-| 41 | RescueSpecialist | 2 | (-11.7, -1.9) yaw 22; (12.8, 15.9) yaw -116 | 0.75×1.8×0.8 (+1 variants) | person | garage 1, services 1 | 2/2 | 0 | upgrade-in-place | `char.rescue.specialist` | keyword 'Specialist' -> person + heat; keep renderer |
-| 42 | ClimatePlanter | 2 | (-30.8, -10.7); (-26.1, -10.7) | 4.4×1.3×1.5 | vegetation | entry 2 | 2/2 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
-| 43 | DatePalm | 10 | x -60..53, z -10..37 | 6.8×7.1×7.9 (+9 variants) | vegetation | context 8, entry 2 | 0/10 | 0 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
-| 44 | GhafTree | 144 | x -141..139, z -41..95 | 4.5×5×4.8 (+141 variants) | vegetation | context 129, building 15 | 0/144 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
-| 45 | Bench | 3 | (-38.0, -11.0); (-32.0, -11.0); (-26.0, -11.0) | 2.2×1×0.56 | prop | entry 3 | 3/3 | 0 | replace-visual | `urb.bench.slat_2m` |  |
-| 46 | Bollard | 5 | x -29..7, z 18..18 | 0.2×0.95×0.2 | prop | garage 5 | 5/5 | 1 | replace-visual | `urb.bollard.steel_fixed` |  |
-| 47 | Emergency_Incident_Cone | 12 | x 10..35, z -5..11 | 0.65×1.1×0.65 | prop | services 12 | 12/12 | 1 | replace-visual | `urb.cone.traffic_1m` |  |
-| 48 | HoseTrolley | 3 | (-21.2, 7.4); (11.6, 17.3) yaw -26; (14.2, 17.5) yaw -39 | 1.5×1.2×1.1 (+2 variants) | prop | services 2, garage 1 | 3/3 | 0 | replace-visual | `cd.fire.hose_trolley` |  |
-| 49 | Incident_Inspection_Kiosk | 1 | (-33.0, -9.0) | 1.1×2.4×0.9 | prop | entry | 1/1 | 0 | replace-visual | `urb.kiosk.info_shaded` |  |
-| 50 | KerbMarker | 6 | x -20..13, z -5..2 | 0.18×0.58×0.18 | prop | garage 4, services 2 | 6/6 | 4 | replace-visual | `urb.bollard.route_marker` | same base |
-| 51 | PortableLamp | 3 | (-8.1, 8.6) yaw -119; (6.3, 7.4) yaw -119; (19.9, 5.8) yaw -119 | 1.3×2.6×1.4 | prop | garage 2, services 1 | 3/3 | 1 | replace-visual | `prop.light.tripod_floodlight` |  |
-| 52 | ReadinessRack | 1 | (13.2, 23.4) | 4.8×2.7×1.2 | prop | services | 1/1 | 0 | replace-visual | `cd.rack.scba_readiness_4m` |  |
-| 53 | ServiceTote | 5 | x -22..15, z 9..14 | 0.9×0.57×0.68 | prop | garage 3, services 2 | 5/5 | 1 | replace-visual | `prop.case.service_tote` |  |
-| 54 | Traffic_Control_Barrier | 4 | x 17..35, z 38..38 | 3.2×1.5×0.95 | prop | services 4 | 4/4 | 0 | replace-visual | `urb.barrier.barricade_3m` |  |
-| 55 | CivilDefenceGreenbelt / CivilDefenceGreenbeltNN (unique meshes) | 18 | x -136..141, z 95..109 | 5.2×5×5 (+17 variants) | distant | context 18 | 0/18 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
+The ungrouped inventory has one row for each of the 301 environment GameObjects, with pose, world AABB, mesh, materials, layer, colliders, class, zone, corridor distances, action and asset ids. It is in `inventory/civildefence-objects.csv`.
+
+| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Existing materials | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | GEN-G02 / Portable_Industrial_Generator | 1 | (15.0, 4.0) | 3.2×2.3×1.9 | Structure, Ocher, Charcoal, Zinc, Red, Rubber | catalogue | services | 1/1 | 1 | upgrade-in-place | `cd.gen.trailer_genset#G02` | bounds class <4.5 m (4.42!): keep within 3.25x2.28x1.95 |
+| 2 | HOSE-H4 / HoseTrolley | 1 | (-19.8, 8.0) yaw -13 | 1.7×1.2×1.4 | RescueRed, Rubber, Charcoal, Zinc, Alloy, Titanium +2 | catalogue | garage | 1/1 | 1 | upgrade-in-place | `cd.fire.hose_trolley#H4` | bounds class <4.5 m (2.5) |
+| 3 | HYDRANT-H3 / Fire_Hydrant | 1 | (8.0, -3.0) | 0.95×1.7×0.96 | Slab, Red, Zinc | catalogue | services | 1/1 | 1 | upgrade-in-place | `urb.hydrant.pillar_cabinet#H3` | bounds class <4.5 m (2.2) |
+| 4 | RESCUE-UNIT-01 / AerialRescueAppliance | 1 | (-15.5, 1.2) yaw 78 | 5×5.4×9.9 | Midnight, RescueRed, Structure, Zinc, Alloy, Honey +8 | catalogue | garage | 1/1 | 1 | upgrade-in-place | `veh.fire.aerial_rescue_10m#R01` | bounds class 9-30 m (12.3) |
+| 5 | SCBA-R2 / ReadinessRack | 1 | (-2.5, 22.3) | 4.8×2.7×1.2 | Midnight, Charcoal, RescueRed, WarmWhite, Ocher, Titanium +2 | catalogue | garage | 1/1 | 0 | upgrade-in-place | `cd.rack.scba_readiness_4m#R2` | bounds class 4.5-9 m (5.6) |
+| 6 | TOWER-T2 / TrainingTower | 1 | (30.6, 26.0) | 10×18×7.8 | Slab, Structure, Tint, Ivory, Zinc, Ocher +2 | catalogue | services | 1/1 | 0 | upgrade-in-place | `arch.bldg.drill_tower#T2` | bounds class 9-30 m (22.3) |
+| 7 | ROVER-R2 / InspectionRover | 1 | (0.5, -9.9) yaw -28 | 1.4×1.1×1.3 | Midnight, Enamel, Lagoon, Titanium, Structure, Rubber +2 | rover+catalogue | entry | 1/1 | 1 | keep | — | never modified (rover contract) |
+| 8 | Briefing console / RescueConsole | 1 | (-3.4, -12.9) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 9 | CivilDefenceReliefMap | 1 | (-0.0, -14.2) | 2.9×1.2×2 | Slab, Titanium, Midnight, Honey, Structure, WarmWhite | functional | entry | 1/1 | 1 | keep | — | overview table (with Overview console) |
+| 10 | EngineTag | 1 | (-16.4, -4.2) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | garage | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 11 | GenLamp | 1 | (14.3, 2.7) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | services | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
+| 12 | HydrantTag | 1 | (7.8, -4.1) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | context | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
+| 13 | Overview console / RescueConsole | 1 | (-0.0, -12.7) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 14 | RobotServiceCradle | 1 | (1.1, -9.0) yaw -170 | 2.2×0.86×1.4 | Midnight, Titanium, Ice, Enamel, Structure | functional | entry | 1/1 | 1 | replace-visual | `rob.dock.service_cradle` | same envelope |
+| 15 | Station 1 / RescueConsole | 1 | (-18.6, -5.2) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | garage | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 16 | Station 2 / RescueConsole | 1 | (5.2, -5.5) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | garage | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 17 | Station 3 / RescueConsole | 1 | (11.8, 2.0) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | services | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 18 | ApronClearStencil | 1 | (11.0, 9.5) | 3×0×0.74 | GraphicsAtlas | signage | services | 1/1 | 0 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
+| 19 | BayApronStencil | 4 | x -24..2, z 11..11 | 3×0×0.74 | GraphicsAtlas | signage | garage 4 | 4/4 | 3 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
+| 20 | RescueHallCrest | 1 | (-11.0, 25.6) | 39×8.7×21 | RescueRed, Enamel, Midnight, WarmWhite, OakSlat, GraphicsAtlas | signage | garage | 1/1 | 1 | replace-visual | `arch.canopy.apron_crest_39m`, `sign.fascia.station_name` | real-agency text: needs user decision |
+| 21 | StationIDBoard | 1 | (-31.0, -15.0) | 4.8×3.4×0.2 | Structure, StationID | signage | entry | 1/1 | 0 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
+| 22 | ApronWetPatch | 2 | (-21.4, 5.5) yaw -72; (-8.2, 11.5) yaw 22 | 5.4×0×8.5 (+1 variants) | WetConcrete | ground | garage 2 | 2/2 | 2 | replace-visual | `decal.ground.wet_patch` | decal |
+| 23 | CivilDefencePaint / CivilDefencePaintNN (unique meshes) | 16 | x -76..74, z -24..51 | 8×0.01×58 (+8 variants) | Stripe, Basalt, Ice, Ocher | ground | entry 6, building 4, context 2, services 2, admin 1, garage 1 | 9/16 | 4 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
+| 24 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | Greenbelt | ground | context | 1/1 | 1 | replace-visual | `terr.desert.base_civildefence` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
+| 25 | TrenchDrain | 10 | x -29..7, z 16..16 | 4.2×0.03×0.28 | Charcoal, Zinc | ground | garage 10 | 10/10 | 3 | replace-visual | `urb.drain.trench_grate_4m` | flush |
+| 26 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-0.0, -12.8) | 2.5×0.18×0.91 | Slab | ground | entry | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 27 | UnitSlab (plot slab) / UnitSlab_* (1 meshes) | 1 | (-4.0, 12.0) | 99×0.14×58 | Slab | ground | garage | 1/1 | 1 | replace-visual | `ind.slab.plot_fit` | same footprint and top |
+| 28 | UnitTar / UnitTar_* (2 meshes) | 2 | (0.0, -24.0); (0.0, 51.0) | 170×0.08×9 (+1 variants) | Tar | ground | entry 1, building 1 | 1/2 | 0 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
+| 29 | Fire_Hose_Reel_Station | 4 | x 11..34, z 10..16 | 2×2.1×1.1 | Red, Glazing, Rubber, Charcoal, Ivory | services | services 4 | 4/4 | 1 | replace-visual | `cd.fire.hose_reel_cabinet` |  |
+| 30 | Louvers | 4 | x -37..24, z 36..36 | 3.3×2.4×1.5 | Ivory, Structure | utility | admin 2, services 2 | 4/4 | 0 | replace-visual | `arch.hvac.condenser_bank_louvred` | same box |
+| 31 | SolarMast | 4 | x -37..43, z -14..-14 | 3.8×6.9×1.3 | Slab, Titanium, Midnight, WarmWhite, NightGlass | utility | entry 4 | 4/4 | 0 | replace-visual | `urb.light.pole_twin_7m` | same base position |
+| 32 | ApplianceHall | 1 | (-11.0, 27.0) | 37×8.5×18 | Slab, Brick, Charcoal, Zinc, Bay1, Red +6 | building | garage | 1/1 | 1 | replace-visual | `arch.bldg.appliance_hall_4bay`, `arch.door.roller_shutter_bay` | 4 bays; Bay1-4 numerals kept |
+| 33 | CoveredWalk | 1 | (-37.0, 15.0) | 10×3.3×3.2 | Structure, Ivory, Zinc | building | admin | 1/1 | 0 | replace-visual | `arch.canopy.covered_walk_10m` | posts at original post positions |
+| 34 | EquipmentAnnex | 1 | (13.1, 21.9) | 9.2×4.5×7.2 | Slab, RescueRed, Charcoal, Titanium, Enamel, WarmWhite +2 | building | services | 1/1 | 0 | replace-visual | `arch.bldg.equipment_annex` |  |
+| 35 | HallRoofDetails | 1 | (-11.4, 27.0) | 35×0.27×18 | Zinc, Structure, Glazing, Alloy | building | garage | 1/1 | 1 | remove-visual | — | absorbed into arch.bldg.appliance_hall_4bay roof |
+| 36 | OperationsWing | 1 | (-39.0, 25.7) | 16×8.2×11 | Stone, Structure, Glazing, Ivory, Tint, Zinc | building | admin | 1/1 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
+| 37 | Workshop | 4 | x -41..37, z 65..65 | 19×7×11 | Cobalt, Zinc, Structure, Glazing, Ivory | building | building 4 | 0/4 | 0 | replace-visual | `arch.bldg.commercial_block` | adjacent commercial buildings |
+| 38 | Fire_Engine_7m | 2 | (-24.5, 14.1) yaw 90; (-6.5, 24.1) yaw 90 | 2.9×3.3×7.6 | Charcoal, Red, Structure, Zinc, Alloy, Ocher +6 | vehicle | garage 2 | 2/2 | 0 | upgrade-in-place | `veh.fire.pumper_7m` | keyword 'Fire_Engine' -> vehicle + heat; keep renderer |
+| 39 | RescueApplianceMarkings | 1 | (-15.6, 1.9) yaw 78 | 4.1×1.7×8.4 | GraphicsAtlas, Ocher | vehicle | garage | 1/1 | 1 | remove-visual | — | absorbed into the RESCUE-UNIT-01 hero mesh |
+| 40 | RescueCabGlazing | 1 | (-14.9, -1.4) yaw 78 | 3.4×2.5×3.8 | Visor, Midnight, Titanium, Charcoal | vehicle | garage | 1/1 | 0 | remove-visual | — | absorbed into the RESCUE-UNIT-01 hero mesh |
+| 41 | RescueSpecialist | 2 | (-11.7, -1.9) yaw 22; (12.8, 15.9) yaw -116 | 0.75×1.8×0.8 (+1 variants) | Canvas, Rubber, SafetyLime, Skin, Charcoal, RescueRed +5 | person | garage 1, services 1 | 2/2 | 0 | upgrade-in-place | `char.rescue.specialist` | keyword 'Specialist' -> person + heat; keep renderer |
+| 42 | ClimatePlanter | 2 | (-30.8, -10.7); (-26.1, -10.7) | 4.4×1.3×1.5 | Porphyry, Earth, Leaf, Sage | vegetation | entry 2 | 2/2 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
+| 43 | DatePalm | 10 | x -60..53, z -10..37 | 6.8×7.1×7.9 (+9 variants) | Bark, Sage, Leaf, LeafDark | vegetation | context 8, entry 2 | 0/10 | 0 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
+| 44 | GhafTree | 144 | x -141..139, z -41..95 | 4.5×5×4.8 (+141 variants) | Bark, GhafLeaves | vegetation | context 129, building 15 | 0/144 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
+| 45 | Bench | 3 | (-38.0, -11.0); (-32.0, -11.0); (-26.0, -11.0) | 2.2×1×0.56 | Bark, Structure | prop | entry 3 | 3/3 | 0 | replace-visual | `urb.bench.slat_2m` |  |
+| 46 | Bollard | 5 | x -29..7, z 18..18 | 0.2×0.95×0.2 | Ocher, Structure | prop | garage 5 | 5/5 | 1 | replace-visual | `urb.bollard.steel_fixed` |  |
+| 47 | Emergency_Incident_Cone | 12 | x 10..35, z -5..11 | 0.65×1.1×0.65 | Rubber, Red, Ivory | prop | services 12 | 12/12 | 1 | replace-visual | `urb.cone.traffic_1m` |  |
+| 48 | HoseTrolley | 3 | (-21.2, 7.4); (11.6, 17.3) yaw -26; (14.2, 17.5) yaw -39 | 1.5×1.2×1.1 (+2 variants) | RescueRed, Rubber, Charcoal, Zinc, Alloy, Titanium +2 | prop | services 2, garage 1 | 3/3 | 0 | replace-visual | `cd.fire.hose_trolley` |  |
+| 49 | Incident_Inspection_Kiosk | 1 | (-33.0, -9.0) | 1.1×2.4×0.9 | Slab, Ivory, Charcoal, Glazing, Red, Green +1 | prop | entry | 1/1 | 0 | replace-visual | `urb.kiosk.info_shaded` |  |
+| 50 | KerbMarker | 6 | x -20..13, z -5..2 | 0.18×0.58×0.18 | Midnight, Ice | prop | garage 4, services 2 | 6/6 | 4 | replace-visual | `urb.bollard.route_marker` | same base |
+| 51 | PortableLamp | 3 | (-8.1, 8.6) yaw -119; (6.3, 7.4) yaw -119; (19.9, 5.8) yaw -119 | 1.3×2.6×1.4 | Titanium, Structure, Midnight, WarmWhite | prop | garage 2, services 1 | 3/3 | 1 | replace-visual | `prop.light.tripod_floodlight` |  |
+| 52 | ReadinessRack | 1 | (13.2, 23.4) | 4.8×2.7×1.2 | Midnight, Charcoal, RescueRed, WarmWhite, Ocher, Titanium +2 | prop | services | 1/1 | 0 | replace-visual | `cd.rack.scba_readiness_4m` |  |
+| 53 | ServiceTote | 5 | x -22..15, z 9..14 | 0.9×0.57×0.68 | Ocher, Midnight, Titanium | prop | garage 3, services 2 | 5/5 | 1 | replace-visual | `prop.case.service_tote` |  |
+| 54 | Traffic_Control_Barrier | 4 | x 17..35, z 38..38 | 3.2×1.5×0.95 | Slab, Ivory, Red, Zinc | prop | services 4 | 4/4 | 0 | replace-visual | `urb.barrier.barricade_3m` |  |
+| 55 | CivilDefenceGreenbelt / CivilDefenceGreenbeltNN (unique meshes) | 18 | x -136..141, z 95..109 | 5.2×5×5 (+17 variants) | GhafSilhouette | distant | context 18 | 0/18 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
 
 Non-environment roots are kept: `Late morning sun` (§6), `VR field operator` (39,23,−59), `Adaptive geometry and environment lighting`, and `Generator exercise vapour` (hidden by script). `Ceiling fixture 1/2/3` stay:
 - (−24.5,6,24) and (−6.5,6,24) are the bay lights;
@@ -201,7 +204,7 @@ Non-environment roots are kept: `Late morning sun` (§6), `VR field operator` (3
 | C-02 | Apron canopy and fascia replacing `RescueHallCrest`; same footprint, lifted overhang | hall front | footprint | P4-C |
 | C-03 | Covered pedestrian entrance canopy (8–16 m, 3.2 m clear). Posts on the sand at z ≤ −17.3; it overhangs the slab edge. | −42..−26, −19.5..−15.5 | posts off the slab | P4-C |
 | C-04 | Boundary: 1.8 m rendered wall with railing on the S, W, E and N slab edges, built on the sand just outside the slab. South vehicle-exit section x −30..8 has a kerb line and low bollards only. | S z −17.8..−17.3, W x −54.3..−53.8, E x 45.8..46.3, N z 41.3..41.8 | off the slab | P4-C |
-| C-05 | **Underground car-park portal** (non-traversable): ramp 6 m wide at 1:8, portal frame with a 2.2 m headroom bar, stair/lift kiosk 3 × 3 × 3.2, EXIT and PARKING signs | −68..−56, −6..12 | outside | P4-C |
+| C-05 | **Underground car-park portal** (non-traversable): ramp 6 m wide at 1:8, portal frame with a 2.2 m headroom bar, stair/lift kiosk 3 × 3 × 3.2, EXIT and PARKING signs | −76..−65, −6..12 (clear of the palms at x −59.6) | outside | P4-C |
 | C-06 | **MEP and fire-pump building** 12 × 20 × 6: louvred walls, roof chillers behind a screen, 2 sectional water tanks, fire-pump room door with signs | 57..69, 15..35 | outside | P4-C |
 | C-07 | AC bus shelter, lay-by, zebra crossing decals and street lights on the south street | 19..27, −33..−30.6 | outside / unreachable | P4-C |
 | C-08 | Staff/visitor parking on the slab strip outside the volume: 10 bays, 2 cantilever shade canopies, 6 parked cars (lowercase names, not detected). The canopy line stands at x ≈ −41, just outside the NavMesh edge x −39.6, and shows where the edge is. | −53..−41, −16..12 | outside | P4-C |
@@ -319,6 +322,7 @@ All texts are fictional. **Every Arabic string: needs fluent reviewer.**
 - At least 4096 × 2048, no sun disc.
 - Content: warm late-afternoon desert sky with light dust haze and scattered altocumulus.
 - The sun sits at **u ≈ 0.141, v ≈ 0.657** in the shader mapping.
+- Source: the P2 HDRI `drakensberg_solitary_mountain_puresky`, rotated, sun removed, about 6° high but acceptable; or a synthetic panorama (`asset-catalog.md` §14).
 
 **Horizon.**
 
@@ -344,3 +348,7 @@ Fog at 0.0023 makes 400 m silhouettes about 30 % visible, so keep them simple an
 - **QA:** confirm that the bay interiors are reachable (sample the NavMesh at (−10, 0.3, 26)). If so, update `baseline.md`'s "no reachable interior" note.
 - **P2 test:** `CalculatePath` status for all 7 stops; vision counts 11 / 2 / 2 at the fixed poses.
 - **`GEN-G02` bounds:** 4.42 against the 4.5 threshold, so the margin is tight. Measure the new mesh before integration.
+
+## 8. Method
+
+This uses the same read-only method and scripts as `adnoc-zones.md` §8 (`tools/run_all.sh`). The walkability image is an approximation for placement guidance; the NavMesh fingerprint is the acceptance test.

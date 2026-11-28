@@ -3,6 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace TatweerXR.Remaster.EditorTools
 {
@@ -33,6 +34,80 @@ namespace TatweerXR.Remaster.EditorTools
             }
             Debug.Log("Remaster calibration:\n" + report);
             File.WriteAllText("Staging/logs/calibration.txt", report.ToString());
+        }
+
+        // A board of every library material (a 2 m tile with a 0.6 m sphere and a bevelled 0.5 m cube on it) lit by a
+        // 40 degree sun, rendered by URP to Staging/logs/swatches.png. A development check of maps, tiling and packing.
+        public static void MaterialSwatches()
+        {
+            var scene = UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene, UnityEditor.SceneManagement.NewSceneMode.Single);
+            var list = new System.Collections.Generic.List<string>(AssetDatabase.FindAssets("t:Material", new[] { RemasterImport.MaterialRoot.TrimEnd('/') }));
+            // controls: three V8 materials that render correctly in the stream, and a plain white URP Lit
+            foreach (var g in AssetDatabase.FindAssets("t:Material", new[] { "Assets/TatweerXR/ShowcaseV8/Materials" }))
+            { var p = AssetDatabase.GUIDToAssetPath(g); if (p.Contains("Concrete") || p.Contains("Asphalt") || p.Contains("Steel")) { list.Add(g); if (list.Count >= 30) break; } }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-swatchDebug") >= 0)
+            {
+                list.Clear();
+                var src = AssetDatabase.LoadAssetAtPath<Material>(RemasterImport.MaterialRoot + "concrete.mat");
+                string[] names = { "A_base", "B_base_normal", "C_base_metal", "D_base_occl", "E_all" };
+                for (int k = 0; k < names.Length; k++)
+                {
+                    var m = new Material(src) { name = names[k] };
+                    if (k != 1 && k != 4) { m.SetTexture("_BumpMap", null); m.DisableKeyword("_NORMALMAP"); }
+                    if (k != 2 && k != 4) { m.SetTexture("_MetallicGlossMap", null); m.DisableKeyword("_METALLICSPECGLOSSMAP"); m.SetFloat("_Smoothness", .2f); }
+                    if (k != 3 && k != 4) { m.SetTexture("_OcclusionMap", null); m.DisableKeyword("_OCCLUSIONMAP"); }
+                    string path = "Assets/TatweerXR/Remaster/Art/_dbg_" + names[k] + ".mat";
+                    AssetDatabase.CreateAsset(m, path); list.Add(AssetDatabase.AssetPathToGUID(path));
+                }
+            }
+            var white = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "CONTROL_white" };
+            AssetDatabase.CreateAsset(white, "Assets/TatweerXR/Remaster/Art/_control_white.mat");
+            list.Add(AssetDatabase.AssetPathToGUID("Assets/TatweerXR/Remaster/Art/_control_white.mat"));
+            var guids = list.ToArray();
+            int cols = 7, i = 0;
+            foreach (var g in guids)
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(g));
+                float x = (i % cols) * 2.6f, z = -(i / cols) * 2.9f; i++;
+                var tile = GameObject.CreatePrimitive(PrimitiveType.Plane); tile.transform.position = new Vector3(x, 0, z); tile.transform.localScale = Vector3.one * .2f;
+                tile.GetComponent<Renderer>().sharedMaterial = mat;
+                SetMetricUV(tile.GetComponent<MeshFilter>(), 2f);
+                var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere); ball.transform.position = new Vector3(x - .45f, .3f, z + .3f); ball.transform.localScale = Vector3.one * .6f;
+                ball.GetComponent<Renderer>().sharedMaterial = mat;
+                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube); cube.transform.position = new Vector3(x + .45f, .25f, z - .2f); cube.transform.localScale = Vector3.one * .5f; cube.transform.rotation = Quaternion.Euler(0, 30, 0);
+                cube.GetComponent<Renderer>().sharedMaterial = mat;
+                var label = new GameObject(mat.name);
+                label.transform.position = new Vector3(x, 0, z);
+            }
+            var sun = new GameObject("sun").AddComponent<Light>(); sun.type = LightType.Directional; sun.intensity = 2.1f; sun.color = new Color(1f, .96f, .88f);
+            sun.transform.rotation = Quaternion.Euler(40, 150, 0); sun.shadows = LightShadows.Soft;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.40f, .54f, .78f); RenderSettings.ambientEquatorColor = new Color(.64f, .65f, .66f); RenderSettings.ambientGroundColor = new Color(.5f, .44f, .35f);
+            var cam = new GameObject("cam").AddComponent<Camera>();
+            int rows = (guids.Length + cols - 1) / cols;
+            cam.transform.position = new Vector3((cols - 1) * 1.3f, 14f, -(rows - 1) * 1.45f - 9.5f);
+            cam.transform.LookAt(new Vector3((cols - 1) * 1.3f, 0, -(rows - 1) * 1.45f));
+            cam.fieldOfView = 50; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.18f, .2f, .22f);
+            var rt = new RenderTexture(2400, 1600, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+            DynamicGI.UpdateEnvironment();
+            cam.targetTexture = rt;
+            for (int k = 0; k < 4; k++) cam.Render();   // warm-up renders: the first frame of a fresh batch scene is not reliable
+            RenderTexture.active = rt;
+            var tex = new Texture2D(2400, 1600, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, 2400, 1600), 0, 0); tex.Apply();
+            RenderTexture.active = null;
+            File.WriteAllBytes("Staging/logs/swatches.png", tex.EncodeToPNG());
+            var order = new StringBuilder();
+            for (int k = 0; k < guids.Length; k++) order.AppendLine(k + " " + Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(guids[k])));
+            File.WriteAllText("Staging/logs/swatches.txt", order.ToString());
+            Debug.Log("Remaster swatches: " + guids.Length + " materials on " + SystemInfo.graphicsDeviceName);
+        }
+
+        static void SetMetricUV(MeshFilter f, float size)
+        {
+            var m = Object.Instantiate(f.sharedMesh); var v = m.vertices; var uv = new Vector2[v.Length];
+            for (int k = 0; k < v.Length; k++) uv[k] = new Vector2(v[k].x * .2f * size / 2f + 1, v[k].z * .2f * size / 2f + 1);
+            m.uv = uv; f.sharedMesh = m;
         }
 
         static Bounds TransformBounds(Bounds b, Matrix4x4 m)

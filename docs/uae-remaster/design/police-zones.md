@@ -57,7 +57,7 @@
 | **streets** | Connected roads, intersections, service lanes, parking | boulevard −8.1..8.1, −97..97; cross street −97.5..97.5, 8.5..23.5 | `UnitTar` ×3 (boulevard, cross street, junction patch). Markings `PolicePaint*` (including the double-yellow centre line). `AsphaltArrow` ×3, `StreetManhole` ×3, `Signal` ×2. The incident scene: `PATROL-UNIT-01`, `VEHICLE-A01`, `VAN-C1`, `TouringSedan` (3.8,17.9) and 4 parked at x 6 (z −35, −43, −51, −59), cones ×10, barriers ×3, evidence markers ×4, `PortableLamp`, `TrafficOfficer` ×2, `KerbMarker` ×5. Consoles Station 1–3, Briefing/Overview console with relief map. | yes | UAE-style carriageway: aggregate, joints, patches, sand at kerbs, white lane lines, yellow median edge lines, hatched ghost-island median inside the volume, raised planted median outside (P-05). Zebra crossings and stop lines at the junction. Kerbside parking bays. |
 | **public_realm** | Sidewalks, pavers, shade structures, crossings | sidewalks ±(8.1..13.2) along the boulevard; ±(4..8.5) and (23.5..28.2) along the cross street; plus `MobilityPavilion` | `UnitPave` ×8, `PoliceKerbs` ×12, `UnitEarth` ×16 + `DatePalm` ×16, `SolarMast` ×9 + `MAST-S3`, `Bench` ×8, `ClimatePlanter` ×4, `RapidCharger` ×2 + `CHARGE-E3`, `TrafficIDBoard`, `MobilityPavilion` (−14.8,−27.2) | sidewalks yes; pavilion no | Herringbone pavers with banding, tactile paving and **curb ramps** at the 4 crossings (kit hero), tree grates, twin-arm lights (kit hero "streetlight with base"). **AC bus shelters** outside the volume (P-04). Mobility pavilion as a shade structure (kit hero). |
 | **facades** | Contemporary commercial / residential / government-style | all plots outside the sidewalks (x < −13.2 or x > 13.2; z beyond the cross-street sidewalks) | `Residences` ×11, `Offices` ×10, `OperationsWing` ×2 (z −52/−54) | no (plots are 0.48 m below the sidewalks) | 6 building designs from a modular facade kit (§4). Ground-floor retail on the boulevard. Forecourts raised visually to sidewalk level with a hedge or planter line at the NavMesh edge (P-01). Service lanes and shaded parking behind (P-07). |
-| **checkpoint** | Generic fictional public safety facility, guard booth, barriers | HQ −35.5..−16.5, −24.5..8.5; compound −33..−13.3, −46..−25 | `CivicHeadquarters` (18 × 32 × 10) | no | Civic HQ ("Public Safety Centre") with colonnade, fins and entrance canopy. **Vehicle compound south of the HQ with guard booth, boom gate and anti-ram bollards (P-02)**; the driveway crosses the west sidewalk at z −44..−38 as a flush dropped kerb. |
+| **checkpoint** | Generic fictional public safety facility, guard booth, barriers | HQ −35.5..−16.5, −24.5..8.5; compound −33..−18.5, −46..−25; driveway −18.5..−8.1, −44..−38 (south of `MobilityPavilion`, which ends at z −34.8) | `CivicHeadquarters` (18 × 32 × 10) | no | Civic HQ ("Public Safety Centre") with colonnade, fins and entrance canopy. **Vehicle compound south of the HQ with guard booth, boom gate and anti-ram bollards (P-02)**; the driveway crosses the west sidewalk at z −44..−38 as a flush dropped kerb. |
 | **operations** | Existing in-scope command centre / operational interior | **not in current scene** | `VAN-C1` (mobile incident office, exterior only) | — | **Not in the current scene: background and visible context only. New traversable space needs user approval.** Representation: P-03 ops-room dressing (video wall, consoles, desks) behind the HQ east glazing x ≈ −15.3, z −20..4, seen from the boulevard; `VAN-C1` interior visible through its side window. |
 | **landscape** | Regional palms/ghaf, medians, bus shelters, distant skyline | trees, impostors, towers, terrain | `GhafTree` ×55 (x ±39, ±119 columns and the z ≈ 92 row), `PoliceGreenbelt0-7` (z ≈ 109), `MarinaSpire` ×4, `CrescentTower` ×3, `Landscape` (green) | no | Desert-urban terrain (sand plots, gravel, irrigated beds). Planted medians (P-05). Ghaf rows kept and improved. **Skyline ring at 250–700 m** (P-08) replacing the generic towers. |
 
@@ -111,57 +111,59 @@ The action legend and columns are as in `adnoc-zones.md` §3.
 
 ### 3.1 Every environment object, grouped
 
-| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | BARRIER-ZONE-02 / Traffic_Control_Barrier | 1 | (-1.0, 23.0) | 3.2×1.5×0.95 | catalogue | streets | 1/1 | 0 | upgrade-in-place | `urb.barrier.barricade_3m#B02` | bounds class <4.5 m (3.65) |
-| 2 | CHARGE-E3 / RapidCharger | 1 | (10.0, -22.7) yaw -90 | 0.82×2.3×1.1 | catalogue | public_realm | 1/1 | 0 | upgrade-in-place | `urb.ev.rapid_charger#E3` | bounds class <4.5 m (2.7) |
-| 3 | MAST-S3 / SolarMast | 1 | (-9.2, -28.0) yaw 90 | 1.3×6.9×3.8 | catalogue | public_realm | 1/1 | 0 | upgrade-in-place | `urb.light.pole_twin_7m#S3` | bounds class 4.5-9 m (8.0) |
-| 4 | PATROL-UNIT-01 / ElectricPatrolSUV | 1 | (-4.8, -9.0) yaw -79 | 3.4×1.9×5.3 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.car.suv_patrol#P01` | bounds class 4.5-9 m (6.5); keyword PATROL-UNIT -> heat |
-| 5 | VAN-C1 / MobileIncidentOffice | 1 | (-7.4, -1.9) yaw -85 | 4.9×3×6.8 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.van.mobile_incident_office#C1` | bounds class 4.5-9 m (8.88!): keep diagonal < 9 |
-| 6 | VEHICLE-A01 / TouringSedan | 1 | (2.1, 13.4) yaw -55 | 4.8×1.6×5.4 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.car.sedan_a#A01` | bounds class 4.5-9 m (7.4) |
-| 7 | ROVER-P2 / InspectionRover | 1 | (-3.9, -5.2) yaw -70 | 1.2×1.1×1.4 | rover+catalogue | streets | 1/1 | 1 | keep | — | never modified (rover contract) |
-| 8 | Briefing console / TrafficConsole | 1 | (-4.8, -21.4) | 2.5×2.1×0.87 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 9 | CallSign | 1 | (-4.7, -11.7) | 1.2×1.7×0.67 | functional | streets | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 10 | CordonTag | 1 | (-1.8, 21.8) | 1.2×1.7×0.67 | functional | streets | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 11 | Overview console / TrafficConsole | 1 | (-1.4, -21.2) | 2.5×2.1×0.87 | functional | streets | 1/1 | 0 | keep | — | V8 contract name; mission node |
-| 12 | PoliceReliefMap | 1 | (-1.4, -22.7) | 2.9×1.2×2 | functional | streets | 1/1 | 1 | keep | — | overview table (with Overview console) |
-| 13 | Station 1 / TrafficConsole | 1 | (-7.2, -12.4) | 2.5×2.1×0.87 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 14 | Station 2 / TrafficConsole | 1 | (-1.4, 10.3) | 2.5×2.1×0.87 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 15 | Station 3 / TrafficConsole | 1 | (-4.2, 20.9) | 2.5×2.1×0.87 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 16 | VehicleCard | 1 | (1.1, 11.4) | 1.2×1.7×0.67 | functional | streets | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
-| 17 | TrafficIDBoard | 1 | (15.5, 25.0) | 4.8×3.4×0.2 | signage | public_realm | 1/1 | 0 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
-| 18 | AsphaltArrow | 3 | (4.0, -30.2); (-3.0, 37.2) yaw 180; (3.0, -43.2) | 1×0×2.8 | ground | streets 3 | 3/3 | 0 | replace-visual | `urb.marking.arrow_set` | decal |
-| 19 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | ground | landscape | 1/1 | 1 | replace-visual | `terr.desert.base_police` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
-| 20 | PoliceKerbs / PoliceKerbsNN (unique meshes) | 12 | x -8..8, z -75..77 | 0.26×0.24×21 (+3 variants) | ground | public_realm 10, streets 2 | 8/12 | 3 | replace-visual | `urb.kerb.straight_1m`, `urb.kerb.dropped_1m`, `urb.ramp.curb_ramp_tactile` | same line and 0.24 top |
-| 21 | PolicePaint / PolicePaintNN (unique meshes) | 16 | x -78..78, z -83..79 | 0.12×0.01×27 (+7 variants) | ground | streets 15, facades 1 | 8/16 | 6 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
-| 22 | StreetManhole | 3 | (3.5, 1.5); (-6.4, 16.0); (4.9, -21.0) | 0.75×0.03×0.75 | ground | streets 3 | 3/3 | 1 | replace-visual | `urb.manhole.cover_600` | flush |
-| 23 | UnitEarth / UnitEarth_* (1 meshes) | 16 | x -11..11, z -70..71 | 2.2×0.03×2.2 | ground | public_realm 16 | 8/16 | 1 | replace-visual | `urb.treepit.grate_2m` | flush grate + irrigation ring |
-| 24 | UnitPave / UnitPave_* (3 meshes) | 8 | x -50..50, z -38..57 | 5×0.24×67 (+2 variants) | ground | public_realm 8 | 8/8 | 3 | replace-visual | `urb.paving.sidewalk_fit`, `urb.kerb.straight_1m`, `urb.ramp.curb_ramp_tactile` | same top height 0.24; interlock pavers, tactile at crossings |
-| 25 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-1.4, -21.3) | 2.5×0.18×0.91 | ground | streets | 1/1 | 0 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 26 | UnitTar / UnitTar_* (3 meshes) | 3 | (0.0, 0.0); (0.0, 16.0); (0.0, 16.0) | 16×0.08×194 (+2 variants) | ground | streets 3 | 3/3 | 3 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
-| 27 | Signal | 2 | (6.7, 7.7) yaw 180; (-6.7, 24.3) | 4.9×6.1×0.45 | utility | streets 2 | 2/2 | 1 | replace-visual | `urb.signal.mast_arm_5m` |  |
-| 28 | SolarMast | 9 | x -9..9, z -60..69 | 1.3×6.9×3.8 | utility | public_realm 9 | 5/9 | 1 | replace-visual | `urb.light.pole_twin_7m` | same base position |
-| 29 | CivicHeadquarters | 1 | (-24.0, -8.0) yaw -90 | 18×10×32 | building | checkpoint | 1/1 | 0 | replace-visual | `arch.bldg.public_safety_hq`, `arch.int.ops_room_dressing` | interior visible through glazing only |
-| 30 | MobilityPavilion | 1 | (-14.8, -27.2) yaw -90 | 6.6×4.3×15 | building | public_realm | 1/1 | 0 | replace-visual | `arch.shade.mobility_pavilion` | zone: public_realm (shade structure) |
-| 31 | Offices | 10 | x -64..68, z -47..74 | 15×23×18 (+8 variants) | building | facades 10 | 1/10 | 0 | replace-visual | `arch.bldg.office_mid` |  |
-| 32 | OperationsWing | 2 | (-27.7, -54.0) yaw -90; (22.7, -52.0) yaw 90 | 11×8.2×16 | building | facades 2 | 2/2 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
-| 33 | Residences | 11 | x -64..68, z -47..69 | 14×17×22 (+8 variants) | building | facades 11 | 2/11 | 0 | replace-visual | `arch.bldg.residential_mid` |  |
-| 34 | PatrolDoorGraphics | 1 | (-4.8, -9.1) yaw -79 | 2.3×0.28×2.1 | vehicle | streets | 1/1 | 1 | remove-visual | — | absorbed into PATROL-UNIT-01 hero livery |
-| 35 | TouringSedan | 5 | x 4..6, z -59..18 | 2.5×1.6×4.9 (+1 variants) | vehicle | streets 5 | 3/5 | 1 | upgrade-in-place | `veh.car.sedan_a` | keyword 'Sedan' -> vehicle; keep renderer |
-| 36 | TrafficOfficer | 2 | (-5.5, -2.9) yaw -135; (2.8, 8.2) yaw -37 | 0.76×1.8×0.76 (+1 variants) | person | streets 2 | 2/2 | 1 | upgrade-in-place | `char.civic.traffic_officer` | keyword 'Officer' -> person + heat; keep renderer |
-| 37 | ClimatePlanter | 4 | x -11..11, z -27..46 | 1.5×1.3×4.4 | vegetation | landscape 4 | 3/4 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
-| 38 | DatePalm | 16 | x -11..11, z -70..71 | 8.6×7.9×9.7 (+15 variants) | vegetation | landscape 16 | 10/16 | 4 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
-| 39 | GhafTree | 55 | x -120..119, z -71..93 | 4.6×5.1×4.9 (+31 variants) | vegetation | landscape 55 | 0/55 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
-| 40 | Bench | 8 | x -12..12, z -23..62 | 0.56×1×2.2 | prop | public_realm 8 | 6/8 | 1 | replace-visual | `urb.bench.slat_2m` |  |
-| 41 | Emergency_Incident_Cone | 10 | x -3..1, z -5..10 | 0.65×1.1×0.65 | prop | streets 10 | 10/10 | 10 | replace-visual | `urb.cone.traffic_1m` |  |
-| 42 | EvidenceMarker | 4 | x -5..3, z 6..20 | 0.28×0.25×0.28 | prop | streets 4 | 4/4 | 3 | replace-visual | `prop.marker.evidence_tent` |  |
-| 43 | KerbMarker | 6 | x -9..0, z -12..21 | 0.18×0.58×0.18 | prop | streets 5, public_realm 1 | 6/6 | 3 | replace-visual | `urb.bollard.route_marker` | same base |
-| 44 | PortableLamp | 1 | (0.1, 17.4) yaw 57 | 1.3×2.6×1.4 | prop | streets | 1/1 | 1 | replace-visual | `prop.light.tripod_floodlight` |  |
-| 45 | RapidCharger | 2 | (9.9, -29.8) yaw -90; (-10.1, 41.6) yaw -90 | 0.82×2.3×1.1 | prop | public_realm 2 | 2/2 | 0 | replace-visual | `urb.ev.rapid_charger` |  |
-| 46 | Traffic_Control_Barrier | 2 | (-5.0, 23.0); (3.0, 23.0) | 3.2×1.5×0.95 | prop | streets 2 | 2/2 | 0 | replace-visual | `urb.barrier.barricade_3m` |  |
-| 47 | CrescentTower | 3 | (6.1, 119.1) yaw 7; (79.3, 94.1) yaw 7; (-80.7, -20.1) yaw -4 | 18×66×15 (+2 variants) | distant | landscape 3 | 0/3 | 0 | replace-visual | `arch.tower.highrise_b` |  |
-| 48 | MarinaSpire | 4 | x -87..81, z 26..113 | 15×47×12 (+3 variants) | distant | landscape 4 | 0/4 | 0 | replace-visual | `arch.tower.highrise_a` |  |
-| 49 | PoliceGreenbelt / PoliceGreenbeltNN (unique meshes) | 8 | x -112..109, z 108..110 | 21×6×6.5 (+7 variants) | distant | landscape 8 | 0/8 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
+The ungrouped inventory has one row for each of the 247 environment GameObjects, with pose, world AABB, mesh, materials, layer, colliders, class, zone, corridor distances, action and asset ids. It is in `inventory/police-objects.csv`.
+
+| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Existing materials | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | BARRIER-ZONE-02 / Traffic_Control_Barrier | 1 | (-1.0, 23.0) | 3.2×1.5×0.95 | Slab, Ivory, Red, Zinc | catalogue | streets | 1/1 | 0 | upgrade-in-place | `urb.barrier.barricade_3m#B02` | bounds class <4.5 m (3.65) |
+| 2 | CHARGE-E3 / RapidCharger | 1 | (10.0, -22.7) yaw -90 | 0.82×2.3×1.1 | Slab, Enamel, Midnight, NightGlass, Ice, Rubber | catalogue | public_realm | 1/1 | 0 | upgrade-in-place | `urb.ev.rapid_charger#E3` | bounds class <4.5 m (2.7) |
+| 3 | MAST-S3 / SolarMast | 1 | (-9.2, -28.0) yaw 90 | 1.3×6.9×3.8 | Slab, Titanium, Midnight, WarmWhite, NightGlass | catalogue | public_realm | 1/1 | 0 | upgrade-in-place | `urb.light.pole_twin_7m#S3` | bounds class 4.5-9 m (8.0) |
+| 4 | PATROL-UNIT-01 / ElectricPatrolSUV | 1 | (-4.8, -9.0) yaw -79 | 3.4×1.9×5.3 | Rubber, Enamel, Midnight, Charcoal, Zinc, Alloy +6 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.car.suv_patrol#P01` | bounds class 4.5-9 m (6.5); keyword PATROL-UNIT -> heat |
+| 5 | VAN-C1 / MobileIncidentOffice | 1 | (-7.4, -1.9) yaw -85 | 4.9×3×6.8 | Midnight, Enamel, Visor, Lagoon, Rubber, Charcoal +8 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.van.mobile_incident_office#C1` | bounds class 4.5-9 m (8.88!): keep diagonal < 9 |
+| 6 | VEHICLE-A01 / TouringSedan | 1 | (2.1, 13.4) yaw -55 | 4.8×1.6×5.4 | Rubber, Cobalt, Midnight, Charcoal, Zinc, Alloy +5 | catalogue | streets | 1/1 | 1 | upgrade-in-place | `veh.car.sedan_a#A01` | bounds class 4.5-9 m (7.4) |
+| 7 | ROVER-P2 / InspectionRover | 1 | (-3.9, -5.2) yaw -70 | 1.2×1.1×1.4 | Midnight, Enamel, Lagoon, Titanium, Structure, Rubber +2 | rover+catalogue | streets | 1/1 | 1 | keep | — | never modified (rover contract) |
+| 8 | Briefing console / TrafficConsole | 1 | (-4.8, -21.4) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 9 | CallSign | 1 | (-4.7, -11.7) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | streets | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 10 | CordonTag | 1 | (-1.8, 21.8) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | streets | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 11 | Overview console / TrafficConsole | 1 | (-1.4, -21.2) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | streets | 1/1 | 0 | keep | — | V8 contract name; mission node |
+| 12 | PoliceReliefMap | 1 | (-1.4, -22.7) | 2.9×1.2×2 | Slab, Titanium, Midnight, Sapphire, Structure, WarmWhite | functional | streets | 1/1 | 1 | keep | — | overview table (with Overview console) |
+| 13 | Station 1 / TrafficConsole | 1 | (-7.2, -12.4) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 14 | Station 2 / TrafficConsole | 1 | (-1.4, 10.3) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 15 | Station 3 / TrafficConsole | 1 | (-4.2, 20.9) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | streets | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 16 | VehicleCard | 1 | (1.1, 11.4) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | streets | 1/1 | 1 | keep | — | V8 contract plate; quiz text must stay legible |
+| 17 | TrafficIDBoard | 1 | (15.5, 25.0) | 4.8×3.4×0.2 | Structure, TrafficID | signage | public_realm | 1/1 | 0 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
+| 18 | AsphaltArrow | 3 | (4.0, -30.2); (-3.0, 37.2) yaw 180; (3.0, -43.2) | 1×0×2.8 | Stripe | ground | streets 3 | 3/3 | 0 | replace-visual | `urb.marking.arrow_set` | decal |
+| 19 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | Greenbelt | ground | landscape | 1/1 | 1 | replace-visual | `terr.desert.base_police` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
+| 20 | PoliceKerbs / PoliceKerbsNN (unique meshes) | 12 | x -8..8, z -75..77 | 0.26×0.24×21 (+3 variants) | Ivory, Basalt | ground | public_realm 10, streets 2 | 8/12 | 3 | replace-visual | `urb.kerb.straight_1m`, `urb.kerb.dropped_1m`, `urb.ramp.curb_ramp_tactile` | same line and 0.24 top |
+| 21 | PolicePaint / PolicePaintNN (unique meshes) | 16 | x -78..78, z -83..79 | 0.12×0.01×27 (+7 variants) | Stripe, Ocher, Ice | ground | streets 15, facades 1 | 8/16 | 6 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
+| 22 | StreetManhole | 3 | (3.5, 1.5); (-6.4, 16.0); (4.9, -21.0) | 0.75×0.03×0.75 | Structure, Zinc | ground | streets 3 | 3/3 | 1 | replace-visual | `urb.manhole.cover_600` | flush |
+| 23 | UnitEarth / UnitEarth_* (1 meshes) | 16 | x -11..11, z -70..71 | 2.2×0.03×2.2 | Earth | ground | public_realm 16 | 8/16 | 1 | replace-visual | `urb.treepit.grate_2m` | flush grate + irrigation ring |
+| 24 | UnitPave / UnitPave_* (3 meshes) | 8 | x -50..50, z -38..57 | 5×0.24×67 (+2 variants) | Pave | ground | public_realm 8 | 8/8 | 3 | replace-visual | `urb.paving.sidewalk_fit`, `urb.kerb.straight_1m`, `urb.ramp.curb_ramp_tactile` | same top height 0.24; interlock pavers, tactile at crossings |
+| 25 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-1.4, -21.3) | 2.5×0.18×0.91 | Slab | ground | streets | 1/1 | 0 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 26 | UnitTar / UnitTar_* (3 meshes) | 3 | (0.0, 0.0); (0.0, 16.0); (0.0, 16.0) | 16×0.08×194 (+2 variants) | Tar | ground | streets 3 | 3/3 | 3 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
+| 27 | Signal | 2 | (6.7, 7.7) yaw 180; (-6.7, 24.3) | 4.9×6.1×0.45 | Structure, Charcoal, Tint, Red | utility | streets 2 | 2/2 | 1 | replace-visual | `urb.signal.mast_arm_5m` |  |
+| 28 | SolarMast | 9 | x -9..9, z -60..69 | 1.3×6.9×3.8 | Slab, Titanium, Midnight, WarmWhite, NightGlass | utility | public_realm 9 | 5/9 | 1 | replace-visual | `urb.light.pole_twin_7m` | same base position |
+| 29 | CivicHeadquarters | 1 | (-24.0, -8.0) yaw -90 | 18×10×32 | Stone, Structure, Glazing, Ivory, Tint, Slab +5 | building | checkpoint | 1/1 | 0 | replace-visual | `arch.bldg.public_safety_hq`, `arch.int.ops_room_dressing` | interior visible through glazing only |
+| 30 | MobilityPavilion | 1 | (-14.8, -27.2) yaw -90 | 6.6×4.3×15 | Porphyry, Champagne, Enamel, Midnight, Ice, OakSlat +2 | building | public_realm | 1/1 | 0 | replace-visual | `arch.shade.mobility_pavilion` | zone: public_realm (shade structure) |
+| 31 | Offices | 10 | x -64..68, z -47..74 | 15×23×18 (+8 variants) | Ivory, Structure, Glazing, Tint, Zinc | building | facades 10 | 1/10 | 0 | replace-visual | `arch.bldg.office_mid` |  |
+| 32 | OperationsWing | 2 | (-27.7, -54.0) yaw -90; (22.7, -52.0) yaw 90 | 11×8.2×16 | Stone, Structure, Glazing, Ivory, Tint, Zinc | building | facades 2 | 2/2 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
+| 33 | Residences | 11 | x -64..68, z -47..69 | 14×17×22 (+8 variants) | Stone, Structure, Glazing, Ivory, Tint, Zinc | building | facades 11 | 2/11 | 0 | replace-visual | `arch.bldg.residential_mid` |  |
+| 34 | PatrolDoorGraphics | 1 | (-4.8, -9.1) yaw -79 | 2.3×0.28×2.1 | GraphicsAtlas | vehicle | streets | 1/1 | 1 | remove-visual | — | absorbed into PATROL-UNIT-01 hero livery |
+| 35 | TouringSedan | 5 | x 4..6, z -59..18 | 2.5×1.6×4.9 (+1 variants) | Rubber, Cobalt, Midnight, Charcoal, Zinc, Alloy +5 | vehicle | streets 5 | 3/5 | 1 | upgrade-in-place | `veh.car.sedan_a` | keyword 'Sedan' -> vehicle; keep renderer |
+| 36 | TrafficOfficer | 2 | (-5.5, -2.9) yaw -135; (2.8, 8.2) yaw -37 | 0.76×1.8×0.76 (+1 variants) | NavyTextile, Rubber, Skin, Charcoal, Midnight, Zinc +2 | person | streets 2 | 2/2 | 1 | upgrade-in-place | `char.civic.traffic_officer` | keyword 'Officer' -> person + heat; keep renderer |
+| 37 | ClimatePlanter | 4 | x -11..11, z -27..46 | 1.5×1.3×4.4 | Porphyry, Earth, Leaf, Sage | vegetation | landscape 4 | 3/4 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
+| 38 | DatePalm | 16 | x -11..11, z -70..71 | 8.6×7.9×9.7 (+15 variants) | Bark, Sage, Leaf, LeafDark | vegetation | landscape 16 | 10/16 | 4 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
+| 39 | GhafTree | 55 | x -120..119, z -71..93 | 4.6×5.1×4.9 (+31 variants) | Bark, GhafLeaves | vegetation | landscape 55 | 0/55 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
+| 40 | Bench | 8 | x -12..12, z -23..62 | 0.56×1×2.2 | Bark, Structure | prop | public_realm 8 | 6/8 | 1 | replace-visual | `urb.bench.slat_2m` |  |
+| 41 | Emergency_Incident_Cone | 10 | x -3..1, z -5..10 | 0.65×1.1×0.65 | Rubber, Red, Ivory | prop | streets 10 | 10/10 | 10 | replace-visual | `urb.cone.traffic_1m` |  |
+| 42 | EvidenceMarker | 4 | x -5..3, z 6..20 | 0.28×0.25×0.28 | Ocher, Midnight | prop | streets 4 | 4/4 | 3 | replace-visual | `prop.marker.evidence_tent` |  |
+| 43 | KerbMarker | 6 | x -9..0, z -12..21 | 0.18×0.58×0.18 | Midnight, Ice | prop | streets 5, public_realm 1 | 6/6 | 3 | replace-visual | `urb.bollard.route_marker` | same base |
+| 44 | PortableLamp | 1 | (0.1, 17.4) yaw 57 | 1.3×2.6×1.4 | Titanium, Structure, Midnight, WarmWhite | prop | streets | 1/1 | 1 | replace-visual | `prop.light.tripod_floodlight` |  |
+| 45 | RapidCharger | 2 | (9.9, -29.8) yaw -90; (-10.1, 41.6) yaw -90 | 0.82×2.3×1.1 | Slab, Enamel, Midnight, NightGlass, Ice, Rubber | prop | public_realm 2 | 2/2 | 0 | replace-visual | `urb.ev.rapid_charger` |  |
+| 46 | Traffic_Control_Barrier | 2 | (-5.0, 23.0); (3.0, 23.0) | 3.2×1.5×0.95 | Slab, Ivory, Red, Zinc | prop | streets 2 | 2/2 | 0 | replace-visual | `urb.barrier.barricade_3m` |  |
+| 47 | CrescentTower | 3 | (6.1, 119.1) yaw 7; (79.3, 94.1) yaw 7; (-80.7, -20.1) yaw -4 | 18×66×15 (+2 variants) | NightGlass, Champagne, Structure, WarmWhite, Glazing, Titanium +2 | distant | landscape 3 | 0/3 | 0 | replace-visual | `arch.tower.highrise_b` |  |
+| 48 | MarinaSpire | 4 | x -87..81, z 26..113 | 15×47×12 (+3 variants) | NightGlass, Champagne, Structure, Glazing, Titanium, WarmWhite +2 | distant | landscape 4 | 0/4 | 0 | replace-visual | `arch.tower.highrise_a` |  |
+| 49 | PoliceGreenbelt / PoliceGreenbeltNN (unique meshes) | 8 | x -112..109, z 108..110 | 21×6×6.5 (+7 variants) | GhafSilhouette | distant | landscape 8 | 0/8 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
 
 Non-environment roots are kept: `Late morning sun` (§6), `VR field operator` (15,16,−37), `Adaptive geometry and environment lighting`, `Ceiling fixture 1` (−14,3.5,−27, inside `MobilityPavilion`) and `Ceiling fixture 2` (−8,2.4,−1, at the `VAN-C1` awning).
 
@@ -184,7 +186,7 @@ Non-environment roots are kept: `Late morning sun` (§6), `VR field operator` (1
 | Id | What | Rectangle x0..x1, z0..z1 | In the volume / reachable? | Priority |
 |---|---|---|---|---|
 | P-01 | Building forecourts at sidewalk level (pavers, entrance steps, planters). A 0.6–1.0 m clipped hedge or planter line at each plot edge marks the NavMesh boundary. | all plot frontages | plots: unreachable | P4-P |
-| P-02 | HQ vehicle compound: paving, 8 bays with shade canopies, guard booth 2.4 × 2.4 × 3.0 at (−17.8..−15.4, −47..−44.6), boom gate pivot (−15,−44) with a 6 m arm to z −38, anti-ram bollards on the plot edge, sliding gate. Driveway z −44..−38 crosses the sidewalk as a flush dropped kerb. | −33..−13.3, −46..−25 (+ driveway) | plot unreachable; driveway flush | P4-P |
+| P-02 | HQ vehicle compound: paving, 8 bays with shade canopies, guard booth 2.4 × 2.4 × 3.0 at (−17.8..−15.4, −47..−44.6), boom gate pivot (−15,−44) with a 6 m arm to z −38, anti-ram bollards on the plot edge, sliding gate. Driveway z −44..−38 crosses the sidewalk as a flush dropped kerb. | −33..−18.5, −46..−25; driveway −18.5..−8.1, −44..−38 | plot unreachable; driveway flush | P4-P |
 | P-03 | Ops-room dressing behind the HQ east glazing: video wall, 2 rows of consoles, ceiling lights, blinds half-down | −16..−15, −20..4 | inside the obstacle | P4-P |
 | P-04 | Air-conditioned bus shelters 4 × 1.6 × 3.0: glazed box, roof AC unit, door, route panel | (11.2..12.8, 56..60) and (−12.8..−11.2, −58.5..−54.5) | outside the volume | P4-P |
 | P-05 | Raised planted medians 1.8 m wide (kerbed, gravel and shrubs, a date palm every 12 m); the painted hatch inside the volume tapers into the nose | (−0.9..0.9, 46..95) and (−0.9..0.9, −95..−50) | outside | P4-P |
@@ -242,7 +244,7 @@ All texts are fictional. **Every Arabic string: needs fluent reviewer.**
 |---|---|---|---|---|---|
 | S-P01 | HQ fascia, boulevard side (x −15, z −8, h 7) | PUBLIC SAFETY CENTRE | مركز السلامة العامة | 6.0 × 1.0 | needs fluent reviewer; **replaces a real-place prefix, needs your decision** |
 | S-P02 | HQ entrance canopy | TRAFFIC OPERATIONS · PUBLIC ENTRANCE | عمليات المرور · مدخل الجمهور | 3.0 × 0.6 | needs fluent reviewer |
-| S-P03 | `TrafficIDBoard` replacement (15.5, 25), street-name monument | AL SAHIL AVENUE · CIVIC CENTRE | شارع الساحل · المركز المدني | 4.8 × 3.35 | needs fluent reviewer |
+| S-P03 | `TrafficIDBoard` replacement (15.5, 25), street-name monument facing the east–west street | AL WAHA STREET · CIVIC CENTRE | شارع الواحة · المركز المدني | 4.8 × 3.35 | needs fluent reviewer |
 | S-P04 | street-name plates on the `Signal` poles (6.7,7.7), (−6.7,24.3) | AL SAHIL AVENUE / AL WAHA STREET | شارع الساحل / شارع الواحة | 1.2 × 0.3 each | needs fluent reviewer |
 | S-P05 | overhead gantry P-06 (z 70), northbound | CITY CENTRE ↑ · AL WAHA STREET ← → | وسط المدينة ↑ · شارع الواحة ← → | 6.0 × 2.0 | needs fluent reviewer |
 | S-P06 | checkpoint booth P-02 | VISITORS – REPORT HERE | الزوار – يرجى المراجعة هنا | 1.2 × 0.4 | needs fluent reviewer |
@@ -285,6 +287,7 @@ All texts are fictional. **Every Arabic string: needs fluent reviewer.**
 - At least 4096 × 2048, no sun disc.
 - Content: "cooler broken cloud": scattered to broken cumulus (40–60 %), with the sun's quadrant left clear.
 - The sun sits at **u ≈ 0.403, v ≈ 0.722**.
+- Source: the P2 HDRI `quarry_03` (sun ≈ 41°, scattered cumulus), rotated, with the sun removed (`asset-catalog.md` §14).
 
 **Horizon.**
 - The skyline ring (P-08) to the N, NE and NW at 250–700 m: 60–180 m towers with set-backs, fins and screened crowns.
@@ -302,3 +305,7 @@ All texts are fictional. **Every Arabic string: needs fluent reviewer.**
 - **P2 test:** `CalculatePath` status for all 7 stops; vision counts 14 / 2 / 5 at the fixed poses.
 - **`VAN-C1` bounds:** 8.88 against the 9 m threshold, so the margin is tight.
 - **Colour checks:** keep `VEHICLE-A01` blue, and keep all other sedans non-blue.
+
+## 8. Method
+
+This uses the same read-only method and scripts as `adnoc-zones.md` §8 (`tools/run_all.sh`). The walkability image is an approximation for placement guidance; the NavMesh fingerprint is the acceptance test.

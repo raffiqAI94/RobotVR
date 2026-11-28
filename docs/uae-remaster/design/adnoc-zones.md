@@ -142,63 +142,65 @@ Rectangles are x0..x1, z0..z1. Overlaps are resolved in the order listed. `img/a
 
 ### 3.1 Every environment object, grouped
 
-| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | DOCK-D01 / RobotServiceCradle | 1 | (-0.2, -34.8) yaw -4 | 2.2×0.86×1.2 | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `rob.dock.service_cradle#D01` | bounds class <4.5 m (2.6) |
-| 2 | HX-E08 / ExchangerBank | 1 | (-15.0, -13.0) | 9.4×2.6×3.8 | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.hx.shell_tube_pair_9m#E08` | bounds class 9-30 m (10.5): keep diagonal > 9 |
-| 3 | MET-M01 / InstrumentMast | 1 | (-5.0, -28.4) | 1.5×2×0.72 | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.instr.env_monitor_mast#M01` | bounds class <4.5 m (2.7) |
-| 4 | PUMP-P14 / Pump_Motor_Package | 1 | (10.0, 1.9) yaw -90 | 3.5×2.9×6.7 | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.pump.package_oh2#P14` | bounds class 4.5-9 m (8.1); vapour fx offset unchanged |
-| 5 | RACK-P203 / TransferGallery | 1 | (0.0, -22.0) | 16×6.1×4.8 | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.rack.gallery_16m#P203` | bounds class 9-30 m (17.8) |
-| 6 | TANK-T101 / FloatingRoofTank | 1 | (-23.7, 1.7) | 15×8.5×15 | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.tank.floating_roof_15m#T101` | bounds class 9-30 m (23.4) |
-| 7 | VALVE-V107 / Valve_Inspection_Skid | 1 | (-6.0, -26.0) | 6.2×3.4×3.6 | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.skid.valve_manifold#V107` | bounds class 4.5-9 m (7.9) |
-| 8 | InspectionRover | 2 | (-0.1, -34.8) yaw -4; (-2.1, -30.4) yaw -45 | 1.2×1.1×0.94 (+1 variants) | rover | inspection 2 | 2/2 | 2 | keep | — | never modified (rover contract) |
-| 9 | ADNOCReliefMap | 1 | (9.4, -41.0) | 2.9×1.3×2 | functional | entry | 1/1 | 1 | keep | — | overview table (with Overview console) |
-| 10 | Briefing console / ProcessConsole | 1 | (6.0, -39.7) | 2.5×2.1×0.87 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 11 | GaugeReadout | 1 | (-6.4, -29.1) | 1.2×1.7×0.67 | functional | inspection | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 12 | Overview console / ProcessConsole | 1 | (9.4, -39.5) | 2.5×2.1×0.87 | functional | entry | 1/1 | 0 | keep | — | V8 contract name; mission node |
-| 13 | Station 1 / ProcessConsole | 1 | (-8.8, -29.8) | 2.5×2.1×0.87 | functional | inspection | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 14 | Station 2 / ProcessConsole | 1 | (4.7, -24.6) | 2.5×2.1×0.87 | functional | inspection | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 15 | Station 3 / ProcessConsole | 1 | (-33.5, -4.7) | 2.5×2.1×0.87 | functional | process | 1/1 | 1 | keep | — | V8 contract name; mission node |
-| 16 | SupportTag | 1 | (7.0, -23.4) | 1.2×1.7×0.67 | functional | inspection | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 17 | TankTag | 1 | (-30.9, -3.5) | 1.2×1.7×0.67 | functional | process | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
-| 18 | AccessGantry | 1 | (2.0, 7.2) | 10×6.4×1.3 | signage | process | 1/1 | 0 | replace-visual | `ind.gantry.road_sign_10m` | legs at original leg positions |
-| 19 | PlantIDBoard | 1 | (-4.0, -31.0) | 4.8×3.4×0.2 | signage | inspection | 1/1 | 1 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
-| 20 | ProcessStencil | 2 | (-11.5, -27.3); (-31.0, -10.8) | 3×0×0.74 | signage | inspection 1, process 1 | 2/2 | 0 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
-| 21 | ADNOCPaint / ADNOCPaintNN (unique meshes) | 48 | x -106..104, z -36..112 | 6.2×0.01×42 (+28 variants) | ground | process 27, context 10, entry 6, inspection 3, maintenance 2 | 10/48 | 5 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
-| 22 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | ground | context | 1/1 | 1 | replace-visual | `terr.desert.base_adnoc` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
-| 23 | TrenchDrain | 12 | x -80..35, z -28..20 | 4.2×0.03×0.28 | ground | process 11, inspection 1 | 3/12 | 0 | replace-visual | `urb.drain.trench_grate_4m` | flush |
-| 24 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (9.4, -39.6) | 2.5×0.18×0.91 | ground | entry | 1/1 | 0 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 25 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (7.8, -41.8) | 8.3×0.34×6.5 | ground | entry | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 26 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-8.0, -30.9) | 5.4×0.34×4 | ground | inspection | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 27 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (5.5, -25.6) | 5.4×0.48×4 | ground | inspection | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
-| 28 | UnitSlab (plot slab) / UnitSlab_* (6 meshes) | 12 | x -75..76, z -10..89 | 37×0.14×34 (+5 variants) | ground | process 11, maintenance 1 | 2/12 | 2 | replace-visual | `ind.slab.plot_fit` | same footprint and top |
-| 29 | UnitTar / UnitTar_* (4 meshes) | 19 | x -102..103, z -36..112 | 7×0.08×39 (+3 variants) | ground | process 10, context 6, inspection 2, maintenance 1 | 4/19 | 2 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
-| 30 | BulletVessel | 24 | x -84..92, z -14..121 | 11×3.8×2.5 (+1 variants) | process | process 13, context 5, maintenance 4, inspection 2 | 6/24 | 2 | replace-visual | `ind.vessel.horizontal_drum_11m` | saddles at original saddle positions |
-| 31 | CompressionModule | 4 | x -85..33, z 6..47 | 14×9.3×7.2 | process | process 4 | 1/4 | 0 | replace-visual | `ind.compressor.package_14m` |  |
-| 32 | ExchangerBank | 8 | x -79..86, z -13..76 | 9.4×2.6×3.8 | process | process 7, maintenance 1 | 2/8 | 0 | replace-visual | `ind.hx.shell_tube_pair_9m` |  |
-| 33 | FinFanCooler | 7 | x -89..90, z -2..96 | 11×4.1×5.3 | process | process 6, inspection 1 | 1/7 | 1 | replace-visual | `ind.cooler.air_fin_fan_11m` |  |
-| 34 | FlareDerrick | 1 | (40.0, 93.0) | 5.5×50×5.5 | process | process | 0/1 | 0 | replace-visual | `ind.flare.derrick_50m` | far background |
-| 35 | FloatingRoofTank | 7 | x -76..87, z 31..98 | 15×8.5×15 | process | process 7 | 0/7 | 0 | replace-visual | `ind.tank.floating_roof_15m` |  |
-| 36 | Fractionator | 8 | x -82..37, z -5..84 | 3.7×19×3.6 (+7 variants) | process | process 8 | 0/8 | 0 | replace-visual | `ind.column.fractionator` | height variant per instance (19-43 m) |
-| 37 | HeatRecoveryFurnace | 5 | x -89..39, z 5..85 | 7.1×15×10 (+1 variants) | process | process 5 | 0/5 | 0 | replace-visual | `ind.heater.fired_box_14m` |  |
-| 38 | PipeManifold | 21 | x -84..81, z -18..91 | 4.3×4.5×11 (+1 variants) | process | process 17, maintenance 3, inspection 1 | 3/21 | 1 | replace-visual | `ind.manifold.header_station_11m` | low pipes 0.45-1.5 m stay inside footprint |
-| 39 | ProcessDeck | 2 | (-76.0, 38.0) yaw -90; (-14.0, 78.0) | 8×14×15 (+1 variants) | process | process 2 | 0/2 | 0 | replace-visual | `ind.structure.process_deck_3lvl` |  |
-| 40 | Pump_Motor_Package | 5 | x -78..74, z 2..2 | 3.5×2.9×6.7 | process | process 3, maintenance 2 | 2/5 | 0 | replace-visual | `ind.pump.package_oh2` |  |
-| 41 | SphericalAccumulator | 5 | x -89..88, z 57..97 | 6.7×7.5×6.7 | process | process 5 | 0/5 | 0 | replace-visual | `ind.vessel.sphere_6m` |  |
-| 42 | TransferGallery | 22 | x -80..80, z -22..48 | 4.8×6.1×16 (+1 variants) | process | process 18, maintenance 3, inspection 1 | 4/22 | 1 | replace-visual | `ind.rack.gallery_16m` | column bases at the original column positions |
-| 43 | Louvers | 8 | x -42..59, z -4..78 | 3.3×2.4×1.5 | utility | process 8 | 2/8 | 0 | replace-visual | `arch.hvac.condenser_bank_louvred` | same box |
-| 44 | SolarMast | 11 | x -90..80, z -41..-30 | 1.3×6.9×3.8 (+1 variants) | utility | context 5, entry 3, utilities 2, inspection 1 | 2/11 | 0 | replace-visual | `urb.light.pole_twin_7m` | same base position |
-| 45 | TelemetryCabinet | 8 | x -38..44, z -17..43 | 2.2×2.2×0.96 | utility | process 7, inspection 1 | 5/8 | 0 | replace-visual | `ind.cabinet.rtu_sunshade` |  |
-| 46 | ControlGallery | 1 | (20.9, -45.6) yaw 6 | 17×5.7×10 | building | utilities | 1/1 | 0 | replace-visual | `arch.bldg.control_room`, `arch.int.control_room_dressing` | interior visible through glazing only |
-| 47 | OperationsWing | 1 | (-25.0, -51.3) | 16×8.2×11 | building | entry | 1/1 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
-| 48 | Workshop | 11 | x -112..112, z 2..140 | 16×5.9×9.3 (+3 variants) | building | context 8, process 2, maintenance 1 | 0/11 | 0 | replace-visual | `arch.bldg.workshop_shed` |  |
-| 49 | ProcessTechnician | 2 | (-3.0, -29.3) yaw -42; (15.0, -46.7) yaw 34 | 0.77×1.8×0.75 (+1 variants) | person | inspection 1, utilities 1 | 2/2 | 1 | upgrade-in-place | `char.worker.process_tech` | keyword 'Technician' -> person + heat; keep renderer |
-| 50 | ClimatePlanter | 3 | (11.6, -49.7) yaw 6; (15.9, -49.7) yaw 6; (26.1, -49.7) yaw 6 | 4.5×1.3×2 | vegetation | utilities 2, entry 1 | 3/3 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
-| 51 | DatePalm | 6 | x -96..69, z -31..-31 | 6×6.3×7 | vegetation | context 5, inspection 1 | 1/6 | 1 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
-| 52 | GhafTree | 21 | x -134..111, z -67..-63 | 4.7×5.1×5 (+20 variants) | vegetation | entry 20, context 1 | 0/21 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
-| 53 | KerbMarker | 9 | x -35..6, z -30..-5 | 0.18×0.58×0.18 (+1 variants) | prop | process 5, inspection 4 | 9/9 | 1 | replace-visual | `urb.bollard.route_marker` | same base |
-| 54 | ServiceTote | 1 | (-4.0, -27.2) yaw 15 | 0.98×0.57×0.81 | prop | inspection | 1/1 | 1 | replace-visual | `prop.case.service_tote` |  |
-| 55 | ADNOCGreenbelt / ADNOCGreenbeltNN (unique meshes) | 60 | x -232..230, z 120..212 | 5.3×5.6×5.8 (+59 variants) | distant | context 60 | 0/60 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
+The ungrouped inventory has one row for each of the 379 environment GameObjects, with pose, world AABB, mesh, materials, layer, colliders, class, zone, corridor distances, action and asset ids. It is in `inventory/adnoc-objects.csv`.
+
+| # | Object (name / mesh) | n | Position(s) x,z | World size x·y·z m | Existing materials | Class | Zone(s) | In nav vol. | Near route | Action | New asset id(s) | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | DOCK-D01 / RobotServiceCradle | 1 | (-0.2, -34.8) yaw -4 | 2.2×0.86×1.2 | Midnight, Titanium, Ice, Enamel, Structure | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `rob.dock.service_cradle#D01` | bounds class <4.5 m (2.6) |
+| 2 | HX-E08 / ExchangerBank | 1 | (-15.0, -13.0) | 9.4×2.6×3.8 | Slab, Alloy, Structure, Zinc, Oxide | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.hx.shell_tube_pair_9m#E08` | bounds class 9-30 m (10.5): keep diagonal > 9 |
+| 3 | MET-M01 / InstrumentMast | 1 | (-5.0, -28.4) | 1.5×2×0.72 | Slab, Titanium, Lagoon, GraphicsAtlas, Ice, Honey +1 | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.instr.env_monitor_mast#M01` | bounds class <4.5 m (2.7) |
+| 4 | PUMP-P14 / Pump_Motor_Package | 1 | (10.0, 1.9) yaw -90 | 3.5×2.9×6.7 | Slab, Structure, Cobalt, Zinc, Charcoal, Alloy +3 | catalogue | inspection | 1/1 | 0 | upgrade-in-place | `ind.pump.package_oh2#P14` | bounds class 4.5-9 m (8.1); vapour fx offset unchanged |
+| 5 | RACK-P203 / TransferGallery | 1 | (0.0, -22.0) | 16×6.1×4.8 | Slab, Structure, Zinc, Alloy, Oxide, Ivory | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.rack.gallery_16m#P203` | bounds class 9-30 m (17.8) |
+| 6 | TANK-T101 / FloatingRoofTank | 1 | (-23.7, 1.7) | 15×8.5×15 | Slab, Ivory, Zinc, Alloy, Structure | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.tank.floating_roof_15m#T101` | bounds class 9-30 m (23.4) |
+| 7 | VALVE-V107 / Valve_Inspection_Skid | 1 | (-6.0, -26.0) | 6.2×3.4×3.6 | Slab, Structure, Zinc, Alloy, Cobalt, Red +3 | catalogue | inspection | 1/1 | 1 | upgrade-in-place | `ind.skid.valve_manifold#V107` | bounds class 4.5-9 m (7.9) |
+| 8 | InspectionRover | 2 | (-0.1, -34.8) yaw -4; (-2.1, -30.4) yaw -45 | 1.2×1.1×0.94 (+1 variants) | Midnight, Enamel, Lagoon, Titanium, Structure, Rubber +2 | rover | inspection 2 | 2/2 | 2 | keep | — | never modified (rover contract) |
+| 9 | ADNOCReliefMap | 1 | (9.4, -41.0) | 2.9×1.3×2 | Slab, Titanium, Midnight, Ice, Lagoon, Enamel +1 | functional | entry | 1/1 | 1 | keep | — | overview table (with Overview console) |
+| 10 | Briefing console / ProcessConsole | 1 | (6.0, -39.7) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | entry | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 11 | GaugeReadout | 1 | (-6.4, -29.1) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | inspection | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 12 | Overview console / ProcessConsole | 1 | (9.4, -39.5) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | entry | 1/1 | 0 | keep | — | V8 contract name; mission node |
+| 13 | Station 1 / ProcessConsole | 1 | (-8.8, -29.8) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | inspection | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 14 | Station 2 / ProcessConsole | 1 | (4.7, -24.6) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | inspection | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 15 | Station 3 / ProcessConsole | 1 | (-33.5, -4.7) | 2.5×2.1×0.87 | Slab, Midnight, Titanium, Champagne, Visor, GraphicsAtlas +2 | functional | process | 1/1 | 1 | keep | — | V8 contract name; mission node |
+| 16 | SupportTag | 1 | (7.0, -23.4) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | inspection | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 17 | TankTag | 1 | (-30.9, -3.5) | 1.2×1.7×0.67 | Slab, Titanium, Midnight, GraphicsAtlas | functional | process | 1/1 | 0 | keep | — | V8 contract plate; quiz text must stay legible |
+| 18 | AccessGantry | 1 | (2.0, 7.2) | 10×6.4×1.3 | Slab, Titanium, Midnight, Ice, Lagoon, GraphicsAtlas +1 | signage | process | 1/1 | 0 | replace-visual | `ind.gantry.road_sign_10m` | legs at original leg positions |
+| 19 | PlantIDBoard | 1 | (-4.0, -31.0) | 4.8×3.4×0.2 | Structure, PlantID | signage | inspection | 1/1 | 1 | replace-visual | `sign.monument.site_id` | same 4.8x0.2 base; bilingual fictional text |
+| 20 | ProcessStencil | 2 | (-11.5, -27.3); (-31.0, -10.8) | 3×0×0.74 | GraphicsAtlas | signage | inspection 1, process 1 | 2/2 | 0 | replace-visual | `sign.stencil.floor_bilingual` | flush decal; bilingual |
+| 21 | ADNOCPaint / ADNOCPaintNN (unique meshes) | 48 | x -106..104, z -36..112 | 6.2×0.01×42 (+28 variants) | Stripe, Basalt, Ice | ground | process 27, context 10, entry 6, inspection 3, maintenance 2 | 10/48 | 5 | replace-visual | `urb.marking.decal_set`, `urb.kerb.straight_1m` | merged markings + basalt kerb strips; kerbs keep height |
+| 22 | Landscape | 1 | (0.0, 0.0) | 1200×15×1200 | Greenbelt | ground | context | 1/1 | 1 | replace-visual | `terr.desert.base_adnoc` | flush at y=-0.24 inside nav volume +5 m; relief and dunes only outside |
+| 23 | TrenchDrain | 12 | x -80..35, z -28..20 | 4.2×0.03×0.28 | Charcoal, Zinc | ground | process 11, inspection 1 | 3/12 | 0 | replace-visual | `urb.drain.trench_grate_4m` | flush |
+| 24 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (9.4, -39.6) | 2.5×0.18×0.91 | Slab | ground | entry | 1/1 | 0 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 25 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (7.8, -41.8) | 8.3×0.34×6.5 | Slab | ground | entry | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 26 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (-8.0, -30.9) | 5.4×0.34×4 | Slab | ground | inspection | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 27 | UnitSlab (pad) / UnitSlab_* (1 meshes) | 1 | (5.5, -25.6) | 5.4×0.48×4 | Slab | ground | inspection | 1/1 | 1 | replace-visual | `ind.slab.pad_fit` | console/station pad: same footprint and top |
+| 28 | UnitSlab (plot slab) / UnitSlab_* (6 meshes) | 12 | x -75..76, z -10..89 | 37×0.14×34 (+5 variants) | Slab | ground | process 11, maintenance 1 | 2/12 | 2 | replace-visual | `ind.slab.plot_fit` | same footprint and top |
+| 29 | UnitTar / UnitTar_* (4 meshes) | 19 | x -102..103, z -36..112 | 7×0.08×39 (+3 variants) | Tar | ground | process 10, context 6, inspection 2, maintenance 1 | 4/19 | 2 | replace-visual | `urb.road.carriageway_fit`, `urb.marking.decal_set` | same footprint and top height; aggregate, patches, sand drift, tyre wear |
+| 30 | BulletVessel | 24 | x -84..92, z -14..121 | 11×3.8×2.5 (+1 variants) | Slab, Structure, Alloy, Zinc, Oxide | process | process 13, context 5, maintenance 4, inspection 2 | 6/24 | 2 | replace-visual | `ind.vessel.horizontal_drum_11m` | saddles at original saddle positions |
+| 31 | CompressionModule | 4 | x -85..33, z 6..47 | 14×9.3×7.2 | Slab, Titanium, Structure, Zinc, Ocher, Midnight +3 | process | process 4 | 1/4 | 0 | replace-visual | `ind.compressor.package_14m` |  |
+| 32 | ExchangerBank | 8 | x -79..86, z -13..76 | 9.4×2.6×3.8 | Slab, Alloy, Structure, Zinc, Oxide | process | process 7, maintenance 1 | 2/8 | 0 | replace-visual | `ind.hx.shell_tube_pair_9m` |  |
+| 33 | FinFanCooler | 7 | x -89..90, z -2..96 | 11×4.1×5.3 | Structure, Zinc, Charcoal, Alloy | process | process 6, inspection 1 | 1/7 | 1 | replace-visual | `ind.cooler.air_fin_fan_11m` |  |
+| 34 | FlareDerrick | 1 | (40.0, 93.0) | 5.5×50×5.5 | Structure, Zinc, Oxide, Charcoal, Flame, Hot | process | process | 0/1 | 0 | replace-visual | `ind.flare.derrick_50m` | far background |
+| 35 | FloatingRoofTank | 7 | x -76..87, z 31..98 | 15×8.5×15 | Slab, Ivory, Zinc, Alloy, Structure | process | process 7 | 0/7 | 0 | replace-visual | `ind.tank.floating_roof_15m` |  |
+| 36 | Fractionator | 8 | x -82..37, z -5..84 | 3.7×19×3.6 (+7 variants) | Slab, Structure, Alloy, Zinc, Ocher, Oxide +1 | process | process 8 | 0/8 | 0 | replace-visual | `ind.column.fractionator` | height variant per instance (19-43 m) |
+| 37 | HeatRecoveryFurnace | 5 | x -89..39, z 5..85 | 7.1×15×10 (+1 variants) | Slab, Structure, Titanium, Midnight, Oxide, Charcoal +3 | process | process 5 | 0/5 | 0 | replace-visual | `ind.heater.fired_box_14m` |  |
+| 38 | PipeManifold | 21 | x -84..81, z -18..91 | 4.3×4.5×11 (+1 variants) | Slab, Alloy, Structure, Zinc, Red, Oxide | process | process 17, maintenance 3, inspection 1 | 3/21 | 1 | replace-visual | `ind.manifold.header_station_11m` | low pipes 0.45-1.5 m stay inside footprint |
+| 39 | ProcessDeck | 2 | (-76.0, 38.0) yaw -90; (-14.0, 78.0) | 8×14×15 (+1 variants) | Slab, Structure, Zinc, Ocher, Alloy, Oxide | process | process 2 | 0/2 | 0 | replace-visual | `ind.structure.process_deck_3lvl` |  |
+| 40 | Pump_Motor_Package | 5 | x -78..74, z 2..2 | 3.5×2.9×6.7 | Slab, Structure, Cobalt, Zinc, Charcoal, Alloy +3 | process | process 3, maintenance 2 | 2/5 | 0 | replace-visual | `ind.pump.package_oh2` |  |
+| 41 | SphericalAccumulator | 5 | x -89..88, z 57..97 | 6.7×7.5×6.7 | Slab, Ivory, Structure, Zinc, Titanium | process | process 5 | 0/5 | 0 | replace-visual | `ind.vessel.sphere_6m` |  |
+| 42 | TransferGallery | 22 | x -80..80, z -22..48 | 4.8×6.1×16 (+1 variants) | Slab, Structure, Zinc, Alloy, Oxide, Ivory | process | process 18, maintenance 3, inspection 1 | 4/22 | 1 | replace-visual | `ind.rack.gallery_16m` | column bases at the original column positions |
+| 43 | Louvers | 8 | x -42..59, z -4..78 | 3.3×2.4×1.5 | Ivory, Structure | utility | process 8 | 2/8 | 0 | replace-visual | `arch.hvac.condenser_bank_louvred` | same box |
+| 44 | SolarMast | 11 | x -90..80, z -41..-30 | 1.3×6.9×3.8 (+1 variants) | Slab, Titanium, Midnight, WarmWhite, NightGlass | utility | context 5, entry 3, utilities 2, inspection 1 | 2/11 | 0 | replace-visual | `urb.light.pole_twin_7m` | same base position |
+| 45 | TelemetryCabinet | 8 | x -38..44, z -17..43 | 2.2×2.2×0.96 | Slab, Enamel, Titanium, Midnight, Visor | utility | process 7, inspection 1 | 5/8 | 0 | replace-visual | `ind.cabinet.rtu_sunshade` |  |
+| 46 | ControlGallery | 1 | (20.9, -45.6) yaw 6 | 17×5.7×10 | Slab, Midnight, NightGlass, Champagne, Titanium, Enamel +6 | building | utilities | 1/1 | 0 | replace-visual | `arch.bldg.control_room`, `arch.int.control_room_dressing` | interior visible through glazing only |
+| 47 | OperationsWing | 1 | (-25.0, -51.3) | 16×8.2×11 | Stone, Structure, Glazing, Ivory, Tint, Zinc | building | entry | 1/1 | 0 | replace-visual | `arch.bldg.ops_wing` | same footprint 15.7x11.3, 2 storeys |
+| 48 | Workshop | 11 | x -112..112, z 2..140 | 16×5.9×9.3 (+3 variants) | Cobalt, Zinc, Structure, Glazing, Ivory | building | context 8, process 2, maintenance 1 | 0/11 | 0 | replace-visual | `arch.bldg.workshop_shed` |  |
+| 49 | ProcessTechnician | 2 | (-3.0, -29.3) yaw -42; (15.0, -46.7) yaw 34 | 0.77×1.8×0.75 (+1 variants) | Lagoon, NavyTextile, Rubber, Skin, Charcoal, Enamel +4 | person | inspection 1, utilities 1 | 2/2 | 1 | upgrade-in-place | `char.worker.process_tech` | keyword 'Technician' -> person + heat; keep renderer |
+| 50 | ClimatePlanter | 3 | (11.6, -49.7) yaw 6; (15.9, -49.7) yaw 6; (26.1, -49.7) yaw 6 | 4.5×1.3×2 | Porphyry, Earth, Leaf, Sage | vegetation | utilities 2, entry 1 | 3/3 | 0 | replace-visual | `urb.planter.raised_4m`, `veg.shrub.desert_a` | same box |
+| 51 | DatePalm | 6 | x -96..69, z -31..-31 | 6×6.3×7 | Bark, Sage, Leaf, LeafDark | vegetation | context 5, inspection 1 | 1/6 | 1 | replace-visual | `veg.palm.date_a`, `veg.palm.date_b`, `veg.palm.date_c` | trunk at the original pivot; irrigated base |
+| 52 | GhafTree | 21 | x -134..111, z -67..-63 | 4.7×5.1×5 (+20 variants) | Bark, GhafLeaves | vegetation | entry 20, context 1 | 0/21 | 0 | replace-visual | `veg.tree.ghaf_a`, `veg.tree.ghaf_b`, `veg.tree.ghaf_c` | trunk at the original pivot |
+| 53 | KerbMarker | 9 | x -35..6, z -30..-5 | 0.18×0.58×0.18 (+1 variants) | Midnight, Ice | prop | process 5, inspection 4 | 9/9 | 1 | replace-visual | `urb.bollard.route_marker` | same base |
+| 54 | ServiceTote | 1 | (-4.0, -27.2) yaw 15 | 0.98×0.57×0.81 | Ocher, Midnight, Titanium | prop | inspection | 1/1 | 1 | replace-visual | `prop.case.service_tote` |  |
+| 55 | ADNOCGreenbelt / ADNOCGreenbeltNN (unique meshes) | 60 | x -232..230, z 120..212 | 5.3×5.6×5.8 (+59 variants) | GhafSilhouette | distant | context 60 | 0/60 | 0 | replace-visual | `veg.impostor.ghaf_cluster` | thinner desert planting; fewer, lower cards |
 
 Non-environment roots are kept:
 
@@ -305,7 +307,7 @@ Full specifications (dimensions, materials, variants, LOD, collision) are in `as
 |---|---|---|
 | `terr.desert.base_adnoc` (outer), `terr.dune.ring`, `ctx.ind.silhouette_cluster_a/b/c`, `ctx.elec.pylon_132kv`, `ctx.road.desert_highway` | 1 / 1 / ≈ 8 / ≈ 6 / 1 | context |
 | `veg.impostor.ghaf_cluster` (replacing 60 greenbelt cards; target ≈ 30) | 60 → 30 | context |
-| `arch.bldg.workshop_shed` (8 far sheds, LOD1–2 only) and the open-sided variant at (65,2) | 8 + 1 | context / maintenance |
+| `arch.bldg.workshop_shed`: 10 closed (8 far sheds at z 140 with LOD1–2 only, plus (−72,55) and (27,86)) and the open-sided variant at (65,2) | 10 + 1 | context / process / maintenance |
 | `ind.column.fractionator` (4 height variants) | 8 | process |
 | `ind.tank.floating_roof_15m` | 7 | process |
 | `ind.vessel.sphere_6m` | 5 | process |
@@ -313,7 +315,7 @@ Full specifications (dimensions, materials, variants, LOD, collision) are in `as
 | `ind.compressor.package_14m` | 4 | process |
 | `ind.structure.process_deck_3lvl` | 2 | process |
 | `ind.flare.derrick_50m` (+ KO drum A-19) | 1 | process |
-| `ind.hx.shell_tube_pair_9m` | 7 | process |
+| `ind.hx.shell_tube_pair_9m` | 8 | process / maintenance |
 | `ind.cooler.air_fin_fan_11m` | 6 | process |
 | `ind.vessel.horizontal_drum_11m` | 22 | process / context |
 | `ind.manifold.header_station_11m` | 20 | process |
@@ -403,7 +405,7 @@ All texts are fictional. ID-only tags have no Arabic. **Every Arabic string: nee
 - Content: clean afternoon, thin high cirrus, warm desert haze band near the horizon.
 - **No sun disc in the texture.** `Sky.shader` draws the sun from `_SunDir`.
 - Shader mapping: u = 0.5 + atan2(z, x)/2π, v = 0.5 + asin(y)/π. The sun sits at **u ≈ 0.146, v ≈ 0.697**. Light the clouds from that side.
-- Generation: Blender Nishita sky plus procedural clouds rendered as an equirect on the CPU, deterministic seed.
+- Generation: either the P2 CC0 HDRI `drakensberg_solitary_mountain_puresky` (sun ≈ 34°), rotated to this u/v with its sun disc removed (see `asset-catalog.md` §14), or a Blender Nishita sky with procedural clouds rendered as an equirect on the CPU with a deterministic seed.
 
 **Horizon and distance (plan).**
 
@@ -432,3 +434,22 @@ All texts are fictional. ID-only tags have no Arabic. **Every Arabic string: nee
 - **Bounds:** confirm the bounds of each upgraded catalogue mesh: < 4.5 (DOCK-D01, MET-M01), 4.5–9 (VALVE-V107, PUMP-P14), 9–30 (RACK-P203, HX-E08, TANK-T101).
 - **Rack tier heights:** confirm against `TransferGallery.asset` before A-01 to A-03. Racks are 6.08 m tall, and the tiers look like ≈ +4.3 and ≈ +5.6 m in V2.
 - **Atlas tile:** confirm which mesh carries the "ADNOC" atlas tile (UV inspection).
+
+## 8. Method and reproducibility
+
+All figures in the three site documents come from a **read-only** parse. Nothing was run in Unity or Blender, and no player was started.
+
+**Inputs.**
+- The scene YAML: GameObject, Transform, MeshFilter, MeshRenderer and colliders.
+- The mesh `.asset` files: `m_LocalAABB` for sizes, and vertex and index buffers for the walkability raster.
+- The mission and Live Ops JSON files, and `nav.json` from the baseline.
+- The production overview maps in `~/.local/share/TatweerXR/LiveOps/maps`.
+
+**Scripts:** `tools/` (`run_all.sh` runs everything from an empty scratch directory). A second run reproduced the replacement tables byte for byte.
+
+**The walkability raster is an approximation, not Recast.**
+- Cell size 0.2 m. Obstacles are geometry between local ground + 0.35 and + 1.8 m. Eroded by 0.42 m. 0.35 m step tolerance.
+- It covers ground level only. Its connected ground areas (A 3038, C 4237, P 2948 m²) are smaller than `nav.json` (4248 / 6605 / 6890 m²), which also counts rooftops and islands.
+- Use it for placement guidance only. **The NavMesh fingerprint is the only acceptance test.**
+
+**Sun positions:** NOAA solar-position formulae for 24.45° N, 54.38° E, UTC+4 (`tools/sun.py`).

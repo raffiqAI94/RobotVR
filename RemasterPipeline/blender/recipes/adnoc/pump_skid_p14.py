@@ -265,14 +265,14 @@ P.gauge_on_pipe(b, (XC, -.38, ZDH), r6, out=(0, 0, 1), face=(1, 0, 0))
 
 # ---------------------------------------------------------------------------------------------- baseplate drain -> tundish
 DX, DY = X0 + .12, YB - .1
-ZDR = ZBB + .02
-b.cylinder((DX, DY, ZBP - .06), (DX, DY, ZBP - .1), .034, BASE, segments=16)
+ZDR = ZBP - .035                     # drain nozzle leaves the sump horizontally through the side channel web
 dv0, dv1 = P.gate_valve(b, (DX, .72, ZDR), (0, 1, 0), 2, body_mat=BASE, pipe_mat=PIPE)
-P.route(b, [(DX, DY, ZBP - .1), (DX, DY, ZDR), dv0], 2, PIPE)
-P.route(b, [dv1, (DX, .98, ZDR), (DX, .98, .42)], 2, PIPE)
-b.lathe([(.06, 0), (.066, .03), (.15, .2), (.16, .22), (.15, .22), (.05, .03), (0, .03)], GALV, segments=28, base=(DX, .98, .12), caps=False)
-P.pipe(b, (DX, .98, -P.EMBED), (DX, .98, .125), 4, PIPE)
-P.grade_sleeve(b, DX, .98, P.OD[4] / 2, wrap_h=.08)
+P.pipe(b, (DX, DY + .06, ZDR), dv0, 2, PIPE)
+P.route(b, [dv1, (DX, .98, ZDR), (DX, .98, .26)], 2, PIPE)
+# open tundish (air gap below the pipe end) on a drain hub set in a small concrete pad
+b.box((DX, .98, (.03 - P.EMBED) / 2), (.38, .38, .03 + P.EMBED), "concrete", bevel=.012)
+b.lathe([(.06, 0), (.066, .02), (.14, .15), (.15, .165), (.14, .165), (.05, .02), (0, .02)], GALV, segments=28, base=(DX, .98, .03), caps=False)
+b.cylinder((DX, .98, .03), (DX, .98, .05), .07, GALV, segments=20)
 
 # ---------------------------------------------------------------------------------------------- motor cable: conduit from grade
 CX, CY = TX - .02, -.95

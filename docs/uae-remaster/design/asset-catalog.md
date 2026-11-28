@@ -18,8 +18,17 @@ This is the single asset list for all three sites. Shared kits come first: indus
 
 **Materials.**
 - Ids from `TatweerXR_UAE_Remaster_Kit/specs/materials.json`: `asphalt`, `concrete`, `sandstone`, `pavers`, `galvanized_steel`, `brushed_steel`, `painted_steel`, `rubber`, `glass`, `desert_sand`, `road_paint`, `vegetation`, `gravel`.
-- *Italic* ids are **proposed additions** that the material engineer would add: *render_plaster*, *aluminium*, *epoxy_floor*, *fabric*, *grp*, *sign_face*, *car_paint*, *textile*, *skin*, *bark*, *timber_composite*, *emissive_lens*.
-- The scenario list asks for **epoxy floor** in Civil Defence (bay floors), but `materials.json` has no such id.
+- *Italic* ids are additions beyond `materials.json`. Some already exist in the P2 material library (`RemasterPipeline/materials/recipes.json`, commit `832a340`); the others are still to be made.
+
+| Design id | Library id | State |
+|---|---|---|
+| *render_plaster* | `plaster_render` | exists |
+| *aluminium* | `aluminium_cladding` | exists |
+| *epoxy_floor* | `epoxy_floor` | exists. The scenario asks for epoxy floor in Civil Defence (bay floors); `materials.json` has no such id. |
+| *bark* | `palm_bark` | exists for palms; **ghaf bark is still needed** |
+| decals | `oil_stain`, `sand_drift_decal`, `cracked_asphalt_patch`, `dirt_decal` | exist |
+| painted and grating steel | `rusty_steel`, `steel_grating`, `concrete_kerb`, `painted_steel_*` colour variants | exist (the variants are used by the P2 pump recipe) |
+| *fabric*, *grp*, *sign_face*, *car_paint*, *textile*, *skin*, *timber_composite*, *emissive_lens* | — | **still to be made** |
 
 **LOD tiers.**
 
@@ -274,25 +283,25 @@ This follows the plan: dock → `MET-M01` → `VALVE-V107` → `RACK-P203` → `
 9. **Signs:** S-A01..S-A09 (`sign.panel.safety`, `sign.tag.equipment`, `sign.marker.pipe`).
 10. **Person (conditional):** `char.worker.process_tech` (1), only if a person source is approved; otherwise the original stays.
 
-**P3 subset count:** 52 distinct ids. That is 33 industrial kit ids plus 1 robot dock, together with the terrain, ground, sky, road, kerb, light, vegetation, sign and person ids used in steps 1–10.
+**P3 subset count: 67 distinct ids.** By kit: 42 industrial including the robot dock, 6 urban, 2 vegetation, 6 ground/terrain/decal, 5 signage, 4 sky/context, 1 prop, and 1 person (conditional).
 
 ## 12. Counts per kit (distinct ids in this catalogue)
 
-| Kit | Distinct ids (rows expanded) | Of which ★ P3 |
+Counted by parsing the tables above. Listed alternatives such as `…globe/ball/check` and `_a/b/c`, and per-site ids such as `terr.desert.base_<site>`, are counted separately. Colour, height and `#hero` variants of one id are not counted.
+
+| Kit | Distinct ids | Of which ★ P3 |
 |---|---|---|
-| Industrial (`ind.*`, `rob.*`) | 61 | 33 + 1 robot dock |
-| Architecture (`arch.*`) | 46 | 0 |
-| Urban (`urb.*`) | 44 | 8 |
-| Vegetation (`veg.*`) | 14 | 2 |
+| Industrial (`ind.*`, `rob.*`) | 68 | 42 |
+| Architecture (`arch.*`) | 43 | 0 |
+| Urban (`urb.*`) | 39 | 6 |
+| Vegetation (`veg.*`) | 15 | 2 |
 | Vehicles (`veh.*`) | 7 | 0 |
 | People (`char.*`) | 3 | 1 (conditional) |
-| Ground, terrain, decals (`terr.*`, `ind.slab.*`, `decal.*`) | 13 | 13 |
+| Ground, terrain, decals (`terr.*`, `ind.slab.*`, `decal.*`) | 8 | 6 |
 | Signage (`sign.*`) | 11 | 5 |
-| Context and sky (`ctx.*`, `sky.*`) | 10 | 3 + sectors |
+| Context and sky (`ctx.*`, `sky.*`) | 12 | 4 |
 | Props and site-specific (`prop.*`, `cd.*`) | 7 | 1 |
-| **Total** | **≈ 216** | **≈ 66 incl. sub-variants** (52 distinct ids in §11) |
-
-"Rows expanded" counts each listed variant id separately: for example, `ind.valve.globe/ball/check/control/psv/butterfly` count as 6, and `ind.pipe.support_shoe/guide/ubolt/saddle_clamp` as 4. Variants of a single id (colours, heights, `#hero`) are not counted.
+| **Total** | **213** | **67** |
 
 ## 13. Intake and licence notes
 
@@ -304,3 +313,36 @@ This follows the plan: dock → `MET-M01` → `VALVE-V107` → `RACK-P203` → `
   - the project's Open Sans (Apache 2.0, already in `ShowcaseV8/CardFontLicense.txt`) or Noto Sans for Latin.
   - The system KACST fonts are GPL-2. Avoid baking them into shipped textures unless the licence ledger accepts that.
 - **Pictograms are redrawn** in ISO-7010 style. No copied symbol artwork.
+
+## 14. Alignment with P2 work in progress
+
+These items were read on 2026-11-28 at commit `832a340`. They are notes for whoever owns each item; none of these files was changed.
+
+**Recipe ids.** The Blender library names recipes `<site>.<name>`. Map them one-to-one in the generation manifest so that both ids are traceable. Known so far:
+
+| P2 recipe | Catalogue id |
+|---|---|
+| `adnoc.pump_skid_p14` (`RemasterPipeline/blender/recipes/adnoc/pump_skid_p14.py`) | `ind.pump.package_oh2#P14` |
+
+**Checks for `adnoc.pump_skid_p14`, against §3.2 of `adnoc-zones.md`.**
+- **Shaft centreline.** It is 0.905 m above the plinth base. On the 0.23 m slab that puts it at y ≈ 1.135, which agrees with the vapour FX point at y 1.18.
+- **Pump end orientation.**
+  - The pump end is at Blender −X. With `PUMP-P14` at yaw −90°, local −X maps to world −z (south), which is where the FX point is, as required.
+  - Verify after FBX axis conversion that the seal lands near world (9.8, 1.2, −0.7).
+- **Envelope.** The whole package (suction riser at x −2.75, local control station at +X) must fit **6.65 × 3.5 × 2.92** and stay in bounds class 4.5–9 m.
+
+**HDRI skies.** The library holds three CC0 pure-sky HDRIs. Used as `Sky.shader` cloud panoramas, they need three things:
+1. **Rotation.** Rotate each HDRI so its sun sits at the site's u/v (see §6 of each site doc):
+   - ADNOC u 0.146 / v 0.697;
+   - Civil Defence u 0.141 / v 0.657;
+   - Police u 0.403 / v 0.722.
+2. **No double sun.** Clamp or paint out the HDRI sun disc. The shader draws its own disc and glow from `_SunDir`, so a second sun would appear otherwise.
+3. **Elevation match.**
+
+| Site | Runtime elevation | Proposed HDRI | HDRI sun | Note |
+|---|---|---|---|---|
+| ADNOC | 35.5° | `drakensberg_solitary_mountain_puresky` | ≈ 34° | good match |
+| Civil Defence | 28.2° | `drakensberg_solitary_mountain_puresky` | ≈ 34° | 6° high; acceptable as clouds-only, or render a synthetic pano |
+| Police | 40° | `quarry_03` | ≈ 41° | its scattered cumulus fits "cooler broken cloud". Its quarry floor sits below the horizon, which the shader replaces with haze. |
+
+Reflection probes and the bake must use the **same** rotated texture (plan §2, persistent `Sky.shader` properties).
