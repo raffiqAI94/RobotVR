@@ -1,0 +1,83 @@
+{
+  "mapLanding": {
+    "x": 9.5,
+    "y": 0.115,
+    "z": -42.82
+  },
+  "sector": "ADNOC",
+  "title": "Process inspection",
+  "brief": "Visit three assets and record the observed pressure, support code and tank number.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": 6.29,
+        "y": 0.11,
+        "z": -42.48
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -8.19,
+        "y": 0.12,
+        "z": -32.63
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": 5.26,
+        "y": 0.255,
+        "z": -27.38
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": -32.89,
+        "y": 0.255,
+        "z": -7.48
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "VALVE-V107",
+      "label": "Valve manifold",
+      "question": "What pressure does the field gauge show?",
+      "options": [
+        "4.2 bar",
+        "6.8 bar"
+      ],
+      "correct": 0,
+      "hint": "Read the dial on the teal instrument stand to the right.",
+      "record": "V-107 pressure recorded at 4.2 bar."
+    },
+    {
+      "key": "RACK-P203",
+      "label": "Transfer gallery",
+      "question": "Which support reference is marked on this gallery?",
+      "options": [
+        "P-230",
+        "P-203"
+      ],
+      "correct": 1,
+      "hint": "Read the support tag to the right of the console.",
+      "record": "Gallery support P-203 recorded."
+    },
+    {
+      "key": "TANK-T101",
+      "label": "Storage vessel",
+      "question": "Which tank is listed on the shell identification plate?",
+      "options": [
+        "T-110",
+        "T-101"
+      ],
+      "correct": 1,
+      "hint": "Check the plate beside the external tank stair.",
+      "record": "Storage tank T-101 identified."
+    }
+  ],
+  "nextScene": "CivilDefence_Showcase"
+}

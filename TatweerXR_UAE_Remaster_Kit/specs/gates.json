@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "gates": [
+    {
+      "id": "audit",
+      "phase": "P0",
+      "description": "Existing architecture, baseline, safe dev checkout and rollback",
+      "reviewer_required": true
+    },
+    {
+      "id": "asset_pipeline",
+      "phase": "P2",
+      "description": "Generated assets, materials, tested import and manifests",
+      "reviewer_required": false
+    },
+    {
+      "id": "benchmark",
+      "phase": "P3",
+      "description": "Actual before/after Unity/browser captures and visual user approval",
+      "reviewer_required": true
+    },
+    {
+      "id": "adnoc",
+      "phase": "P4",
+      "description": "Full ADNOC scene and visual evidence",
+      "reviewer_required": false
+    },
+    {
+      "id": "civil_defence",
+      "phase": "P4",
+      "description": "Full Civil Defence scene and visual evidence",
+      "reviewer_required": false
+    },
+    {
+      "id": "police",
+      "phase": "P4",
+      "description": "Full Police scene and visual evidence",
+      "reviewer_required": false
+    },
+    {
+      "id": "rendering",
+      "phase": "P5",
+      "description": "Actual quality profiles and render performance report",
+      "reviewer_required": false
+    },
+    {
+      "id": "browser",
+      "phase": "P6",
+      "description": "Browser regression and streaming/client metrics",
+      "reviewer_required": false
+    },
+    {
+      "id": "headset",
+      "phase": "P6",
+      "description": "Actual Quest mode verified and tested",
+      "reviewer_required": false
+    },
+    {
+      "id": "regression",
+      "phase": "P7",
+      "description": "Existing simulation and isolated live control regression results",
+      "reviewer_required": false
+    },
+    {
+      "id": "licences",
+      "phase": "P7",
+      "description": "Asset provenance and dependencies",
+      "reviewer_required": false
+    },
+    {
+      "id": "release_candidate",
+      "phase": "P7",
+      "description": "All required evidence, staging build, rollback and visual review",
+      "reviewer_required": true
+    }
+  ]
+}

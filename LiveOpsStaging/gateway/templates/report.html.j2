@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Robotic Inspection Report · {{ v.site }} · {{ v.id }}</title>
+<style>
+:root {
+  --ink: #1b2229; --muted: #5d6872; --faint: #8a949d; --rule: #d3d9df; --hair: #e6eaed; --wash: #f5f7f8;
+  --accent: {{ v.accent }}; --accent-deep: #0d8ec8;
+  --ok-bg: #e7f3eb; --ok-fg: #17663a; --ok-line: #b6dbc4;
+  --warn-bg: #fdf1d6; --warn-fg: #855000; --warn-line: #eed294;
+  --crit-bg: #fbe5e3; --crit-fg: #a5241a; --crit-line: #efbab4;
+  --done-bg: #e1f0ef; --done-fg: #0d5f5a; --done-line: #b1d7d4;
+}
+* { box-sizing: border-box; }
+html { background: #eceff2; }
+body {
+  margin: 0; color: var(--ink); background: #eceff2;
+  font-family: "Inter", "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, "Liberation Sans", sans-serif;
+  font-size: 9.4pt; line-height: 1.45; font-variant-numeric: tabular-nums;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; text-rendering: geometricPrecision;
+}
+.sheet { width: 210mm; max-width: 100%; margin: 24px auto; padding: 15mm 15mm 14mm; background: #fff; box-shadow: 0 1px 3px rgba(20, 30, 40, .16); }
+p { margin: 0 0 6pt; }
+.mono { font-family: "DejaVu Sans Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: .86em; letter-spacing: -.01em; }
+.muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
+
+/* ---------- header ---------- */
+.masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 10mm; padding-bottom: 5mm; border-bottom: 2pt solid var(--accent); }
+.masthead img { height: 17mm; width: auto; display: block; }
+.doc-kind { text-align: right; }
+.doc-kind .kind { font-size: 15pt; font-weight: 700; letter-spacing: .01em; line-height: 1.15; }
+.doc-kind .ref { margin-top: 2pt; color: var(--muted); font-size: 8.6pt; }
+.title { margin: 6.5mm 0 0; }
+.title h1 { margin: 0; font-size: 21pt; line-height: 1.12; font-weight: 700; letter-spacing: -.01em; }
+.title .mission { margin-top: 2pt; font-size: 12.5pt; color: var(--muted); }
+.twin { margin: 4.5mm 0 0; padding: 5.5pt 9pt; border: 1pt solid var(--ink); font-size: 9.2pt; font-weight: 700; letter-spacing: .01em; }
+.twin span { font-weight: 400; color: var(--muted); }
+.meta { display: grid; grid-template-columns: repeat(4, 1fr); margin: 4.5mm 0 0; border-top: 1pt solid var(--ink); }
+.meta div { padding: 5pt 8pt 5pt 0; border-bottom: .75pt solid var(--rule); min-width: 0; }
+.meta dt, .facts dt, .label { font-size: 7pt; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.meta dd { margin: 1pt 0 0; font-size: 9.6pt; font-weight: 600; overflow-wrap: anywhere; }
+.meta dd small { font-weight: 400; color: var(--muted); font-size: 8pt; }
+dl { margin: 0; }
+
+/* ---------- sections ---------- */
+section { margin-top: 8.5mm; }
+h2 { margin: 0 0 3.2mm; padding-top: 2.4mm; border-top: 1pt solid var(--ink); font-size: 12pt; font-weight: 700; letter-spacing: -.005em; break-after: avoid; page-break-after: avoid; }
+h2 .n { display: inline-block; min-width: 8.5mm; color: var(--accent-deep); }
+h3 { margin: 4.5mm 0 2mm; font-size: 9.6pt; font-weight: 700; break-after: avoid; page-break-after: avoid; }
+.lead { font-size: 10pt; line-height: 1.5; max-width: 172mm; orphans: 2; widows: 2; }
+.lead.more { margin: 4.5mm 0 0; }
+.none { padding: 7pt 9pt; background: var(--wash); border-left: 2pt solid var(--rule); color: var(--muted); }
+.note { margin-top: 2.5mm; font-size: 8pt; color: var(--muted); max-width: 172mm; break-inside: avoid; page-break-inside: avoid; }
+.note.intro { margin: 0 0 3mm; break-after: avoid; page-break-after: avoid; }
+.none, .quote { break-inside: avoid; page-break-inside: avoid; }
+
+.outcome { display: flex; align-items: baseline; gap: 8pt; margin-bottom: 3.2mm; padding: 6pt 9pt; background: var(--wash); border-left: 2.5pt solid var(--accent); break-inside: avoid; }
+.outcome b { font-size: 10.6pt; }
+.outcome .label { white-space: nowrap; flex: none; }
+
+.overview { display: grid; grid-template-columns: 1fr 70mm; gap: 8mm; margin-top: 4.5mm; align-items: start; break-inside: avoid; }
+.figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 6mm; }
+.figure { padding: 5pt 0 0; border-top: 1.5pt solid var(--accent); min-width: 0; min-height: 22.5mm; }
+.figure:nth-child(n+3) { margin-top: 2.5mm; }
+.figure .value { font-size: 20pt; line-height: 1.15; font-weight: 700; color: var(--accent-deep); letter-spacing: -.015em; white-space: nowrap; }
+.figure .what { margin-top: 1.5pt; font-size: 8.8pt; font-weight: 700; line-height: 1.25; }
+.figure .sub { margin-top: 1.5pt; font-size: 8pt; color: var(--muted); line-height: 1.3; }
+.plan { margin: 0; }
+.plan svg { display: block; width: 100%; height: auto; }
+.plan figcaption { margin-top: 3pt; font-size: 7.4pt; color: var(--muted); line-height: 1.35; }
+.key { display: inline-block; vertical-align: -1pt; }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 8.5pt; line-height: 1.38; }
+thead { display: table-header-group; }
+th { padding: 0 6pt 4pt 0; text-align: left; vertical-align: bottom; font-size: 7pt; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; color: var(--muted); border-bottom: 1pt solid var(--ink); }
+td { padding: 5pt 6pt 5pt 0; vertical-align: top; border-bottom: .75pt solid var(--hair); }
+tr { break-inside: avoid; page-break-inside: avoid; }
+/* no single row left behind: a table starts with at least two rows under its heading and ends with at least two */
+tbody tr:first-child:not(:last-child) { break-after: avoid; page-break-after: avoid; }
+tbody tr:last-child:not(:first-child) { break-before: avoid; page-break-before: avoid; }
+th:last-child, td:last-child { padding-right: 0; }
+th.r, td.r { text-align: right; }
+td.num { text-align: right; white-space: nowrap; font-weight: 600; }
+td.num .u { display: inline-block; min-width: 2.9em; padding-left: .3em; text-align: left; font-weight: 400; color: var(--muted); }
+td.mid, th.mid { vertical-align: middle; }
+table.sensors td.num .u { min-width: 4.3em; }
+.asset b { display: block; font-weight: 600; }
+.asset .mono { color: var(--muted); }
+.sub-line { display: block; margin-top: 1pt; font-size: 7.6pt; color: var(--muted); font-weight: 400; white-space: nowrap; }
+td.num .sub-line { padding-right: 0; }
+svg.gauge, svg.spark { display: block; }
+.sev { font-weight: 700; white-space: nowrap; }
+table.log td { padding-top: 3.6pt; padding-bottom: 3.6pt; }
+/* the sign-off never stands alone on a page: the end of the log travels with it */
+table.log tbody tr:nth-last-child(-n+3) { break-after: avoid; page-break-after: avoid; }
+.after-log, section.closing-section { break-before: avoid; page-break-before: avoid; }
+
+.chip { display: inline-block; padding: 1.2pt 5.5pt 1pt; border: .75pt solid var(--rule); border-radius: 2.5pt; background: #f1f3f5; color: #404b55; font-size: 7pt; line-height: 1.5; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.chip.normal { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-line); }
+.chip.out_of_band { background: var(--warn-bg); color: var(--warn-fg); border-color: var(--warn-line); }
+.chip.critical { background: var(--crit-bg); color: var(--crit-fg); border-color: var(--crit-line); }
+.chip.resolved { background: var(--done-bg); color: var(--done-fg); border-color: var(--done-line); }
+
+/* ---------- incident ---------- */
+.card { border: .75pt solid var(--rule); padding: 9pt 11pt 10pt; break-inside: avoid; page-break-inside: avoid; }
+.card + .card { margin-top: 4mm; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6mm; }
+.card-head .t { font-size: 10.6pt; font-weight: 700; line-height: 1.25; }
+.card-head .s { margin-top: 1.5pt; color: var(--muted); font-size: 8.2pt; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 5mm; margin-top: 3.2mm; }
+.facts { break-inside: avoid; page-break-inside: avoid; }
+.facts div { padding: 4pt 0; border-top: .75pt solid var(--rule); min-width: 0; break-inside: avoid; }
+.facts dd { margin: 1pt 0 0; font-weight: 600; font-size: 9.6pt; }
+.facts dd small { display: block; font-weight: 400; font-size: 7.8pt; color: var(--muted); }
+.detected { margin: 3.2mm 0 0; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 5mm 0 0; }
+.step { position: relative; padding: 7pt 6pt 0 0; border-top: 1.5pt solid var(--rule); min-width: 0; }
+.step::before { content: ""; position: absolute; top: -4.4pt; left: 0; width: 7pt; height: 7pt; border-radius: 50%; background: #fff; border: 1.5pt solid var(--rule); box-sizing: border-box; }
+.step.done { border-top-color: var(--accent); }
+.step.done::before { background: var(--accent); border-color: var(--accent); }
+.step.last-done { border-top-color: var(--rule); }
+.step .name { font-weight: 700; font-size: 8.8pt; }
+.step .time { font-size: 9.6pt; font-weight: 600; margin-top: 1pt; }
+.step .el { color: var(--muted); font-size: 8pt; }
+.step .by { margin-top: 1.5pt; color: var(--muted); font-size: 7.8pt; line-height: 1.3; }
+.step:not(.done) { color: var(--faint); }
+.chart { margin: 4.5mm 0 0; }
+.chart .label { margin-bottom: 2pt; }
+.chart svg { display: block; width: 100%; height: auto; max-height: 44mm; }
+.closing { margin: 3.5mm 0 0; padding-top: 3mm; border-top: .75pt solid var(--rule); }
+.closing p:last-child { margin-bottom: 0; }
+
+/* ---------- work orders ---------- */
+ol.wo { margin: 0; padding: 0; list-style: none; }
+ol.wo li { display: grid; grid-template-columns: 13.5mm 1fr; gap: 0 1.5mm; }
+ol.wo li + li { margin-top: 1.5pt; }
+ol.wo .d { display: block; color: var(--muted); font-size: 7.8pt; }
+
+/* ---------- action plan ---------- */
+.prio { display: inline-block; min-width: 7.5mm; padding: 1pt 4pt .8pt; border: .9pt solid var(--ink); border-radius: 2pt; font-size: 7.6pt; font-weight: 700; text-align: center; letter-spacing: .03em; }
+.prio.P1 { background: var(--ink); color: #fff; }
+.prio.P3 { border-color: var(--rule); color: var(--muted); }
+td.ref { font-weight: 700; white-space: nowrap; }
+
+/* ---------- AI insights ---------- */
+svg.bar, svg.risk { display: inline-block; vertical-align: middle; }
+.health { white-space: nowrap; }
+.health b { display: inline-block; min-width: 6mm; text-align: right; margin-right: 3pt; }
+.risk-cell { white-space: nowrap; }
+.risk-cell svg { margin-right: 4pt; vertical-align: 1pt; }
+.risk-cell.strong { font-weight: 700; }
+.quote { margin: 0 0 3.2mm; padding: 5pt 9pt; border-left: 2pt solid var(--rule); color: var(--ink); font-size: 9pt; max-width: 172mm; }
+.quote .label { display: block; margin-bottom: 1pt; }
+.warn-card { margin: 0 0 4mm; padding: 7pt 10pt 8pt; border-left: 2.5pt solid var(--accent); background: var(--wash); break-inside: avoid; page-break-inside: avoid; }
+.warn-card .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2pt 8pt; }
+.warn-card .head b { font-size: 10.2pt; }
+.warn-card .lead-time { font-size: 10.2pt; font-weight: 700; color: var(--accent-deep); }
+.warn-card p { margin: 3pt 0 0; max-width: 172mm; }
+.warn-card .facts { grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 9mm; margin-top: 2.5mm; }
+.warn-card .facts div { border-top-color: var(--rule); }
+.unusual { font-weight: 700; }
+
+/* ---------- since last patrol ---------- */
+.compare-facts { margin: 0 0 4mm; }
+td.notable { font-weight: 700; }
+
+/* ---------- evidence ---------- */
+.evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 6mm; }
+.evidence figure { margin: 0; break-inside: avoid; page-break-inside: avoid; }
+.evidence .missing { display: block; width: 100%; aspect-ratio: 16 / 9; border: .75pt solid var(--rule); }
+.shot { position: relative; width: 100%; border: .75pt solid var(--rule); overflow: hidden; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.shot svg.boxes { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transition: opacity .2s; }
+@media screen and (hover: hover) { .shot:hover svg.boxes { opacity: 0; } }
+.evidence .seen { margin-top: 1pt; }
+.evidence .digest { font-size: 7.4pt; }
+.evidence .missing { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2pt; background: var(--wash); border-style: dashed; color: var(--muted); font-size: 8.2pt; text-align: center; padding: 4mm; }
+.evidence figcaption { margin-top: 4pt; font-size: 8.2pt; line-height: 1.4; }
+.evidence figcaption .h { display: flex; justify-content: space-between; gap: 4mm; font-weight: 700; font-size: 8.8pt; }
+.evidence figcaption .h span:last-child { font-weight: 400; color: var(--muted); }
+
+/* ---------- sign-off ---------- */
+.signoff { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; break-inside: avoid; page-break-inside: avoid; }
+.signoff > div { border-top: 1pt solid var(--ink); padding-top: 5pt; }
+.signoff .who { font-size: 10.4pt; font-weight: 700; margin-top: 1pt; }
+.line { display: grid; grid-template-columns: 20mm 1fr; align-items: end; margin-top: 6.5mm; font-size: 8.2pt; color: var(--muted); }
+.line i { display: block; border-bottom: .75pt solid var(--ink); height: 1px; }
+.endnote { margin-top: 6mm; padding-top: 3mm; border-top: .75pt solid var(--rule); font-size: 7.6pt; color: var(--muted); display: flex; justify-content: space-between; gap: 8mm; }
+.screen-foot { display: flex; }
+
+@media (max-width: 760px) {
+  .sheet { margin: 0; padding: 16px; box-shadow: none; }
+  .meta, .facts, .compare-facts, .warn-card .facts { grid-template-columns: repeat(2, 1fr); }
+  .overview { grid-template-columns: 1fr; }
+  .figures { grid-template-columns: repeat(2, 1fr); }
+  .evidence, .signoff { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; gap: 10pt 0; }
+  .scroll { overflow-x: auto; }
+  .scroll table { min-width: 620px; }
+  .masthead { align-items: center; }
+  .doc-kind .kind { font-size: 12pt; }
+}
+
+@page {
+  size: A4;
+  margin: 15mm 15mm 19mm 15mm;
+  @bottom-left { content: "{{ v.id }}  ·  {{ v.site | replace('"', "'") }}  ·  Digital twin demonstration — simulated site and readings"; font-family: "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, "Liberation Sans", sans-serif; font-size: 7.2pt; color: #5d6872; vertical-align: top; padding-top: 5mm; border-top: .5pt solid #c3cad1; margin-top: 4mm; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: "Helvetica Neue", Helvetica, "Nimbus Sans", Arial, "Liberation Sans", sans-serif; font-size: 7.2pt; color: #1b2229; font-weight: 600; vertical-align: top; padding-top: 5mm; border-top: .5pt solid #c3cad1; margin-top: 4mm; white-space: nowrap; }
+}
+@media print {
+  html, body { background: #fff; }
+  .sheet { width: auto; max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  .screen-foot, .screen-only { display: none; }
+  section { margin-top: 7.5mm; }
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+<header>
+  <div class="masthead">
+    {% if v.logo %}<img src="{{ v.logo }}" alt="Tatweer">{% else %}<b style="font-size:16pt;letter-spacing:.12em">TATWEER</b>{% endif %}
+    <div class="doc-kind">
+      <div class="kind">Robotic Inspection Report</div>
+      <div class="ref">Mission <span class="mono">{{ v.id }}</span> · {{ v.doc_status }}</div>
+    </div>
+  </div>
+  <div class="title">
+    <h1>{{ v.site }}</h1>
+    <div class="mission">{{ v.mission }}</div>
+  </div>
+  <p class="twin">Digital twin demonstration — simulated site and readings <span>· No physical asset was measured for this report.</span></p>
+  <dl class="meta">
+    <div><dt>Date</dt><dd>{{ v.date }}</dd></div>
+    <div><dt>Start</dt><dd>{{ v.start }} <small>{{ v.tz_label }}</small></dd></div>
+    <div><dt>{% if v.in_progress %}Status at{% else %}End{% endif %}</dt><dd>{% if v.in_progress %}{{ v.as_of }} <small>in progress</small>{% else %}{{ v.end or "—" }}{% if v.aborted %} <small>interrupted</small>{% endif %}{% endif %}</dd></div>
+    <div><dt>Duration</dt><dd>{{ v.duration }}{% if v.in_progress %} <small>so far</small>{% endif %}</dd></div>
+    <div><dt>Robot</dt><dd>{{ v.robot }}</dd></div>
+    <div><dt>Control mode</dt><dd>{{ v.control_mode }}</dd></div>
+    <div><dt>Battery</dt><dd>{{ v.battery }}</dd></div>
+    <div><dt>Mission ID</dt><dd class="mono">{{ v.id }}</dd></div>
+  </dl>
+</header>
+
+<section>
+  <h2><span class="n">{{ v.sec.summary }}</span>Executive summary</h2>
+  <div class="outcome"><span class="label">Overall outcome</span><b>{{ v.outcome }}</b></div>
+  <p class="lead">{{ v.summary }}</p>
+  {% if v.late_note %}<p class="note">{{ v.late_note }}</p>{% endif %}
+  <div class="overview">
+    <div class="figures">
+      {% for f in v.figures %}
+      <div class="figure"><div class="value">{{ f.value }}</div><div class="what">{{ f.label }}</div><div class="sub">{{ f.sub }}</div></div>
+      {% endfor %}
+    </div>
+    {% if v.map %}
+    <figure class="plan">
+      {{ v.map }}
+      <figcaption>{{ v.map_caption }}</figcaption>
+    </figure>
+    {% endif %}
+  </div>
+  {% if v.summary_more %}<p class="lead more">{{ v.summary_more }}</p>{% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.findings }}</span>Findings</h2>
+  {% if v.findings %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:19mm">Severity</th><th style="width:30mm">Asset</th><th style="width:31mm">Finding</th><th style="width:23mm">Measured<br>Allowed</th><th style="width:23mm">Status</th><th>Action taken · plan</th><th style="width:12mm">Work order</th></tr></thead>
+    <tbody>
+    {% for f in v.findings %}
+    <tr>
+      <td class="sev">{{ f.severity }}</td>
+      <td class="asset"><b>{{ f.asset | keep }}</b>{% if f.asset_id %}<span class="mono">{{ f.asset_id }}</span>{% endif %}</td>
+      <td>{{ f.finding }}{% if f.parameter %}<span class="sub-line" style="white-space:normal">{{ f.parameter }}</span>{% endif %}</td>
+      <td><b>{{ f.measured }}</b><span class="sub-line">{{ f.allowed }}</span></td>
+      <td><span class="chip {{ f.chip.cls }}">{{ f.chip.label }}</span></td>
+      <td>{{ f.action }}</td>
+      <td class="mono nowrap">{{ f.order }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if v.bands_missing %}<p class="note">"Not reported": the robot's telemetry gives an allowed band only for assets it has inspected or the control room has opened. For other monitored assets the out-of-band status is the robot's own classification.</p>{% endif %}
+  {% else %}
+  <p class="none">No findings. {% if v.in_progress %}Every reading taken so far is within its allowed band and no alert has been raised.{% else %}Every reading was within its allowed band, no alert was raised and nothing was flagged for follow-up.{% endif %}</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.plan }}</span>Prioritised action plan</h2>
+  {% if v.plan %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:8mm">Ref</th><th style="width:17mm">Priority</th><th>Action</th><th style="width:30mm">Asset</th><th style="width:25mm">Owner</th><th style="width:22mm">Due by</th><th style="width:13mm">Work order</th><th style="width:21mm">Status</th></tr></thead>
+    <tbody>
+    {% for a in v.plan %}
+    <tr>
+      <td class="ref">{{ a.ref }}</td>
+      <td><span class="prio {{ a.priority }}">{{ a.priority }}</span><span class="sub-line" style="white-space:normal">{{ a.label }}</span></td>
+      <td>{{ a.action }}{% if a.basis == "insights" %}<span class="sub-line">from the AI insights</span>{% endif %}</td>
+      <td class="asset"><b>{{ a.asset | keep }}</b>{% if a.asset_id %}<span class="mono">{{ a.asset_id }}</span>{% endif %}</td>
+      <td>{{ a.owner }}</td>
+      <td>{{ a.due }}</td>
+      <td class="mono nowrap">{{ a.order or "—" }}</td>
+      <td>{{ a.status }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">P1 immediate · P2 within 24 hours · P3 at the next planned maintenance. Priorities follow the finding's status and the AI risk, trend and forecast for the asset: P1 is an open incident, a critical risk that is still worsening, or a forecast to leave the band within 10 minutes. Due times count from the report time, {{ v.plan_from }}. Owners are roles: the site's response crew for incidents, Maintenance for work on an instrument, Operations for inspections, monitoring and follow-up flags.</p>
+  {% else %}
+  <p class="none">No actions are required{% if v.in_progress %} so far{% endif %}: there are no open findings{% if v.ai.available %} and no asset is rated at risk by the AI insights{% endif %}.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.checkpoints }}</span>Inspection results by checkpoint</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:5mm">#</th><th style="width:15mm">Time</th><th>Asset</th><th style="width:27mm">Parameter</th><th class="r" style="width:19mm">Reading</th><th style="width:23mm">Allowed band</th><th style="width:30mm">Position against band</th><th style="width:25mm">Verdict</th></tr></thead>
+    <tbody>
+    {% for c in v.checkpoints %}
+    <tr>
+      <td class="muted">{{ c.n }}</td>
+      <td class="nowrap">{{ c.time }}</td>
+      <td class="asset"><b>{{ c.label | keep }}</b><span class="mono">{{ c.id }}</span></td>
+      <td>{{ c.metric }}{% if c.mode %}<span class="sub-line">{{ c.mode }}</span>{% endif %}</td>
+      <td class="num">{{ c.value }}<span class="u">{{ c.unit }}</span></td>
+      <td class="nowrap">{{ c.band }}</td>
+      <td class="mid">{{ c.gauge }}</td>
+      <td><span class="chip {{ c.chip.cls }}">{{ c.chip.label }}</span>{% if c.note %}<span class="sub-line" style="white-space:normal;margin-top:2.5pt">{{ c.note }}</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Position against band: the shaded bar is the allowed band, the solid dot is the reading. Where a reading was corrected, the open dot is the reading as found and the solid dot the verified reading.
+    {%- if v.extra_checks %} Rows marked + are assets inspected on request, outside the route.{% endif %}</p>
+</section>
+
+{% if v.incidents %}
+<section>
+  <h2><span class="n">{{ v.sec.incidents }}</span>Incident record</h2>
+  {% for i in v.incidents %}
+  <div class="card">
+    <div class="card-head">
+      <div><div class="t">{{ i.title }}</div><div class="s">Alert <span class="mono">{{ i.id }}</span> · {{ i.asset }}{% if i.asset_id %} <span class="mono">({{ i.asset_id }})</span>{% endif %}</div></div>
+      <span class="chip {{ i.chip.cls }}">{{ i.chip.label }}</span>
+    </div>
+    <p class="detected"><span class="label">Detected by</span><br>{{ i.detail or "Robot inspection at the checkpoint." }}
+      {%- if i.sensor_warn %} Robot gas and environment sensors at detection: {% for s in i.sensors %}{{ s.label }} {{ s.value }}{% if s.warn %} (warning level){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
+    <dl class="facts">
+      <div><dt>Reading at detection</dt><dd>{{ i.detected_value }}<small>{{ i.metric or "limit" }}, limit {{ i.limit }}</small></dd></div>
+      <div><dt>Response time</dt><dd>{{ i.response_s }}<small>detection to acknowledgement</small></dd></div>
+      <div><dt>Time to resolve</dt><dd>{{ i.resolve_s }}<small>detection to verified reading</small></dd></div>
+      <div><dt>Final verified reading</dt><dd>{{ i.final or "—" }}<small>{% if i.final %}{% if i.final_ok %}within the limit of {{ i.limit }}{% else %}limit {{ i.limit }}{% endif %}{% else %}not yet verified{% endif %}</small></dd></div>
+    </dl>
+    <div class="steps">
+      {% for s in i.timeline %}
+      <div class="step{% if s.done %} done{% endif %}{% if s.done and (loop.last or not i.timeline[loop.index].done) %} last-done{% endif %}">
+        <div class="name">{{ s.name }}</div>
+        <div class="time">{{ s.time }} <span class="el">{{ s.elapsed }}</span></div>
+        <div class="by">{{ s.by }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if i.chart %}
+    <div class="chart"><div class="label">{{ i.metric or "Reading" }} {% if i.final %}from detection to closure{% else %}since detection{% endif %}</div>{{ i.chart }}</div>
+    {% endif %}
+    <div class="closing">
+      {% if i.response or i.crew %}<p><span class="label">{% if i.dispatched %}Response{% else %}Planned response{% endif %}</span><br>{{ i.response }}{% if i.crew %}{% if i.response %} · {% endif %}{{ i.crew }}{% endif %}{% if i.note %}. {{ i.note }}{% endif %}</p>{% endif %}
+      <p class="muted">{% if i.evidence %}Evidence: {{ i.evidence | join(", ") }} (section {{ v.sec.evidence }}).{% endif %}{% if i.order %} Work order: {{ i.order }} (section {{ v.sec.orders }}).{% endif %}</p>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section>
+  <h2><span class="n">{{ v.sec.ai }}</span>AI insights and early warning</h2>
+  {% if v.ai.available %}
+  <p class="note intro">Assessment by {{ v.ai.source }}: {{ v.ai.count }} assessments from {{ v.ai.first }} to {{ v.ai.last }}. Health is 0–100 (100: well inside the band and steady); the forecast is the time to the band edge at the current rate.</p>
+  {% if v.ai.summary or v.ai.site_health %}<p class="quote"><span class="label">Last assessment, {{ v.ai.last }}{% if v.ai.site_health %}{% if not v.ai.site_health.startswith(" ") %} · {% endif %}{{ v.ai.site_health }}{% endif %}</span>{{ v.ai.summary }}</p>{% endif %}
+  {% for w in v.ai.warnings %}
+  <div class="warn-card">
+    <div class="head"><span class="label">AI early warning</span><b>{{ w.label }}</b><span class="lead-time">{{ w.headline }}</span></div>
+    <p>{{ w.text }}</p>
+    <dl class="facts">{% for name, value in w.facts %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+  </div>
+  {% endfor %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:5mm">#</th><th>Asset</th><th style="width:19mm">Health</th><th style="width:19mm">Risk</th><th style="width:24mm">Reading · trend</th><th style="width:31mm">Forecast to band edge</th><th class="r" style="width:13mm">Anomaly</th><th style="width:30mm">Advice</th></tr></thead>
+    <tbody>
+    {% for r in v.ai.rows %}
+    <tr>
+      <td class="muted">{{ r.n }}</td>
+      <td class="asset"><b>{{ r.label | keep }}</b><span class="mono">{{ r.id }}</span></td>
+      <td class="health mid"><b>{{ r.health if r.health is not none else "—" }}</b>{{ r.bar }}</td>
+      <td class="risk-cell mid{% if r.risk_strong %} strong{% endif %}">{{ r.risk_svg }}{{ r.risk }}</td>
+      <td><b class="nowrap">{{ r.value }}</b><span class="sub-line">{{ r.trend }}{% if r.rate %} {{ r.rate }}{% endif %}</span></td>
+      <td>{{ r.forecast }}{% if r.forecast_sub %}<span class="sub-line" style="white-space:normal">{{ r.forecast_sub }}</span>{% endif %}</td>
+      <td class="r{% if r.unusual %} unusual{% endif %}">{{ r.anomaly }}</td>
+      <td>{{ r.advice }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Rows in the service's ranking, most at risk first. Risk squares: one low, two medium, three high, four critical. Anomaly 0–1: how unusual the recent behaviour is for this asset (bold from 0.60).{% if not v.ai.warnings %} No early warning: the insights raised no forecast or high risk ahead of an alarm or a band exit in this mission.{% endif %}</p>
+  {% else %}
+  <p class="none">{{ v.ai.reason }}</p>
+  {% endif %}
+  {% if v.ai.vision %}
+  <h3>AI vision detections</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:22mm">Detected</th><th>Object</th><th class="r" style="width:22mm">Best confidence</th><th class="r" style="width:22mm">Mean</th><th style="width:20mm">First seen</th><th class="r" style="width:16mm">Frames</th><th style="width:22mm">Reading</th></tr></thead>
+    <tbody>
+    {% for d in v.ai.vision %}
+    <tr><td><b>{{ d.kind }}</b></td><td>{{ d.where | keep }}{% if d.asset_id and d.where != d.asset_id %} <span class="mono muted">{{ d.asset_id }}</span>{% endif %}</td><td class="num">{{ d.conf }}</td><td class="r">{{ d.mean }}</td><td>{{ d.first }}</td><td class="r">{{ d.frames }}</td><td class="nowrap">{{ d.value }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">From the inspection camera's detector (state field "vision") over {{ v.ai.vision_frames }} samples. Detections seen once with a confidence under 0.50 are left out{% if v.ai.vision_more %}; {{ v.ai.vision_more }} more of lower rank {{ "is" if v.ai.vision_more == 1 else "are" }} not listed{% endif %}.</p>
+  {% elif v.ai.vision_known %}
+  <p class="note">The AI vision reported no detections during this mission.</p>
+  {% else %}
+  <p class="note">No AI vision data was received during this mission.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.since }}</span>Since last patrol</h2>
+  {% if v.since.available %}
+  <p class="note intro">Compared with the previous patrol of this site: <span class="mono">{{ v.since.id }}</span>, {{ v.since.when }} ({{ v.since.status }}). Readings are compared as found: the inspection reading on the route, the first monitored value off the route.</p>
+  <dl class="facts compare-facts">
+    {% for t in v.since.totals %}<div><dt>{{ t.label }}</dt><dd>{{ t.now }}<small>previously {{ t.then }}{% if t.change %} · {{ t.change }}{% endif %}</small></dd></div>{% endfor %}
+  </dl>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Asset</th><th style="width:30mm">Parameter</th><th class="r" style="width:24mm">Previous</th><th class="r" style="width:24mm">This mission</th><th class="r" style="width:20mm">Change</th><th style="width:34mm">Status</th></tr></thead>
+    <tbody>
+    {% for r in v.since.rows %}
+    <tr>
+      <td class="asset"><b>{{ r.label | keep }}</b><span class="mono">{{ r.id }}</span></td>
+      <td>{{ r.metric }}{% if r.how %}<span class="sub-line">{{ r.how }}</span>{% endif %}</td>
+      <td class="r nowrap">{{ r.then }}</td>
+      <td class="r nowrap"><b>{{ r.now }}</b></td>
+      <td class="r nowrap{% if r.notable %} notable{% endif %}">{{ r.delta }}</td>
+      <td{% if r.changed_status %} class="notable"{% endif %}>{{ r.status }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Bold change: 5 % of the allowed band or more. Status: then → now where it changed.{% if v.since.new %} New findings since then: {{ v.since.new }}.{% endif %}{% if v.since.cleared %} No longer found: {{ v.since.cleared }}.{% endif %}</p>
+  {% else %}
+  <p class="none">{{ v.since.reason }}</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.orders }}</span>Maintenance work orders</h2>
+  {% if v.orders %}
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:16mm">Order</th><th style="width:34mm">Asset</th><th style="width:27mm">Origin</th><th>Steps</th><th style="width:33mm">Current state</th></tr></thead>
+    <tbody>
+    {% for o in v.orders %}
+    <tr>
+      <td class="mono nowrap"><b>{{ o.id }}</b></td>
+      <td class="asset"><b>{{ o.label | keep }}</b><span class="mono">{{ o.asset_id }}</span></td>
+      <td>{{ o.origin }}</td>
+      <td><ol class="wo">{% for s in o.steps %}<li><span class="nowrap">{{ s.time }}</span><span>{{ s.text }}{% if s.detail %}<span class="d">{{ s.detail }}</span>{% endif %}</span></li>{% endfor %}</ol></td>
+      <td><span class="chip {{ o.chip.cls }}">{{ o.chip.label }}</span><span class="sub-line" style="white-space:normal;margin-top:3pt">{{ o.state }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="none">No work orders were raised{% if v.in_progress %} so far{% endif %}.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.assets }}</span>Asset condition overview</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th style="width:5mm">#</th><th>Asset</th><th style="width:26mm">Parameter</th><th class="r" style="width:20mm">Last value</th><th style="width:20mm">Observed range</th><th style="width:23mm">Allowed band</th><th style="width:29mm">Trend over mission</th><th style="width:24mm">Status</th></tr></thead>
+    <tbody>
+    {% for a in v.assets %}
+    <tr>
+      <td class="muted">{{ a.n }}</td>
+      <td class="asset"><b>{{ a.label | keep }}</b><span class="mono">{{ a.id }}</span>{% if not a.on_route %}<span class="muted" style="font-size:7.6pt"> · off route</span>{% endif %}</td>
+      <td>{{ a.metric }}</td>
+      <td class="num">{{ a.value }}<span class="u">{{ a.unit }}</span></td>
+      <td class="nowrap">{{ a.range }}</td>
+      <td class="nowrap{% if a.band == 'not reported' %} muted{% endif %}">{{ a.band }}</td>
+      <td class="mid">{{ a.spark }}</td>
+      <td><span class="chip {{ a.chip.cls }}">{{ a.chip.label }}</span>{% if a.was %}<span class="sub-line">was {{ a.was }}</span>{% endif %}{% if a.order %}<span class="sub-line mono">{{ a.order }}</span>{% endif %}{% if a.flagged %}<span class="sub-line">flagged</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="note"># is the checkpoint number on the route; assets without one are monitored off the route. Status and last value are as monitored at {% if v.in_progress %}{{ v.as_of }}{% else %}the end of the mission{% endif %}. Trend: reading over the mission; the shaded strip is the allowed band where it is known.{% if v.forecast_drawn %} Dashed: the AI forecast at the current rate, ending with a tick where it reaches the band edge.{% endif %}</p>
+  {% if v.sensors %}
+  <h3>Robot gas and environment sensors</h3>
+  <div class="scroll">
+  <table class="sensors">
+    <thead><tr><th>Sensor</th><th class="r" style="width:26mm">Minimum</th><th class="r" style="width:26mm">Maximum</th><th class="r" style="width:26mm">Last</th><th style="width:25mm;padding-left:5mm">Peak at</th><th style="width:62mm">Warning level</th></tr></thead>
+    <tbody>
+    {% for s in v.sensors %}
+    <tr><td><b>{{ s.label }}</b></td><td class="num">{{ s.min }}<span class="u">{{ s.unit }}</span></td><td class="num">{{ s.max }}<span class="u">{{ s.unit }}</span></td><td class="num">{{ s.last }}<span class="u">{{ s.unit }}</span></td><td style="padding-left:5mm">{{ s.peak_time }}</td><td>{{ s.warn }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.evidence }}</span>Evidence</h2>
+  {% if v.evidence %}
+  <div class="evidence">
+    {% for e in v.evidence %}
+    <figure>
+      {% if e.uri %}<div class="shot" style="aspect-ratio: {{ e.ratio }}"><img src="{{ e.uri }}" alt="{{ e.id }} · {{ e.shows }}">{{ e.boxes }}</div>{% else %}<div class="missing"><b>Image file not available</b><span class="mono">{{ e.file or "no file recorded" }}</span></div>{% endif %}
+      <figcaption>
+        <div class="h"><span>{{ e.id }}{% if e.asset %} · {{ e.asset }}{% endif %}</span><span>{{ e.time }}</span></div>
+        <div>{{ e.shows }}</div>
+        {% if e.vision %}<div class="seen">{{ e.vision }}</div>{% endif %}
+        <div class="muted">{{ e.source }}{% if e.asset_id %} · <span class="mono">{{ e.asset_id }}</span>{% endif %}{% if e.alert %} · alert <span class="mono">{{ e.alert }}</span>{% endif %}</div>
+        {% if e.digest %}<div class="muted digest">Original frame unaltered{% if e.boxes %}; boxes drawn by the report{% endif %} · SHA-256 <span class="mono">{{ e.digest }}…</span></div>{% endif %}
+      </figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% if v.evidence_boxes %}<p class="note">Boxes: what the AI vision detected in the frame at capture, with its confidence (0–1). They are drawn over the original picture, which is kept unchanged<span class="screen-only">; point at a photo to see it without them</span>.</p>{% endif %}
+  {% else %}
+  <p class="none">No evidence frames were captured{% if v.in_progress %} so far{% endif %}.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2><span class="n">{{ v.sec.log }}</span>Mission log</h2>
+  {% if v.log %}
+  <div class="scroll">
+  <table class="log">
+    <thead><tr><th style="width:14mm">Time</th><th class="r" style="width:19mm">Elapsed</th><th style="width:17mm">Type</th><th>Event</th><th style="width:32mm">By</th></tr></thead>
+    <tbody>
+    {% for e in v.log %}
+    <tr><td class="nowrap">{{ e.time }}</td><td class="r muted nowrap">{{ e.t }}</td><td>{{ e.kind }}</td><td>{{ e.text }}{% if e.after %}<span class="sub-line">after docking</span>{% endif %}</td><td class="muted">{{ e.actor }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if v.log_skipped %}<p class="note after-log">{{ v.log_skipped }} routine entr{{ "y" if v.log_skipped == 1 else "ies" }} (camera and stream changes) left out.</p>{% endif %}
+  {% if v.control_segments %}
+  <h3 class="after-log">Control mode over the mission</h3>
+  <table class="after-log" style="width:auto;min-width:92mm">
+    <thead><tr><th style="width:18mm">From</th><th>Mode</th><th class="r" style="width:26mm">For</th></tr></thead>
+    <tbody>{% for s in v.control_segments %}<tr><td>{{ s.time }}</td><td>{{ s.text }}</td><td class="r nowrap">{{ s.for }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  {% else %}
+  <p class="none">No events were recorded.</p>
+  {% endif %}
+</section>
+
+<section class="closing-section">
+  <h2><span class="n">{{ v.sec.signoff }}</span>Sign-off</h2>
+  <div class="signoff">
+    <div>
+      <div class="label">Prepared by</div>
+      <div class="who">Tatweer Live Ops</div>
+      <div class="muted">Generated automatically from the mission record on {{ v.generated }} ({{ v.tz_label }}). Report status: {{ v.doc_status | lower }}.</div>
+    </div>
+    <div>
+      <div class="label">Reviewed by</div>
+      <div class="line"><span>Name</span><i></i></div>
+      <div class="line"><span>Signature</span><i></i></div>
+      <div class="line"><span>Date</span><i></i></div>
+    </div>
+  </div>
+  <div class="endnote screen-foot"><span>{{ v.id }} · {{ v.site }} · Digital twin demonstration — simulated site and readings</span><span>All times local, {{ v.tz_label }}</span></div>
+</section>
+
+</main>
+</body>
+</html>

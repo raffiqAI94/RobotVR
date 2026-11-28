@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "conventions": {
+    "base_color": "sRGB",
+    "normal": "linear tangent space; Unity Normal Map importer",
+    "roughness": "linear",
+    "metallic": "linear",
+    "ao": "linear",
+    "urp": "verify shader; metallic R smoothness A; AO G",
+    "hdrp": "verify shader; metallic R AO G detail mask B smoothness A"
+  },
+  "materials": [
+    {
+      "id": "asphalt",
+      "metallic": 0,
+      "roughness_range": [
+        0.7,
+        0.95
+      ],
+      "notes": "aggregate, patches, tire wear"
+    },
+    {
+      "id": "concrete",
+      "metallic": 0,
+      "roughness_range": [
+        0.65,
+        0.9
+      ],
+      "notes": "pores and dust"
+    },
+    {
+      "id": "sandstone",
+      "metallic": 0,
+      "roughness_range": [
+        0.55,
+        0.85
+      ],
+      "notes": "grain and joints"
+    },
+    {
+      "id": "pavers",
+      "metallic": 0,
+      "roughness_range": [
+        0.65,
+        0.9
+      ],
+      "notes": "joint dirt and variation"
+    },
+    {
+      "id": "galvanized_steel",
+      "metallic": 1,
+      "roughness_range": [
+        0.3,
+        0.65
+      ],
+      "notes": "zinc spangle; dust variation"
+    },
+    {
+      "id": "brushed_steel",
+      "metallic": 1,
+      "roughness_range": [
+        0.25,
+        0.5
+      ],
+      "notes": "directional scratches"
+    },
+    {
+      "id": "painted_steel",
+      "metallic": 0,
+      "roughness_range": [
+        0.35,
+        0.65
+      ],
+      "notes": "coating dielectric, exposed metal masks"
+    },
+    {
+      "id": "rubber",
+      "metallic": 0,
+      "roughness_range": [
+        0.65,
+        0.95
+      ],
+      "notes": "fine grain"
+    },
+    {
+      "id": "glass",
+      "metallic": 0,
+      "roughness_range": [
+        0.05,
+        0.25
+      ],
+      "notes": "use transparent/reflective shader"
+    },
+    {
+      "id": "desert_sand",
+      "metallic": 0,
+      "roughness_range": [
+        0.8,
+        0.98
+      ],
+      "notes": "fine granular variation"
+    },
+    {
+      "id": "road_paint",
+      "metallic": 0,
+      "roughness_range": [
+        0.55,
+        0.85
+      ],
+      "notes": "worn edges"
+    },
+    {
+      "id": "vegetation",
+      "metallic": 0,
+      "roughness_range": [
+        0.45,
+        0.85
+      ],
+      "notes": "leaf texture and translucency if supported"
+    },
+    {
+      "id": "gravel",
+      "metallic": 0,
+      "roughness_range": [
+        0.75,
+        0.98
+      ],
+      "notes": "mixed aggregate"
+    }
+  ]
+}

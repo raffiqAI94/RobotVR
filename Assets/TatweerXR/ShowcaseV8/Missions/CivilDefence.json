@@ -1,0 +1,258 @@
+{
+  "mapLanding": {
+    "x": 0.1,
+    "y": 0.255,
+    "z": -16.04
+  },
+  "sector": "Civil Defence",
+  "title": "Rescue readiness",
+  "brief": "Identify the deployed appliance, check the water point and record the generator lamp.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": -3.11,
+        "y": 0.25,
+        "z": -15.7
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -17.99,
+        "y": 0.255,
+        "z": -8.03
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": 5.76,
+        "y": 0.255,
+        "z": -8.28
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": 12.41,
+        "y": 0.255,
+        "z": -0.83
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "RESCUE-UNIT-01",
+      "label": "Aerial appliance",
+      "question": "Which rescue unit is deployed on the apron?",
+      "options": [
+        "R-01",
+        "R-04"
+      ],
+      "correct": 0,
+      "hint": "Look for the unit identification plate near the cab.",
+      "record": "Aerial appliance R-01 recorded."
+    },
+    {
+      "key": "HYDRANT-H3",
+      "label": "Water point",
+      "question": "Which hydrant cabinet is marked at this station?",
+      "options": [
+        "H-8",
+        "H-3"
+      ],
+      "correct": 1,
+      "hint": "The cabinet plate is next to the red hydrant.",
+      "record": "Water point H-3 identified."
+    },
+    {
+      "key": "GEN-G02",
+      "label": "Generator check",
+      "question": "Which colour is illuminated on the generator status display?",
+      "options": [
+        "Amber",
+        "Blue"
+      ],
+      "correct": 0,
+      "hint": "Read the local status display beside generator G-02.",
+      "record": "G-02 amber lamp recorded for the exercise."
+    }
+  ],
+  "nextScene": "Police_InspectionV8",
+  "sectorId": "civil_defense",
+  "instruments": [
+    {
+      "id": "RESCUE-UNIT-01",
+      "plate": "EngineTag",
+      "label": "Aerial rescue appliance R-01",
+      "metric": "Auxiliary battery",
+      "unit": "V",
+      "initial": 23.4,
+      "minimum": 24,
+      "maximum": 28,
+      "serviced": 25.4,
+      "check": "Check the auxiliary supply reading and confirm the appliance marking.",
+      "task": "Simulate servicing the auxiliary battery.",
+      "prior": "Appliance readiness check recorded.",
+      "landing": {
+        "x": -7.20731,
+        "y": 0.245,
+        "z": -0.60014
+      },
+      "aim": {
+        "x": -14.06084,
+        "y": 2.26359,
+        "z": 0.35036
+      }
+    },
+    {
+      "id": "HYDRANT-H3",
+      "plate": "HydrantTag",
+      "label": "Water point H-3",
+      "metric": "Monitored pressure",
+      "unit": "bar",
+      "initial": 6.2,
+      "minimum": 5,
+      "maximum": 7,
+      "serviced": 6,
+      "check": "Compare the cabinet reference and telemetry range.",
+      "task": "Run a simulated transmitter verification.",
+      "prior": "Cabinet identification was verified.",
+      "landing": {
+        "x": 5.02613,
+        "y": 0.245,
+        "z": -3.39508
+      },
+      "aim": {
+        "x": 7.81216,
+        "y": 0.98,
+        "z": -3.01639
+      }
+    },
+    {
+      "id": "GEN-G02",
+      "plate": "GenLamp",
+      "label": "Standby generator G-02",
+      "metric": "Starter voltage",
+      "unit": "V",
+      "initial": 21.8,
+      "minimum": 23,
+      "maximum": 27,
+      "serviced": 25.1,
+      "check": "Compare the amber exercise lamp with the low starter voltage.",
+      "task": "Simulate starter-battery service.",
+      "prior": "Starter voltage baseline recorded.",
+      "landing": {
+        "x": 10.99619,
+        "y": 0.245,
+        "z": 3.59291
+      },
+      "aim": {
+        "x": 13.47,
+        "y": 1.14282,
+        "z": 4.08177
+      }
+    },
+    {
+      "id": "SCBA-R2",
+      "plate": "",
+      "plateFoot": {"x": -3.05988, "y": 0.43, "z": 21.76056},
+      "label": "Breathing apparatus rack",
+      "metric": "Inventory coverage",
+      "unit": "%",
+      "initial": 83,
+      "minimum": 95,
+      "maximum": 100,
+      "serviced": 99,
+      "check": "Compare the exercise inventory with required coverage.",
+      "task": "Simulate reconciling the rack inventory.",
+      "prior": "Inventory check entered.",
+      "landing": {
+        "x": -2.55109,
+        "y": 0.245,
+        "z": 16.50062
+      },
+      "aim": {
+        "x": -2.44262,
+        "y": 1.75418,
+        "z": 22.75
+      }
+    },
+    {
+      "id": "HOSE-H4",
+      "plate": "",
+      "plateFoot": {"x": -19.6771, "y": 0.22, "z": 6.74053},
+      "label": "Hose service trolley",
+      "metric": "Reel travel",
+      "unit": "%",
+      "initial": 98,
+      "minimum": 90,
+      "maximum": 100,
+      "serviced": 98,
+      "check": "Check the exercise reel inspection result.",
+      "task": "Simulate a reel travel verification.",
+      "prior": "Hose reel inspection recorded.",
+      "landing": {
+        "x": -18.1783,
+        "y": 0.245,
+        "z": 5.65699
+      },
+      "aim": {
+        "x": -19.59039,
+        "y": 0.98347,
+        "z": 7.6584
+      }
+    },
+    {
+      "id": "ROVER-R2",
+      "plate": "",
+      "plateFoot": {"x": -0.79022, "y": 0.22, "z": -10.47319},
+      "label": "Response inspection rover",
+      "metric": "Battery charge",
+      "unit": "%",
+      "initial": 28,
+      "minimum": 35,
+      "maximum": 100,
+      "serviced": 79,
+      "check": "Review charge before the next simulated patrol.",
+      "task": "Simulate docking and charging the rover.",
+      "prior": "Last docking cycle registered.",
+      "landing": {
+        "x": -2.02574,
+        "y": 0.245,
+        "z": -13.96172
+      },
+      "aim": {
+        "x": 0.07298,
+        "y": 1.06727,
+        "z": -10.14932
+      }
+    },
+    {
+      "id": "TOWER-T2",
+      "plate": "",
+      "plateFoot": {"x": 26.75788, "y": 0.22, "z": 22.16032},
+      "label": "Training tower",
+      "metric": "Beacon voltage",
+      "unit": "V",
+      "initial": 24.4,
+      "minimum": 23,
+      "maximum": 26,
+      "serviced": 24.5,
+      "check": "Review the training beacon supply value.",
+      "task": "Simulate a beacon circuit inspection.",
+      "prior": "Beacon function check recorded.",
+      "landing": {
+        "x": 22.95944,
+        "y": 0.245,
+        "z": 16.51297
+      },
+      "aim": {
+        "x": 27.66464,
+        "y": 2.16483,
+        "z": 22.327
+      }
+    }
+  ]
+}

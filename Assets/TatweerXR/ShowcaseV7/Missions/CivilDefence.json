@@ -1,0 +1,83 @@
+{
+  "mapLanding": {
+    "x": 0.1,
+    "y": 0.255,
+    "z": -16.04
+  },
+  "sector": "Civil Defence",
+  "title": "Rescue readiness",
+  "brief": "Identify the deployed appliance, check the water point and record the generator lamp.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": -3.11,
+        "y": 0.25,
+        "z": -15.7
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -17.99,
+        "y": 0.255,
+        "z": -8.03
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": 5.76,
+        "y": 0.255,
+        "z": -8.28
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": 12.41,
+        "y": 0.255,
+        "z": -0.83
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "RESCUE-UNIT-01",
+      "label": "Aerial appliance",
+      "question": "Which rescue unit is deployed on the apron?",
+      "options": [
+        "R-01",
+        "R-04"
+      ],
+      "correct": 0,
+      "hint": "Look for the unit identification plate near the cab.",
+      "record": "Aerial appliance R-01 recorded."
+    },
+    {
+      "key": "HYDRANT-H3",
+      "label": "Water point",
+      "question": "Which hydrant cabinet is marked at this station?",
+      "options": [
+        "H-8",
+        "H-3"
+      ],
+      "correct": 1,
+      "hint": "The cabinet plate is next to the red hydrant.",
+      "record": "Water point H-3 identified."
+    },
+    {
+      "key": "GEN-G02",
+      "label": "Generator check",
+      "question": "Which colour is illuminated on the generator status display?",
+      "options": [
+        "Amber",
+        "Blue"
+      ],
+      "correct": 0,
+      "hint": "Read the local status display beside generator G-02.",
+      "record": "G-02 amber lamp recorded for the exercise."
+    }
+  ],
+  "nextScene": "Police_Showcase"
+}

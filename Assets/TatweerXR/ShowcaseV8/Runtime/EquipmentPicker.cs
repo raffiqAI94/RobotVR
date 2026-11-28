@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TatweerXR.Showcase8
+{
+    public sealed class EquipmentHit
+    {
+        public Instrument profile;
+        public Renderer equipment;
+        public Vector3 point;
+    }
+
+    // Test original mesh triangles only for renderer bounds crossed by the ray.
+    // Scene geometry therefore blocks selection even if a prop has no physics collider.
+    public sealed class EquipmentPicker
+    {
+        sealed class Entry
+        {
+            internal MeshFilter filter;
+            internal Renderer renderer;
+            internal Instrument profile;
+            internal Renderer primary;
+        }
+        sealed class Geometry { internal Vector3[] vertices; internal int[] indices; }
+        struct Candidate { internal Entry entry; internal float near; }
+        readonly List<Entry> entries = new List<Entry>();
+        readonly List<Candidate> candidates = new List<Candidate>();
+        readonly Dictionary<Mesh,Geometry> geometry = new Dictionary<Mesh,Geometry>();
+        readonly Dictionary<string,Renderer> main = new Dictionary<string,Renderer>();
+        readonly Dictionary<string,Entry> fieldPlates = new Dictionary<string,Entry>();
+
+        public EquipmentPicker(Transform district, Instrument[] instruments)
+        {
+            var profiled = new Dictionary<string,Instrument>();
+            foreach(var p in instruments){profiled.Add(p.id,p);if(!string.IsNullOrEmpty(p.plate))profiled.Add(p.plate,p);}
+            foreach(var f in district.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r=f.GetComponent<Renderer>(); if(!r||!f.sharedMesh)continue;
+                profiled.TryGetValue(f.name,out var p);
+                if(p!=null && f.name==p.id)main.Add(p.id,r);
+                var entry = new Entry {filter=f, renderer=r, profile=p};
+                if(p==null)
+                {
+                    string id="VIS-"+f.transform.GetSiblingIndex().ToString("D4");
+                    entry.profile=new Instrument{id=id,label=f.name.Replace("_"," "),check="Review the visible condition and capture the inspected viewpoint.",prior="Scenery item. Visual findings can be documented.",task="Record visual follow-up."};
+                }
+                entries.Add(entry);
+            }
+            foreach(var e in entries) e.primary=main.TryGetValue(e.profile.id,out var r)?r:e.renderer;
+            if(main.Count!=instruments.Length)throw new InvalidOperationException("One or more physical inspection targets are missing.");
+        }
+
+        // A freestanding identification plate selects the same instrument as its physical equipment.
+        // Its visible triangles participate in the same nearest-surface test as the authored scenery.
+        public void RegisterPlate(Instrument instrument, MeshFilter face)
+        {
+            if (!face || !face.sharedMesh || !main.TryGetValue(instrument.id, out var equipment))
+                throw new ArgumentException("Cannot bind the identification plate for " + instrument.id);
+            if (fieldPlates.TryGetValue(instrument.id, out var previous))
+                entries.Remove(previous);
+            var plate = new Entry {
+                filter = face, renderer = face.GetComponent<MeshRenderer>(), profile = instrument, primary = equipment
+            };
+            entries.Add(plate);
+            fieldPlates[instrument.id] = plate;
+        }
+
+        public EquipmentHit Pick(Ray ray, float limit)
+        {
+            candidates.Clear();
+            for(int index=0;index<entries.Count;index++)
+            {
+                var e=entries[index];
+                // Unity retains a managed wrapper after destroying its native renderer or filter.
+                if(!e.renderer || !e.filter)
+                {
+                    entries.RemoveAt(index);
+                    index--;
+                    continue;
+                }
+                if(e.renderer.enabled && e.renderer.gameObject.activeInHierarchy && e.renderer.bounds.IntersectRay(ray,out float t) && t<=limit)
+                    candidates.Add(new Candidate{entry=e,near=t});
+            }
+            candidates.Sort((a,b)=>a.near.CompareTo(b.near));
+            Entry best=null;
+            foreach(var c in candidates)
+            {
+                if(c.near>limit)break;
+                var mesh=c.entry.filter.sharedMesh;
+                if(!mesh)continue;
+                if(!geometry.TryGetValue(mesh,out var g))
+                {
+                    if(!mesh.isReadable)continue;
+                    g=new Geometry{vertices=mesh.vertices,indices=mesh.triangles};geometry.Add(mesh,g);
+                }
+                var matrix=c.entry.filter.transform.worldToLocalMatrix;
+                var origin=matrix.MultiplyPoint3x4(ray.origin);var direction=matrix.MultiplyVector(ray.direction);
+                var v=g.vertices;var indices=g.indices;
+                for(int i=0;i<indices.Length;i+=3)
+                {
+                    Vector3 a=v[indices[i]], ab=v[indices[i+1]]-a, ac=v[indices[i+2]]-a;
+                    var cross=Vector3.Cross(direction,ac);float det=Vector3.Dot(ab,cross);if(Mathf.Abs(det)<1e-9f)continue;
+                    var offset=origin-a;float u=Vector3.Dot(offset,cross)/det;if(u<0||u>1)continue;
+                    var q=Vector3.Cross(offset,ab);float vv=Vector3.Dot(direction,q)/det;if(vv<0||u+vv>1)continue;
+                    float t=Vector3.Dot(ac,q)/det;
+                    if(t>.015f && t<limit){limit=t;best=c.entry;}
+                }
+            }
+            return best==null?null:new EquipmentHit{profile=best.profile,equipment=best.primary?best.primary:best.renderer,point=ray.GetPoint(limit)};
+        }
+    }
+}

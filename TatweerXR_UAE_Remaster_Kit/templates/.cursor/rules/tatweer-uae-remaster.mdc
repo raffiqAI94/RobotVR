@@ -1,0 +1,5 @@
+---
+description: Preserve the existing TatweerXR project while implementing the UAE visual remaster
+alwaysApply: true
+---
+Follow the project CLAUDE.md and TatweerXR_UAE_Remaster_Kit/MASTER_PROMPT.md. Use the existing Unity project and approved development checkout. Never overwrite existing instructions, bypass permissions or change production/network/live robot controls. Generate local reusable high-quality assets, retain scene contracts, and prove improvements using actual Unity and browser screenshots and measured regression evidence. Coordinate with Claude Code: only one writer per scene and shared asset. Do not treat a compiled placeholder scene as complete.

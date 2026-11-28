@@ -1,0 +1,258 @@
+{
+  "mapLanding": {
+    "x": -1.3,
+    "y": 0.115,
+    "z": -24.52
+  },
+  "sector": "Abu Dhabi Police",
+  "title": "Traffic incident survey",
+  "brief": "Document the patrol call sign, the incident vehicle finish and the north cordon reference.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": -4.51,
+        "y": 0.11,
+        "z": -24.18
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -6.54,
+        "y": 0.115,
+        "z": -15.23
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": -0.75,
+        "y": 0.135,
+        "z": 7.52
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": -3.59,
+        "y": 0.135,
+        "z": 18.02
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "PATROL-UNIT-01",
+      "label": "Patrol unit",
+      "question": "What call sign is assigned to the response vehicle?",
+      "options": [
+        "P-21",
+        "P-12"
+      ],
+      "correct": 1,
+      "hint": "Read the call-sign plate beside the patrol SUV.",
+      "record": "Response unit P-12 recorded."
+    },
+    {
+      "key": "VEHICLE-A01",
+      "label": "Vehicle survey",
+      "question": "What is the exterior colour of incident vehicle A01?",
+      "options": [
+        "White",
+        "Blue"
+      ],
+      "correct": 1,
+      "hint": "Inspect the vehicle just beyond the A01 marker.",
+      "record": "Blue exterior finish recorded for A01."
+    },
+    {
+      "key": "BARRIER-ZONE-02",
+      "label": "North cordon",
+      "question": "Which perimeter code is displayed at the north barrier?",
+      "options": [
+        "B-02",
+        "B-20"
+      ],
+      "correct": 0,
+      "hint": "Read the reference on the cordon marker.",
+      "record": "North boundary B-02 documented."
+    }
+  ],
+  "nextScene": "ADNOC_InspectionV8",
+  "sectorId": "police",
+  "instruments": [
+    {
+      "id": "PATROL-UNIT-01",
+      "plate": "CallSign",
+      "label": "Response vehicle P-12",
+      "metric": "Auxiliary charge",
+      "unit": "%",
+      "initial": 72,
+      "minimum": 45,
+      "maximum": 100,
+      "serviced": 77,
+      "check": "Confirm the call sign and check the auxiliary charge.",
+      "task": "Simulate a vehicle auxiliary-system check.",
+      "prior": "Fleet readiness record entered.",
+      "landing": {
+        "x": -9.78987,
+        "y": 0.265,
+        "z": -10.8681
+      },
+      "aim": {
+        "x": -5.70653,
+        "y": 1.35691,
+        "z": -9.02786
+      }
+    },
+    {
+      "id": "VEHICLE-A01",
+      "plate": "VehicleCard",
+      "label": "Incident vehicle A01",
+      "metric": "Evidence coverage",
+      "unit": "%",
+      "initial": 66,
+      "minimum": 90,
+      "maximum": 100,
+      "serviced": 96,
+      "check": "Compare the survey coverage with the exercise target.",
+      "task": "Simulate completing the missing survey viewpoints.",
+      "prior": "Incident survey opened for visual review.",
+      "landing": {
+        "x": 7.07784,
+        "y": 0.127,
+        "z": 10.59252
+      },
+      "aim": {
+        "x": 2.72593,
+        "y": 1.22414,
+        "z": 12.8309
+      }
+    },
+    {
+      "id": "BARRIER-ZONE-02",
+      "plate": "CordonTag",
+      "label": "North cordon B-02",
+      "metric": "Beacon charge",
+      "unit": "%",
+      "initial": 26,
+      "minimum": 35,
+      "maximum": 100,
+      "serviced": 86,
+      "check": "Compare the barrier marking with its beacon charge.",
+      "task": "Simulate replacing the beacon battery.",
+      "prior": "Cordon reference verified.",
+      "landing": {
+        "x": 1.2485,
+        "y": 0.127,
+        "z": 20.01595
+      },
+      "aim": {
+        "x": -0.42943,
+        "y": 1.08678,
+        "z": 22.66
+      }
+    },
+    {
+      "id": "CHARGE-E3",
+      "plate": "",
+      "plateFoot": {"x": 9.19459, "y": 0.24, "z": -23.38338},
+      "label": "Mobility charging point",
+      "metric": "Connector temperature",
+      "unit": "°C",
+      "initial": 59,
+      "minimum": 15,
+      "maximum": 52,
+      "serviced": 34,
+      "check": "Review the simulated connector temperature trend.",
+      "task": "Simulate a charging-connector service.",
+      "prior": "Charging-point check recorded.",
+      "landing": {
+        "x": 6.953,
+        "y": 0.1,
+        "z": -23.00921
+      },
+      "aim": {
+        "x": 9.83,
+        "y": 1.41357,
+        "z": -22.71536
+      }
+    },
+    {
+      "id": "VAN-C1",
+      "plate": "",
+      "plateFoot": {"x": -6.669, "y": 0.075, "z": -3.33968},
+      "label": "Mobile incident office",
+      "metric": "Radio link margin",
+      "unit": "dB",
+      "initial": 18,
+      "minimum": 12,
+      "maximum": 28,
+      "serviced": 19,
+      "check": "Compare the incident office link margin with the exercise band.",
+      "task": "Simulate a communications check.",
+      "prior": "Communications baseline recorded.",
+      "landing": {
+        "x": -6.61795,
+        "y": 0.1,
+        "z": -8.28769
+      },
+      "aim": {
+        "x": -7.35583,
+        "y": 1.62922,
+        "z": -2.72465
+      }
+    },
+    {
+      "id": "ROVER-P2",
+      "plate": "",
+      "plateFoot": {"x": -2.80399, "y": 0.075, "z": -5.7529},
+      "label": "District inspection rover",
+      "metric": "Sensor voltage",
+      "unit": "V",
+      "initial": 11.4,
+      "minimum": 11.8,
+      "maximum": 12.8,
+      "serviced": 12.3,
+      "check": "Review the simulated payload supply trend.",
+      "task": "Simulate a payload supply verification.",
+      "prior": "Payload supply was checked.",
+      "landing": {
+        "x": -1.96451,
+        "y": 0.1,
+        "z": -7.97038
+      },
+      "aim": {
+        "x": -3.69854,
+        "y": 0.75979,
+        "z": -5.52978
+      }
+    },
+    {
+      "id": "MAST-S3",
+      "plate": "",
+      "plateFoot": {"x": -8.94088, "y": 0.24, "z": -27.01511},
+      "label": "Roadside lighting mast",
+      "metric": "Battery charge",
+      "unit": "%",
+      "initial": 81,
+      "minimum": 40,
+      "maximum": 100,
+      "serviced": 80,
+      "check": "Review the lighting battery trend and nominal band.",
+      "task": "Simulate a luminaire battery check.",
+      "prior": "Lighting service check entered.",
+      "landing": {
+        "x": -5.22236,
+        "y": 0.1,
+        "z": -24.76021
+      },
+      "aim": {
+        "x": -9.10471,
+        "y": 2.28814,
+        "z": -27.92239
+      }
+    }
+  ]
+}

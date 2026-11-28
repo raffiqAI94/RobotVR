@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "size": 256,
+  "materials": [
+    "asphalt",
+    "concrete",
+    "painted_steel",
+    "galvanized_steel",
+    "desert_sand"
+  ],
+  "license": "Original generated seed; review organizational ownership policy",
+  "color_space": "baseColor sRGB, all data maps linear; normal map import and Y orientation must be verified",
+  "limitations": "Simple noise-based seed, not finished hero textures. AO is stylized, not baked geometry AO. Check shader map packing."
+}

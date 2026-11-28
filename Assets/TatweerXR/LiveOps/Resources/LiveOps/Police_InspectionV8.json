@@ -1,0 +1,33 @@
+{
+  "id": "police",
+  "name": "Police Traffic District",
+  "tagline": "Incident cordon · perimeter and evidence patrol",
+  "mission": "Incident Perimeter Patrol",
+  "robotName": "TATWEER ROVER R-03",
+  "robotObject": "ROVER-P2",
+  "dockId": "ROVER-P2",
+  "robotYaw": -90,
+  "route": ["VAN-C1", "PATROL-UNIT-01", "MAST-S3", "CHARGE-E3", "VEHICLE-A01", "BARRIER-ZONE-02"],
+  "hide": [],
+  "sensors": [
+    {"label": "Fuel vapour", "unit": "% LEL", "baseline": 0.2, "noise": 0.1, "incident": 8.6, "warn": 5},
+    {"label": "Noise", "unit": "dB", "baseline": 61, "noise": 1.5, "incident": 4, "warn": 95},
+    {"label": "Ambient", "unit": "°C", "baseline": 35.2, "noise": 0.2, "incident": 5.0, "warn": 48}
+  ],
+  "incident": {
+    "at": "VEHICLE-A01",
+    "severity": "CRITICAL",
+    "title": "Incident vehicle A01 · engine-bay heat and fuel leak",
+    "detail": "Heat signature of 124 °C at the engine bay with fuel vapour near the vehicle. Fire risk inside the cordon.",
+    "metric": "Engine-bay temperature",
+    "unit": "°C",
+    "value": 124,
+    "limit": 60, "bandMin": 15,
+    "resolved": 38,
+    "response": "Dispatch patrol and recovery",
+    "crew": "Patrol P-12 with recovery unit",
+    "resolvedNote": "Battery isolated and leak contained. Vehicle cleared for recovery.",
+    "fx": "vapour",
+    "offset": {"x": 0, "y": -0.3, "z": 0}
+  }
+}

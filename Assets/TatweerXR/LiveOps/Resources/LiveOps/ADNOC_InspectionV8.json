@@ -1,0 +1,33 @@
+{
+  "id": "adnoc",
+  "name": "ADNOC Refinery",
+  "tagline": "Process unit · autonomous integrity patrol",
+  "mission": "Process Unit Integrity Patrol",
+  "robotName": "TATWEER ROVER R-01",
+  "robotObject": "InspectionRover",
+  "dockId": "DOCK-D01",
+  "robotYaw": -90,
+  "route": ["MET-M01", "VALVE-V107", "HX-E08", "PUMP-P14", "TANK-T101", "RACK-P203"],
+  "hide": [],
+  "sensors": [
+    {"label": "HC gas", "unit": "% LEL", "baseline": 0.4, "noise": 0.15, "incident": 11.5, "warn": 5},
+    {"label": "H2S", "unit": "ppm", "baseline": 0.2, "noise": 0.1, "incident": 3.1, "warn": 5},
+    {"label": "Ambient", "unit": "°C", "baseline": 34.5, "noise": 0.2, "incident": 6.0, "warn": 48}
+  ],
+  "incident": {
+    "at": "PUMP-P14",
+    "severity": "CRITICAL",
+    "title": "Transfer pump P-14 · bearing over-temperature",
+    "detail": "Thermal camera reads 96 °C on the drive-end bearing against a 75 °C limit. Vapour visible at the seal.",
+    "metric": "Bearing temperature",
+    "unit": "°C",
+    "value": 96,
+    "limit": 75, "bandMin": 30,
+    "resolved": 54,
+    "response": "Dispatch maintenance crew",
+    "crew": "Maintenance crew M-2",
+    "resolvedNote": "Pump isolated and standby pump P-15 online. Bearing cooling to normal.",
+    "fx": "vapour",
+    "offset": {"x": 0, "y": -0.6, "z": 0}
+  }
+}

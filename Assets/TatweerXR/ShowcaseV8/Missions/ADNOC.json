@@ -1,0 +1,258 @@
+{
+  "mapLanding": {
+    "x": 9.5,
+    "y": 0.115,
+    "z": -42.82
+  },
+  "sector": "ADNOC",
+  "title": "Process inspection",
+  "brief": "Visit three assets and record the observed pressure, support code and tank number.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": 6.29,
+        "y": 0.11,
+        "z": -42.48
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -8.19,
+        "y": 0.12,
+        "z": -32.63
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": 5.26,
+        "y": 0.255,
+        "z": -27.38
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": -32.89,
+        "y": 0.255,
+        "z": -7.48
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "VALVE-V107",
+      "label": "Valve manifold",
+      "question": "What pressure does the field gauge show?",
+      "options": [
+        "4.2 bar",
+        "6.8 bar"
+      ],
+      "correct": 0,
+      "hint": "Read the dial on the teal instrument stand to the right.",
+      "record": "V-107 pressure recorded at 4.2 bar."
+    },
+    {
+      "key": "RACK-P203",
+      "label": "Transfer gallery",
+      "question": "Which support reference is marked on this gallery?",
+      "options": [
+        "P-230",
+        "P-203"
+      ],
+      "correct": 1,
+      "hint": "Read the support tag to the right of the console.",
+      "record": "Gallery support P-203 recorded."
+    },
+    {
+      "key": "TANK-T101",
+      "label": "Storage vessel",
+      "question": "Which tank is listed on the shell identification plate?",
+      "options": [
+        "T-110",
+        "T-101"
+      ],
+      "correct": 1,
+      "hint": "Check the plate beside the external tank stair.",
+      "record": "Storage tank T-101 identified."
+    }
+  ],
+  "nextScene": "CivilDefence_InspectionV8",
+  "sectorId": "adnoc",
+  "instruments": [
+    {
+      "id": "VALVE-V107",
+      "plate": "GaugeReadout",
+      "label": "Valve manifold V-107",
+      "metric": "Indicated pressure",
+      "unit": "bar",
+      "initial": 4.2,
+      "minimum": 3.8,
+      "maximum": 4.6,
+      "serviced": 4.2,
+      "check": "Compare the field indicator with the simulated pressure channel.",
+      "task": "Verify instrument calibration in the simulator.",
+      "prior": "Pressure indicator calibration recorded.",
+      "landing": {
+        "x": 0.05242,
+        "y": 0.1,
+        "z": -27.29015
+      },
+      "aim": {
+        "x": -3.2,
+        "y": 1.94208,
+        "z": -26.40807
+      }
+    },
+    {
+      "id": "RACK-P203",
+      "plate": "SupportTag",
+      "label": "Transfer gallery P-203",
+      "metric": "Support vibration",
+      "unit": "mm/s",
+      "initial": 5.6,
+      "minimum": 0,
+      "maximum": 4.5,
+      "serviced": 2.3,
+      "check": "Compare the vibration trend with the marked support reference.",
+      "task": "Simulate correction of the support alignment.",
+      "prior": "Support inspection entered in the exercise log.",
+      "landing": {
+        "x": 6.52735,
+        "y": 0.1,
+        "z": -32.45807
+      },
+      "aim": {
+        "x": 0.05333,
+        "y": 4.17,
+        "z": -22.73333
+      }
+    },
+    {
+      "id": "TANK-T101",
+      "plate": "TankTag",
+      "label": "Storage vessel T-101",
+      "metric": "Level indication",
+      "unit": "%",
+      "initial": 68,
+      "minimum": 25,
+      "maximum": 80,
+      "serviced": 60,
+      "check": "Compare the level trend with the exercise operating band.",
+      "task": "Run the simulated level-transmitter check.",
+      "prior": "Level transmitter verification recorded.",
+      "landing": {
+        "x": -10.13394,
+        "y": 0.245,
+        "z": -1.8498
+      },
+      "aim": {
+        "x": -17.56449,
+        "y": 2.85696,
+        "z": -0.85685
+      }
+    },
+    {
+      "id": "PUMP-P14",
+      "plate": "",
+      "plateFoot": {"x": 9.12612, "y": 0.22, "z": -1.37431},
+      "label": "Transfer pump P-14",
+      "metric": "Bearing temperature",
+      "unit": "°C",
+      "initial": 82,
+      "minimum": 30,
+      "maximum": 75,
+      "serviced": 54,
+      "check": "Review the simulated bearing temperature trend.",
+      "task": "Simulate servicing the bearing assembly.",
+      "prior": "Bearing temperature baseline recorded.",
+      "landing": {
+        "x": 9.34472,
+        "y": 0.245,
+        "z": -5.9592
+      },
+      "aim": {
+        "x": 9.78238,
+        "y": 1.77635,
+        "z": -0.72676
+      }
+    },
+    {
+      "id": "HX-E08",
+      "plate": "",
+      "plateFoot": {"x": -13.73195, "y": 0.22, "z": -15.78067},
+      "label": "Heat exchanger E-08",
+      "metric": "Outlet temperature",
+      "unit": "°C",
+      "initial": 49,
+      "minimum": 42,
+      "maximum": 58,
+      "serviced": 50,
+      "check": "Compare the outlet reading with its reference band.",
+      "task": "Simulate inspection of the temperature channel.",
+      "prior": "Outlet sensor was checked.",
+      "landing": {
+        "x": -9.19547,
+        "y": 0.245,
+        "z": -21.03747
+      },
+      "aim": {
+        "x": -13.65536,
+        "y": 1.63114,
+        "z": -14.8619
+      }
+    },
+    {
+      "id": "DOCK-D01",
+      "plate": "",
+      "plateFoot": {"x": -0.26064, "y": 0.089, "z": -36.05008},
+      "label": "Rover charging dock",
+      "metric": "Charging voltage",
+      "unit": "V",
+      "initial": 23.2,
+      "minimum": 24,
+      "maximum": 27,
+      "serviced": 25.2,
+      "check": "Compare dock output and nominal charging range.",
+      "task": "Simulate servicing the charging contact.",
+      "prior": "Charging contacts were inspected.",
+      "landing": {
+        "x": 2.32148,
+        "y": 0.1,
+        "z": -37.78382
+      },
+      "aim": {
+        "x": -0.33132,
+        "y": 0.349,
+        "z": -35.13084
+      }
+    },
+    {
+      "id": "MET-M01",
+      "plate": "",
+      "plateFoot": {"x": -4.79096, "y": -0.24, "z": -29.54849},
+      "label": "Environmental mast",
+      "metric": "Supply voltage",
+      "unit": "V",
+      "initial": 12.1,
+      "minimum": 11.5,
+      "maximum": 12.8,
+      "serviced": 12.2,
+      "check": "Check transmitter supply against the exercise reference.",
+      "task": "Simulate a transmitter supply check.",
+      "prior": "Transmitter supply baseline recorded.",
+      "landing": {
+        "x": -2.95095,
+        "y": 0.035,
+        "z": -31.03688
+      },
+      "aim": {
+        "x": -4.72252,
+        "y": 1.45508,
+        "z": -28.62908
+      }
+    }
+  ]
+}

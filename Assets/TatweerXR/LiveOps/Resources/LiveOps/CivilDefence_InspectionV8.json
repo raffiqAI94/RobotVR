@@ -1,0 +1,33 @@
+{
+  "id": "civildefence",
+  "name": "Civil Defence Station",
+  "tagline": "Rescue station · readiness and fire watch patrol",
+  "mission": "Station Readiness & Fire Watch",
+  "robotName": "TATWEER ROVER R-02",
+  "robotObject": "ROVER-R2",
+  "dockId": "ROVER-R2",
+  "robotYaw": -90,
+  "route": ["HYDRANT-H3", "RESCUE-UNIT-01", "HOSE-H4", "SCBA-R2", "GEN-G02", "TOWER-T2"],
+  "hide": ["Generator exercise vapour"],
+  "sensors": [
+    {"label": "Smoke", "unit": "% obs/m", "baseline": 0.1, "noise": 0.05, "incident": 7.4, "warn": 3},
+    {"label": "CO", "unit": "ppm", "baseline": 1.0, "noise": 0.4, "incident": 58, "warn": 30},
+    {"label": "Ambient", "unit": "°C", "baseline": 33.8, "noise": 0.2, "incident": 9.0, "warn": 48}
+  ],
+  "incident": {
+    "at": "GEN-G02",
+    "severity": "CRITICAL",
+    "title": "Standby generator G-02 · smoke and over-temperature",
+    "detail": "Smoke at the generator enclosure. Thermal camera reads 118 °C on the housing against a 70 °C limit.",
+    "metric": "Enclosure temperature",
+    "unit": "°C",
+    "value": 118,
+    "limit": 70, "bandMin": 20,
+    "resolved": 41,
+    "response": "Dispatch fire crew",
+    "crew": "Fire crew Alpha",
+    "resolvedNote": "Generator shut down and cooled. Area ventilated and declared safe.",
+    "fx": "fire",
+    "offset": {"x": 0.4, "y": 0.2, "z": 0}
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "mapLanding": {
+    "x": -1.3,
+    "y": 0.115,
+    "z": -24.52
+  },
+  "sector": "Abu Dhabi Police",
+  "title": "Traffic incident survey",
+  "brief": "Document the patrol call sign, the incident vehicle finish and the north cordon reference.",
+  "nodes": [
+    {
+      "name": "Briefing console",
+      "landing": {
+        "x": -4.51,
+        "y": 0.11,
+        "z": -24.18
+      }
+    },
+    {
+      "name": "Station 1",
+      "landing": {
+        "x": -6.54,
+        "y": 0.115,
+        "z": -15.23
+      }
+    },
+    {
+      "name": "Station 2",
+      "landing": {
+        "x": -0.75,
+        "y": 0.135,
+        "z": 7.52
+      }
+    },
+    {
+      "name": "Station 3",
+      "landing": {
+        "x": -3.59,
+        "y": 0.135,
+        "z": 18.02
+      }
+    }
+  ],
+  "steps": [
+    {
+      "key": "PATROL-UNIT-01",
+      "label": "Patrol unit",
+      "question": "What call sign is assigned to the response vehicle?",
+      "options": [
+        "P-21",
+        "P-12"
+      ],
+      "correct": 1,
+      "hint": "Read the call-sign plate beside the patrol SUV.",
+      "record": "Response unit P-12 recorded."
+    },
+    {
+      "key": "VEHICLE-A01",
+      "label": "Vehicle survey",
+      "question": "What is the exterior colour of incident vehicle A01?",
+      "options": [
+        "White",
+        "Blue"
+      ],
+      "correct": 1,
+      "hint": "Inspect the vehicle just beyond the A01 marker.",
+      "record": "Blue exterior finish recorded for A01."
+    },
+    {
+      "key": "BARRIER-ZONE-02",
+      "label": "North cordon",
+      "question": "Which perimeter code is displayed at the north barrier?",
+      "options": [
+        "B-02",
+        "B-20"
+      ],
+      "correct": 0,
+      "hint": "Read the reference on the cordon marker.",
+      "record": "North boundary B-02 documented."
+    }
+  ],
+  "nextScene": "ADNOC_Showcase"
+}

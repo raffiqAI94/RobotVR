@@ -1,0 +1,43 @@
+Shader "TatweerXR/LiveOps/Sky"
+{
+    // The site's own cloud panorama as a physically plausible sky: brighter than the ground it lights, hazing to the
+    // fog colour at the horizon so distant structures sink into it, with the sun where the sun light comes from.
+    // Everything depends on the view direction only, so every camera of the surround rig draws the same sky.
+    Properties { _MainTex ("Cloud panorama", 2D) = "white" {} }
+    SubShader
+    {
+        Tags { "Queue"="Background" "RenderType"="Background" "PreviewType"="Skybox" }
+        Cull Off ZWrite Off
+        Pass
+        {
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            struct Output { float4 pos : SV_POSITION; float3 ray : TEXCOORD0; };
+            sampler2D _MainTex;
+            float4 _Haze;       // rgb haze colour at the horizon, a: height of the haze band (sine of the elevation)
+            float4 _SunDir;     // xyz towards the sun
+            float4 _SunColor;   // rgb sun colour times strength
+            float4 _SkyLook;    // exposure, zenith deepening, sun disc strength, glow strength
+            Output vert(float4 vertex : POSITION) { Output o; o.pos = UnityObjectToClipPos(vertex); o.ray = vertex.xyz; return o; }
+            half4 frag(Output i) : SV_Target
+            {
+                float3 d = normalize(i.ray);
+                // Level 0 on purpose: the wrap of the longitude would otherwise pick the smallest mip and draw a seam line.
+                float2 uv = float2(.5 + atan2(d.z, d.x) / 6.2831853, .5 + asin(clamp(d.y, -1, 1)) / 3.14159265);
+                float3 sky = tex2Dlod(_MainTex, float4(uv, 0, 0)).rgb * _SkyLook.x;
+                sky *= lerp(1, .78, saturate(d.y) * _SkyLook.y);                     // a deeper blue overhead
+                float haze = pow(1 - saturate(d.y / _Haze.a), 2.4);
+                sky = lerp(sky, _Haze.rgb, d.y > 0 ? haze * .92 : 1);
+                float toSun = saturate(dot(d, normalize(_SunDir.xyz)));
+                float glow = pow(toSun, 9) * .22 + pow(toSun, 90) * .9;
+                float disc = smoothstep(.99990, .99996, toSun);
+                sky += _SunColor.rgb * (glow * _SkyLook.w + disc * _SkyLook.z) * saturate(d.y * 30 + .3);
+                return half4(sky, 1);
+            }
+            ENDHLSL
+        }
+    }
+    Fallback Off
+}

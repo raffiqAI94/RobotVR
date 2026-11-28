@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 577 350" width="577" height="350">
+<g fill="#6d6e71">
+  <rect x="169" y="6" width="8" height="8"/>
+  <rect x="188" y="0" width="19" height="17"/>
+  <rect x="175" y="30" width="13" height="13"/>
+  <rect x="203" y="30" width="29" height="26"/>
+  <rect x="243" y="30" width="135" height="26"/>
+</g><rect x="198" y="98" width="72" height="138" fill="#1273bb"/>
+<polygon points="306,98 379,98 379,197 342,236 306,236" fill="#17a7e4"/><clipPath id="band"><rect x="0" y="290" width="577" height="55"/></clipPath>
+<g clip-path="url(#band)" fill="none" stroke="#6d6e71" stroke-width="13.5" stroke-linejoin="miter" stroke-miterlimit="8">
+  <path d="M0,296.75 H76 M38,290 V352"/>
+  <path d="M62,356 L103,296.75 H112 L153,356"/>
+  <path d="M139,296.75 H215 M177,290 V352"/>
+  <path d="M213,276 L243,339 L273,300 L303,339 L333,276"/>
+  <path d="M405,296.75 H347.75 V338.25 H405 M347.75,317.5 H399"/>
+  <path d="M480,296.75 H422.75 V338.25 H480 M422.75,317.5 H474"/>
+  <path d="M497.75,352 V296.75 H553 Q570.25,296.75 570.25,309 Q570.25,321.5 553,321.5 H497.75 M536,321.5 L577,354"/>
+</g>
+</svg>

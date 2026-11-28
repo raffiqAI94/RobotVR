@@ -1,0 +1,114 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!43 &4300000
+Mesh:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ADNOCGreenbelt18
+  serializedVersion: 10
+  m_SubMeshes:
+  - serializedVersion: 2
+    firstByte: 0
+    indexCount: 18
+    topology: 0
+    baseVertex: 0
+    firstVertex: 0
+    vertexCount: 12
+    localAABB:
+      m_Center: {x: 0, y: 2.4837122, z: 0}
+      m_Extent: {x: 2.6778479, y: 2.5785103, z: 2.5311465}
+  m_Shapes:
+    vertices: []
+    shapes: []
+    channels: []
+    fullWeights: []
+  m_BindPose: []
+  m_BoneNameHashes: 
+  m_RootBoneNameHash: 0
+  m_BonesAABB: []
+  m_VariableBoneCountWeights:
+    m_Data: 
+  m_MeshCompression: 0
+  m_IsReadable: 1
+  m_KeepVertices: 1
+  m_KeepIndices: 1
+  m_IndexFormat: 0
+  m_IndexBuffer: 00000200010000000300020004000600050004000700060008000a00090008000b000a00
+  m_VertexData:
+    serializedVersion: 3
+    m_VertexCount: 12
+    m_Channels:
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 12
+      format: 0
+      dimension: 3
+    - stream: 0
+      offset: 24
+      format: 0
+      dimension: 4
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 40
+      format: 0
+      dimension: 2
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    - stream: 0
+      offset: 0
+      format: 0
+      dimension: 0
+    m_DataSize: 576
+    _typelessdata: dc612b408b25c2bd7e27d9be000000000000803f0000000025d97cbf000000005b30203e0000803f0000000000000000dc612bc08b25c2bd7e27d93e000000000000803f0000000025d97cbf000000005b30203e0000803f0000803f00000000dc612bc0bafda1407e27d93e000000000000803f0000000025d97cbf000000005b30203e0000803f0000803f0000803fdc612b40bafda1407e27d9be000000000000803f0000000025d97cbf000000005b30203e0000803f000000000000803fc265da3f8b25c2bd5fd90640000000000000803f000000002a1b21bf0000000005f346bf0000803f0000000000000000c265dabf8b25c2bd5fd906c0000000000000803f000000002a1b21bf0000000005f346bf0000803f0000803f00000000c265dabfbafda1405fd906c0000000000000803f000000002a1b21bf0000000005f346bf0000803f0000803f0000803fc265da3fbafda1405fd90640000000000000803f000000002a1b21bf0000000005f346bf0000803f000000000000803fecbb78bf8b25c2bd4efe2140000000000000803f000000000f7cb73e000000001eff6ebf0000803f0000000000000000ecbb783f8b25c2bd4efe21c0000000000000803f000000000f7cb73e000000001eff6ebf0000803f0000803f00000000ecbb783fbafda1404efe21c0000000000000803f000000000f7cb73e000000001eff6ebf0000803f0000803f0000803fecbb78bfbafda1404efe2140000000000000803f000000000f7cb73e000000001eff6ebf0000803f000000000000803f
+  m_LocalAABB:
+    m_Center: {x: 0, y: 2.4837122, z: 0}
+    m_Extent: {x: 2.6778479, y: 2.5785103, z: 2.5311465}
+  m_MeshUsageFlags: 0
+  m_CookingOptions: 30
+  m_BakedConvexCollisionMesh: 
+  m_BakedTriangleCollisionMesh: 
+  m_MeshMetrics[0]: 1
+  m_MeshMetrics[1]: 1
+  m_MeshOptimizationFlags: 1
+  m_StreamData:
+    offset: 0
+    size: 0
+    path: 

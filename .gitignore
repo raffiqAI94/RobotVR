@@ -1,0 +1,43 @@
+# Unity generated
+/Library/
+/Temp/
+/Logs/
+/obj/
+/Build/
+/Builds/
+/UserSettings/
+/MemoryCaptures/
+/.utmp/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.pdb
+*.mdb
+*.booproj
+*.svd
+*.userprefs
+*.unityproj
+.vs/
+.vscode/
+.idea/
+.gradle/
+crashlytics-buildid.txt
+sysinfo.txt
+
+# Secrets: the legacy mission API configuration holds a token. Present on disk, never committed.
+/Assets/TatweerXR/Resources/TatweerXRConfig.json
+/Assets/TatweerXR/Resources/TatweerXRConfig.json.meta
+
+# Local tools, runtime and staging data
+/Tools/
+/Staging/
+/LiveOpsStaging/player/
+/LiveOpsStaging/logs/
+/LiveOpsStaging/run/
+__pycache__/
+*.pyc
+
+# Large intermediate outputs (regenerable from recipes)
+/RemasterPipeline/out/
+/RemasterPipeline/cache/

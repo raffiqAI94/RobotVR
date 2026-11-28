@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "gates": {
+    "audit": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "asset_pipeline": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "benchmark": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "adnoc": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "civil_defence": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "police": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "rendering": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "browser": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "headset": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "regression": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "licences": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    },
+    "release_candidate": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "Not yet tested on target workstation.",
+      "reviewer": ""
+    }
+  }
+}

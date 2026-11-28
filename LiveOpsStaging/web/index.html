@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tatweer Live Ops · Remote Operations Center</title>
+<link rel="icon" type="image/png" href="assets/tatweer-mark.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><img src="assets/tatweer-mark.png" alt=""><b>TATWEER</b><span>Live Ops</span></div>
+    <nav id="sites" aria-label="Sites"></nav>
+    <div class="spacer"></div>
+    <span class="twin" title="The remote site is a digital twin running on the site workstation">Digital twin</span>
+    <div class="link" id="link"><i></i><span id="linkText">Connecting</span></div>
+    <button class="stop operator" id="stopBtn" title="Stop the robot at once (H)"><i></i><span>Stop robot</span></button>
+    <button id="reportBtn" title="Open the inspection report for this mission">Report</button>
+    <button class="operator" id="pairBtn">Connect headset</button>
+    <button class="primary" id="headset" hidden>Enter headset view</button>
+    <button class="icon operator" id="present" title="Presenter controls (P)" aria-label="Presenter controls">⋯</button>
+    <button class="icon" id="full" title="Full screen (F)" aria-label="Full screen">⤢</button>
+  </header>
+
+  <main>
+    <!-- left: the mission and the robot -->
+    <section class="col left">
+      <article class="panel mission" data-panel="mission">
+        <div class="panel-head"><span class="eyebrow">Mission</span><span class="grow"></span><span class="mono mute" id="mTimer">0:00</span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div>
+        <h2 id="mName">—</h2>
+        <div class="progress"><i id="mBar"></i></div>
+        <div class="split mute small"><span id="mCount">—</span><span id="mDistance"></span></div>
+        <ol class="steps" id="checkpoints"></ol>
+        <div class="seg operator" id="modes"><button data-mode="auto">Autonomous</button><button data-mode="manual">Manual</button></div>
+        <div class="row operator"><button id="dock">Return to dock</button><button id="newMission">New mission</button></div>
+      </article>
+      <article class="panel robot" data-panel="robot">
+        <div class="panel-head"><span class="eyebrow">Robot</span><span class="grow"></span><span class="mute small" id="rName"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div>
+        <div class="battery"><div class="split"><span class="mute small">Battery</span><b class="mono" id="rBatt">—</b></div><div class="progress thin"><i id="rBattBar"></i></div></div>
+        <dl class="metrics" id="metrics"></dl>
+      </article>
+      <article class="panel map" data-panel="map"><canvas id="map"></canvas><button class="fold over" data-fold title="Show or hide the map" aria-label="Show or hide the map"></button><div class="panel-head folded-only"><span class="eyebrow">Site map</span><span class="grow"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div></article>
+    </section>
+
+    <!-- centre: live picture, cameras, map and log -->
+    <section class="col centre">
+      <div class="stage" id="stage">
+        <canvas id="video"></canvas>
+        <canvas id="surround" hidden></canvas>
+        <div id="tags"></div>
+        <div id="vision"></div>
+        <div class="stage-top">
+          <span class="chip live" id="liveChip"><i></i>LIVE</span><span class="chip dark" id="viewName">Inspection camera</span>
+          <span class="grow"></span>
+          <span class="chip dark mono" id="zoomChip">1.0×</span>
+        </div>
+        <div class="stage-bottom"><span class="chip" id="modeChip">AUTO</span><span id="statusText"></span></div>
+        <div class="health" id="health" hidden><i></i><div><b id="hTitle"></b><span id="hDetail"></span></div></div>
+        <div class="stopped" id="stopped" hidden><div class="stopped-bar"><i></i><b>ROBOT STOPPED</b><span>by the control room · the incident flow keeps running</span><button class="operator" id="resumeBtn">Resume</button></div></div>
+        <div class="float" id="floatCard" hidden>
+          <div class="float-head"><div><span class="eyebrow" id="fId"></span><b id="fName"></b></div><span class="chip" id="fStatus"></span><button class="x" id="fClose" title="Close (Esc)" aria-label="Close">×</button></div>
+          <div class="float-value"><span class="big mono" id="fValue"></span><span class="mute small" id="fBand"></span></div>
+          <div class="float-actions operator" id="fActions"></div>
+        </div>
+        <div class="stage-tools operator" id="tools">
+          <button data-tool="zoomout" title="Zoom out (−)">−</button><button data-tool="zoomin" title="Zoom in (+)">+</button><button data-tool="centre" title="Centre the inspection camera (C)">Centre</button><button data-tool="photo" title="Take an evidence photo (Space)">Photo</button>
+        </div>
+        <div class="banner" id="alertBanner" hidden><div><b id="abTitle"></b><span id="abDetail"></span></div><button class="operator" id="abAction">Acknowledge</button></div>
+        <div class="veil" id="veil"><div><img src="assets/tatweer-logo-dark.png" alt="Tatweer"><p id="veilText">Connecting to the site</p></div></div>
+        <div class="summary" id="summary" hidden>
+          <span class="eyebrow">Mission complete</span><h2 id="sTitle"></h2>
+          <dl class="figures" id="sFigures"></dl>
+          <div class="row"><button class="primary" id="sReport">Open inspection report</button><button class="operator" id="sAgain">New mission</button></div>
+        </div>
+      </div>
+      <div class="cams" id="cams">
+        <button data-view="ptz"><canvas></canvas><span>Inspection camera</span></button>
+        <button data-view="thermal"><canvas></canvas><span>Thermal</span></button>
+        <button data-view="surround"><canvas></canvas><span>Surround · operator view</span></button>
+        <button data-view="uav"><canvas></canvas><span>Overwatch</span></button>
+      </div>
+      <div class="lower">
+        <article class="panel log" data-panel="log"><div class="panel-head"><span class="eyebrow">Site log</span><span class="grow"></span><span class="mute small" id="eCount"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div><ol id="events"></ol></article>
+        <article class="panel evidence" data-panel="evidence"><div class="panel-head"><span class="eyebrow">Evidence</span><span class="grow"></span><span class="mute small" id="evCount"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div><div id="evidence"></div></article>
+      </div>
+    </section>
+
+    <!-- right: what needs attention, the assistant, evidence -->
+    <section class="col right">
+      <article class="panel context">
+        <div class="tabs" id="ctxTabs"><button data-tab="asset" class="on">Asset</button><button data-tab="incident">Incident<i id="incidentDot"></i></button><button data-tab="ai">AI insights</button><button data-tab="list">All assets<b id="attention"></b></button></div>
+        <div class="tab" id="tabAsset">
+          <p class="empty" id="assetEmpty">Select equipment in the picture, on the map or in the list to see its reading, history and work order.</p>
+          <div id="assetCard" hidden>
+            <div class="card-head"><div><span class="eyebrow" id="cId"></span><h3 id="cName"></h3></div><span class="chip" id="cStatus"></span></div>
+            <div class="reading">
+              <div><span class="eyebrow" id="cMetric"></span><div class="big mono" id="cValue"></div><span class="mute small" id="cBand"></span></div>
+              <svg id="cTrend" viewBox="0 0 160 56" preserveAspectRatio="none" aria-label="Trend"></svg>
+            </div>
+            <div class="gauge" id="cGauge"><i class="allowed"></i><i class="marker"></i></div>
+            <div class="ai-line" id="cAi" hidden><span class="chip info">AI</span><span class="hbar"><i></i></span><span id="cAiText"></span></div>
+            <dl class="facts" id="cFacts"></dl>
+            <div class="order" id="cOrder"><ol></ol><span class="small" id="cOrderText"></span></div>
+            <div class="actions operator" id="cActions"></div>
+            <ul class="history" id="cLog"></ul>
+          </div>
+        </div>
+        <div class="tab" id="tabIncident" hidden>
+          <div class="empty" id="incidentEmpty"><b>No active incidents</b><span id="incidentWatch">AI monitoring is watching the site.</span></div>
+          <div id="incidentCard" hidden>
+            <div class="card-head"><div><span class="eyebrow" id="iId"></span><h3 id="iTitle"></h3></div><span class="chip" id="iState"></span></div>
+            <p class="small" id="iDetail"></p>
+            <div class="versus"><div><span class="eyebrow" id="iMetric"></span><b class="mono" id="iValue"></b></div><div><span class="eyebrow">Limit</span><b class="mono" id="iLimit"></b></div><div><span class="eyebrow" id="iClockLabel">Elapsed</span><b class="mono" id="iClock"></b></div></div>
+            <ol class="timeline" id="iSteps"></ol>
+            <p class="small mute" id="iNote"></p>
+            <div class="actions operator"><button class="danger" id="ack">Acknowledge alert</button><button class="warn" id="dispatch">Dispatch response</button></div>
+          </div>
+        </div>
+        <div class="tab" id="tabAi" hidden>
+          <p class="empty" id="aiEmpty"><b>AI insights</b><span>Health, trends and forecasts appear once the robot has reported for a few seconds.</span></p>
+          <div id="aiBody" hidden>
+            <p class="ai-summary" id="aiSummary"></p>
+            <ul class="ranking" id="aiRanking"></ul>
+            <p class="small mute" id="aiNote">Computed on the site workstation from the live readings of the digital twin.</p>
+          </div>
+        </div>
+        <div class="tab" id="tabList" hidden><ul class="assets" id="assetList"></ul></div>
+      </article>
+
+      <article class="panel assistant" data-panel="assistant">
+        <div class="panel-head"><i class="orb" id="aOrb"></i><span class="eyebrow">AI voice assistant</span><span class="chip dark small" id="aState">Ready</span><span class="grow"></span>
+          <button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div>
+        <div class="toggles"><label class="switch" title="Spoken guidance during the mission"><input type="checkbox" id="guide" checked><i></i>Spoken guidance</label>
+          <label class="switch operator" title="After a question, listen for the answer without pressing anything"><input type="checkbox" id="handsFree" checked><i></i>Hands-free answers</label></div>
+        <p class="notice" id="aNotice" hidden></p>
+        <ol id="chat"></ol>
+        <div class="suggest" id="suggest"></div>
+        <form id="askForm" class="operator"><input id="askText" autocomplete="off" placeholder="Ask or instruct — “status”, “go to the pump”">
+          <button type="button" class="hush" id="hush" title="Stop talking" hidden>Stop talking</button>
+          <button type="button" id="mic" title="Tap to talk hands-free, or hold to talk (V)" aria-label="Talk to the assistant"><i></i></button></form>
+      </article>
+
+    </section>
+  </main>
+</div>
+
+<div id="director" class="director" hidden>
+  <h3>Presenter controls <button class="x" data-close>Close</button></h3>
+  <div class="row"><button data-cmd="mission" data-s="restart">Restart mission</button><button data-cmd="incident" data-s="trigger" class="danger">Jump to incident</button></div>
+  <div class="row"><button data-cmd="incident" data-s="clear">Clear incident</button><button data-cmd="mission" data-s="dock">Return to dock</button></div>
+  <div class="row"><button data-cmd="mission" data-s="pause">Pause</button><button data-cmd="mission" data-s="resume">Resume</button></div>
+  <div class="row"><label>Auto-loop missions</label><div class="seg" data-toggle="loop"><button data-a="1">On</button><button data-a="0">Off</button></div></div>
+  <div class="row"><label>Tour all sites</label><div class="seg" data-toggle="tour"><button data-a="1">On</button><button data-a="0">Off</button></div></div>
+  <div class="row"><label>Auto-acknowledge after</label><div class="seg" data-toggle="autoack"><button data-a="0">Never</button><button data-a="15">15 s</button><button data-a="30">30 s</button></div></div>
+  <div class="row"><label>Surround camera</label><div class="seg" data-toggle="pano"><button data-s="front">Current view</button><button data-s="full">Full 360°</button></div></div>
+  <div class="row"><label>Stream quality</label><div class="seg" data-toggle="quality"><button data-s="low">Low</button><button data-s="std">Standard</button><button data-s="ultra">Ultra</button></div></div>
+  <div class="row"><label>Show the operator's view while a headset is in</label><div class="seg" id="followSeg"><button data-on="1" class="on">On</button><button data-on="0">Off</button></div></div>
+  <div class="row"><label>Sound on this screen</label><div class="seg" id="soundSeg"><button data-on="1" class="on">On</button><button data-on="0">Off</button></div></div>
+  <p><kbd>H</kbd> stop / resume the robot · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> drive · arrows aim · <kbd>+</kbd><kbd>−</kbd> zoom · <kbd>1</kbd>–<kbd>4</kbd> cameras · <kbd>Enter</kbd> acknowledge / dispatch · <kbd>Space</kbd> photo · tap or hold <kbd>V</kbd> to talk · <kbd>P</kbd> this panel.</p>
+</div>
+
+<div id="gate" class="overlay" hidden>
+  <div class="dialog center">
+    <img class="lockup" src="assets/tatweer-logo-dark.png" alt="Tatweer">
+    <h2>One more step: the secure address</h2>
+    <p>Live video, the microphone and the headset view only run on a secure address. Press the button, then on the warning page choose <b>Advanced</b> and <b>Proceed</b>. It is asked once.</p>
+    <div class="row"><a class="button primary huge" id="gateLink" href="#">Open the secure control room</a></div>
+    <p class="mute small" id="gateMac">On the control room Mac you can instead run <code id="gateCmd"></code> and use http://localhost.</p>
+    <button class="ghost" data-close>Continue without video</button>
+  </div>
+</div>
+
+<div id="entry" class="overlay" hidden>
+  <div class="dialog center">
+    <img class="lockup" src="assets/tatweer-logo-dark.png" alt="Tatweer">
+    <h2>Remote Operations Center</h2>
+    <p id="entryText">Put the headset on and step into the site. Look around freely; the left stick drives the robot.</p>
+    <div class="row"><button class="primary huge" id="enterVR">Enter the site (VR)</button><button class="huge" id="enterAR">Mixed reality window</button></div>
+    <p class="mute small" id="entryMic">The assistant listens while you hold the left grip. Allow the microphone if the browser asks.</p>
+    <button class="ghost" data-close>Stay on the flat dashboard</button>
+  </div>
+</div>
+
+<div id="pair" class="overlay" hidden>
+  <div class="dialog pair">
+    <h2>Connect the Quest 3</h2>
+    <div id="pairState" class="pairstate"></div>
+    <ol>
+      <li id="pairStep1">On this Mac open the <b>Terminal</b> app and run:
+        <pre id="pairCmd"></pre><button class="ghost" id="pairCopy">Copy command</button></li>
+      <li>Put the Quest 3 on the <b>same Wi-Fi</b> as this Mac (or plug it in by USB).</li>
+      <li>In the Quest browser open this address:
+        <div class="address" id="pairUrl">shown here after step 1</div></li>
+      <li>On the warning page choose <b>Advanced</b>, then <b>Proceed</b>. Then press <b>Enter the site</b>.</li>
+    </ol>
+    <button class="ghost" data-close>Close</button>
+  </div>
+</div>
+
+<div id="reports" class="overlay" hidden>
+  <div class="dialog reports">
+    <div class="split"><h2>Inspection reports</h2><button class="ghost" data-close>Close</button></div>
+    <div class="current" id="repCurrent"></div>
+    <span class="eyebrow">Previous missions</span>
+    <ul id="repList"></ul>
+  </div>
+</div>
+
+<div id="lightbox" class="overlay" hidden><img alt="Evidence frame"><div class="caption"></div></div>
+<canvas id="xr"></canvas>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "scope": "Fictional UAE-inspired, preserve current scene identifiers and existing navigation; map zones to actual scene during audit. Proposed additional traversable areas need approval.",
+  "static_environment": true,
+  "required_views_per_scene": 6,
+  "scenarios": [
+    {
+      "id": "adnoc",
+      "label": "ADNOC-inspired industrial campus",
+      "zones": [
+        [
+          "entry",
+          "Access road, gate, perimeter, visitor/admin context"
+        ],
+        [
+          "process",
+          "Process towers, heat exchangers, skids, vessels and connected pipes"
+        ],
+        [
+          "inspection",
+          "Existing robot inspection route, gauges, valves, supports, grating"
+        ],
+        [
+          "utilities",
+          "Substation, cable trays, control rooms, utility network"
+        ],
+        [
+          "maintenance",
+          "Workshop, staging, storage and service roads"
+        ],
+        [
+          "context",
+          "Gravel, sand, foundations, distant industrial silhouettes"
+        ]
+      ],
+      "hero": [
+        "flanged pipe elbow",
+        "pump and motor skid",
+        "gate valve and instrument manifold",
+        "steel grated access platform",
+        "control cabinet",
+        "concrete foundation"
+      ],
+      "ground": [
+        "asphalt",
+        "concrete",
+        "desert gravel",
+        "sand"
+      ],
+      "views": [
+        "entry road",
+        "process overview",
+        "pump and valve close-up",
+        "foundation and gravel",
+        "control/maintenance room",
+        "existing robot camera"
+      ]
+    },
+    {
+      "id": "civil_defence",
+      "label": "Civil Defence-inspired emergency campus",
+      "zones": [
+        [
+          "entry",
+          "UAE-style covered entrance and adjacent street"
+        ],
+        [
+          "garage",
+          "Vehicle bays, static emergency vehicles, equipment racks"
+        ],
+        [
+          "admin",
+          "Reception, administration and connected corridors"
+        ],
+        [
+          "building",
+          "Adjacent commercial building and existing accessible interiors"
+        ],
+        [
+          "parking",
+          "Underground parking, exits and stairwells"
+        ],
+        [
+          "services",
+          "Mechanical/electrical rooms, HVAC and fire systems"
+        ],
+        [
+          "context",
+          "Parking, landscape and neighbouring architecture"
+        ]
+      ],
+      "hero": [
+        "fire-rated door and frame",
+        "sprinkler branch with supports",
+        "HVAC duct assembly",
+        "hose reel",
+        "vehicle bay assembly",
+        "electrical panel"
+      ],
+      "ground": [
+        "concrete",
+        "epoxy floor",
+        "pavers",
+        "asphalt"
+      ],
+      "views": [
+        "campus approach",
+        "vehicle bay overview",
+        "hose reel or cabinet close-up",
+        "parking floor and curb",
+        "mechanical/service room",
+        "existing robot camera"
+      ]
+    },
+    {
+      "id": "police",
+      "label": "Abu Dhabi Police-inspired urban district",
+      "zones": [
+        [
+          "streets",
+          "Connected roads, intersections, service lanes and parking"
+        ],
+        [
+          "public_realm",
+          "Sidewalks, pavers, shade structures and crossings"
+        ],
+        [
+          "facades",
+          "Contemporary commercial/residential/government-style buildings"
+        ],
+        [
+          "checkpoint",
+          "Generic fictional public safety facility, guard booth and barriers"
+        ],
+        [
+          "operations",
+          "Existing in-scope command centre/operational interior"
+        ],
+        [
+          "landscape",
+          "Regional palms/ghaf, medians, bus shelters and distant skyline"
+        ]
+      ],
+      "hero": [
+        "curb ramp and pavers",
+        "streetlight with base",
+        "glazed facade module",
+        "shade structure",
+        "generic guard booth",
+        "static vehicle"
+      ],
+      "ground": [
+        "asphalt",
+        "pavers",
+        "sand",
+        "concrete"
+      ],
+      "views": [
+        "boulevard approach",
+        "district overview",
+        "curb/paver close-up",
+        "road surface and markings",
+        "in-scope operational interior",
+        "existing robot camera"
+      ]
+    }
+  ]
+}
