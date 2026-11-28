@@ -8,7 +8,7 @@
 - **Approvals:**
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
-  - benchmark: pending (after P3);
+  - benchmark: **submitted for the user's approval on 2026-11-28** (all-step10, commit 3773980; independent review §14: ADNOC 0 blockers, 0 open major build defects; browser evidence `Captures/all-step10/browser`); V-010 people models is a user decision;
   - release: not requested.
 
 | Task | Owner | Status | Evidence path | Blocker / next action |
