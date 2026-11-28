@@ -28,6 +28,17 @@ namespace TatweerXR.Remaster.EditorTools
             { "aluminium_cladding", new Color32(176, 178, 181, 255) },
             { "galvanized_steel", new Color32(168, 171, 171, 255) },
             { "brushed_steel", new Color32(178, 179, 182, 255) },
+            // V-040/V-042 (2026-11-28): the plaster scan is near-white and slightly cool (215,211,208) and read white/blue
+            // on the Police facades; UAE civic render is warm cream. Pavers read too bright next to the kerbs.
+            { "plaster_render", new Color32(216, 204, 180, 255) },
+            { "pavers", new Color32(164, 152, 138, 255) },
+        };
+        // Tinted variants of a scanned set: variant id -> (source id, sRGB mean-albedo target).
+        // smooth >= 0: constant smoothness instead of the scanned gloss map (wet surfaces).
+        static readonly Dictionary<string, (string source, Color target, float smooth)> Variants = new Dictionary<string, (string, Color, float)>
+        {
+            { "plaster_render_sand", ("plaster_render", new Color32(200, 182, 150, 255), -1f) },   // second facade tone (sand)
+            { "concrete_wet", ("concrete", new Color32(104, 101, 96, 255), .74f) },                // V-030 wash-down apron patch
         };
         // smoothness multipliers (rougher, broader highlights)
         static readonly Dictionary<string, float> Smooth = new Dictionary<string, float>
@@ -71,6 +82,19 @@ namespace TatweerXR.Remaster.EditorTools
                 ApplyDetail(mat, texDir, id, meta.tile_size_m, meta.detail_tile_m);
                 if (Smooth.TryGetValue(id, out var smoothScale)) { mat.SetFloat("_Smoothness", smoothScale); EditorUtility.SetDirty(mat); }
                 built.Add(id + " tile " + meta.tile_size_m + " m");
+                foreach (var variant in Variants)
+                {
+                    if (variant.Value.source != id) continue;
+                    var v = Lit(variant.Key);
+                    Apply(v, texDir, id, meta.tile_size_m, TintFor(variant.Value.target, MeanAlbedo(Path.Combine(dir, id + "_BaseColor.png"))));
+                    ApplyDetail(v, texDir, id, meta.tile_size_m, meta.detail_tile_m);
+                    if (variant.Value.smooth >= 0)
+                    {
+                        v.SetTexture("_MetallicGlossMap", null); v.DisableKeyword("_METALLICSPECGLOSSMAP");
+                        v.SetFloat("_Metallic", 0); v.SetFloat("_Smoothness", variant.Value.smooth);
+                    }
+                    built.Add(variant.Key + " (tinted " + id + ")");
+                }
                 if (id == "painted_steel")
                 {
                     Color mean = MeanAlbedo(Path.Combine(dir, id + "_BaseColor.png"));
@@ -104,8 +128,57 @@ namespace TatweerXR.Remaster.EditorTools
                 m.SetTexture("_BaseMap", white); m.SetColor("_BaseColor", plain.Item2); m.SetFloat("_Metallic", plain.Item3); m.SetFloat("_Smoothness", plain.Item4);
                 built.Add(plain.Item1 + " (plain)");
             }
+            BuildDecals(source, built);
             AssetDatabase.SaveAssets();
             Debug.Log("Remaster materials: " + built.Count + "\n  " + string.Join("\n  ", built));
+        }
+
+        // Ground decals (V-009): one GroundDecal material per decal set and ground it sits on ("decal.<set>.<ground>").
+        // _Reference is the ground's in-scene mean albedo (its tint target, else its texture mean), so a fully covered pixel
+        // shows the decal's own albedo. Edge settings per set: (edge fade, shape 0 ellipse / 1 rectangle, coverage exponent).
+        static readonly Dictionary<string, (float fade, float shape, float contrast)> DecalSets = new Dictionary<string, (float, float, float)>
+        {
+            { "oil_stain", (.35f, 0, 1) },
+            { "cracked_asphalt_patch", (.12f, 1, 1) },
+            { "dirt_decal", (.6f, 0, .8f) },
+            { "sand_drift_decal", (.55f, 0, .9f) },
+        };
+        static readonly string[] DecalGrounds = { "asphalt", "concrete", "concrete_kerb", "pavers" };
+
+        static void BuildDecals(string source, List<string> built)
+        {
+            var shader = Shader.Find(RemasterScene.DecalShader);
+            if (!shader) { Debug.LogError("Remaster: GroundDecal shader not found"); return; }
+            foreach (var set in DecalSets)
+            {
+                string png = Path.Combine(source, set.Key, set.Key + "_BaseColor.png");
+                if (!File.Exists(png)) { Debug.LogWarning("Remaster: decal set missing: " + png); continue; }
+                string texDir = TexRoot + set.Key + "/";
+                Directory.CreateDirectory(texDir);
+                File.Copy(png, texDir + set.Key + "_BaseColor.png", true);
+                AssetDatabase.ImportAsset(texDir + set.Key + "_BaseColor.png", ImportAssetOptions.ForceSynchronousImport);
+                var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texDir + set.Key + "_BaseColor.png");
+                foreach (var ground in DecalGrounds)
+                {
+                    string groundPng = Path.Combine(source, ground, ground + "_BaseColor.png");
+                    if (!Targets.TryGetValue(ground, out var groundSrgb))
+                    {
+                        if (!File.Exists(groundPng)) continue;
+                        groundSrgb = MeanAlbedo(groundPng);
+                    }
+                    string id = "decal." + set.Key + "." + ground, path = RemasterImport.MaterialRoot + id + ".mat";
+                    var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (!m) { m = new Material(shader) { name = id }; AssetDatabase.CreateAsset(m, path); }
+                    m.shader = shader;
+                    m.SetTexture("_BaseMap", tex);
+                    m.SetColor("_Reference", groundSrgb);        // sRGB colour property: the shader receives it linear
+                    m.SetFloat("_EdgeFade", set.Value.fade); m.SetFloat("_Shape", set.Value.shape); m.SetFloat("_Contrast", set.Value.contrast);
+                    m.SetFloat("_Strength", 1);
+                    m.enableInstancing = false;
+                    EditorUtility.SetDirty(m);
+                    built.Add(id + " (ground decal)");
+                }
+            }
         }
 
         static Material Lit(string id)

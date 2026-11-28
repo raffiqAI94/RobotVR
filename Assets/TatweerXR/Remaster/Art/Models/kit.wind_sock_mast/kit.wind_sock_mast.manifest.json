@@ -10,9 +10,9 @@
  ],
  "notes": "Hinged galvanized mast with base plate + anchors, swivel, sock frame, striped sock, obstruction light.",
  "geometry_sha256": {
-  "kit.wind_sock_mast_LOD0": "ef7338562c0a2500",
-  "kit.wind_sock_mast_LOD1": "04e052daefa5493f",
-  "kit.wind_sock_mast_LOD2": "02864e813e84cbcf"
+  "kit.wind_sock_mast_LOD0": "6240e4b01b26f385",
+  "kit.wind_sock_mast_LOD1": "d23e78ba102e14c7",
+  "kit.wind_sock_mast_LOD2": "b8f0256d2d6e5802"
  },
  "dimensions_m": {
   "x": 3.0213,
@@ -74,7 +74,8 @@
     "black_plastic",
     "painted_steel_red",
     "painted_steel"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.wind_sock_mast_LOD1": {
    "triangles": 1980,
@@ -84,7 +85,8 @@
     "black_plastic",
     "painted_steel_red",
     "painted_steel"
-   ]
+   ],
+   "uv_stretched_area": 0.00054
   },
   "kit.wind_sock_mast_LOD2": {
    "triangles": 791,
@@ -94,7 +96,8 @@
     "black_plastic",
     "painted_steel_red",
     "painted_steel"
-   ]
+   ],
+   "uv_stretched_area": 0.00183
   },
   "kit.wind_sock_mast_mast_COL": {
    "triangles": 12,

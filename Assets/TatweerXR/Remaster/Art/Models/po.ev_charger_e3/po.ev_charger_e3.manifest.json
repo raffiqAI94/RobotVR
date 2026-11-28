@@ -1,0 +1,214 @@
+{
+ "semantic": "ev_charger",
+ "name": "Mobility charging point CHARGE-E3",
+ "scenario": "police",
+ "catalogue_id": "CHARGE-E3",
+ "placement": {
+  "upgrade_in_place": "CHARGE-E3",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": -90,
+  "frame": "original RapidCharger mesh frame (object yaw -90 in the scene): Blender +X = local +x, +Y = local +z"
+ },
+ "orientation": "user face (display, holsters, connectors, cables, emergency stop) and both bollards on +Y = scene WEST (road, robot side); service door and rating plate on -Y (scene east, plots); air louvres on both X sides",
+ "aim_local_m": [
+  -0.014999999664723873,
+  0.20999999344348907,
+  1.1690000295639038
+ ],
+ "landing_local_m": [
+  -0.3089999854564667,
+  3.0869998931884766
+ ],
+ "original_bounds_m": [
+  [
+   -0.57,
+   -0.41,
+   0
+  ],
+  [
+   0.582,
+   0.41,
+   2.28
+  ]
+ ],
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.57,
+    -0.41,
+    -0.05
+   ],
+   [
+    0.582,
+    0.41,
+    2.28
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.57,
+   -0.41,
+   0.582,
+   0.41
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "po.ev_charger_e3_LOD0": "bd0bec33973519f5",
+  "po.ev_charger_e3_LOD1": "4874b77a6384804f",
+  "po.ev_charger_e3_LOD2": "2f47d639d894d93b"
+ },
+ "dimensions_m": {
+  "x": 1.142,
+  "y": 0.81,
+  "z": 2.195
+ },
+ "diagonal_m": 2.604,
+ "limits": {
+  "box_max_m": [
+   1.152,
+   0.82,
+   2.28
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.4
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "po.ev_charger_e3_LOD0": 42366,
+  "po.ev_charger_e3_LOD1": 19064,
+  "po.ev_charger_e3_LOD2": 7624
+ },
+ "materials": [
+  "concrete",
+  "black_plastic",
+  "galvanized_steel",
+  "painted_steel",
+  "emissive_white",
+  "glass",
+  "painted_steel_blue",
+  "painted_steel_grey",
+  "painted_steel_yellow",
+  "painted_steel_red",
+  "brushed_steel",
+  "rubber",
+  "copper"
+ ],
+ "colliders": [
+  "po.ev_charger_e3_pad_COL",
+  "po.ev_charger_e3_cabinet_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 283,
+  "floating_groups": []
+ },
+ "recipe": "recipes/police/ev_charger_e3.py",
+ "id": "po.ev_charger_e3",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2327556127,
+ "files": [
+  "po.ev_charger_e3.fbx",
+  "po.ev_charger_e3.blend"
+ ],
+ "objects": {
+  "po.ev_charger_e3_LOD0": {
+   "triangles": 42366,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_blue",
+    "painted_steel_grey",
+    "painted_steel_yellow",
+    "painted_steel_red",
+    "brushed_steel",
+    "rubber",
+    "copper"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "po.ev_charger_e3_LOD1": {
+   "triangles": 19064,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_blue",
+    "painted_steel_grey",
+    "painted_steel_yellow",
+    "painted_steel_red",
+    "brushed_steel",
+    "rubber",
+    "copper"
+   ],
+   "uv_stretched_area": 4e-05
+  },
+  "po.ev_charger_e3_LOD2": {
+   "triangles": 7624,
+   "materials": [
+    "concrete",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_blue",
+    "painted_steel_grey",
+    "painted_steel_yellow",
+    "painted_steel_red",
+    "brushed_steel",
+    "rubber",
+    "copper"
+   ],
+   "uv_stretched_area": 0.00026
+  },
+  "po.ev_charger_e3_pad_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "po.ev_charger_e3_cabinet_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.565,
+  -0.405,
+  -0.03
+ ],
+ "bounds_max": [
+  0.577,
+  0.405,
+  2.165
+ ],
+ "size": [
+  1.142,
+  0.81,
+  2.195
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

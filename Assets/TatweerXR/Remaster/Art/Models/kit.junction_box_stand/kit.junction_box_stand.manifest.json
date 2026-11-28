@@ -5,9 +5,9 @@
  "orientation": "access side +Y",
  "notes": "Stainless JB on galvanized strut stand with sunshade; cables into conduit stubs.",
  "geometry_sha256": {
-  "kit.junction_box_stand_LOD0": "3f6167ee24e71bc6",
-  "kit.junction_box_stand_LOD1": "934d1a4c2284f5c3",
-  "kit.junction_box_stand_LOD2": "4a6992b084833829"
+  "kit.junction_box_stand_LOD0": "abe286a855b538e7",
+  "kit.junction_box_stand_LOD1": "555a8956ebebd7e3",
+  "kit.junction_box_stand_LOD2": "ff9f0eee17cb1071"
  },
  "dimensions_m": {
   "x": 1.0,
@@ -69,7 +69,8 @@
     "brushed_steel",
     "black_plastic",
     "copper"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.junction_box_stand_LOD1": {
    "triangles": 1732,
@@ -79,7 +80,8 @@
     "brushed_steel",
     "black_plastic",
     "copper"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.junction_box_stand_LOD2": {
    "triangles": 692,
@@ -89,7 +91,8 @@
     "brushed_steel",
     "black_plastic",
     "copper"
-   ]
+   ],
+   "uv_stretched_area": 0.00035
   },
   "kit.junction_box_stand_footing_COL": {
    "triangles": 12,

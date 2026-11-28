@@ -5,9 +5,9 @@
  "orientation": "tray along X; chain modules end to end (splice plates at the ends)",
  "notes": "Ladder tray with cables on two T-stands; tray bottom 0.70 m.",
  "geometry_sha256": {
-  "kit.cable_tray_3m_LOD0": "23d40a20de8f472e",
-  "kit.cable_tray_3m_LOD1": "86af188f6dcb3d22",
-  "kit.cable_tray_3m_LOD2": "e84295a4f307f531"
+  "kit.cable_tray_3m_LOD0": "4232c74336de8856",
+  "kit.cable_tray_3m_LOD1": "7a4524a7e11e58cc",
+  "kit.cable_tray_3m_LOD2": "49cacad7cc62ab90"
  },
  "dimensions_m": {
   "x": 3.0,
@@ -66,7 +66,8 @@
     "galvanized_steel",
     "black_plastic",
     "concrete"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.cable_tray_3m_LOD1": {
    "triangles": 1846,
@@ -74,7 +75,8 @@
     "galvanized_steel",
     "black_plastic",
     "concrete"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.cable_tray_3m_LOD2": {
    "triangles": 738,
@@ -82,7 +84,8 @@
     "galvanized_steel",
     "black_plastic",
     "concrete"
-   ]
+   ],
+   "uv_stretched_area": 8e-05
   },
   "kit.cable_tray_3m_tray_COL": {
    "triangles": 12,

@@ -10,9 +10,9 @@
  ],
  "notes": "Galvanized pole on concrete base with anchor bolts and gussets; ultrasonic anemometer, wind vane, two gas detectors with splash guards, solar panel, stainless JB with glands, strapped cables, field conduit, beacon.",
  "geometry_sha256": {
-  "adnoc.instrument_mast_m01_LOD0": "93738156e6cd3e5f",
-  "adnoc.instrument_mast_m01_LOD1": "4810a476af65ddff",
-  "adnoc.instrument_mast_m01_LOD2": "868798a0514172c7"
+  "adnoc.instrument_mast_m01_LOD0": "4bcb3906eeb10d13",
+  "adnoc.instrument_mast_m01_LOD1": "5aefd7bf0a5c7100",
+  "adnoc.instrument_mast_m01_LOD2": "6a6d7a9b88c8aaec"
  },
  "dimensions_m": {
   "x": 1.3852,
@@ -86,7 +86,8 @@
     "emissive_white",
     "rubber",
     "painted_steel_red"
-   ]
+   ],
+   "uv_stretched_area": 4e-05
   },
   "adnoc.instrument_mast_m01_LOD1": {
    "triangles": 20178,
@@ -102,7 +103,8 @@
     "emissive_white",
     "rubber",
     "painted_steel_red"
-   ]
+   ],
+   "uv_stretched_area": 0.00047
   },
   "adnoc.instrument_mast_m01_LOD2": {
    "triangles": 8071,
@@ -118,7 +120,8 @@
     "emissive_white",
     "rubber",
     "painted_steel_red"
-   ]
+   ],
+   "uv_stretched_area": 0.0017
   },
   "adnoc.instrument_mast_m01_base_COL": {
    "triangles": 12,

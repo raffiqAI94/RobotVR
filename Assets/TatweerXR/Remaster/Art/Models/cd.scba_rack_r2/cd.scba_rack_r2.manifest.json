@@ -1,0 +1,191 @@
+{
+ "semantic": "scba_rack",
+ "name": "Breathing apparatus rack SCBA-R2",
+ "scenario": "civildefence",
+ "catalogue_id": "SCBA-R2",
+ "placement": {
+  "upgrade_in_place": "SCBA-R2",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 0,
+  "frame": "original ReadinessRack mesh frame: Blender +X = scene +x (east), +Y = scene +z (north)"
+ },
+ "orientation": "rack faces SOUTH (-Y): sets, masks, helmets, labels and spare-cylinder valves face the bay door and the robot; back board and posts at +Y",
+ "aim_local_m": [
+  0.007000000216066837,
+  0.41999998688697815,
+  1.3339999914169312
+ ],
+ "landing_local_m": [
+  -0.10100000351667404,
+  -5.829999923706055
+ ],
+ "original_bounds_m": [
+  [
+   -2.375,
+   -0.615,
+   0
+  ],
+  [
+   2.375,
+   0.605,
+   2.695
+  ]
+ ],
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -2.375,
+    -0.615,
+    0.0
+   ],
+   [
+    2.375,
+    0.605,
+    2.695
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -2.375,
+   -0.615,
+   2.375,
+   0.605
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "cd.scba_rack_r2_LOD0": "93c57f0779e46b09",
+  "cd.scba_rack_r2_LOD1": "c5ebb292e208463e",
+  "cd.scba_rack_r2_LOD2": "f8b8811beb5734b0"
+ },
+ "dimensions_m": {
+  "x": 4.72,
+  "y": 1.17,
+  "z": 2.68
+ },
+ "diagonal_m": 5.552,
+ "limits": {
+  "box_max_m": [
+   4.75,
+   1.22,
+   2.695
+  ],
+  "diagonal_range_m": [
+   4.5,
+   8.99
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "cd.scba_rack_r2_LOD0": 90624,
+  "cd.scba_rack_r2_LOD1": 40779,
+  "cd.scba_rack_r2_LOD2": 16312
+ },
+ "materials": [
+  "painted_steel_red",
+  "galvanized_steel",
+  "painted_steel_grey",
+  "black_plastic",
+  "painted_steel_yellow",
+  "painted_steel",
+  "brushed_steel",
+  "emissive_white",
+  "glass"
+ ],
+ "colliders": [
+  "cd.scba_rack_r2_rack_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1101,
+  "floating_groups": []
+ },
+ "recipe": "recipes/civildefence/scba_rack_r2.py",
+ "id": "cd.scba_rack_r2",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2384121360,
+ "files": [
+  "cd.scba_rack_r2.fbx",
+  "cd.scba_rack_r2.blend"
+ ],
+ "objects": {
+  "cd.scba_rack_r2_LOD0": {
+   "triangles": 90624,
+   "materials": [
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "cd.scba_rack_r2_LOD1": {
+   "triangles": 40779,
+   "materials": [
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00054
+  },
+  "cd.scba_rack_r2_LOD2": {
+   "triangles": 16312,
+   "materials": [
+    "painted_steel_red",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00093
+  },
+  "cd.scba_rack_r2_rack_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -2.36,
+  -0.585,
+  0.0
+ ],
+ "bounds_max": [
+  2.36,
+  0.585,
+  2.68
+ ],
+ "size": [
+  4.72,
+  1.17,
+  2.68
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

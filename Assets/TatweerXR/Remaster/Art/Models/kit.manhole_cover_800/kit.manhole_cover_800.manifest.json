@@ -63,7 +63,8 @@
     "concrete",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.manhole_cover_800_LOD1": {
    "triangles": 2386,
@@ -71,7 +72,8 @@
     "concrete",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.01317
   },
   "kit.manhole_cover_800_LOD2": {
    "triangles": 954,
@@ -79,7 +81,8 @@
     "concrete",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.01705
   },
   "kit.manhole_cover_800_top_COL": {
    "triangles": 12,

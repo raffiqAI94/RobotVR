@@ -5,9 +5,9 @@
  "orientation": "floodlights aim +Y (tilted 25 deg down), crossarm along X",
  "notes": "Galvanized octagonal pole, anchor bolts with levelling nuts, hand-hole, earth strap, 2 LED floodlights.",
  "geometry_sha256": {
-  "kit.flood_light_pole_8m_LOD0": "72e844b6ccc38bbf",
-  "kit.flood_light_pole_8m_LOD1": "0ccc8c9f5e3bdd18",
-  "kit.flood_light_pole_8m_LOD2": "0b29a1c8ddc6a5f7"
+  "kit.flood_light_pole_8m_LOD0": "927dab790a9954c7",
+  "kit.flood_light_pole_8m_LOD1": "c779ebe3fabed766",
+  "kit.flood_light_pole_8m_LOD2": "e41d4be016847917"
  },
  "dimensions_m": {
   "x": 1.46,
@@ -73,7 +73,8 @@
     "glass",
     "brushed_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.flood_light_pole_8m_LOD1": {
    "triangles": 1628,
@@ -85,7 +86,8 @@
     "glass",
     "brushed_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.00264
   },
   "kit.flood_light_pole_8m_LOD2": {
    "triangles": 650,
@@ -97,7 +99,8 @@
     "glass",
     "brushed_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.00228
   },
   "kit.flood_light_pole_8m_pole_COL": {
    "triangles": 12,

@@ -19,19 +19,23 @@ namespace TatweerXR.Remaster.EditorTools
     //   RemasterScene.Apply   -remasterPlan <plan.json> -remasterReport <out.json>   (Undo-recorded, explicit save)
     //   RemasterScene.Validate -remasterSite <site> -remasterReport <out.json>         (contract checks only)
     // Apply is idempotent: the remaster group is rebuilt from the plan; proxies and upgrades are only made once.
-    public static class RemasterScene
+    public static partial class RemasterScene
     {
         [Serializable] public sealed class Upgrade { public string id, model, mesh; public float[] offset; public float yaw; }
         [Serializable] public sealed class Placement { public string name, model, zone; public float[] pos; public float yaw; public float[] scale; public bool ground, noShadows; public string collider = "none"; }
         [Serializable] public sealed class MapEntry { public string from, to; public string[] objects; }   // objects: exact names (optional)
         [Serializable] public sealed class Reskin { public MapEntry[] map; public string[] exclude; }
+        // Material swap that keeps the original textures and UVs (vegetation): <to> = copy of <from> with _BaseColor x tint.
+        [Serializable] public sealed class Recolor { public string from, to; public float[] tint; }
         [Serializable] public sealed class Plan
         {
             public string site, scene, group = "UAE Remaster";
             public Reskin reskin;
+            public Recolor[] recolor;
             public string[] proxies;
             public Upgrade[] upgrades;
             public Placement[] placements;
+            public DecalSet[] decals;      // ground detail (RemasterScene.Decals.cs)
             public string skyMaterial;
         }
 
@@ -88,6 +92,29 @@ namespace TatweerXR.Remaster.EditorTools
 
             // 0. re-skin: original geometry kept exactly (navigation unchanged), metric UVs + lightmap UVs, library materials
             if (plan.reskin != null && plan.reskin.map != null) ReskinAll(plan, env, catalogue, report, apply);
+
+            // 0b. recolour (original textures and UVs kept; every renderer under the environment root using <from>)
+            foreach (var rc in plan.recolor ?? new Recolor[0])
+            {
+                var renderers = env.GetComponentsInChildren<Renderer>(true).Where(r => r.sharedMaterials.Any(m => m && m.name == rc.from)).ToList();
+                if (renderers.Count == 0) { report.Warn("recolor: no renderer uses " + rc.from); continue; }
+                var src = renderers[0].sharedMaterials.First(m => m && m.name == rc.from);
+                report.Change("recolor", rc.from + " -> " + rc.to, renderers.Count + " renderers");
+                if (!apply) continue;
+                string path = RemasterImport.MaterialRoot + rc.to + ".mat";
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!mat) { mat = new Material(src) { name = rc.to }; AssetDatabase.CreateAsset(mat, path); }
+                else { mat.shader = src.shader; mat.CopyPropertiesFromMaterial(src); }
+                var tint = rc.tint != null && rc.tint.Length >= 3 ? new Color(rc.tint[0], rc.tint[1], rc.tint[2], 1) : Color.white;
+                foreach (var prop in new[] { "_BaseColor", "_Color" }) if (src.HasProperty(prop)) mat.SetColor(prop, src.GetColor(prop) * tint);
+                EditorUtility.SetDirty(mat);
+                foreach (var r in renderers)
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].name == rc.from) mats[i] = mat;
+                    Undo.RecordObject(r, "remaster recolor"); r.sharedMaterials = mats;
+                }
+            }
 
             // 1. originals whose look is replaced: renderer off, NavProxy marker (name, mesh, collider kept)
             foreach (string spec in plan.proxies ?? new string[0])
@@ -227,6 +254,7 @@ namespace TatweerXR.Remaster.EditorTools
                 if (p.ground) go.AddComponent<RemasterGround>();
             }
             report.Change("placements", plan.group, placed + " placements" + (apply ? " instantiated" : " planned"));
+            if (plan.decals != null && plan.decals.Length > 0) PlaceDecals(plan, env, group, report, apply);
 
             // sky material the lighting is baked with (equirect HDRI through the Live Ops Sky shader)
             if (!string.IsNullOrEmpty(plan.skyMaterial))
@@ -467,8 +495,9 @@ namespace TatweerXR.Remaster.EditorTools
                 }
             }
             int intrusions = 0;
-            var solids = env.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == RemasterLayers.Scenery && r.enabled && !r.GetComponentInParent<RemasterGround>()).ToList();
+            var solids = env.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == RemasterLayers.Scenery && r.enabled && !r.GetComponentInParent<RemasterGround>() && !IsDecal(r)).ToList();
             var listed = new HashSet<string>();
+            var clusters = new Dictionary<MeshRenderer, HashSet<(int, int, int)>>();
             foreach (var r in solids)
             {
                 var bb = r.bounds; bb.Expand(new Vector3(.84f, 0, .84f));
@@ -483,9 +512,12 @@ namespace TatweerXR.Remaster.EditorTools
                     // original did (by more than 5 cm) is an intrusion.
                     var original = OriginalOf(r);
                     if (original && 0.42f - depth >= OriginalDistance(original, s) - .05f) continue;
+                    // every intruding location (clustered at 0.25 m, up to 10 per renderer), not only the first: one run shows all
+                    var cell = (Mathf.RoundToInt(hitVertex.x * 4), Mathf.RoundToInt(hitVertex.y * 4), Mathf.RoundToInt(hitVertex.z * 4));
+                    if (!clusters.TryGetValue(r, out var seen)) clusters[r] = seen = new HashSet<(int, int, int)>();
+                    if (!seen.Add(cell) || seen.Count > 10) continue;
                     intrusions++;
-                    if (listed.Add(r.name) && listed.Count <= 40) report.Error("Scenery intrudes into walkable space: " + HierarchyPath(r.transform) + " near " + s.ToString("F2") + " · vertex " + hitVertex.ToString("F2") + " · " + (depth * 100).ToString("0") + " cm inside the robot's clearance");
-                    break;
+                    if (listed.Count < 80) { listed.Add(r.name + cell); report.Error("Scenery intrudes into walkable space: " + HierarchyPath(r.transform) + " near " + s.ToString("F2") + " · vertex " + hitVertex.ToString("F2") + " · " + (depth * 100).ToString("0") + " cm inside the robot's clearance"); }
                 }
             }
             report.Note("walkable samples", samples.Count.ToString());

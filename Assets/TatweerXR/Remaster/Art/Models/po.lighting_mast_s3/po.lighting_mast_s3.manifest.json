@@ -1,0 +1,207 @@
+{
+ "semantic": "lighting_mast",
+ "name": "Roadside lighting mast MAST-S3",
+ "scenario": "police",
+ "catalogue_id": "MAST-S3",
+ "placement": {
+  "upgrade_in_place": "MAST-S3",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 90,
+  "frame": "original SolarMast mesh frame (object yaw 90 in the scene): Blender +X = local +x (arms), +Y = local +z"
+ },
+ "orientation": "arms and luminaires along X (scene north-south); hand-hole door, ID plate, battery box, camera and sensor pod face +Y = scene EAST (carriageway, robot side); solar panel tilted towards +X (scene south)",
+ "aim_local_m": [
+  -0.07800000160932541,
+  0.0949999988079071,
+  2.0380001068115234
+ ],
+ "landing_local_m": [
+  -3.240000009536743,
+  3.9779999256134033
+ ],
+ "original_bounds_m": [
+  [
+   -1.905,
+   -0.63,
+   0
+  ],
+  [
+   1.905,
+   0.63,
+   6.9
+  ]
+ ],
+ "robot_band_rule": "stricter than the original rectangle: 0.3-1.8 m within +-0.45 m of the pole (original base plinth)",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -1.905,
+    -0.63,
+    -0.05
+   ],
+   [
+    1.905,
+    0.63,
+    6.9
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.45,
+   -0.45,
+   0.45,
+   0.45
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "po.lighting_mast_s3_LOD0": "c55210d621df07d1",
+  "po.lighting_mast_s3_LOD1": "d65fa4ea2b8be872",
+  "po.lighting_mast_s3_LOD2": "d0b0eacc0e320c22"
+ },
+ "dimensions_m": {
+  "x": 3.7638,
+  "y": 1.12,
+  "z": 6.8679
+ },
+ "diagonal_m": 7.911,
+ "limits": {
+  "box_max_m": [
+   3.81,
+   1.26,
+   6.9
+  ],
+  "diagonal_range_m": [
+   4.5,
+   8.99
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "po.lighting_mast_s3_LOD0": 40258,
+  "po.lighting_mast_s3_LOD1": 18116,
+  "po.lighting_mast_s3_LOD2": 7246
+ },
+ "materials": [
+  "concrete",
+  "galvanized_steel",
+  "black_plastic",
+  "copper",
+  "brushed_steel",
+  "painted_steel_grey",
+  "painted_steel",
+  "emissive_white",
+  "glass",
+  "aluminium_cladding",
+  "painted_steel_blue"
+ ],
+ "colliders": [
+  "po.lighting_mast_s3_pole_COL",
+  "po.lighting_mast_s3_foundation_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 493,
+  "floating_groups": []
+ },
+ "recipe": "recipes/police/lighting_mast_s3.py",
+ "id": "po.lighting_mast_s3",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3490804921,
+ "files": [
+  "po.lighting_mast_s3.fbx",
+  "po.lighting_mast_s3.blend"
+ ],
+ "objects": {
+  "po.lighting_mast_s3_LOD0": {
+   "triangles": 40258,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "po.lighting_mast_s3_LOD1": {
+   "triangles": 18116,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.00016
+  },
+  "po.lighting_mast_s3_LOD2": {
+   "triangles": 7246,
+   "materials": [
+    "concrete",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "emissive_white",
+    "glass",
+    "aluminium_cladding",
+    "painted_steel_blue"
+   ],
+   "uv_stretched_area": 0.00101
+  },
+  "po.lighting_mast_s3_pole_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "po.lighting_mast_s3_foundation_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.8819,
+  -0.56,
+  -0.05
+ ],
+ "bounds_max": [
+  1.8819,
+  0.56,
+  6.8179
+ ],
+ "size": [
+  3.7638,
+  1.12,
+  6.8679
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

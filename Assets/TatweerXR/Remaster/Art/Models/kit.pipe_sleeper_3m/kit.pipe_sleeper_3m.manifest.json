@@ -5,9 +5,9 @@
  "orientation": "long axis X; pipes cross along Y over the bearing plates",
  "notes": "Precast concrete sleeper with edge angles, bearing plates and lifting sockets.",
  "geometry_sha256": {
-  "kit.pipe_sleeper_3m_LOD0": "695fb673e2a33164",
-  "kit.pipe_sleeper_3m_LOD1": "8c0bb970f66a54a4",
-  "kit.pipe_sleeper_3m_LOD2": "4c8cf07bc58c0f7f"
+  "kit.pipe_sleeper_3m_LOD0": "c4efacfb9a5f593e",
+  "kit.pipe_sleeper_3m_LOD1": "fe3f948554754f94",
+  "kit.pipe_sleeper_3m_LOD2": "b02b3d70197550cd"
  },
  "dimensions_m": {
   "x": 3.0,
@@ -66,7 +66,8 @@
     "galvanized_steel",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.pipe_sleeper_3m_LOD1": {
    "triangles": 486,
@@ -75,7 +76,8 @@
     "galvanized_steel",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.pipe_sleeper_3m_LOD2": {
    "triangles": 194,
@@ -84,7 +86,8 @@
     "galvanized_steel",
     "painted_steel_grey",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.pipe_sleeper_3m_body_COL": {
    "triangles": 12,

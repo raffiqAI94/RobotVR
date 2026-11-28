@@ -1,0 +1,207 @@
+{
+ "semantic": "fire_hydrant",
+ "name": "Water point H-3 (pillar hydrant)",
+ "scenario": "civildefence",
+ "catalogue_id": "HYDRANT-H3",
+ "placement": {
+  "upgrade_in_place": "HYDRANT-H3",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 0,
+  "frame": "original Fire_Hydrant mesh frame: Blender +X = scene +x (east), +Y = scene +z (north), pivot = original pivot"
+ },
+ "orientation": "west (-X) faces the robot landing: 65 mm outlet, gauge, transmitter and ID plate; 65 mm outlet east (+X); 100 mm Storz pumper south (-Y, towards HydrantTag); marker post NE with plate facing south-west",
+ "original_bounds_m": [
+  [
+   -0.4727,
+   -0.48,
+   0.02
+  ],
+  [
+   0.4727,
+   0.48,
+   1.75
+  ]
+ ],
+ "aim_local_m": [
+  -0.18799999356269836,
+  -0.01600000075995922,
+  0.75
+ ],
+ "landing_local_m": [
+  -2.9739999771118164,
+  -0.39500001072883606
+ ],
+ "notes": "Concrete collar (30 mm embed), bury flange, breakaway flange pair, two 65 mm instantaneous + one 100 mm Storz outlet, yellow caps with chains, bonnet with pentagon nut, gauge + transmitter, 3 guard bollards + marker post.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.4727,
+    -0.48,
+    -0.05
+   ],
+   [
+    0.4727,
+    0.48,
+    1.75
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.4727,
+   -0.48,
+   0.4727,
+   0.48
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "cd.hydrant_h3_LOD0": "81ae9ad21d4eac90",
+  "cd.hydrant_h3_LOD1": "764e98d2bda28162",
+  "cd.hydrant_h3_LOD2": "206c02756adacb05"
+ },
+ "dimensions_m": {
+  "x": 0.934,
+  "y": 0.934,
+  "z": 1.7
+ },
+ "diagonal_m": 2.153,
+ "limits": {
+  "box_max_m": [
+   0.9454,
+   0.96,
+   1.73
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.4
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "cd.hydrant_h3_LOD0": 42708,
+  "cd.hydrant_h3_LOD1": 19217,
+  "cd.hydrant_h3_LOD2": 7687
+ },
+ "materials": [
+  "concrete",
+  "rubber",
+  "painted_steel_grey",
+  "black_plastic",
+  "painted_steel_red",
+  "galvanized_steel",
+  "brushed_steel",
+  "painted_steel_yellow",
+  "emissive_white",
+  "painted_steel",
+  "glass"
+ ],
+ "colliders": [
+  "cd.hydrant_h3_collar_COL",
+  "cd.hydrant_h3_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 364,
+  "floating_groups": []
+ },
+ "recipe": "recipes/civildefence/hydrant_h3.py",
+ "id": "cd.hydrant_h3",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 301589431,
+ "files": [
+  "cd.hydrant_h3.fbx",
+  "cd.hydrant_h3.blend"
+ ],
+ "objects": {
+  "cd.hydrant_h3_LOD0": {
+   "triangles": 42708,
+   "materials": [
+    "concrete",
+    "rubber",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_red",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00192
+  },
+  "cd.hydrant_h3_LOD1": {
+   "triangles": 19217,
+   "materials": [
+    "concrete",
+    "rubber",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_red",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel",
+    "glass"
+   ],
+   "uv_stretched_area": 0.003
+  },
+  "cd.hydrant_h3_LOD2": {
+   "triangles": 7687,
+   "materials": [
+    "concrete",
+    "rubber",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_red",
+    "galvanized_steel",
+    "brushed_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00562
+  },
+  "cd.hydrant_h3_collar_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "cd.hydrant_h3_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.467,
+  -0.467,
+  -0.03
+ ],
+ "bounds_max": [
+  0.467,
+  0.467,
+  1.67
+ ],
+ "size": [
+  0.934,
+  0.934,
+  1.7
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

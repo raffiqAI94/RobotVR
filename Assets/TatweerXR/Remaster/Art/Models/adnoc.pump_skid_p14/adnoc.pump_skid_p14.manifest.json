@@ -10,9 +10,9 @@
  ],
  "notes": "End-suction centrifugal pump + TEFC motor on fabricated baseplate, plinth with anchor bolts; suction/discharge to grade sleeves; valves, gauges, seal flush, drain tundish, conduit, LCS.",
  "geometry_sha256": {
-  "adnoc.pump_skid_p14_LOD0": "cb6da133dda3b957",
-  "adnoc.pump_skid_p14_LOD1": "1bfa85d438871661",
-  "adnoc.pump_skid_p14_LOD2": "5a8f14c2927efa1c"
+  "adnoc.pump_skid_p14_LOD0": "fa6e5d949f9abe97",
+  "adnoc.pump_skid_p14_LOD1": "31ce269d2b4ddc4e",
+  "adnoc.pump_skid_p14_LOD2": "c08669db609acbe6"
  },
  "dimensions_m": {
   "x": 4.4985,
@@ -96,7 +96,8 @@
     "painted_steel_red",
     "emissive_white",
     "concrete_kerb"
-   ]
+   ],
+   "uv_stretched_area": 0.00021
   },
   "adnoc.pump_skid_p14_LOD1": {
    "triangles": 26962,
@@ -116,7 +117,8 @@
     "painted_steel_red",
     "emissive_white",
     "concrete_kerb"
-   ]
+   ],
+   "uv_stretched_area": 0.00218
   },
   "adnoc.pump_skid_p14_LOD2": {
    "triangles": 10784,
@@ -136,7 +138,8 @@
     "painted_steel_red",
     "emissive_white",
     "concrete_kerb"
-   ]
+   ],
+   "uv_stretched_area": 0.00409
   },
   "adnoc.pump_skid_p14_plinth_COL": {
    "triangles": 12,

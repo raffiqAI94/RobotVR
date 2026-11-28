@@ -1,0 +1,205 @@
+{
+ "semantic": "standby_generator",
+ "name": "Standby generator G-02",
+ "scenario": "civildefence",
+ "catalogue_id": "GEN-G02",
+ "placement": {
+  "upgrade_in_place": "GEN-G02",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 0,
+  "frame": "original Portable_Industrial_Generator mesh frame: Blender +X = scene +x (east), +Y = scene +z (north)"
+ },
+ "orientation": "radiator/engine end with discharge louvre, battery hatch and AMBER exercise lamp WEST (-X, robot side); control window, emergency stop and cable gland box SOUTH (-Y, towards GenLamp / Station 3); sign board S-C18 and inlet louvre EAST (+X); vent pipe NW; roof beacon SW corner; exhaust on the roof",
+ "fire_fx_local_m": [
+  -1.13,
+  0.08,
+  1.11
+ ],
+ "aim_local_m": [
+  -1.5299999713897705,
+  0.0820000022649765,
+  0.9129999876022339
+ ],
+ "landing_local_m": [
+  -4.004000186920166,
+  -0.40700000524520874
+ ],
+ "original_bounds_m": [
+  [
+   -1.625,
+   -0.95,
+   0.0035
+  ],
+  [
+   1.625,
+   1.005,
+   2.28
+  ]
+ ],
+ "notes": "Diagonal must stay < 4.5 m (catalogue bounds class); the recipe box limit is the original 3.25 x 1.955 x 2.28.",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -1.625,
+    -0.95,
+    -0.05
+   ],
+   [
+    1.625,
+    1.005,
+    2.28
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -1.625,
+   -0.95,
+   1.625,
+   1.005
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "cd.generator_g02_LOD0": "ae897780ec1740e2",
+  "cd.generator_g02_LOD1": "15078ddd30c997a2",
+  "cd.generator_g02_LOD2": "e6e03adf88501fcf"
+ },
+ "dimensions_m": {
+  "x": 3.23,
+  "y": 1.94,
+  "z": 2.2419
+ },
+ "diagonal_m": 4.384,
+ "limits": {
+  "box_max_m": [
+   3.25,
+   1.955,
+   2.28
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.43
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "cd.generator_g02_LOD0": 40724,
+  "cd.generator_g02_LOD1": 18325,
+  "cd.generator_g02_LOD2": 7329
+ },
+ "materials": [
+  "concrete",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "black_plastic",
+  "copper",
+  "brushed_steel",
+  "emissive_white",
+  "glass",
+  "painted_steel_red",
+  "painted_steel",
+  "painted_steel_yellow"
+ ],
+ "colliders": [
+  "cd.generator_g02_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 659,
+  "floating_groups": []
+ },
+ "recipe": "recipes/civildefence/generator_g02.py",
+ "id": "cd.generator_g02",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2736468216,
+ "files": [
+  "cd.generator_g02.fbx",
+  "cd.generator_g02.blend"
+ ],
+ "objects": {
+  "cd.generator_g02_LOD0": {
+   "triangles": 40724,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_red",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "cd.generator_g02_LOD1": {
+   "triangles": 18325,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_red",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 7e-05
+  },
+  "cd.generator_g02_LOD2": {
+   "triangles": 7329,
+   "materials": [
+    "concrete",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "brushed_steel",
+    "emissive_white",
+    "glass",
+    "painted_steel_red",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.00013
+  },
+  "cd.generator_g02_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.615,
+  -0.9425,
+  -0.03
+ ],
+ "bounds_max": [
+  1.615,
+  0.9975,
+  2.2119
+ ],
+ "size": [
+  3.23,
+  1.94,
+  2.2419
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

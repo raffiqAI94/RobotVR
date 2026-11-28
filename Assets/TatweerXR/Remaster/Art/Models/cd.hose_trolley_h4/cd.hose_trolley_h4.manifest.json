@@ -1,0 +1,183 @@
+{
+ "semantic": "hose_reel_trolley",
+ "name": "Hose service trolley HOSE-H4",
+ "scenario": "civildefence",
+ "catalogue_id": "HOSE-H4",
+ "placement": {
+  "upgrade_in_place": "HOSE-H4",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": -13,
+  "frame": "original HoseTrolley mesh frame (object yaw -13 in the scene): Blender +X = local +x (handle), +Y = local +z"
+ },
+ "orientation": "wheels at -X, handle and branch pipes at +X; reel shaft along Y; the -Y side (reel flange, lock plunger, ID plate) faces the robot landing",
+ "aim_local_m": [
+  0.12800000607967377,
+  -0.3799999952316284,
+  0.753000020980835
+ ],
+ "landing_local_m": [
+  1.0499999523162842,
+  -2.6440000534057617
+ ],
+ "original_bounds_m": [
+  [
+   -0.73,
+   -0.532,
+   0
+  ],
+  [
+   0.73,
+   0.532,
+   1.22
+  ]
+ ],
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -0.73,
+    -0.532,
+    -0.005
+   ],
+   [
+    0.73,
+    0.532,
+    1.22
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -0.73,
+   -0.532,
+   0.73,
+   0.532
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "cd.hose_trolley_h4_LOD0": "0a7320124679878e",
+  "cd.hose_trolley_h4_LOD1": "78b336f24b8db64b",
+  "cd.hose_trolley_h4_LOD2": "2317903e6e1b9ee3"
+ },
+ "dimensions_m": {
+  "x": 1.3019,
+  "y": 1.056,
+  "z": 1.098
+ },
+ "diagonal_m": 2.004,
+ "limits": {
+  "box_max_m": [
+   1.46,
+   1.064,
+   1.22
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.4
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "cd.hose_trolley_h4_LOD0": 54430,
+  "cd.hose_trolley_h4_LOD1": 24492,
+  "cd.hose_trolley_h4_LOD2": 9796
+ },
+ "materials": [
+  "painted_steel_red",
+  "rubber",
+  "steel_grating",
+  "galvanized_steel",
+  "brushed_steel",
+  "black_plastic",
+  "painted_steel"
+ ],
+ "colliders": [
+  "cd.hose_trolley_h4_body_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 350,
+  "floating_groups": []
+ },
+ "recipe": "recipes/civildefence/hose_trolley_h4.py",
+ "id": "cd.hose_trolley_h4",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2887518908,
+ "files": [
+  "cd.hose_trolley_h4.fbx",
+  "cd.hose_trolley_h4.blend"
+ ],
+ "objects": {
+  "cd.hose_trolley_h4_LOD0": {
+   "triangles": 54430,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "steel_grating",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00083
+  },
+  "cd.hose_trolley_h4_LOD1": {
+   "triangles": 24492,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "steel_grating",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00161
+  },
+  "cd.hose_trolley_h4_LOD2": {
+   "triangles": 9796,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "steel_grating",
+    "galvanized_steel",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.01526
+  },
+  "cd.hose_trolley_h4_body_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -0.5939,
+  -0.528,
+  -0.002
+ ],
+ "bounds_max": [
+  0.708,
+  0.528,
+  1.096
+ ],
+ "size": [
+  1.3019,
+  1.056,
+  1.098
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

@@ -4,9 +4,9 @@
  "scenario": "kit",
  "notes": "DN150 steel bollard, yellow with black bands, base plate + 4 anchors on concrete collar.",
  "geometry_sha256": {
-  "kit.safety_bollard_LOD0": "32705771ccc50916",
-  "kit.safety_bollard_LOD1": "821bc786635cbef3",
-  "kit.safety_bollard_LOD2": "b95c0908d9579e22"
+  "kit.safety_bollard_LOD0": "0d9936ce14fdce4b",
+  "kit.safety_bollard_LOD1": "83960bad499ad470",
+  "kit.safety_bollard_LOD2": "dc978040efaa6a27"
  },
  "dimensions_m": {
   "x": 0.52,
@@ -65,7 +65,8 @@
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.safety_bollard_LOD1": {
    "triangles": 1289,
@@ -74,7 +75,8 @@
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.00736
   },
   "kit.safety_bollard_LOD2": {
    "triangles": 514,
@@ -83,7 +85,8 @@
     "painted_steel_yellow",
     "galvanized_steel",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.01976
   },
   "kit.safety_bollard_body_COL": {
    "triangles": 12,

@@ -5,9 +5,9 @@
  "orientation": "operator side +Y",
  "notes": "Stainless push-button station on galvanized post, conduit to grade.",
  "geometry_sha256": {
-  "kit.local_control_station_LOD0": "2dac03d122725d26",
-  "kit.local_control_station_LOD1": "ebda4819f8ef8e56",
-  "kit.local_control_station_LOD2": "4c967617e3fc148b"
+  "kit.local_control_station_LOD0": "15e6f2db5da09d82",
+  "kit.local_control_station_LOD1": "2e87eb39302e20a7",
+  "kit.local_control_station_LOD2": "d58e21520be41d11"
  },
  "dimensions_m": {
   "x": 0.6167,
@@ -75,7 +75,8 @@
     "painted_steel_red",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.local_control_station_LOD1": {
    "triangles": 2133,
@@ -88,7 +89,8 @@
     "painted_steel_red",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00019
   },
   "kit.local_control_station_LOD2": {
    "triangles": 852,
@@ -101,7 +103,8 @@
     "painted_steel_red",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00162
   },
   "kit.local_control_station_post_COL": {
    "triangles": 12,

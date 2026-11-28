@@ -5,9 +5,9 @@
  "orientation": "access side +Y",
  "notes": "Red SHS stand with canopy, two 9 kg extinguishers with valves, gauges, hoses.",
  "geometry_sha256": {
-  "kit.fire_extinguisher_stand_LOD0": "a5a50a2ff1e41d64",
-  "kit.fire_extinguisher_stand_LOD1": "9ebdc38cce86dad4",
-  "kit.fire_extinguisher_stand_LOD2": "35fe3f2671cd6a5c"
+  "kit.fire_extinguisher_stand_LOD0": "d20357e59a7579fc",
+  "kit.fire_extinguisher_stand_LOD1": "0e43608cbb3410aa",
+  "kit.fire_extinguisher_stand_LOD2": "00c559a8b710f0c1"
  },
  "dimensions_m": {
   "x": 1.154,
@@ -74,7 +74,8 @@
     "black_plastic",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "kit.fire_extinguisher_stand_LOD1": {
    "triangles": 2889,
@@ -87,7 +88,8 @@
     "black_plastic",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00019
   },
   "kit.fire_extinguisher_stand_LOD2": {
    "triangles": 1156,
@@ -100,7 +102,8 @@
     "black_plastic",
     "painted_steel_yellow",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00027
   },
   "kit.fire_extinguisher_stand_stand_COL": {
    "triangles": 12,

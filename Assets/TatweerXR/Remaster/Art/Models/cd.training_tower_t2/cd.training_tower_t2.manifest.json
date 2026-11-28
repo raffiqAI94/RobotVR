@@ -1,0 +1,215 @@
+{
+ "semantic": "drill_tower",
+ "name": "Training tower TOWER-T2",
+ "scenario": "civildefence",
+ "catalogue_id": "TOWER-T2",
+ "placement": {
+  "upgrade_in_place": "TOWER-T2",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 0,
+  "frame": "original TrainingTower mesh frame: Blender +X = scene +x (east), +Y = scene +z (north); pivot is the original pivot (core centre), not the footprint centre"
+ },
+ "orientation": "south face (-Y): two window columns with rescue ledges and shutters, blank DRILL TOWER sign board, beacon supply box; west face (-X): flush dry-riser inlet cabinet (riser internal); east (+X): external stair and walkway balconies; north (+Y): louvred vents and downpipe",
+ "aim_local_m": [
+  -2.3350000381469727,
+  -3.6730000972747803,
+  1.934999942779541
+ ],
+ "landing_local_m": [
+  -7.039999961853027,
+  -9.489999771118164
+ ],
+ "original_bounds_m": [
+  [
+   -4.6,
+   -3.93,
+   0
+  ],
+  [
+   5.85,
+   3.9,
+   18.06
+  ]
+ ],
+ "notes": "Soot staining is left to Unity decals (dirt_decal) on the south openings; no glazing (open training windows).",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -4.6,
+    -3.93,
+    -0.05
+   ],
+   [
+    5.85,
+    3.9,
+    18.06
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -4.6,
+   -3.93,
+   5.85,
+   3.9
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "cd.training_tower_t2_LOD0": "1003090446fc6cb2",
+  "cd.training_tower_t2_LOD1": "dbcf4ee3d78a670d",
+  "cd.training_tower_t2_LOD2": "0f32eb7240a4e469"
+ },
+ "dimensions_m": {
+  "x": 10.15,
+  "y": 7.76,
+  "z": 18.037
+ },
+ "diagonal_m": 22.104,
+ "limits": {
+  "box_max_m": [
+   10.45,
+   7.83,
+   18.06
+  ],
+  "diagonal_range_m": [
+   9.0,
+   29.9
+  ],
+  "lod0_triangles_range": [
+   40000,
+   150000
+  ]
+ },
+ "triangles": {
+  "cd.training_tower_t2_LOD0": 66362,
+  "cd.training_tower_t2_LOD1": 29862,
+  "cd.training_tower_t2_LOD2": 11944
+ },
+ "materials": [
+  "concrete",
+  "plaster_render",
+  "painted_steel_grey",
+  "concrete_kerb",
+  "galvanized_steel",
+  "black_plastic",
+  "painted_steel_red",
+  "painted_steel",
+  "brushed_steel",
+  "glass",
+  "painted_steel_yellow",
+  "emissive_white",
+  "steel_grating"
+ ],
+ "colliders": [
+  "cd.training_tower_t2_core_COL",
+  "cd.training_tower_t2_stair_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 1584,
+  "floating_groups": []
+ },
+ "recipe": "recipes/civildefence/training_tower_t2.py",
+ "id": "cd.training_tower_t2",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1858876568,
+ "files": [
+  "cd.training_tower_t2.fbx",
+  "cd.training_tower_t2.blend"
+ ],
+ "objects": {
+  "cd.training_tower_t2_LOD0": {
+   "triangles": 66362,
+   "materials": [
+    "concrete",
+    "plaster_render",
+    "painted_steel_grey",
+    "concrete_kerb",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel",
+    "brushed_steel",
+    "glass",
+    "painted_steel_yellow",
+    "emissive_white",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "cd.training_tower_t2_LOD1": {
+   "triangles": 29862,
+   "materials": [
+    "concrete",
+    "plaster_render",
+    "painted_steel_grey",
+    "concrete_kerb",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel",
+    "brushed_steel",
+    "glass",
+    "painted_steel_yellow",
+    "emissive_white",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 6e-05
+  },
+  "cd.training_tower_t2_LOD2": {
+   "triangles": 11944,
+   "materials": [
+    "concrete",
+    "plaster_render",
+    "painted_steel_grey",
+    "concrete_kerb",
+    "galvanized_steel",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel",
+    "brushed_steel",
+    "glass",
+    "painted_steel_yellow",
+    "emissive_white",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 6e-05
+  },
+  "cd.training_tower_t2_core_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  },
+  "cd.training_tower_t2_stair_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -4.3,
+  -3.885,
+  -0.03
+ ],
+ "bounds_max": [
+  5.85,
+  3.875,
+  18.007
+ ],
+ "size": [
+  10.15,
+  7.76,
+  18.037
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

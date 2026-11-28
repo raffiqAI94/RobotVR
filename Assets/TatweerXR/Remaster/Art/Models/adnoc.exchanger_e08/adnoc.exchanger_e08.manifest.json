@@ -10,9 +10,9 @@
  ],
  "notes": "Two AES-style shell-and-tube exchangers in series on saddles and concrete piers; bolted channel covers with davits; crossovers on a sleeper; risers to grade; gauges and thermometers.",
  "geometry_sha256": {
-  "adnoc.exchanger_e08_LOD0": "8617439c22aca366",
-  "adnoc.exchanger_e08_LOD1": "58067ba31c5e4f7d",
-  "adnoc.exchanger_e08_LOD2": "dd17e759485ac240"
+  "adnoc.exchanger_e08_LOD0": "62a5e4b81bced2dd",
+  "adnoc.exchanger_e08_LOD1": "f6ac5065efa3eb12",
+  "adnoc.exchanger_e08_LOD2": "438903b6d8946938"
  },
  "dimensions_m": {
   "x": 8.741,
@@ -50,6 +50,7 @@
   "painted_steel_grey",
   "copper",
   "aluminium_cladding",
+  "concrete_kerb",
   "emissive_white"
  ],
  "colliders": [
@@ -83,8 +84,10 @@
     "painted_steel_grey",
     "copper",
     "aluminium_cladding",
+    "concrete_kerb",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "adnoc.exchanger_e08_LOD1": {
    "triangles": 37534,
@@ -98,8 +101,10 @@
     "painted_steel_grey",
     "copper",
     "aluminium_cladding",
+    "concrete_kerb",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00543
   },
   "adnoc.exchanger_e08_LOD2": {
    "triangles": 15013,
@@ -113,8 +118,10 @@
     "painted_steel_grey",
     "copper",
     "aluminium_cladding",
+    "concrete_kerb",
     "emissive_white"
-   ]
+   ],
+   "uv_stretched_area": 0.00394
   },
   "adnoc.exchanger_e08_unit_a_COL": {
    "triangles": 12,

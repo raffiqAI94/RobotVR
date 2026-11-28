@@ -1,0 +1,196 @@
+{
+ "semantic": "cordon_barrier",
+ "name": "North cordon B-02 (water-filled barriers + barricade panels)",
+ "scenario": "police",
+ "catalogue_id": "BARRIER-ZONE-02",
+ "placement": {
+  "upgrade_in_place": "BARRIER-ZONE-02",
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "yaw_deg": 0,
+  "frame": "original Traffic_Control_Barrier mesh frame: Blender +X = scene +x (east), +Y = scene +z (north)"
+ },
+ "orientation": "barrier line along X; red unit at -X (west), white unit at +X (east); beacon and battery box on the SOUTH face (-Y, robot side) at x +0.57; chevron boards on both faces",
+ "aim_local_m": [
+  0.5709999799728394,
+  -0.3400000035762787,
+  0.9869999885559082
+ ],
+ "landing_local_m": [
+  2.249000072479248,
+  -2.9839999675750732
+ ],
+ "original_bounds_m": [
+  [
+   -1.6,
+   -0.475,
+   0
+  ],
+  [
+   1.6,
+   0.475,
+   1.48
+  ]
+ ],
+ "notes": "Plain variant for the two neighbouring Traffic_Control_Barrier objects: same recipe without the beacon (not built here).",
+ "fit_checks": {
+  "envelope_m": [
+   [
+    -1.6,
+    -0.475,
+    0.0
+   ],
+   [
+    1.6,
+    0.475,
+    1.48
+   ]
+  ],
+  "robot_band_m": [
+   0.3,
+   1.8
+  ],
+  "robot_band_footprint_m": [
+   -1.6,
+   -0.475,
+   1.6,
+   0.475
+  ],
+  "robot_band_faces_outside": 0
+ },
+ "geometry_sha256": {
+  "po.cordon_barrier_b02_LOD0": "7a545013ded9669b",
+  "po.cordon_barrier_b02_LOD1": "65769b0183001fc4",
+  "po.cordon_barrier_b02_LOD2": "3f319585437f3d42"
+ },
+ "dimensions_m": {
+  "x": 3.182,
+  "y": 0.5225,
+  "z": 1.473
+ },
+ "diagonal_m": 3.545,
+ "limits": {
+  "box_max_m": [
+   3.2,
+   0.95,
+   1.48
+  ],
+  "diagonal_range_m": [
+   0.0,
+   4.4
+  ],
+  "lod0_triangles_range": [
+   40000,
+   120000
+  ]
+ },
+ "triangles": {
+  "po.cordon_barrier_b02_LOD0": 50560,
+  "po.cordon_barrier_b02_LOD1": 22752,
+  "po.cordon_barrier_b02_LOD2": 9100
+ },
+ "materials": [
+  "painted_steel_red",
+  "rubber",
+  "black_plastic",
+  "painted_steel",
+  "galvanized_steel",
+  "painted_steel_yellow",
+  "emissive_white",
+  "painted_steel_blue",
+  "glass",
+  "brushed_steel"
+ ],
+ "colliders": [
+  "po.cordon_barrier_b02_barriers_COL"
+ ],
+ "checks": {
+  "problems": [],
+  "islands": 469,
+  "floating_groups": []
+ },
+ "recipe": "recipes/police/cordon_barrier_b02.py",
+ "id": "po.cordon_barrier_b02",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 765683268,
+ "files": [
+  "po.cordon_barrier_b02.fbx",
+  "po.cordon_barrier_b02.blend"
+ ],
+ "objects": {
+  "po.cordon_barrier_b02_LOD0": {
+   "triangles": 50560,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "black_plastic",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel_blue",
+    "glass",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "po.cordon_barrier_b02_LOD1": {
+   "triangles": 22752,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "black_plastic",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel_blue",
+    "glass",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.00261
+  },
+  "po.cordon_barrier_b02_LOD2": {
+   "triangles": 9100,
+   "materials": [
+    "painted_steel_red",
+    "rubber",
+    "black_plastic",
+    "painted_steel",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "emissive_white",
+    "painted_steel_blue",
+    "glass",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.00971
+  },
+  "po.cordon_barrier_b02_barriers_COL": {
+   "triangles": 12,
+   "materials": [
+    "collider"
+   ]
+  }
+ },
+ "bounds_min": [
+  -1.591,
+  -0.269,
+  0.0
+ ],
+ "bounds_max": [
+  1.591,
+  0.2535,
+  1.473
+ ],
+ "size": [
+  3.182,
+  0.5225,
+  1.473
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

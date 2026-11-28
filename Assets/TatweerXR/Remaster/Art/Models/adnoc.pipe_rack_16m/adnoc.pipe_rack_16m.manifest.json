@@ -7,9 +7,9 @@
  "clearance": "between the columns (|y| < 1.75) nothing below z = 4.22 m (haunch soffit); lower-tier beam soffit 4.35 m",
  "notes": "Two-tier portal-frame rack, 8 lines (3 insulated), shoes/guides/U-bolts, cable tray, caged ladder to a 4.95 m landing. Lines end in blind flanges at x=+-7.98 (section tie-ins).",
  "geometry_sha256": {
-  "adnoc.pipe_rack_16m_LOD0": "571b9029b5a82ee5",
-  "adnoc.pipe_rack_16m_LOD1": "20a147c79eaf60bc",
-  "adnoc.pipe_rack_16m_LOD2": "bc37075d5474b498"
+  "adnoc.pipe_rack_16m_LOD0": "a3efbbb0d96ef8f4",
+  "adnoc.pipe_rack_16m_LOD1": "85fd1738fed6c7bc",
+  "adnoc.pipe_rack_16m_LOD2": "7e9bc1ea0c60255a"
  },
  "dimensions_m": {
   "x": 16.006,
@@ -84,7 +84,8 @@
     "painted_steel_green",
     "painted_steel_yellow",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "adnoc.pipe_rack_16m_LOD1": {
    "triangles": 13782,
@@ -98,7 +99,8 @@
     "painted_steel_green",
     "painted_steel_yellow",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 0.0
   },
   "adnoc.pipe_rack_16m_LOD2": {
    "triangles": 5513,
@@ -112,7 +114,8 @@
     "painted_steel_green",
     "painted_steel_yellow",
     "black_plastic"
-   ]
+   ],
+   "uv_stretched_area": 7e-05
   },
   "adnoc.pipe_rack_16m_col_0a_COL": {
    "triangles": 12,
