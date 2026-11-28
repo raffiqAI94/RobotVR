@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: GroundDetail_cracked_asphalt_patch_asphalt_0_0
+  m_Name: GroundDetail cracked_asphalt_patch.asphalt 0_0
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
