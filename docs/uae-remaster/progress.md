@@ -9,7 +9,7 @@
   - plan: **approved by the user on 2026-11-28**, recorded here; the approved plan is `plan.md`;
   - "no regression" performance budget (`baseline.md`): **pending user approval**;
   - benchmark: **APPROVED by the user on 2026-11-28** (standard for all three sites); was submitted (all-step10, commit 3773980; independent review §14: ADNOC 0 blockers, 0 open major build defects; browser evidence `Captures/all-step10/browser`); V-010 people models is a user decision;
-  - release: not requested.
+  - release: **approved by the user on 2026-11-28 (20:55): switch production at ~22:40 after verification finishes** (performance, regression, visual review, rollback rehearsal); not to be done if verification fails.
 
 | Task | Owner | Status | Evidence path | Blocker / next action |
 |---|---|---|---|---|
