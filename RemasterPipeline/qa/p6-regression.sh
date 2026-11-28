@@ -7,7 +7,7 @@ DEV="$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)"
 LABEL="${1:?label}"; PLAYER="${2:-player}"
 OUT="$DEV/Captures/$LABEL/p6"; mkdir -p "$OUT"
 S="$DEV/LiveOpsStaging/scripts/staging.sh"; T="$DEV/LiveOpsStaging/tests"
-headsets=$(curl -fs -m 3 http://127.0.0.1:8600/api/status | python3 -c "import json,sys; print(len(json.load(sys.stdin).get('headsets') or []))" 2>/dev/null)
+headsets=$(curl -fs -m 3 http://127.0.0.1:8600/api/status | python3 -c "import json,sys; print(sum(1 for c in json.load(sys.stdin).get('clients') or [] if c.get('view')=='headset'))" 2>/dev/null)
 [ "${headsets:-0}" = "0" ] || { echo "refusing: a headset is connected to production"; exit 1; }
 cp "$DEV/Staging/$PLAYER/BUILD_INFO" "$OUT/BUILD_INFO" 2>/dev/null
 [ "$PLAYER" = player ] || { echo "staging.sh always runs Staging/player"; exit 2; }
