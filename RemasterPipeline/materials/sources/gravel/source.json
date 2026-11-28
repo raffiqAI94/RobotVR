@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Gravel037",
+ "asset_name": "Gravel 037",
+ "page_url": "https://ambientcg.com/view?id=Gravel037",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Gravel",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2023-05-07 09:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "ambient-occlusion"
+ ],
+ "resolution": "2K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Gravel037_2K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Gravel037_2K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Gravel037_dAgaLExl/Gravel037_2K-PNG.zip",
+   "bytes": 68067469,
+   "sha256": "7b0c285c927d39eaa8f6d4d3130a10357606c84d3fde963fcab1cf82f76e1219",
+   "size_verified_against_api": 68067469
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Gravel037.png",
+   "bytes": 557216,
+   "sha256": "c1cfbbc06a29a33537de878097535d6e0a8c23d0b3b18f47c124c29fd41b4807"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_AmbientOcclusion.png",
+   "bytes": 2597020,
+   "sha256": "823c39e1b7e660f56f79f357f9d23f236022e5daf32a1dde93e6cb83e7b0e9fd"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_Color.png",
+   "bytes": 8734093,
+   "sha256": "d70488d2d35660f7b290362d92124fb0fd11597b5c907b7a42d8550db18d867b"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_Displacement.png",
+   "bytes": 6975420,
+   "sha256": "3f20738ac84726dcc93fa09bdb953d7624b6288849e327f008550a21d6560727"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_NormalDX.png",
+   "bytes": 22842342,
+   "sha256": "028fc0976ddc8b13331455745a1e9b1bd23388726b554dabcef8bcc6538957be"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_NormalGL.png",
+   "bytes": 22846520,
+   "sha256": "187f7322f33997057b9c5929de15799c80834710df345b5a0576c9daa114a16a"
+  },
+  {
+   "file": "extracted/Gravel037_2K-PNG_Roughness.png",
+   "bytes": 2397295,
+   "sha256": "abb410498417775709f6d03dc8fb54d16a02dcbd4945173f06d50fb928d3ba51"
+  }
+ ],
+ "material_id": "gravel",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "clean beige crushed limestone aggregate, the regional landscaping / desert-aggregate look; mixed-colour river-pebble sets looked European"
+}

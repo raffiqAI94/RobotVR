@@ -11,6 +11,7 @@ Conventions (every recipe follows them; the Unity importer relies on them):
   * Everything is built from parameters and a seed derived from the asset id: re-running a recipe gives the same mesh.
 """
 import bpy, bmesh, math, json, hashlib, random, sys, argparse
+from contextlib import contextmanager
 from pathlib import Path
 from mathutils import Vector, Matrix, Quaternion
 
@@ -298,6 +299,165 @@ class Builder:
                 hoop = [b + Vector((0, 0, z)) + s * width / 2 * math.cos(a) + f * (-.35 - .35 * math.sin(a)) for a in [i * math.pi / 8 for i in range(9)]]
                 self.tube_path(hoop, .01, mat, segments=6, caps=False)
 
+    # --- v2 additions (2026-11-28): local frames, lathe, torus, variable sweep, prism ---
+
+    @contextmanager
+    def frame(self, matrix):
+        """Build in a local frame: every vertex created inside the `with` block is transformed by `matrix`
+        (4x4, e.g. from frame_matrix()). Frames nest (inner first, then outer). UVs stay metric (rigid transforms)."""
+        self.bm.verts.ensure_lookup_table()
+        n0 = len(self.bm.verts)
+        yield self
+        self.bm.verts.ensure_lookup_table()
+        verts = self.bm.verts[n0:]
+        m = Matrix(matrix)
+        if len(m) == 3:
+            m = m.to_4x4()
+        if verts:
+            bmesh.ops.transform(self.bm, matrix=m, verts=verts)
+
+    def lathe(self, profile, mat, segments=32, base=(0, 0, 0), axis=(0, 0, 1), caps=True, arc=None, start=0.0):
+        """Revolve a profile [(r, h), ...] around `axis` through `base` (h measured along the axis).
+        r == 0 points become a single pole vertex. caps closes open ends with r > 0 (full revolutions only).
+        UV: u = arc length at the largest radius, v = path length along the profile (metres)."""
+        full = arc is None or arc >= 2 * math.pi - 1e-6
+        arc = 2 * math.pi if arc is None else arc
+        n = segments if full else segments + 1
+        rmax = max(max(r for r, _ in profile), 1e-4)
+        rings, vdist, prev = [], [], None
+        for r, h in profile:
+            if r <= 1e-7:
+                rings.append([self.bm.verts.new((0, 0, h))] * n)
+            else:
+                rings.append([self.bm.verts.new((r * math.cos(start + arc * i / segments), r * math.sin(start + arc * i / segments), h)) for i in range(n)])
+            vdist.append(0.0 if prev is None else vdist[-1] + math.hypot(r - prev[0], h - prev[1]))
+            prev = (r, h)
+        faces = []
+        for k in range(len(rings) - 1):
+            ra, rb = rings[k], rings[k + 1]
+            for i in range(segments):
+                j = (i + 1) % n if full else i + 1
+                vs = [ra[i], ra[j], rb[j], rb[i]]
+                uniq = []
+                for v in vs:
+                    if v not in uniq:
+                        uniq.append(v)
+                if len(uniq) < 3:
+                    continue
+                try:
+                    f = self.bm.faces.new(uniq)
+                except ValueError:
+                    continue
+                u0, u1 = rmax * arc * i / segments, rmax * arc * (i + 1) / segments
+                uvmap = {ra[i]: (u0, vdist[k]), ra[j]: (u1, vdist[k]), rb[j]: (u1, vdist[k + 1]), rb[i]: (u0, vdist[k + 1])}
+                for loop in f.loops:
+                    loop[self.uv].uv = uvmap[loop.vert]
+                faces.append(f)
+        if caps and full:
+            for ring, (r, h), flip in ((rings[0], profile[0], True), (rings[-1], profile[-1], False)):
+                if r <= 1e-7:
+                    continue
+                vs = ring[::-1] if flip else ring
+                try:
+                    f = self.bm.faces.new(vs)
+                except ValueError:
+                    continue
+                for loop in f.loops:
+                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
+                faces.append(f)
+        verts = list({v for ring in rings for v in ring})
+        bmesh.ops.transform(self.bm, matrix=frame_matrix(base, z=axis), verts=verts)
+        self._finish(faces, mat, uv_done=True)
+        return faces
+
+    def torus(self, center, axis, R, r, mat, segments=32, segments2=10, arc=None, start=0.0):
+        """Torus (or torus arc) of major radius R and tube radius r around `axis` through `center`."""
+        full = arc is None or arc >= 2 * math.pi - 1e-6
+        arc = 2 * math.pi if arc is None else arc
+        n = segments + 1
+        rings = []
+        for i in range(n):
+            t = start + arc * i / segments
+            c = Vector((R * math.cos(t), R * math.sin(t), 0)); d = Vector((math.cos(t), math.sin(t), 0))
+            rings.append([self.bm.verts.new(c + (d * math.cos(2 * math.pi * k / segments2) + Vector((0, 0, 1)) * math.sin(2 * math.pi * k / segments2)) * r)
+                          for k in range(segments2 + 1)])
+        faces = []
+        circ = 2 * math.pi * r
+        for i in range(segments):
+            for k in range(segments2):
+                f = self.bm.faces.new((rings[i][k], rings[i + 1][k], rings[i + 1][k + 1], rings[i][k + 1]))
+                self._uv_quad(f, [(R * arc * i / segments, circ * k / segments2), (R * arc * (i + 1) / segments, circ * k / segments2),
+                                  (R * arc * (i + 1) / segments, circ * (k + 1) / segments2), (R * arc * i / segments, circ * (k + 1) / segments2)])
+                faces.append(f)
+        if not full:
+            for ring, flip in ((rings[0], True), (rings[-1], False)):
+                vs = ring[:-1][::-1] if flip else ring[:-1]
+                f = self.bm.faces.new(vs)
+                for loop in f.loops:
+                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.z)
+                faces.append(f)
+        verts = list({v for ring in rings for v in ring})
+        bmesh.ops.transform(self.bm, matrix=frame_matrix(center, z=axis), verts=verts)
+        self._finish(faces, mat, uv_done=True)
+        return faces
+
+    def sweep(self, points, radii, mat, segments=24, caps=True):
+        """Tube through dense centre points with a per-point radius (cones, reducers, volutes, horns).
+        Parallel-transport frames; UV u = arc length at the mean radius, v = distance along the centre line."""
+        pts = [Vector(p) for p in points]
+        if not isinstance(radii, (list, tuple)):
+            radii = [radii] * len(pts)
+        tangents = []
+        for i in range(len(pts)):
+            if i == 0: t = pts[1] - pts[0]
+            elif i == len(pts) - 1: t = pts[-1] - pts[-2]
+            else: t = (pts[i + 1] - pts[i]).normalized() + (pts[i] - pts[i - 1]).normalized()
+            tangents.append(t.normalized())
+        ref = Vector((0, 0, 1)) if abs(tangents[0].z) < .9 else Vector((1, 0, 0))
+        normal = tangents[0].cross(ref).normalized()
+        circ = 2 * math.pi * (sum(radii) / len(radii))
+        rings, dist = [], 0.0
+        for i, (p, t, r) in enumerate(zip(pts, tangents, radii)):
+            if i > 0:
+                axis = tangents[i - 1].cross(t)
+                if axis.length > 1e-8:
+                    normal = Quaternion(axis.normalized(), tangents[i - 1].angle(t)) @ normal
+                dist += (p - pts[i - 1]).length
+            binormal = t.cross(normal)
+            rings.append(([self.bm.verts.new(p + (normal * math.cos(2 * math.pi * j / segments) + binormal * math.sin(2 * math.pi * j / segments)) * r)
+                           for j in range(segments + 1)], dist))
+        faces = []
+        for (ra, da), (rb, db) in zip(rings, rings[1:]):
+            for j in range(segments):
+                f = self.bm.faces.new((ra[j], ra[j + 1], rb[j + 1], rb[j]))
+                self._uv_quad(f, [(circ * j / segments, da), (circ * (j + 1) / segments, da), (circ * (j + 1) / segments, db), (circ * j / segments, db)])
+                faces.append(f)
+        if caps:
+            for ring, flip in ((rings[0][0], True), (rings[-1][0], False)):
+                vs = ring[:-1][::-1] if flip else ring[:-1]
+                f = self.bm.faces.new(vs)
+                for loop in f.loops:
+                    loop[self.uv].uv = (loop.vert.co.x, loop.vert.co.y)
+                faces.append(f)
+        self._finish(faces, mat, uv_done=True)
+        return faces
+
+    def prism(self, poly, z0, z1, mat, bevel=0.0):
+        """Vertical extrusion of a closed CCW polygon [(x, y), ...] from z0 to z1 (plates, gussets, slabs)."""
+        bot = [self.bm.verts.new((x, y, z0)) for x, y in poly]
+        top = [self.bm.verts.new((x, y, z1)) for x, y in poly]
+        faces = [self.bm.faces.new(bot[::-1]), self.bm.faces.new(top)]
+        n = len(poly)
+        for i in range(n):
+            j = (i + 1) % n
+            faces.append(self.bm.faces.new((bot[i], bot[j], top[j], top[i])))
+        if bevel > 0:
+            edges = list({e for f in faces for e in f.edges})
+            res = bmesh.ops.bevel(self.bm, geom=edges, offset=bevel, segments=2, profile=.5, affect="EDGES", clamp_overlap=True)
+            faces = list({f for f in faces if f.is_valid} | set(res.get("faces", [])))
+        self._finish(faces, mat)
+        return faces
+
     # --- internals ---
 
     def _uv_quad(self, f, uvs):
@@ -426,6 +586,137 @@ def preview(out_dir, asset_id, objects, size=900):
     scene.render.filepath = str(Path(out_dir) / (asset_id + "_preview.png"))
     bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam)
+
+
+# ---------------------------------------------------------------------------------------------------------- v2 helpers
+
+def frame_matrix(origin=(0, 0, 0), z=(0, 0, 1), x=None):
+    """4x4 matrix whose local Z maps to `z` and local X to `x` (made orthogonal; default: any perpendicular,
+    preferring world X, then world Y), translated to `origin`. Used by Builder.frame/lathe/torus."""
+    zv = Vector(z).normalized()
+    if x is None:
+        xv = Vector((1, 0, 0)) if abs(zv.x) < .9 else Vector((0, 1, 0))
+    else:
+        xv = Vector(x)
+    xv = (xv - zv * xv.dot(zv))
+    if xv.length < 1e-8:
+        xv = Vector((0, 1, 0)) if abs(zv.y) < .9 else Vector((1, 0, 0))
+        xv = xv - zv * xv.dot(zv)
+    xv.normalize()
+    yv = zv.cross(xv)
+    m = Matrix((xv, yv, zv)).transposed().to_4x4()
+    m.translation = Vector(origin)
+    return m
+
+
+def bounds(objects):
+    """World-space (min, max) of LOD0 / plain mesh objects (LOD1/LOD2/_COL ignored)."""
+    lo, hi = Vector((1e9,) * 3), Vector((-1e9,) * 3)
+    for o in objects:
+        if o.type == "MESH" and not o.name.endswith(("_LOD1", "_LOD2", "_COL")):
+            for v in o.data.vertices:
+                w = o.matrix_world @ v.co
+                lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
+    return lo, hi
+
+
+def support_check(obj, tol=.004, ground=.01):
+    """Floating-part check. Splits the mesh into connected islands, links islands whose bounding boxes touch
+    (within tol) and reports every linked group that never reaches the ground (z <= bounds_min.z + ground).
+    Bounding boxes are lenient for diagonal parts, so this finds gross errors only; previews are still needed."""
+    me = obj.data
+    nv = len(me.vertices)
+    parent = list(range(nv))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]; a = parent[a]
+        return a
+    for e in me.edges:
+        a, b = find(e.vertices[0]), find(e.vertices[1])
+        if a != b:
+            parent[a] = b
+    boxes = {}
+    mw = obj.matrix_world
+    for i, v in enumerate(me.vertices):
+        r = find(i); w = mw @ v.co
+        bx = boxes.get(r)
+        if bx is None:
+            boxes[r] = [w.x, w.y, w.z, w.x, w.y, w.z]
+        else:
+            bx[0] = min(bx[0], w.x); bx[1] = min(bx[1], w.y); bx[2] = min(bx[2], w.z)
+            bx[3] = max(bx[3], w.x); bx[4] = max(bx[4], w.y); bx[5] = max(bx[5], w.z)
+    isl = list(boxes.values())
+    zmin = min(b[2] for b in isl)
+    n = len(isl)
+    gp = list(range(n))
+
+    def gfind(a):
+        while gp[a] != a:
+            gp[a] = gp[gp[a]]; a = gp[a]
+        return a
+    order = sorted(range(n), key=lambda k: isl[k][0])
+    for ii, a in enumerate(order):
+        ba = isl[a]
+        for b in order[ii + 1:]:
+            bb = isl[b]
+            if bb[0] > ba[3] + tol:
+                break
+            if bb[1] <= ba[4] + tol and ba[1] <= bb[4] + tol and bb[2] <= ba[5] + tol and ba[2] <= bb[5] + tol:
+                ra, rb = gfind(a), gfind(b)
+                if ra != rb:
+                    gp[ra] = rb
+    grounded = {gfind(k) for k in range(n) if isl[k][2] <= zmin + ground}
+    groups = {}
+    for k in range(n):
+        r = gfind(k)
+        if r not in grounded:
+            g = groups.setdefault(r, [1e9, 1e9, 1e9, -1e9, -1e9, -1e9, 0])
+            for c in range(3):
+                g[c] = min(g[c], isl[k][c]); g[c + 3] = max(g[c + 3], isl[k][c + 3])
+            g[6] += 1
+    floating = [{"min": [round(x, 3) for x in g[:3]], "max": [round(x, 3) for x in g[3:6]], "islands": g[6]} for g in groups.values()]
+    return {"islands": n, "floating_groups": floating}
+
+
+def preview_views(out_dir, asset_id, objects, views=None, size=(1200, 900)):
+    """Several Workbench previews (development aid only; never evidence). views: list of
+    (name, camera_location, look_at, lens_mm). Default: hero 3/4 view, robot surround view (1.8 m eye height)
+    from front-left and rear-right, and a top view. Writes <asset_id>_<name>.png; returns the paths."""
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.light = "STUDIO"; scene.display.shading.color_type = "MATERIAL"
+    scene.display.shading.show_shadows = True; scene.display.shading.show_cavity = True
+    scene.display.shading.cavity_type = "BOTH"
+    scene.render.resolution_x, scene.render.resolution_y = size
+    scene.render.film_transparent = False
+    hidden = []
+    for o in objects:
+        if o.name.endswith(("_LOD1", "_LOD2", "_COL")) and not o.hide_render:
+            o.hide_render = True; hidden.append(o)
+    lo, hi = bounds(objects)
+    c = (lo + hi) / 2; r = (hi - lo).length / 2 + .01
+    if views is None:
+        views = [("hero", c + Vector((1.0, -1.25, .75)).normalized() * r * 2.3, c, 50),
+                 ("robot_front", Vector((c.x - r * .9, lo.y - r * 1.1, 1.8)), Vector((c.x, c.y, min(1.2, hi.z * .5))), 35),
+                 ("robot_rear", Vector((c.x + r * .9, hi.y + r * 1.1, 1.8)), Vector((c.x, c.y, min(1.2, hi.z * .5))), 35),
+                 ("top", Vector((c.x, c.y - r * .35, hi.z + r * 2.4)), c, 50)]
+    cam = bpy.data.objects.new("preview_cam", bpy.data.cameras.new("preview_cam"))
+    scene.collection.objects.link(cam); scene.camera = cam
+    cam.data.clip_start = .02; cam.data.clip_end = 500
+    paths = []
+    for name, loc, look, lens in views:
+        cam.location = Vector(loc)
+        cam.rotation_euler = (Vector(look) - cam.location).to_track_quat("-Z", "Y").to_euler()
+        cam.data.lens = lens
+        p = Path(out_dir) / ("%s_%s.png" % (asset_id, name))
+        scene.render.filepath = str(p)
+        bpy.ops.render.render(write_still=True)
+        paths.append(str(p))
+    bpy.data.objects.remove(cam)
+    for o in hidden:
+        o.hide_render = False
+    return paths
 
 
 def calibration(out_dir):

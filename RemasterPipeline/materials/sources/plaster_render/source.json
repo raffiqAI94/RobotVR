@@ -1,0 +1,76 @@
+{
+ "provider": "Poly Haven",
+ "asset": "white_stucco",
+ "asset_name": "White Stucco",
+ "page_url": "https://polyhaven.com/a/white_stucco",
+ "api_urls": [
+  "https://api.polyhaven.com/files/white_stucco",
+  "https://api.polyhaven.com/info/white_stucco"
+ ],
+ "authors": {
+  "Amal Kumar": "All"
+ },
+ "dimensions_mm": [
+  1998.0629682540894,
+  1998.0640411376953
+ ],
+ "scale": null,
+ "files_hash_api": "6130f832c1ced67099984a28a99031483624ce44",
+ "resolution": "2k",
+ "files": [
+  {
+   "map": "Diffuse",
+   "file": "white_stucco_diff_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_diff_2k.png",
+   "bytes": 21222296,
+   "sha256": "b14677a978280eb48ea750c5f824a992ad53b651cf3d08bb960ec0cd4d912f2e",
+   "md5_verified_against_api": "0b4f7710595002c8e872054c1d4263af"
+  },
+  {
+   "map": "nor_gl",
+   "file": "white_stucco_nor_gl_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_nor_gl_2k.png",
+   "bytes": 22555271,
+   "sha256": "bda012fc36f3b2f4540bc27f08ea5e392a8511804a5c81154860dad940b9546a",
+   "md5_verified_against_api": "dc400bce80d20eb54bd71809767c7fe4"
+  },
+  {
+   "map": "Rough",
+   "file": "white_stucco_rough_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_rough_2k.png",
+   "bytes": 6613399,
+   "sha256": "9b02ec4cae95d8bdc635535af7a4c2116437511ffa4afcfe9f9d2d23d09fc321",
+   "md5_verified_against_api": "af21878a6ef02457e4dd923700491ef0"
+  },
+  {
+   "map": "AO",
+   "file": "white_stucco_ao_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_ao_2k.png",
+   "bytes": 4051222,
+   "sha256": "5ef0a5f67c94367c520f2aefa78ea8b4485ce9073f3447dba2c14eb711025054",
+   "md5_verified_against_api": "dcc2113d975a2f07bd99a8d4b96449ff"
+  },
+  {
+   "map": "Displacement",
+   "file": "white_stucco_disp_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_disp_2k.png",
+   "bytes": 7127853,
+   "sha256": "413922c6800e52cf0969b6ab6258db827c1d38a8d4809e0f9e5d60081f3046db",
+   "md5_verified_against_api": "34184fe384382e73cc733ef2f5a45a25"
+  },
+  {
+   "map": "arm",
+   "file": "white_stucco_arm_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/white_stucco/white_stucco_arm_2k.png",
+   "bytes": 12610075,
+   "sha256": "f05903ad71a97d2f8484f00c1f54e8c292f18d5d9ec266d5bfe09d290d505cca",
+   "md5_verified_against_api": "7a8dcb4c2343558c7c0dd5c6e72cb10e"
+  }
+ ],
+ "material_id": "plaster_render",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "pale warm off-white fine-grain render; tint per building to cream/sand"
+}

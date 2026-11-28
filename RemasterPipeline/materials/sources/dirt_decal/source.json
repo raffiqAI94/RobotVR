@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "SurfaceImperfections017",
+ "asset_name": "Surface Imperfections 017",
+ "page_url": "https://ambientcg.com/view?id=SurfaceImperfections017",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Surface Imperfections",
+ "dimensions_cm": [
+  40,
+  40
+ ],
+ "release_date": "2023-12-29 12:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "opacity"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/SurfaceImperfections017_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=SurfaceImperfections017_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/SurfaceImperfections017_DU3Yr1M9/SurfaceImperfections017_1K-PNG.zip",
+   "bytes": 15695421,
+   "sha256": "d29696f60757d5b82100b872c0294b0045333b641e13facca3bdf3ed1a622258",
+   "size_verified_against_api": 15695421
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/SurfaceImperfections017.png",
+   "bytes": 346575,
+   "sha256": "a02abaa6847a0f8af2792c9187a4a14804fb1e17d4875da1519770c75ada77b1"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_Color.png",
+   "bytes": 1960458,
+   "sha256": "07c4e49109a8796c71e9bbd580f907249d12f1e183c99a5de129b254c4a070e5"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_Displacement.png",
+   "bytes": 1952504,
+   "sha256": "b5b64134b0fd188d12b646b091ad217f2f5678c59d0ede81f1fde9b0ef4dfb3f"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_NormalDX.png",
+   "bytes": 4383951,
+   "sha256": "d6a2814c4ec43bde00d7f076ac463dcb4762c0eb397a76e07ec3ec66dd05858d"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_NormalGL.png",
+   "bytes": 4383976,
+   "sha256": "c3507bc9caf0e9b7c0f499fdc83c4ff770b60e01cacf35104711b54dfe95a778"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_Opacity.png",
+   "bytes": 841803,
+   "sha256": "163dc89c96f0e36f4aa12f90063861d0c89dca179a389d3b0c4b80376f1dbb5b"
+  },
+  {
+   "file": "extracted/SurfaceImperfections017_1K-PNG_Roughness.png",
+   "bytes": 706378,
+   "sha256": "1c93e8db2cf0010f95100718a3591c9b34715fd363e3a67c22d0c34d8f31ef48"
+  }
+ ],
+ "material_id": "dirt_decal",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "sand/dust overlay with alpha for kerb edges, corners and equipment bases (art direction: sand along edges)"
+}

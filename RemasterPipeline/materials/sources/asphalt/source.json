@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Asphalt023L",
+ "asset_name": "Asphalt 023 L",
+ "page_url": "https://ambientcg.com/view?id=Asphalt023L",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Asphalt",
+ "dimensions_cm": [
+  250,
+  250
+ ],
+ "release_date": "2022-10-02 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "ambient-occlusion"
+ ],
+ "resolution": "2K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Asphalt023L_2K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Asphalt023L_2K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Asphalt023L_LZvYrOGo/Asphalt023L_2K-PNG.zip",
+   "bytes": 71829723,
+   "sha256": "3508f534f99a0a9b0fee7156c1080496c0ae8cdd273c1688197904f1b2e412d1",
+   "size_verified_against_api": 71829723
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Asphalt023L.png",
+   "bytes": 407537,
+   "sha256": "9c25c5b51bbb20e95772a46a1282412cf8bf4ed7d931f395c2c302441dcd4a54"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_AmbientOcclusion.png",
+   "bytes": 2178433,
+   "sha256": "ca891a7d6e6fe482fbf29cbb0c34ca05853c09dc8527858902acbff19560f37b"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_Color.png",
+   "bytes": 9414159,
+   "sha256": "3f20b8c66c34da89e591090b6df6c1f6ad01636f06e0e5c27167be7163b622dc"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_Displacement.png",
+   "bytes": 7427023,
+   "sha256": "eb5657911d36a1dc6ad8107827e3e6e26d46ce538f28e2912a05c3ae881ef57b"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_NormalDX.png",
+   "bytes": 24338147,
+   "sha256": "f60a0e427500804975d6d5a3d64853699c8ba3eedf9c82cdf2ae4c4022273cd7"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_NormalGL.png",
+   "bytes": 24338338,
+   "sha256": "e3031047f95fa81d9e477bec93f2cd938c995534885dc943403464a6d29d51bd"
+  },
+  {
+   "file": "extracted/Asphalt023L_2K-PNG_Roughness.png",
+   "bytes": 2608488,
+   "sha256": "1b6cc139d3399b6c6b4cdb14ad0a62faf334f2f2950fbf81d15afbc9d4ba63eb"
+  }
+ ],
+ "material_id": "asphalt",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "clean dense-graded asphalt with visible fine aggregate, no repeating crack lines (asphalt_02 cracks would tile every 3 m); photographed light-grey so darkened to sun-faded UAE asphalt"
+}

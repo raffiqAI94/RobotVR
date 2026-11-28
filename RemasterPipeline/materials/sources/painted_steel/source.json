@@ -1,0 +1,81 @@
+{
+ "provider": "ambientCG",
+ "asset": "PaintedMetal012",
+ "asset_name": "Painted Metal 012",
+ "page_url": "https://ambientcg.com/view?id=PaintedMetal012",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Painted Metal",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2020-05-24 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "ambient-occlusion",
+  "metalness"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/PaintedMetal012_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=PaintedMetal012_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/PaintedMetal012_6iTgpOKl/PaintedMetal012_1K-PNG.zip",
+   "bytes": 17236861,
+   "sha256": "0b6ccc6b990d31171202df56962b14a8cad3d94502ff952bda2616ca92b495e2",
+   "size_verified_against_api": 17236861
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/PaintedMetal012.png",
+   "bytes": 308938,
+   "sha256": "51f67cfea9ea73a8f7a8248d2891ff037efe6fc4fc9233ac17d51fe31e6710a2"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_AmbientOcclusion.png",
+   "bytes": 631263,
+   "sha256": "ce771eb0f398c05746f227d074863f04772fa62fd8ba1f22aa91be66acc4dfe7"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_Color.png",
+   "bytes": 1630231,
+   "sha256": "b616257dd798d1dfdb1417c31478efbf2483a68869b2aa806a330b28091a8b91"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_Displacement.png",
+   "bytes": 1629704,
+   "sha256": "183a8dd9712569e09017f3441d08c46a3048bf4f687b2c1beaf0f09771e9d56c"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_Metalness.png",
+   "bytes": 661106,
+   "sha256": "68a1af99a4c858eaa0a2dd54ba36d8d365976a5fcdb88cad58632599d943c4ba"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_NormalDX.png",
+   "bytes": 5369491,
+   "sha256": "27352c857fb62386ec03b2f9534bbe1eef3e448710a28f0c5fe07cc7ceab24c7"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_NormalGL.png",
+   "bytes": 5368865,
+   "sha256": "6ca30b58ae4d9d29b193401b7aede96f7d0da163417b1f220ea82fe7e00cbc81"
+  },
+  {
+   "file": "extracted/PaintedMetal012_1K-PNG_Roughness.png",
+   "bytes": 507814,
+   "sha256": "0130a78e8dd6a598b7f78f1819faa6f237be525f24cc347572c067ba50dc6a1a"
+  }
+ ],
+ "material_id": "painted_steel",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "white industrial coating with real exposed-metal mask (spec: coating dielectric, exposed metal masks); source wear is heavier than 'subtle', so small chips are kept and large chips are filled with paint; paint desaturated to neutral so Unity tint gives light grey or safety yellow"
+}

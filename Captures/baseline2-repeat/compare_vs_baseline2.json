@@ -1,0 +1,230 @@
+[
+ {
+  "file": "adnoc/ADNOC-R0-dock_atlas.png",
+  "psnr": 59.21295537161765,
+  "mad": 0.026094457134604454,
+  "changedPx": 0.00016242283950617284
+ },
+ {
+  "file": "adnoc/ADNOC-R0-dock_ptz.png",
+  "psnr": 51.92052687992282,
+  "mad": 0.13031214475631714,
+  "changedPx": 0.0009114583333333333
+ },
+ {
+  "file": "adnoc/ADNOC-R1-valve_atlas.png",
+  "psnr": 49.020146503677815,
+  "mad": 0.1716030091047287,
+  "changedPx": 0.0035466820987654323
+ },
+ {
+  "file": "adnoc/ADNOC-R1-valve_ptz.png",
+  "psnr": 41.59939045093651,
+  "mad": 0.9071307182312012,
+  "changedPx": 0.019934895833333334
+ },
+ {
+  "file": "adnoc/ADNOC-R2-pump_atlas.png",
+  "psnr": 55.34512434691309,
+  "mad": 0.07479070127010345,
+  "changedPx": 0.00017939814814814815
+ },
+ {
+  "file": "adnoc/ADNOC-R2-pump_ptz.png",
+  "psnr": 48.01899284447764,
+  "mad": 0.3857541084289551,
+  "changedPx": 0.0010069444444444444
+ },
+ {
+  "file": "adnoc/ADNOC-V1-entry.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V2-process.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V3-pump.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V3b-valve.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V4-foundation.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V5-maintenance.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "adnoc/ADNOC-V7-elevated.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-R0-dock_atlas.png",
+  "psnr": 62.65136091348371,
+  "mad": 0.017902521416544914,
+  "changedPx": 4.6103395061728396e-05
+ },
+ {
+  "file": "civildefence/CD-R0-dock_ptz.png",
+  "psnr": 55.460147723070705,
+  "mad": 0.08826208114624023,
+  "changedPx": 0.0002593315972222222
+ },
+ {
+  "file": "civildefence/CD-R1-engine_atlas.png",
+  "psnr": 54.169554848352554,
+  "mad": 0.07135609537363052,
+  "changedPx": 0.0006832561728395062
+ },
+ {
+  "file": "civildefence/CD-R1-engine_ptz.png",
+  "psnr": 46.76969163297167,
+  "mad": 0.3743254542350769,
+  "changedPx": 0.0038422309027777777
+ },
+ {
+  "file": "civildefence/CD-R2-gen_atlas.png",
+  "psnr": 53.2497077259464,
+  "mad": 0.11022035777568817,
+  "changedPx": 0.0005929783950617284
+ },
+ {
+  "file": "civildefence/CD-R2-gen_ptz.png",
+  "psnr": 45.89353911350014,
+  "mad": 0.5703732371330261,
+  "changedPx": 0.0033344184027777777
+ },
+ {
+  "file": "civildefence/CD-V1-approach.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V2-bays.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V3-scba.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V3b-hose.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V4-parking.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V5-service.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "civildefence/CD-V7-elevated.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-R0-dock_atlas.png",
+  "psnr": 57.490414480144395,
+  "mad": 0.036313656717538834,
+  "changedPx": 0.00031577932098765434
+ },
+ {
+  "file": "police/PO-R0-dock_ptz.png",
+  "psnr": 50.136665183983,
+  "mad": 0.18588830530643463,
+  "changedPx": 0.0017708333333333332
+ },
+ {
+  "file": "police/PO-R1-incident_atlas.png",
+  "psnr": 57.017984746784045,
+  "mad": 0.052454475313425064,
+  "changedPx": 0.00024074074074074075
+ },
+ {
+  "file": "police/PO-R1-incident_ptz.png",
+  "psnr": 49.848530438849124,
+  "mad": 0.2593381106853485,
+  "changedPx": 0.0013368055555555555
+ },
+ {
+  "file": "police/PO-R2-charge_atlas.png",
+  "psnr": 52.21622182755523,
+  "mad": 0.13010242581367493,
+  "changedPx": 0.0006086033950617284
+ },
+ {
+  "file": "police/PO-R2-charge_ptz.png",
+  "psnr": 44.881211992013974,
+  "mad": 0.6682223081588745,
+  "changedPx": 0.003423394097222222
+ },
+ {
+  "file": "police/PO-V1-boulevard.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-V2-district.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-V3-curb.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-V4-road.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-V5-office.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ },
+ {
+  "file": "police/PO-V7-elevated.png",
+  "psnr": Infinity,
+  "mad": 0.0,
+  "changedPx": 0.0
+ }
+]

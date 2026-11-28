@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Metal011",
+ "asset_name": "Metal 011",
+ "page_url": "https://ambientcg.com/view?id=Metal011",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Metal",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2018-08-25 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "metalness"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Metal011_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Metal011_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Metal011_LREPzVwv/Metal011_1K-PNG.zip",
+   "bytes": 12955283,
+   "sha256": "62ce2d7e0215896dd6a200d85158e15570f50d539cb75975f42052db3ea82182",
+   "size_verified_against_api": 12955283
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Metal011.png",
+   "bytes": 214784,
+   "sha256": "79e54222882c86e6b2c4973d8b94cdca7f22c7f1de7ee233d25b1a8741f0598c"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_Color.png",
+   "bytes": 650131,
+   "sha256": "73543ff3555e80f745b5b5a3f22ecf84d4e15ccca33193f4c34e005357ee80da"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_Displacement.png",
+   "bytes": 1835999,
+   "sha256": "f596662eb8a1a134a25a9d88b322da7b857a0a3a0ccf5b7abe68ec38d1748bd8"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_Metalness.png",
+   "bytes": 798,
+   "sha256": "39341ab7b596b4ce5d97bc8245c598d948d78ed73003b998270c0e52a73e8efb"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_NormalDX.png",
+   "bytes": 4365362,
+   "sha256": "67669fc5aff44caa58974c6d8f34e1494963379f54eadf3f6077a02f3024df3e"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_NormalGL.png",
+   "bytes": 4365473,
+   "sha256": "1652199953fc5ace1190b3cea5bf60f09205a13874bc4d5a3506aad516074ccd"
+  },
+  {
+   "file": "extracted/Metal011_1K-PNG_Roughness.png",
+   "bytes": 404191,
+   "sha256": "8b67e5e00302e2523f1d5f7562434a99a20665248e9e128247b1e4688da05a0c"
+  }
+ ],
+ "material_id": "brushed_steel",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "directional brushing with mild mottling, not mirror-like"
+}

@@ -1,0 +1,51 @@
+{
+ "provider": "Poly Haven",
+ "asset": "drakensberg_solitary_mountain_puresky",
+ "asset_name": "Drakensberg Solitary Mountain (Pure Sky)",
+ "kind": "hdri",
+ "page_url": "https://polyhaven.com/a/drakensberg_solitary_mountain_puresky",
+ "api_urls": [
+  "https://api.polyhaven.com/files/drakensberg_solitary_mountain_puresky",
+  "https://api.polyhaven.com/info/drakensberg_solitary_mountain_puresky"
+ ],
+ "authors": {
+  "Dimitrios Savva": "Photography",
+  "Jarod Guest": "Processing"
+ },
+ "date_taken_unix": 1652610420,
+ "coords": [
+  -28.94226,
+  29.32537
+ ],
+ "evs_cap": 22,
+ "whitebalance": 5313,
+ "categories": [
+  "natural light",
+  "outdoor",
+  "nature",
+  "skies",
+  "clear",
+  "morning-afternoon",
+  "high contrast",
+  "pure skies"
+ ],
+ "description": "Free 24K unclipped HDRI: clear, high-contrast morning/afternoon sky with pure blue tones, crisp sun and soft horizon glow.",
+ "files_hash_api": "bd9887e272576d761a737c899592e21c167fed42",
+ "resolution": "4k",
+ "files": [
+  {
+   "map": "hdr",
+   "file": "drakensberg_solitary_mountain_puresky_4k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/drakensberg_solitary_mountain_puresky_4k.hdr",
+   "bytes": 17380481,
+   "sha256": "977b9538b46b1ade99788a58314485b2e9a3e67c9812cd61afea39ccfe8be3b8",
+   "md5_verified_against_api": "2bcbf7dc8e8e6a93e1dd3bbaa5980618"
+  }
+ ],
+ "material_id": "drakensberg_solitary_mountain_puresky",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "clear pale sky, sun ~34 deg, pure sky"
+}

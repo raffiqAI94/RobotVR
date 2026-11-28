@@ -1,0 +1,81 @@
+{
+ "provider": "ambientCG",
+ "asset": "RoadLines003",
+ "asset_name": "Road Lines 003",
+ "page_url": "https://ambientcg.com/view?id=RoadLines003",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Road Lines",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2018-05-13 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "opacity",
+  "ambient-occlusion"
+ ],
+ "resolution": "2K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/RoadLines003_2K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=RoadLines003_2K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/RoadLines003_K51qrtvV/RoadLines003_2K-PNG.zip",
+   "bytes": 12449467,
+   "sha256": "bd7b9d97b0ce190bbd7e9ff9e3fe1ec65f37cc1e818987969fdaf1f58aa2305d",
+   "size_verified_against_api": 12449467
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/RoadLines003.png",
+   "bytes": 151882,
+   "sha256": "2647326b6e623df7381de38db820bec8088dd4fb41ee7a54b0b81a5398c384c6"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_AmbientOcclusion.png",
+   "bytes": 148936,
+   "sha256": "c0c1dfe604826f191e9b72f58908bf197aba0bebb8c0bb7fd163f4a82332c6f8"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_Color.png",
+   "bytes": 889463,
+   "sha256": "2e8b1e5e670b454591e57c37daf7c9823cffa3619bf6acc2a53d185d6063f4ce"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_Displacement.png",
+   "bytes": 951017,
+   "sha256": "d231124ed6c63b6a7344870a2b9e66d9e96c4d8787ed77febdee50d26281a0c7"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_NormalDX.png",
+   "bytes": 4432535,
+   "sha256": "c5759089376466eb777bf1ad2f8a1d351d59b277effb96879595098473b97a95"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_NormalGL.png",
+   "bytes": 4432626,
+   "sha256": "15ea02642a9e6594a154317896d057624f7025ecbb4b13ab41d12c677173f1f5"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_Opacity.png",
+   "bytes": 55201,
+   "sha256": "91920cdb41292f467a9cde0d5f9effee817382396aa405709d6be09bd5c42b68"
+  },
+  {
+   "file": "extracted/RoadLines003_2K-PNG_Roughness.png",
+   "bytes": 258452,
+   "sha256": "7eec674bf636a0040ed393de1af9a214d11b9e1cd03500b6341b9bc5e4da1747"
+  }
+ ],
+ "material_id": "road_paint",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "crisp lightly-worn white marking with opacity (well-maintained UAE roads); white base so yellow is a Unity tint"
+}

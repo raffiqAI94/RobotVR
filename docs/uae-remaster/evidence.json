@@ -2,32 +2,90 @@
   "schema_version": 1,
   "gates": {
     "audit": {
-      "status": "not_run",
+      "status": "pass",
       "artifacts": [
         "docs/uae-remaster/plan.md",
         "docs/uae-remaster/architecture.md",
         "docs/uae-remaster/baseline.md",
         "docs/uae-remaster/rollback.md",
         "docs/uae-remaster/preflight.json",
-        "Captures/baseline/perf/bench.json",
-        "Captures/baseline/unity/adnoc/nav.json",
-        "Captures/baseline/unity/civildefence/nav.json",
-        "Captures/baseline/unity/police/nav.json",
+        "docs/uae-remaster/qa/P0-review.md",
+        "Captures/baseline2/perf/bench.json",
+        "Captures/baseline2/perf/production.csv",
+        "Captures/baseline2/unity/adnoc/nav.json",
+        "Captures/baseline2/unity/civildefence/nav.json",
+        "Captures/baseline2/unity/police/nav.json",
+        "Captures/baseline2-repeat/compare_vs_baseline2.json",
         "Captures/resave/compare_vs_baseline.json"
       ],
-      "note": "P0 work complete; awaiting independent QA review and user look.",
+      "note": "Independent QA review: PASS WITH ISSUES; major (production monitoring) and minor issues fixed and re-measured (baseline2). User approval of the amended performance budget still pending.",
+      "reviewer": "qa-engineer (independent subagent), docs/uae-remaster/qa/P0-review.md"
+    },
+    "asset_pipeline": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
       "reviewer": ""
     },
-    "asset_pipeline": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "benchmark": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "adnoc": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "civil_defence": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "police": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "rendering": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "browser": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "headset": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "regression": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "licences": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""},
-    "release_candidate": {"status": "not_run", "artifacts": [], "note": "", "reviewer": ""}
+    "benchmark": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "adnoc": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "civil_defence": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "police": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "rendering": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "browser": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "headset": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "regression": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "licences": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    },
+    "release_candidate": {
+      "status": "not_run",
+      "artifacts": [],
+      "note": "",
+      "reviewer": ""
+    }
   }
 }

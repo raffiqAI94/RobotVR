@@ -1,0 +1,46 @@
+{
+ "provider": "Poly Haven",
+ "asset": "quarry_03",
+ "asset_name": "Quarry 03",
+ "kind": "hdri",
+ "page_url": "https://polyhaven.com/a/quarry_03",
+ "api_urls": [
+  "https://api.polyhaven.com/files/quarry_03",
+  "https://api.polyhaven.com/info/quarry_03"
+ ],
+ "authors": {
+  "Sergej Majboroda": "All"
+ },
+ "date_taken_unix": 1565272560,
+ "coords": null,
+ "evs_cap": 23,
+ "whitebalance": 5350,
+ "categories": [
+  "outdoor",
+  "skies",
+  "nature",
+  "morning-afternoon",
+  "partly cloudy",
+  "high contrast",
+  "natural light"
+ ],
+ "description": "Free 16K, unclipped HDRI with bright sun over a sandy quarry; high-contrast morning/afternoon natural light, partly cloudy sky and warm neutral sand tones.",
+ "files_hash_api": "36c0e8b0678e5f0a9f7935fee0cd0f1cc0a24167",
+ "resolution": "4k",
+ "files": [
+  {
+   "map": "hdr",
+   "file": "quarry_03_4k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/quarry_03_4k.hdr",
+   "bytes": 25433264,
+   "sha256": "13fde632e0a058deea15d77f1834cb82b4508b35d4dc535fab1bf38e048336fb",
+   "md5_verified_against_api": "9773ac15412a45ad0d14e218cc75231d"
+  }
+ ],
+ "material_id": "quarry_03",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "pale sandy quarry floor and low flat sand-bank horizon (arid), scattered cumulus, sun ~41 deg"
+}

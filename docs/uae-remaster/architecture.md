@@ -30,8 +30,10 @@ Sanitised: no tokens, addresses or device names. Line references are to files in
 - SSAO on the PTZ camera only. The player logs that SSAO resources are missing, so in practice it never runs.
 
 **Live robot.** The Live Ops robot is simulated (a NavMesh rover).
-- The only real-robot path is the legacy `Scripts/MissionApiClient.cs` (HTTP teleop). It is used only by the old `Scenes/` and `Showcase/` scenes and gated by `allowLiveRequestButton = false`.
-- In this checkout its `baseUrl` points to a discard loopback port, so it cannot reach anything.
+- The only real-robot path is the legacy `Scripts/MissionApiClient.cs`, used only by the old `Scenes/` and `Showcase/` scenes, never by V8 or Live Ops.
+  - **Gated:** only the teleop motion requests (`/api/teleop/input`), behind `allowLiveRequestButton = false`.
+  - **Not gated:** findings, evidence screenshots and the teleop stop request are sent even in simulation mode.
+- In this checkout the legacy `baseUrl` points to a discard loopback port and the token is a dummy, so none of these requests can reach anything.
 
 ## Functional contract (must hold after the remaster)
 
@@ -49,7 +51,7 @@ Sanitised: no tokens, addresses or device names. Line references are to files in
 | 10 | The overview map is an orthographic render of layer 0 from y = 180. | `RobotSite.cs:242-263` |
 | 11 | V8 validator: every material has `_BaseMap`, no missing scripts, and plate and console names are unique. | `ShowcaseV8/Editor/ShowcaseBuilder.cs:50-89` |
 
-**Proof of navigation:** `nav.json` in each capture set holds a SHA-256 of the runtime NavMesh triangulation (vertices rounded to 1 mm) plus the dock and every snapped stop. The baseline stops match the production mission recordings to within 0.7 mm.
+**Proof of navigation:** `nav.json` in each capture set holds a SHA-256 of the runtime NavMesh triangulation (vertices rounded to 1 mm) plus the dock and every snapped stop. The ADNOC baseline stops match the production mission recordings (`LiveOpsStaging/tests/fixtures/mission_adnoc*.jsonl`) to within 0.7 mm. No production recordings exist for Civil Defence and Police; for those sites the baseline fingerprint itself is the reference.
 
 | Site | Vertices | Triangles | Walkable m² | SHA-256 (baseline) |
 |---|---|---|---|---|
@@ -96,6 +98,8 @@ Sanitised: no tokens, addresses or device names. Line references are to files in
 
 | Tool | What it does |
 |---|---|
+| `RemasterPipeline/unity/build-player.sh <name>` | Staging player in `Staging/<name>/` with `BUILD_INFO` (commit). `player-baseline` is frozen for back-to-back comparisons. |
+| `RemasterPipeline/qa/prodwatch.py` | Read-only production watchdog (measured fps). It stops the staging process if production drops below 50 fps or stops answering. Used by capture and bench. |
 | `RemasterPipeline/qa/capture.sh <label>` | The staging node in `-liveopsCapture` mode renders the fixed views in `docs/uae-remaster/views.json` through the stream grade at 1920×1080. It also writes the atlas and PTZ source frames at the dock and two stops per site, and `nav.json`. No gateway is needed. |
 | `RemasterPipeline/qa/browser_shots.py <dir>` | Wall display and headset preview (`?simxr=vr`) at 1920×1080, plus one decoded atlas frame from the staging stream. |
 | `RemasterPipeline/qa/bench.sh <label> [s]` | 120 s autonomous patrol per site with the full stream path. Records per-frame frame/work/CPU time, draw calls and triangles, plus nvidia-smi samples. Aborts if production steps down. |

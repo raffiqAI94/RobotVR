@@ -1,0 +1,51 @@
+{
+ "provider": "Poly Haven",
+ "asset": "qwantani_afternoon_puresky",
+ "asset_name": "Qwantani Afternoon (Pure Sky)",
+ "kind": "hdri",
+ "page_url": "https://polyhaven.com/a/qwantani_afternoon_puresky",
+ "api_urls": [
+  "https://api.polyhaven.com/files/qwantani_afternoon_puresky",
+  "https://api.polyhaven.com/info/qwantani_afternoon_puresky"
+ ],
+ "authors": {
+  "Greg Zaal": "Photography",
+  "Jarod Guest": "Processing"
+ },
+ "date_taken_unix": 1724249040,
+ "coords": [
+  -28.48533209827116,
+  29.012639559934758
+ ],
+ "evs_cap": 22,
+ "whitebalance": 5313,
+ "categories": [
+  "outdoor",
+  "natural light",
+  "nature",
+  "skies",
+  "clear",
+  "high contrast",
+  "morning-afternoon",
+  "pure skies"
+ ],
+ "description": "Free 24K unclipped HDRI: pure clear afternoon sky with high-contrast sun, crisp late-afternoon light, soft horizon haze and blue ambient for outdoor renders.",
+ "files_hash_api": "9096d3cb6c1f1d33ef3711f72242c5ba9a06ab22",
+ "resolution": "4k",
+ "files": [
+  {
+   "map": "hdr",
+   "file": "qwantani_afternoon_puresky_4k.hdr",
+   "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/qwantani_afternoon_puresky_4k.hdr",
+   "bytes": 17665729,
+   "sha256": "eb46647d93c8c76150f06802de7198a77739e9b9f72c13afc5db269de62f342a",
+   "md5_verified_against_api": "a43d4ae827832848c5bbe6234741c6d6"
+  }
+ ],
+ "material_id": "qwantani_afternoon_puresky",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "clear sky, hazy pale horizon, sun ~43 deg; pure sky so no foreign landscape shows at the horizon"
+}

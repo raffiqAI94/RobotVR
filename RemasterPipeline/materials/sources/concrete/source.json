@@ -1,0 +1,76 @@
+{
+ "provider": "Poly Haven",
+ "asset": "brushed_concrete_04",
+ "asset_name": "Brushed Concrete 04",
+ "page_url": "https://polyhaven.com/a/brushed_concrete_04",
+ "api_urls": [
+  "https://api.polyhaven.com/files/brushed_concrete_04",
+  "https://api.polyhaven.com/info/brushed_concrete_04"
+ ],
+ "authors": {
+  "Amal Kumar": "All"
+ },
+ "dimensions_mm": [
+  2000.9167194366455,
+  2000.917911529541
+ ],
+ "scale": null,
+ "files_hash_api": "c38a11c7f36bac3678d8b0e0bbd41395e8521841",
+ "resolution": "2k",
+ "files": [
+  {
+   "map": "Diffuse",
+   "file": "brushed_concrete_04_diff_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_diff_2k.png",
+   "bytes": 25919962,
+   "sha256": "13fc8faa698c1572896661ce7c06724112bdb726a2c134d81fd17dff5d34cb60",
+   "md5_verified_against_api": "743007e137ae6e4129252a121ab09117"
+  },
+  {
+   "map": "nor_gl",
+   "file": "brushed_concrete_04_nor_gl_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_nor_gl_2k.png",
+   "bytes": 22788314,
+   "sha256": "0970340c9f1912449b1dd2f6059513c78862e8f39b60c5a256844b15f39e7c43",
+   "md5_verified_against_api": "d4e1b57b7ea209c9a6aec491a54dc77b"
+  },
+  {
+   "map": "Rough",
+   "file": "brushed_concrete_04_rough_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_rough_2k.png",
+   "bytes": 7053362,
+   "sha256": "ba477d7890c605b486a6dff59f12e45ac4bcc6eb647042557755d51c1c237607",
+   "md5_verified_against_api": "776e85853642644f0bf96985aff35219"
+  },
+  {
+   "map": "AO",
+   "file": "brushed_concrete_04_ao_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_ao_2k.png",
+   "bytes": 5446721,
+   "sha256": "65bde4860ea58bcd603116058428e44eff5f8f056c5f029bbfe8951764061aab",
+   "md5_verified_against_api": "282aff056bf697f255179fb21d7be9ac"
+  },
+  {
+   "map": "Displacement",
+   "file": "brushed_concrete_04_disp_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_disp_2k.png",
+   "bytes": 7008735,
+   "sha256": "0543104ca86b19f95acf5b3f6b18df8dbee1fca4577b8614cd05e58a31a4d3bc",
+   "md5_verified_against_api": "b3d6ed0c5a54d6033551efaaf1f6b259"
+  },
+  {
+   "map": "arm",
+   "file": "brushed_concrete_04_arm_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brushed_concrete_04/brushed_concrete_04_arm_2k.png",
+   "bytes": 14733208,
+   "sha256": "73c2dd387252a11a99d4287997cd98ae61dd860aff5373a58ae5a16d0e960b4e",
+   "md5_verified_against_api": "9f06a7b1366e8829c213fe020da9dcf3"
+  }
+ ],
+ "material_id": "concrete",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "cast-in-place broom-finished slab with sawn control joints; the only light slab candidate with joints; lifted towards light UAE concrete"
+}

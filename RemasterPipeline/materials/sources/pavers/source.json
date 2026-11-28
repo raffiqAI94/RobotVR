@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "PavingStones052",
+ "asset_name": "Paving Stones 052",
+ "page_url": "https://ambientcg.com/view?id=PavingStones052",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Paving Stones",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2019-12-19 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "ambient-occlusion"
+ ],
+ "resolution": "2K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/PavingStones052_2K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=PavingStones052_2K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/PavingStones052_0Wg5u9To/PavingStones052_2K-PNG.zip",
+   "bytes": 64543538,
+   "sha256": "791790b42751ba2c130c096c443b6b2565ccb25080a3e056e3b03c9552d263a0",
+   "size_verified_against_api": 64543538
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/PavingStones052.png",
+   "bytes": 342311,
+   "sha256": "a8fd9c553f71edb49b32e2b22913e64e4c7dd5a8d24eddefb721b1116f041a7d"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_AmbientOcclusion.png",
+   "bytes": 892783,
+   "sha256": "b232ff1387d8d14a56696d6d5787c4aa2b043ea27b91b1eb7d4d8a9adb85617f"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_Color.png",
+   "bytes": 7354968,
+   "sha256": "3d8b193cb6043d5d2ed2ae53172da0be2a98f4b553308cb6f5b7c0b5f24007b2"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_Displacement.png",
+   "bytes": 6086849,
+   "sha256": "957dfb85ef8e258c43ea504ee5fc2df39870f01b61f00a9ab3a749f8bbc3eda8"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_NormalDX.png",
+   "bytes": 23198377,
+   "sha256": "cd28aee3e88667bc484c08d680a20dcaa3e588a259f22c841996d78e20d053ce"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_NormalGL.png",
+   "bytes": 23197539,
+   "sha256": "57e70a0a8a6d6d96a190122fc67ab1cdc120020ef7c2edba32fe27e9c82b18a1"
+  },
+  {
+   "file": "extracted/PavingStones052_2K-PNG_Roughness.png",
+   "bytes": 2352173,
+   "sha256": "f1cc1d51780558c8642a5b5fa2decaad25d8ecc553cebb732e152c9d627771a7"
+  }
+ ],
+ "material_id": "pavers",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "pale warm-beige herringbone concrete block paving, clean joints; matches UAE sidewalks better than red brick or grey European setts"
+}

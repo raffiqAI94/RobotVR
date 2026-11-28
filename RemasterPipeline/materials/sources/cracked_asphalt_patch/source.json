@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "AsphaltDamage001",
+ "asset_name": "Asphalt Damage 001",
+ "page_url": "https://ambientcg.com/view?id=AsphaltDamage001",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Asphalt Damage",
+ "dimensions_cm": [
+  120,
+  120
+ ],
+ "release_date": "2020-11-01 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "opacity"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/AsphaltDamage001_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=AsphaltDamage001_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/AsphaltDamage001_7YJbZ5sV/AsphaltDamage001_1K-PNG.zip",
+   "bytes": 16691245,
+   "sha256": "e7495c7ed145179d828fc82b1d03b7a00ab29040e7e33c1510545de66a75460c",
+   "size_verified_against_api": 16691245
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/AsphaltDamage001.png",
+   "bytes": 328215,
+   "sha256": "331fea7186798582c04b0700cdbaf19996be07c453b22a4a3601c05d0b5a5beb"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_Color.png",
+   "bytes": 2177894,
+   "sha256": "3bb233f98cd6749c358ac33735985becd10720cd960a94dba50e7fe5f1402110"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_Displacement.png",
+   "bytes": 1613609,
+   "sha256": "fc64501db8d82827fc6eff2b72151559de6cd731dbb18f4300ab00ebab2a7983"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_NormalDX.png",
+   "bytes": 5434246,
+   "sha256": "d3022c1c096e639904123f6742bbf436a1783f3bfb4ec00f9a7eec375907921f"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_NormalGL.png",
+   "bytes": 5433509,
+   "sha256": "101d76d870b6fa03398469f37e2222c09db0a29e608900540232062c1a088138"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_Opacity.png",
+   "bytes": 12540,
+   "sha256": "b8987bdba3707b024ef21916b626e7664f3e14a39384698e7b89801509c312c3"
+  },
+  {
+   "file": "extracted/AsphaltDamage001_1K-PNG_Roughness.png",
+   "bytes": 572808,
+   "sha256": "520023bb947542a8c8e335c4301753c6120b8b80b7607ed2a402335d735560f8"
+  }
+ ],
+ "material_id": "cracked_asphalt_patch",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "square repair patch with hairline cracks and alpha; use as URP Decal Projector"
+}

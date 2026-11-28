@@ -1,0 +1,416 @@
+{
+ "schema_version": 1,
+ "notes": [
+  "Selection and processing recipe for the UAE remaster material library (material-specialist, 2026-11-28).",
+  "Every downloaded item is CC0 1.0 (Poly Haven / ambientCG site-wide licence; neither API exposes a per-asset licence field, see sources/_licence/).",
+  "Candidates were compared visually (flat colour previews + 1:1 crops) before selection; reasons are in 'why'.",
+  "tile_size_m: real-world width covered by one texture repeat. 'source' = from provider metadata; 'estimate' = measured from features in the map (method in tile_note).",
+  "roughness_range for ids in specs/materials.json is copied from the spec; ranges for extras are defined here (spec: false)."
+ ],
+ "materials": [
+  {
+   "id": "asphalt",
+   "provider": "ambientcg",
+   "asset": "Asphalt023L",
+   "dl": "2K-PNG",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.7,
+    0.95
+   ],
+   "spec": true,
+   "tile_size_m": 2.5,
+   "tile_src": "source",
+   "tile_note": "ambientCG dimensionX/Y = 250 cm",
+   "albedo_target_mean_srgb": 100,
+   "why": "clean dense-graded asphalt with visible fine aggregate, no repeating crack lines (asphalt_02 cracks would tile every 3 m); photographed light-grey so darkened to sun-faded UAE asphalt"
+  },
+  {
+   "id": "concrete",
+   "provider": "polyhaven",
+   "asset": "brushed_concrete_04",
+   "dl": "2k",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.65,
+    0.9
+   ],
+   "spec": true,
+   "tile_size_m": 2.0,
+   "tile_src": "source",
+   "tile_note": "Poly Haven dimensions 2000 mm",
+   "albedo_target_mean_srgb": 150,
+   "why": "cast-in-place broom-finished slab with sawn control joints; the only light slab candidate with joints; lifted towards light UAE concrete"
+  },
+  {
+   "id": "sandstone",
+   "provider": "polyhaven",
+   "asset": "sandstone_blocks_08",
+   "dl": "2k",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.55,
+    0.85
+   ],
+   "spec": true,
+   "tile_size_m": 3.0,
+   "tile_src": "source",
+   "tile_note": "Poly Haven dimensions 3000 mm",
+   "why": "pale beige large-format ashlar cladding with thin joints; contemporary, no rustic rubble or European brick"
+  },
+  {
+   "id": "pavers",
+   "provider": "ambientcg",
+   "asset": "PavingStones052",
+   "dl": "2K-PNG",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.65,
+    0.9
+   ],
+   "spec": true,
+   "tile_size_m": 1.8,
+   "tile_src": "estimate",
+   "tile_note": "autocorrelation fundamental 86 px = paver short side; slim ~4:1 pavers in 90-degree herringbone read as 300x75 mm linear concrete pavers -> 2048/86 x 0.075 m = 1.79 m (use 2.4 m for a 400x100 mm reading)",
+   "why": "pale warm-beige herringbone concrete block paving, clean joints; matches UAE sidewalks better than red brick or grey European setts"
+  },
+  {
+   "id": "galvanized_steel",
+   "provider": "ambientcg",
+   "asset": "Metal037",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 1,
+   "roughness_range": [
+    0.3,
+    0.65
+   ],
+   "spec": true,
+   "tile_size_m": 0.4,
+   "tile_src": "estimate",
+   "tile_note": "spangle grains ~25 px in the 1K map; regular hot-dip spangle ~10 mm -> 0.41 m, rounded 0.4 m",
+   "why": "visible zinc spangle with light scratches (spec note: zinc spangle)",
+   "metal_albedo_target_srgb": 192
+  },
+  {
+   "id": "brushed_steel",
+   "provider": "ambientcg",
+   "asset": "Metal011",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 1,
+   "roughness_range": [
+    0.25,
+    0.5
+   ],
+   "spec": true,
+   "tile_size_m": 0.5,
+   "tile_src": "estimate",
+   "tile_note": "no metric features; 0.5 m keeps brush lines sub-millimetre at 1K",
+   "why": "directional brushing with mild mottling, not mirror-like",
+   "metal_albedo_target_srgb": 198
+  },
+  {
+   "id": "painted_steel",
+   "provider": "ambientcg",
+   "asset": "PaintedMetal012",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.35,
+    0.65
+   ],
+   "spec": true,
+   "tile_size_m": 1.5,
+   "tile_src": "estimate",
+   "tile_note": "chip sizes (largest exposed patch ~0.2 m) read plausibly at 1.5 m",
+   "paint_neutral_srgb": 222,
+   "wear_reduce": true,
+   "why": "white industrial coating with real exposed-metal mask (spec: coating dielectric, exposed metal masks); source wear is heavier than 'subtle', so small chips are kept and large chips are filled with paint; paint desaturated to neutral so Unity tint gives light grey or safety yellow",
+   "metal_albedo_target_srgb": 185
+  },
+  {
+   "id": "rubber",
+   "provider": "ambientcg",
+   "asset": "Rubber004",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.65,
+    0.95
+   ],
+   "spec": true,
+   "tile_size_m": 0.75,
+   "tile_src": "source",
+   "tile_note": "ambientCG dimensionX/Y = 75 cm",
+   "why": "plain fine-grain black rubber without EPDM flecks",
+   "albedo_target_mean_srgb": 58
+  },
+  {
+   "id": "glass",
+   "provider": "none",
+   "metallic": 0,
+   "roughness_range": [
+    0.05,
+    0.25
+   ],
+   "spec": true,
+   "why": "no texture; recommended URP values written to out/materials/glass/glass.json"
+  },
+  {
+   "id": "desert_sand",
+   "provider": "ambientcg",
+   "asset": "Ground093A",
+   "dl": "2K-PNG",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.8,
+    0.98
+   ],
+   "spec": true,
+   "tile_size_m": 1.5,
+   "tile_src": "estimate",
+   "tile_note": "~16 wind-ripple crests per tile (crest spacing ~128 px in the normal map); aeolian ripple wavelength ~9-10 cm -> 1.5 m",
+   "why": "pale beige desert/dune sand with small wind ripples; colour matches coastal Abu Dhabi sand better than orange inland dune sets"
+  },
+  {
+   "id": "road_paint",
+   "provider": "ambientcg",
+   "asset": "RoadLines003",
+   "dl": "2K-PNG",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.55,
+    0.85
+   ],
+   "spec": true,
+   "tile_size_m": null,
+   "tile_src": "estimate",
+   "tile_note": "output is one stripe: U = line width (incl. ragged edges), V = length; scale from nominal 0.15 m line width",
+   "why": "crisp lightly-worn white marking with opacity (well-maintained UAE roads); white base so yellow is a Unity tint"
+  },
+  {
+   "id": "vegetation",
+   "provider": "skipped",
+   "why": "no CC0 palm frond / leaflet alpha texture exists on Poly Haven (textures) or ambientCG (Material/Atlas/Decal); the available leaf sets are temperate broadleaves. Use the Blender procedural frond recipe; palm trunk bark is supplied as extra 'palm_bark'"
+  },
+  {
+   "id": "gravel",
+   "provider": "ambientcg",
+   "asset": "Gravel037",
+   "dl": "2K-PNG",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.75,
+    0.98
+   ],
+   "spec": true,
+   "tile_size_m": 1.0,
+   "tile_src": "estimate",
+   "tile_note": "median stone length ~30 px in the 2K map; 14 mm crushed aggregate -> 2048 x 14/30 mm = 0.96 m, rounded 1.0 m",
+   "why": "clean beige crushed limestone aggregate, the regional landscaping / desert-aggregate look; mixed-colour river-pebble sets looked European"
+  },
+  {
+   "id": "rusty_steel",
+   "provider": "ambientcg",
+   "asset": "Metal024",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 1,
+   "roughness_range": [
+    0.45,
+    0.9
+   ],
+   "spec": false,
+   "tile_size_m": 1.0,
+   "tile_src": "estimate",
+   "tile_note": "rust spot sizes",
+   "why": "grey steel with light rust spotting and streaks; heavy-rust and peeling-paint sets were too derelict",
+   "metal_albedo_target_srgb": 178
+  },
+  {
+   "id": "steel_grating",
+   "provider": "ambientcg",
+   "asset": "MetalWalkway006",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 1,
+   "roughness_range": [
+    0.35,
+    0.7
+   ],
+   "spec": false,
+   "tile_size_m": 0.48,
+   "tile_src": "estimate",
+   "tile_note": "autocorrelation of the opacity map gives a 64 px square cell (16 cells per tile); 30 mm press-locked mesh pitch -> 0.48 m",
+   "alpha_from": "opacity",
+   "why": "clean galvanised mesh grating with opacity cut-out (no rust)",
+   "metal_albedo_target_srgb": 188
+  },
+  {
+   "id": "concrete_kerb",
+   "provider": "polyhaven",
+   "asset": "granular_concrete",
+   "dl": "1k",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.7,
+    0.92
+   ],
+   "spec": false,
+   "tile_size_m": 2.4,
+   "tile_src": "source",
+   "tile_note": "Poly Haven dimensions 2400 mm",
+   "albedo_target_mean_srgb": 145,
+   "why": "uniform precast concrete with fine exposed aggregate and no seams (kerb joints come from geometry)"
+  },
+  {
+   "id": "plaster_render",
+   "provider": "polyhaven",
+   "asset": "white_stucco",
+   "dl": "2k",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.75,
+    0.95
+   ],
+   "spec": false,
+   "tile_size_m": 2.0,
+   "tile_src": "source",
+   "tile_note": "Poly Haven dimensions ~1998 mm",
+   "why": "pale warm off-white fine-grain render; tint per building to cream/sand"
+  },
+  {
+   "id": "epoxy_floor",
+   "provider": "procedural",
+   "out_res": 2048,
+   "metallic": 0,
+   "roughness_range": [
+    0.2,
+    0.45
+   ],
+   "spec": false,
+   "tile_size_m": 2.0,
+   "tile_src": "recipe",
+   "why": "no CC0 epoxy floor exists on either site; generated locally (seeded noise: mottling, orange-peel, scuffs, fine scratches)"
+  },
+  {
+   "id": "aluminium_cladding",
+   "provider": "ambientcg",
+   "asset": "Metal050B",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 1,
+   "roughness_range": [
+    0.3,
+    0.5
+   ],
+   "spec": false,
+   "tile_size_m": 1.0,
+   "tile_src": "estimate",
+   "tile_note": "fine scratches only; panel joints come from geometry",
+   "why": "aluminium with faint fine scratches; roughness raised from polished to satin panel finish"
+  },
+  {
+   "id": "cracked_asphalt_patch",
+   "provider": "ambientcg",
+   "asset": "AsphaltDamage001",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.7,
+    0.95
+   ],
+   "spec": false,
+   "decal": true,
+   "tile_size_m": 1.2,
+   "tile_src": "source",
+   "tile_note": "ambientCG dimensionX/Y = 120 cm",
+   "alpha_from": "opacity",
+   "why": "square repair patch with hairline cracks and alpha; use as URP Decal Projector"
+  },
+  {
+   "id": "dirt_decal",
+   "provider": "ambientcg",
+   "asset": "SurfaceImperfections017",
+   "dl": "1K-PNG",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.85,
+    1.0
+   ],
+   "spec": false,
+   "decal": true,
+   "tile_size_m": 0.4,
+   "tile_src": "source",
+   "tile_note": "ambientCG dimensionX/Y = 40 cm",
+   "alpha_from": "opacity",
+   "why": "sand/dust overlay with alpha for kerb edges, corners and equipment bases (art direction: sand along edges)"
+  },
+  {
+   "id": "oil_stain",
+   "provider": "procedural",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.3,
+    0.6
+   ],
+   "spec": false,
+   "decal": true,
+   "tile_size_m": 1.0,
+   "tile_src": "recipe",
+   "why": "no CC0 oil-stain decal on either site (ambientCG 'Leaking' sets are water streaks); generated locally"
+  },
+  {
+   "id": "palm_bark",
+   "provider": "polyhaven",
+   "asset": "palm_tree_bark",
+   "dl": "1k",
+   "out_res": 1024,
+   "metallic": 0,
+   "roughness_range": [
+    0.7,
+    0.95
+   ],
+   "spec": false,
+   "tile_size_m": 1.3,
+   "tile_src": "source",
+   "tile_note": "Poly Haven dimensions 1300 mm",
+   "why": "extra for date palm trunks (sun-bleached fibrous bark); vegetation leaves themselves are skipped"
+  }
+ ],
+ "hdris": [
+  {
+   "name": "qwantani_afternoon_puresky",
+   "res": "4k",
+   "role": "main clear afternoon sky",
+   "why": "clear sky, hazy pale horizon, sun ~43 deg; pure sky so no foreign landscape shows at the horizon"
+  },
+  {
+   "name": "drakensberg_solitary_mountain_puresky",
+   "res": "4k",
+   "role": "clear, lower sun variant",
+   "why": "clear pale sky, sun ~34 deg, pure sky"
+  },
+  {
+   "name": "quarry_03",
+   "res": "4k",
+   "role": "arid location, lightly clouded",
+   "why": "pale sandy quarry floor and low flat sand-bank horizon (arid), scattered cumulus, sun ~41 deg"
+  }
+ ]
+}

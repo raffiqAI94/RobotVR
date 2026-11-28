@@ -1,0 +1,76 @@
+{
+ "provider": "Poly Haven",
+ "asset": "sandstone_blocks_08",
+ "asset_name": "Sandstone Blocks 08",
+ "page_url": "https://polyhaven.com/a/sandstone_blocks_08",
+ "api_urls": [
+  "https://api.polyhaven.com/files/sandstone_blocks_08",
+  "https://api.polyhaven.com/info/sandstone_blocks_08"
+ ],
+ "authors": {
+  "Rob Tuytel": "All"
+ },
+ "dimensions_mm": [
+  3000,
+  3000
+ ],
+ "scale": null,
+ "files_hash_api": "c0b33b1e055d95bdf78737ef27f3cf9e1bd48d4f",
+ "resolution": "2k",
+ "files": [
+  {
+   "map": "Diffuse",
+   "file": "sandstone_blocks_08_diff_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_diff_2k.png",
+   "bytes": 5016047,
+   "sha256": "ea44edaf1447e1923abe32626bf704ea0dc583b873456fa02f48fed41c10f8cf",
+   "md5_verified_against_api": "a57770ad352a088b6b271b505b26d5e9"
+  },
+  {
+   "map": "nor_gl",
+   "file": "sandstone_blocks_08_nor_gl_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_nor_gl_2k.png",
+   "bytes": 4549107,
+   "sha256": "16f2e2448f3e8ebb365c20de247400aecc4a6741d133b2ac1bdff7507ced08fb",
+   "md5_verified_against_api": "fbf53ab86b84bafc0ff5abf087861d1a"
+  },
+  {
+   "map": "Rough",
+   "file": "sandstone_blocks_08_rough_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_rough_2k.png",
+   "bytes": 7108643,
+   "sha256": "ebf3b767d165cb6a2a147f60daf4f933c8a94d939a1f6722d5b5d8e0736ac733",
+   "md5_verified_against_api": "5f3eda92963121862d84649636ed48f0"
+  },
+  {
+   "map": "AO",
+   "file": "sandstone_blocks_08_ao_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_ao_2k.png",
+   "bytes": 1787046,
+   "sha256": "a1143979d8631a928a5f7a32fed6a9a0749464ac6b4dfe0fd68da31d379d5ba5",
+   "md5_verified_against_api": "b14f95c5f36138767bbae54b96d14a00"
+  },
+  {
+   "map": "Displacement",
+   "file": "sandstone_blocks_08_disp_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_disp_2k.png",
+   "bytes": 7409561,
+   "sha256": "5d4403656352fa08e6ee741bf5c92ef3a0f5cb8fd8670c8fd8fa4d342eafdf48",
+   "md5_verified_against_api": "75f870b789c7f6d7da26d7fff934ce48"
+  },
+  {
+   "map": "arm",
+   "file": "sandstone_blocks_08_arm_2k.png",
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/sandstone_blocks_08/sandstone_blocks_08_arm_2k.png",
+   "bytes": 4283917,
+   "sha256": "9ae6c20c8d9a99651f0a1f62e51bd14c0458ef61b03e579800a778cc6f75f9fa",
+   "md5_verified_against_api": "f14048a1eca331505c0bcb578d3ca868"
+  }
+ ],
+ "material_id": "sandstone",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://polyhaven.com/license",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "pale beige large-format ashlar cladding with thin joints; contemporary, no rustic rubble or European brick"
+}

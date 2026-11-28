@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Ground093A",
+ "asset_name": "Ground 093 A",
+ "page_url": "https://ambientcg.com/view?id=Ground093A",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Ground",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2025-11-07 12:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "ambient-occlusion"
+ ],
+ "resolution": "2K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Ground093A_2K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Ground093A_2K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Ground093A_xJ2zqsmN/Ground093A_2K-PNG.zip",
+   "bytes": 63337450,
+   "sha256": "b3628b3e54f22c21086a36096b411a551cd46ea152a7cc44b3327b5405103431",
+   "size_verified_against_api": 63337450
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Ground093A.png",
+   "bytes": 279070,
+   "sha256": "d5c4e6cf515de7a9e888afb35ec142dd22094c4590da92a397d3f0df97ca1617"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_AmbientOcclusion.png",
+   "bytes": 1001905,
+   "sha256": "00b8ae76178410a6cbb0f61a94fe76d1bd14964434441bbb71f2c576224a2df7"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_Color.png",
+   "bytes": 5138533,
+   "sha256": "ec76b3c92d6b2a59ede2117e04a1133aa31d30b4372d56d1432c2681c54ebeb8"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_Displacement.png",
+   "bytes": 6197745,
+   "sha256": "f0b005954897eba8e3c1a6c6a3fc15aa93a6a8310053d111bfa81e4702b7fd8d"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_NormalDX.png",
+   "bytes": 23418917,
+   "sha256": "a6f1f7458f9aa7432b099efdbf09da829bc882c66cc9922c84fb711ec8b4c085"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_NormalGL.png",
+   "bytes": 23421377,
+   "sha256": "02d853ca649890af8b38024d983a81846463ed8095e0ee064eadde067d283ef8"
+  },
+  {
+   "file": "extracted/Ground093A_2K-PNG_Roughness.png",
+   "bytes": 2758695,
+   "sha256": "8427164067c431d0aa14502986ade07a02f65e8e8b48d868d1d3e9ebd73a0091"
+  }
+ ],
+ "material_id": "desert_sand",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "pale beige desert/dune sand with small wind ripples; colour matches coastal Abu Dhabi sand better than orange inland dune sets"
+}

@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Metal037",
+ "asset_name": "Metal 037",
+ "page_url": "https://ambientcg.com/view?id=Metal037",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Metal",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2021-01-10 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "metalness"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Metal037_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Metal037_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Metal037_8ZAdMw5F/Metal037_1K-PNG.zip",
+   "bytes": 14695267,
+   "sha256": "9a0656ad7cf524d2769065d70d84bab9337ad1b480702f09ee590ecc3da930f6",
+   "size_verified_against_api": 14695267
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Metal037.png",
+   "bytes": 290849,
+   "sha256": "2a6050b2cf1b30b1b512257c4123ff257d21a472423094457f9f1472c135221c"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_Color.png",
+   "bytes": 1007324,
+   "sha256": "ba7d4b5fef91b06d9a37340978a18b89afad8720d380a18cdd436f433aefe21f"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_Displacement.png",
+   "bytes": 1692793,
+   "sha256": "9e632475b5a3f66d3dc8fcfc5aa396a9be80997a096b9e46975553919cca3581"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_Metalness.png",
+   "bytes": 2624,
+   "sha256": "b6597c028b048e90becc87057ae5f1e39e35469d69cf7e884e6d6e9ea6c7f98e"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_NormalDX.png",
+   "bytes": 5209240,
+   "sha256": "5bb5e04b8adc2abadbda851c4b6c69a1c138f812f9a225b5ebc3a96851672a6d"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_NormalGL.png",
+   "bytes": 5208756,
+   "sha256": "26d9907922e5886d1e7ebcd792c8573983e31d80e9e84ccadf9e2a232ba2cbb7"
+  },
+  {
+   "file": "extracted/Metal037_1K-PNG_Roughness.png",
+   "bytes": 165835,
+   "sha256": "6ec8287685c886c9890469ba2c3b9849ca23b7b6be67c2830eb40476fbca18cd"
+  }
+ ],
+ "material_id": "galvanized_steel",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "visible zinc spangle with light scratches (spec note: zinc spangle)"
+}

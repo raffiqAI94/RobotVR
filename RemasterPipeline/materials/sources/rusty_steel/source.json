@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Metal024",
+ "asset_name": "Metal 024",
+ "page_url": "https://ambientcg.com/view?id=Metal024",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Metal",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2019-02-06 00:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "metalness"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Metal024_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Metal024_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Metal024_YFAqCyrz/Metal024_1K-PNG.zip",
+   "bytes": 14271708,
+   "sha256": "6d3b5e58a30a03ab004d9b9ea4a9cebcfd721404f076dbfd11208ebac8cb8cbb",
+   "size_verified_against_api": 14271708
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Metal024.png",
+   "bytes": 358674,
+   "sha256": "1b48899b9554cb1ca8ef9f8228d0d47f8650815198548e85e5b3b424050cb362"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_Color.png",
+   "bytes": 1478071,
+   "sha256": "f49e5c778b79a2f68b04cc2b2c8a17d2e8aa4708932cb3894a1763e79f41bb56"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_Displacement.png",
+   "bytes": 1665269,
+   "sha256": "dc51452e0a9514faa51b3c54df70b6fcfadb14d4ea8e294fef61455d24052542"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_Metalness.png",
+   "bytes": 425616,
+   "sha256": "261a8d1018ece6bc3a0c1adcc8747a49ae3b62e9b52bbe6d234fbc3941295d69"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_NormalDX.png",
+   "bytes": 4319366,
+   "sha256": "93d65d156e2b1bc767eaf8657703220cb2fe2cd8be3ae3e122463fad4251ae59"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_NormalGL.png",
+   "bytes": 4319402,
+   "sha256": "5dbf5586e4e93f3c69e99c56748f8fb6369f3625c314f196e9e7be96a0390408"
+  },
+  {
+   "file": "extracted/Metal024_1K-PNG_Roughness.png",
+   "bytes": 586702,
+   "sha256": "b181f84c5bde71aca031292ea2df5dac351a217921ad0279f6fd8034da6af26d"
+  }
+ ],
+ "material_id": "rusty_steel",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "grey steel with light rust spotting and streaks; heavy-rust and peeling-paint sets were too derelict"
+}

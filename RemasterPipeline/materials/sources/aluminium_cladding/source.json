@@ -1,0 +1,75 @@
+{
+ "provider": "ambientCG",
+ "asset": "Metal050B",
+ "asset_name": "Metal 050 B",
+ "page_url": "https://ambientcg.com/view?id=Metal050B",
+ "api_url": "https://ambientcg.com/api/v2/full_json",
+ "category": "Metal",
+ "dimensions_cm": [
+  0,
+  0
+ ],
+ "release_date": "2024-08-10 12:00:00",
+ "maps": [
+  "color",
+  "displacement",
+  "normal",
+  "roughness",
+  "metalness"
+ ],
+ "resolution": "1K-PNG",
+ "files": [
+  {
+   "map": "archive",
+   "file": "archive/Metal050B_1K-PNG.zip",
+   "url": "https://ambientcg.com/get?file=Metal050B_1K-PNG.zip",
+   "final_url": "https://acg-download.struffelproductions.com/file/ambientCG-Web/download/Metal050B_nXaJMocd/Metal050B_1K-PNG.zip",
+   "bytes": 9242070,
+   "sha256": "bd81a316a64e13f81bd1f292e2c7d1780277f41d1a2469e83d7ae7b5daa5bf88",
+   "size_verified_against_api": 9242070
+  }
+ ],
+ "extracted": [
+  {
+   "file": "extracted/Metal050B.png",
+   "bytes": 216204,
+   "sha256": "927d42a05826998506cdc2269c7b0fba3bd3d213a1c5c0c6b3ae0442846a1958"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_Color.png",
+   "bytes": 448196,
+   "sha256": "350fc4935904d93711488b7ccc970aece273fbc340ecbf680c1ea02c0780091b"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_Displacement.png",
+   "bytes": 1355783,
+   "sha256": "40b26f0107a17ce4babcddc87de5983befa3738204b47820f4997dbfa713dda7"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_Metalness.png",
+   "bytes": 13178,
+   "sha256": "acabe8a43b4e2f11e41a053b0d4c8920818fdc426c8382813408071787b5954e"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_NormalDX.png",
+   "bytes": 2884281,
+   "sha256": "5648e53ebdc3c01cd313aff987a110c34980bfa9d91e35541829e9389c9c4f1c"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_NormalGL.png",
+   "bytes": 2884324,
+   "sha256": "32fc7b6402e027053c355548948a9e590aa9d23e7b15ce34e761976b4f57906c"
+  },
+  {
+   "file": "extracted/Metal050B_1K-PNG_Roughness.png",
+   "bytes": 322002,
+   "sha256": "b17b8914b9bdd7075064a852e8db10ab14857af3727edd3078e421ed0381223f"
+  }
+ ],
+ "material_id": "aluminium_cladding",
+ "licence": "CC0 1.0 Universal (public domain dedication)",
+ "licence_evidence": "https://docs.ambientcg.com/license/",
+ "licence_snapshot": "../_licence/licence_statements.json",
+ "downloaded": "2026-11-28",
+ "why_selected": "aluminium with faint fine scratches; roughness raised from polished to satin panel finish"
+}
