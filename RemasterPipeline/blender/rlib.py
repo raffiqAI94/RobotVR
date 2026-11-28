@@ -554,7 +554,11 @@ class Builder:
 
     def build(self, smooth_angle=35.0, weighted=True, collection=None):
         bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-5)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        # Procedural solids get consistent outward normals. Faces tagged "keep_winding" (imported character meshes:
+        # open, layered garments) keep theirs: on a shirt under a vest the recalculation turned whole panels inward
+        # (V-056, 2026-11-28).
+        keep = self.bm.faces.layers.int.get("keep_winding")
+        bmesh.ops.recalc_face_normals(self.bm, faces=[f for f in self.bm.faces if not (keep and f[keep])])
         mesh = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(mesh); self.bm.free()
         for m in self.slots:

@@ -86,7 +86,8 @@
     0.004
    ]
   ],
-  "scale_to_height": 0.9922
+  "scale_to_height": 0.9922,
+  "garment_faces_turned_outward": 22
  },
  "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 40 years, solid build), garment male_casualsuit03 re-coloured as a fictional generic traffic uniform (light khaki shirt, dark navy trousers; no insignia, badges, emblems or text), bare hands, black boots with rubber soles; procedural kit: white-topped peaked cap with black band and visor (no badge), hi-vis traffic vest (fluorescent yellow-green, two reflective bands), radio on the left chest. Relaxed standing pose, weight on the right leg, head turned slightly.",
  "fit_checks": {
@@ -115,9 +116,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "people.traffic_officer_LOD0": "070d455c27dd012c",
-  "people.traffic_officer_LOD1": "0953e433aed77c05",
-  "people.traffic_officer_LOD2": "10cce5c43c2a258b"
+  "people.traffic_officer_LOD0": "2dc8c989591974ad",
+  "people.traffic_officer_LOD1": "10b3228b564fb7d0",
+  "people.traffic_officer_LOD2": "ad5d8fe35ef81968"
  },
  "dimensions_m": {
   "x": 0.581,
@@ -141,9 +142,9 @@
   ]
  },
  "triangles": {
-  "people.traffic_officer_LOD0": 27726,
-  "people.traffic_officer_LOD1": 12475,
-  "people.traffic_officer_LOD2": 4990
+  "people.traffic_officer_LOD0": 27362,
+  "people.traffic_officer_LOD1": 12311,
+  "people.traffic_officer_LOD2": 4924
  },
  "materials": [
   "skin_tan_a",
@@ -174,7 +175,7 @@
  ],
  "objects": {
   "people.traffic_officer_LOD0": {
-   "triangles": 27726,
+   "triangles": 27362,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -187,10 +188,10 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.00205
+   "uv_stretched_area": 0.00207
   },
   "people.traffic_officer_LOD1": {
-   "triangles": 12475,
+   "triangles": 12311,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -203,10 +204,10 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.00248
+   "uv_stretched_area": 0.00265
   },
   "people.traffic_officer_LOD2": {
-   "triangles": 4990,
+   "triangles": 4924,
    "materials": [
     "skin_tan_a",
     "fabric_police_khaki",
@@ -219,7 +220,7 @@
     "fabric_cap_white",
     "brushed_steel"
    ],
-   "uv_stretched_area": 0.00653
+   "uv_stretched_area": 0.0067
   }
  },
  "bounds_min": [

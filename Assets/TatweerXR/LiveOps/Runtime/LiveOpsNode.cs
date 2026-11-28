@@ -222,7 +222,8 @@ namespace TatweerXR.LiveOps
             // fall-back (all-step11 recovery A/B: original back in 30-32 s, remaster not within 120 s at 13.4-13.9 ms).
             if (!holdRate && throttled && pump != null && pump.Open && Time.unscaledTime > retryAfter)
             {
-                easyFor = workMs < RecoverWorkMs ? easyFor + Time.unscaledDeltaTime : 0;
+                // Leaky like slowFor above: brief spikes on the shared GPU slow the count down instead of restarting it.
+                easyFor = workMs < RecoverWorkMs ? easyFor + Time.unscaledDeltaTime : Mathf.Max(0, easyFor - Time.unscaledDeltaTime * 2);
                 if (easyFor > 20f)
                 {
                     throttled = false; ApplyRate();

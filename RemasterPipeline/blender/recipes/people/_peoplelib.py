@@ -399,6 +399,9 @@ def to_builder(obj, asset_id):
     b.bm.from_mesh(obj.data)
     b.uv = b.bm.loops.layers.uv.get("UVMap") or b.bm.loops.layers.uv.verify()
     b.slots = [m.name for m in obj.data.materials]
+    keep = b.bm.faces.layers.int.new("keep_winding")          # the character keeps its winding (rlib.Builder.build)
+    for f in b.bm.faces:
+        f[keep] = 1
     return b
 
 
@@ -508,41 +511,36 @@ def make_vest(obj, core, Wg, select, out=.011, clear=.008, smooth=6, mat="fabric
             gap = (v.co - loc).dot(n)
             if gap < clear:
                 v.co += n * (clear - gap)
-    # V-056: the open edges (armholes, neck, hem) stood `out` off the garment with nothing between, so a shaded hollow
-    # showed at the shoulders. A rim closes the gap: from each edge down to the garment surface (+ rim_lift), facing out
-    # of the opening (away from the vest face it borders); rim vertices take their edge vertex's skin weights.
-    rim_lift = .002
-    dl = bm.verts.layers.deform.active
-    nvset = set(nv)
-    bnd_edges = [(e, e.link_faces[0]) for e in bm.edges if e.is_boundary and e.link_faces and all(v in nvset for v in e.verts)]
-    inner = {}
-    for e, _ in bnd_edges:
-        for v in e.verts:
-            if v in inner:
-                continue
-            loc, n, idx, d = tree.find_nearest(v.co)
-            if loc is None:
-                continue
-            r = bm.verts.new(loc + n * rim_lift)
-            if dl is not None:
-                for g, w in v[dl].items():
-                    r[dl][g] = w
-            inner[v] = r
-    for e, border in bnd_edges:
-        a, b = e.verts
-        if a not in inner or b not in inner:
-            continue
-        f = bm.faces.new((a, b, inner[b], inner[a]))
-        f.material_index = iv; f.smooth = True
-        f.normal_update()
-        outward = (a.co + b.co) / 2 - border.calc_center_median()             # away from the bordering vest face
-        if f.normal.dot(outward) < 0:
-            f.normal_flip()
     bm.normal_update()
     out_idx = [f.index for f in bm.faces if f.material_index == iv]
     bm.to_mesh(obj.data); bm.free(); obj.data.update()
     return out_idx
 
+
+def orient_outward(obj, rig, mats):
+    """V-056: garment faces must face away from the body. Some MakeHuman garment regions arrive wound inward (Unity culls
+    back faces, so an upper sleeve showed its far side's inside as a dark hollow; Blender previews draw both sides).
+    Outside is where a ray escapes: a face of the given materials is turned when the ray along its normal is blocked by
+    the character and the ray behind it escapes. Faces enclosed on both sides (shirt under the vest) or open on both
+    are left as they are."""
+    from mathutils.bvhtree import BVHTree
+    names = [m.name for m in obj.data.materials]
+    idx = {names.index(m) for m in mats if m in names}
+    bm = bmesh.new(); bm.from_mesh(obj.data); bm.faces.ensure_lookup_table(); bm.normal_update()
+    tree = BVHTree.FromBMesh(bm)
+    flip = []
+    for f in bm.faces:
+        if f.material_index not in idx or f.calc_area() < 1e-10:
+            continue
+        c, n = f.calc_center_median(), f.normal
+        ahead = tree.ray_cast(c + n * .002, n, 3.0)[0] is None
+        behind = tree.ray_cast(c - n * .002, -n, 3.0)[0] is None
+        if behind and not ahead:
+            flip.append(f)
+    if flip:
+        bmesh.ops.reverse_faces(bm, faces=flip)
+    bm.normal_update(); bm.to_mesh(obj.data); bm.free(); obj.data.update()
+    return len(flip)
 
 def inflate(obj, vids, d):
     """Move vertices along their normals (gloves over hands)."""
@@ -660,6 +658,7 @@ class Person:
         bpy.context.view_layer.update()
         self.M, self.scale = M, s
         self.obj = obj
+        flipped = orient_outward(obj, rig, [self.upper_mat, self.lower_mat, "fabric_hivis_yellow", self.band_mat])
         # boots: sole faces -> rubber, metric UVs on everything that is not a MakeHuman-UV material
         ir = mat_index(obj, "rubber")
         ib = mat_index(obj, "black_plastic")
@@ -670,7 +669,8 @@ class Person:
         metric = {names.index(m) for m in ("rubber", "black_plastic", self.band_mat, "fabric_hivis_yellow") + ((self.gloves,) if self.gloves else ())
                   if m in names}
         box_uv(obj, [p.index for p in obj.data.polygons if p.material_index in metric])
-        self.info = {"morph": self.morph_args, "targets": core.used_targets, "scale_to_height": round(s, 4)}
+        self.info = {"morph": self.morph_args, "targets": core.used_targets, "scale_to_height": round(s, 4),
+                     "garment_faces_turned_outward": flipped}
         return obj
 
     # ---------------------------------------------------------------- frames for rigid accessories (final frame)

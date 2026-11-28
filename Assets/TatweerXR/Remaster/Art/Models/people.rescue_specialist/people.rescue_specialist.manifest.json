@@ -70,7 +70,8 @@
     0.072
    ]
   ],
-  "scale_to_height": 0.9988
+  "scale_to_height": 0.9988,
+  "garment_faces_turned_outward": 2
  },
  "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 35 years, athletic), garment male_casualsuit05 re-coloured as a dark navy rescue uniform (zip jacket + trousers, fictional, no insignia) with reflective bands on the chest, waist, arms and lower legs, black gloves, black boots with rubber soles; procedural kit: red rescue helmet with a reflective band and chin strap, radio on the left chest, breathing apparatus on the back (backplate, yellow cylinder valve-down, reducer, hose, shoulder straps). Relaxed standing pose, weight on the left leg.",
  "fit_checks": {
@@ -99,9 +100,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "people.rescue_specialist_LOD0": "a182e9d7057d8e41",
-  "people.rescue_specialist_LOD1": "73c6187132343c25",
-  "people.rescue_specialist_LOD2": "b81bebc9a19f74a1"
+  "people.rescue_specialist_LOD0": "66b795c002bd29a1",
+  "people.rescue_specialist_LOD1": "2b90ceb4657a39d0",
+  "people.rescue_specialist_LOD2": "e35b6f6efcf2276a"
  },
  "dimensions_m": {
   "x": 0.5978,
@@ -126,8 +127,8 @@
  },
  "triangles": {
   "people.rescue_specialist_LOD0": 33090,
-  "people.rescue_specialist_LOD1": 14889,
-  "people.rescue_specialist_LOD2": 5955
+  "people.rescue_specialist_LOD1": 14890,
+  "people.rescue_specialist_LOD2": 5956
  },
  "materials": [
   "skin_brown_a",
@@ -172,7 +173,7 @@
    "uv_stretched_area": 0.0067
   },
   "people.rescue_specialist_LOD1": {
-   "triangles": 14889,
+   "triangles": 14890,
    "materials": [
     "skin_brown_a",
     "black_plastic",
@@ -187,7 +188,7 @@
    "uv_stretched_area": 0.01016
   },
   "people.rescue_specialist_LOD2": {
-   "triangles": 5955,
+   "triangles": 5956,
    "materials": [
     "skin_brown_a",
     "black_plastic",
@@ -199,7 +200,7 @@
     "brushed_steel",
     "painted_steel_yellow"
    ],
-   "uv_stretched_area": 0.02104
+   "uv_stretched_area": 0.02103
   }
  },
  "bounds_min": [

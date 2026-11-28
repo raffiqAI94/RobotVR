@@ -86,7 +86,8 @@
     0.0014
    ]
   ],
-  "scale_to_height": 0.9946
+  "scale_to_height": 0.9946,
+  "garment_faces_turned_outward": 19
  },
  "notes": "Built from CC0 MakeHuman data (see _peoplelib.py): male body (about 32 years, medium build), garment male_casualsuit03 re-coloured as a two-piece blue work uniform (fictional colour, no logos) with reflective bands on both lower legs and both arms, knitted grey work gloves, black ankle boots with rubber soles, procedural PPE: white cap-style hard hat, wraparound safety spectacles, hi-vis vest (fluorescent yellow-green with reflective bands and shoulder braces) and a rugged tablet held palm-up in the left hand. Relaxed standing pose, head slightly lowered.",
  "fit_checks": {
@@ -115,9 +116,9 @@
   "robot_band_faces_outside": 0
  },
  "geometry_sha256": {
-  "people.technician_adnoc_LOD0": "cfe61b30551c5531",
-  "people.technician_adnoc_LOD1": "bc51cf58bbbde8b9",
-  "people.technician_adnoc_LOD2": "2b5ac9918222c575"
+  "people.technician_adnoc_LOD0": "197ecc5810a427c7",
+  "people.technician_adnoc_LOD1": "6de1e3da2e81e2f6",
+  "people.technician_adnoc_LOD2": "343abf0c125aeae6"
  },
  "dimensions_m": {
   "x": 0.5732,
@@ -141,9 +142,9 @@
   ]
  },
  "triangles": {
-  "people.technician_adnoc_LOD0": 32414,
-  "people.technician_adnoc_LOD1": 14585,
-  "people.technician_adnoc_LOD2": 5834
+  "people.technician_adnoc_LOD0": 32046,
+  "people.technician_adnoc_LOD1": 14420,
+  "people.technician_adnoc_LOD2": 5768
  },
  "materials": [
   "skin_medium_a",
@@ -174,7 +175,7 @@
  ],
  "objects": {
   "people.technician_adnoc_LOD0": {
-   "triangles": 32414,
+   "triangles": 32046,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -187,10 +188,10 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00103
+   "uv_stretched_area": 0.00104
   },
   "people.technician_adnoc_LOD1": {
-   "triangles": 14585,
+   "triangles": 14420,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -203,10 +204,10 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.00812
+   "uv_stretched_area": 0.00852
   },
   "people.technician_adnoc_LOD2": {
-   "triangles": 5834,
+   "triangles": 5768,
    "materials": [
     "skin_medium_a",
     "fabric_glove_grey",
@@ -219,7 +220,7 @@
     "car_paint_white",
     "glass"
    ],
-   "uv_stretched_area": 0.01707
+   "uv_stretched_area": 0.02019
   }
  },
  "bounds_min": [
