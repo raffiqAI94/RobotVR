@@ -341,8 +341,8 @@ namespace TatweerXR.LiveOps
             atlasMaterial.SetVector("_UavRect", FrameRect(UavTile));
             atlasMaterial.SetVector("_FocusRect", FocusOn ? FrameRect(FocusTile) : new Vector4(2, 2, 2, 2));
 
-            atlas = Target(width, height, 0);
-            nv12 = new RenderTexture(width, height * 3 / 2, 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear)
+            atlas = Target(Width, Height, 0);
+            nv12 = new RenderTexture(Width, Height * 3 / 2, 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear)
             { name = "LiveOps NV12", filterMode = FilterMode.Point, useMipMap = false };
             nv12.Create();
             frame = 0;
