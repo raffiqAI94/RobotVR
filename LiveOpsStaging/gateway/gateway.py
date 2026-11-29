@@ -207,6 +207,7 @@ class Hub:
         self.probe_every = 45.0
         self.auto_from = None                # the quality before an automatic step-down, restored at the next headset session
         self.vr_from = None                  # the quality to go back to when the headset session that switched to vr ends
+        self.gaze_sent, self.gaze_sent_at = None, 0.0   # the focus-window centre last sent to the robot
         self.load_history()
         (DATA / "snapshots").mkdir(parents=True, exist_ok=True)
 
@@ -589,6 +590,7 @@ class Hub:
         current = (self.video or {}).get("quality")
         base = next((q for q in (self.auto_from, current) if q and q != "vr"), "std")
         self.auto_from = None
+        self.gaze_sent = None
         self.lift_cap("new headset session")
         if self.args.no_vr_focus:
             if current != base:
@@ -604,13 +606,26 @@ class Hub:
         if any(c is not client and c.kind == "headset" and c.role == "operator" for c in self.clients):
             return                          # another headset is still immersed
         back, self.vr_from = self.vr_from, None
+        self.gaze_sent = None
         if back and (self.video or {}).get("quality") == "vr":
             self.tell_unity({"cmd": "quality", "s": back, "a": 1})
 
     def gaze(self, client, yaw, pitch):
-        """Where the immersed operator looks (nose-relative degrees): the robot centres the VR focus window there."""
-        if client.role == "operator" and client.kind == "headset" and (self.video or {}).get("quality") == "vr":
-            self.tell_unity({"cmd": "gaze", "a": round(float(yaw), 2), "b": round(float(pitch), 2)})
+        """Where the immersed operator looks (nose-relative degrees): the robot centres the VR focus window there.
+        The window moves only when the operator looks well away from its centre (10° across, 7° up or down), and then in
+        one step to whole degrees. In between, the robot's focus cameras stand perfectly still, so the picture is as steady
+        as the fixed surround: a head is never still, and re-rendering on every small movement makes fine detail shimmer."""
+        if not (client.role == "operator" and client.kind == "headset" and (self.video or {}).get("quality") == "vr"):
+            return
+        yaw, pitch, now = float(yaw), max(-14.0, min(14.0, float(pitch))), time.time()
+        last = self.gaze_sent
+        if last is not None and abs(((yaw - last[0]) + 540) % 360 - 180) < 10 and abs(pitch - last[1]) < 7:
+            if now - self.gaze_sent_at > 1.0:      # keep it fresh: without news for 2 s the robot centres the window ahead
+                self.gaze_sent_at = now
+                self.tell_unity({"cmd": "gaze", "a": last[0], "b": last[1]})
+            return
+        self.gaze_sent, self.gaze_sent_at = (round(yaw), round(pitch)), now
+        self.tell_unity({"cmd": "gaze", "a": self.gaze_sent[0], "b": self.gaze_sent[1]})
 
     async def stop_encoder(self):
         proc, self.encoder = self.encoder, None

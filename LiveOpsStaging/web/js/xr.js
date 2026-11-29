@@ -546,7 +546,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     + ' · stream ' + (v ? v.w + 'x' + v.h + '@' + v.fps + ' ' + (v.quality || '') : 'none') + ' · surround ' + (tile('pano') ? 'yes' : 'no') + ' · microphone ' + (sound.micReady ? 'ready' : 'off') + (store.build ? ' · build ' + store.build : ''));
   const held = new Map();
   let lastSend = 0, lastAim = 0, lastHead = 0, lastMode = 0, headMatrix = null, frames = 0, failed = false, slow = 0, lastTime = 0;
-  let lastStick = 0, lastDrive = null, stoppedAt = -1e9, dropped = false, driving = false, alertWas = '';
+  let lastStick = 0, lastDrive = null, stoppedAt = -1e9, dropped = false, driving = false, alertWas = '', aimSent = null;
   // what the session was like, for the site log
   const tally = { started: performance.now(), lag: [Infinity, 0, 0, 0], decode: [Infinity, 0], presses: 0, driven: 0, stops: 0, blips: 0, dropouts: 0, talks: 0, zoomed: 0 };
   const summary = () => {
@@ -643,7 +643,13 @@ export async function startHeadset(canvas, mode, onEnd) {
       lastAim = time;
       const right = rays.find((r) => r.hand === 'right'), st = store.state;
       if (right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)
-        && right.el > AIM_FLOOR && deck.aimFree(right)) send('aim', { a: right.az, b: right.el });
+        && right.el > AIM_FLOOR && deck.aimFree(right)) {
+        // A raised hand trembles: the camera moves only for a real change of direction (1.5°); the same aim is repeated
+        // twice a second so the robot keeps holding it.
+        const moved = !aimSent || Math.abs(wrap(right.az - aimSent.az)) > 1.5 || Math.abs(right.el - aimSent.el) > 1.5;
+        if (moved) aimSent = { az: right.az, el: right.el, at: time };
+        if (moved || time - aimSent.at > 500) { aimSent.at = time; send('aim', { a: aimSent.az, b: aimSent.el }); }
+      } else aimSent = null;
     }
     if (time - lastHead > 50) { lastHead = time; tell({ t: 'head', a: gaze.yaw, b: gaze.pitch }); }   // 20 Hz: the robot centres the focus window on it
     const alert = store.state && store.state.alert, alertState = alert && alert.active ? alert.state : '';
