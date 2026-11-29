@@ -121,3 +121,13 @@ up, NVENC, std 60 (vr with a headset), code = CODESUMS, 0 errors. Back to the 15
 through head tremor, 30 fps at 21-24 ms, smoke (ADNOC mission 6/6, pick 3/7 as before, stop link/manual), rehearsal passed.
 Back to the 15:54 version:
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_163642-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_163642-code.tar.zst`
+
+## Production release, 2026-11-29 23:27 — VR jolts fixed (approved by the user: "switch ue" = switch it)
+
+`Staging/rc-20261129-vr4`: player ab9a242 (marks carry frame connection + index; surround every frame in vr) + code 5d54231
+(gateway pairs encoded frames with their marks by encoder index; headset summary reports picture cadence). Checks: vrjitter3
+(0 misplaced frames over 18 window moves, surround moving on 259/261 driving frames), vrfocus3 (registration <= 0.06°),
+regression `Captures/p6-vr4` (all pass; test_insights timing check re-run 44/0 x3), rehearsal passed. Verified: robot up, NVENC
+2880x1800 @ 60 std, UAE Oil Refinery, code = CODESUMS, pairing 0 stale / 1 not returned (the encoder's first frame) / 0 unpaired,
+no new errors. Back to the 16:36 version (vr3):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_232723-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_232723-code.tar.zst`

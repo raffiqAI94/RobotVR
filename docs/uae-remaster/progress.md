@@ -36,7 +36,7 @@
      so the edge of the sharp window shook at 15 Hz (driving, turning, also "Return to dock").
   3. Not causes: robot pose with nobody driving (spread 0.0), picture with robot and window still (shift 0.0 px), robot frame
      pacing (30 fps, capture interval p95 37 ms), untagged frames (0).
-- **Fixes (commit ab9a242, player + gateway):** gateway pairs by the encoder's own index (FLV timestamp × fps); marks carry
+- **Live since 23:27 (`rc-20261129-vr4`).** **Fixes (commit ab9a242, player + gateway):** gateway pairs by the encoder's own index (FLV timestamp × fps); marks carry
   their frame connection and index (`"c"`, `"i"`); older players indexed on arrival, marks from before the encoder start
   dropped; a frame whose mark is late waits ≤ 80 ms; `/api/status` `pairing` counters. Surround renders every frame in vr.
   **vrjitter3 (new player):** 18 window moves, picture and tag change on the same frame, 0 misplaced frames, pairing
