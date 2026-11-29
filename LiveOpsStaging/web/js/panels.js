@@ -381,7 +381,9 @@ export function drawMonitor(c, w, h, S, source) {
   drawVision(c, w, h, st.vision, st);
   pill((50 / Math.max(1, st.fov)).toFixed(1) + '×', w - 24, 22, 'right');
   const sel = (st.assets || []).find((a) => a.sel);
-  pill(sel ? 'Tracking ' + sel.label + ' · ' + sel.value : st.phase === 'INSPECT' || st.phase === 'ALERT' ? 'Tracking ' + (st.target || 'target') : 'Follows your right hand · right stick zooms', 24, h - 68);
+  const ahead = Math.abs(st.pan || 0) < 3 && Math.abs((st.tilt == null ? -4 : st.tilt) + 4) < 3;
+  pill(sel ? 'Tracking ' + sel.label + ' · ' + sel.value : st.phase === 'INSPECT' || st.phase === 'ALERT' ? 'Tracking ' + (st.target || 'target')
+    : ahead ? 'Straight ahead · raise your right hand to aim it' : 'Follows your raised right hand · right stick zooms', 24, h - 68);
 }
 
 // AI vision: what the detector reports in the inspection camera, as corner brackets with label and confidence.
@@ -508,7 +510,7 @@ export function drawWelcome(c, w, h, S) {
   eyebrow(c, 'Tatweer Live Ops · digital twin', pad, 96, { color: T.accent });
   text(c, 'You are on the robot' + (S.site ? ' at ' + S.site.name : ''), pad, 172, { size: 54, weight: 700, max: w - pad * 2 });
   const rows = [['LOOK', 'Turn your head. The live view is all around you.'], ['LEFT STICK', 'Drive the robot. Press the stick in to stop it at once.'], ['TRIGGER', 'Point at equipment or a button and pull to select it.'],
-    ['RIGHT STICK', 'Zoom the inspection camera on the monitor below.'], ['LEFT GRIP', 'Tap and speak to the assistant. It answers and can act.'], ['RIGHT GRIP', 'Point at a panel and hold to move it where you like.']];
+    ['RIGHT STICK', 'Zoom the inspection camera on the monitor below.'], ['LEFT GRIP', 'Tap and speak to the assistant. It answers and can act.'], ['RIGHT GRIP', 'Hold on a panel to move it. Y button puts all back in line.']];
   rows.forEach(([key, what], i) => {
     const y = 218 + i * 74; rr(c, pad, y, 290, 58, 12); c.fillStyle = T.raised; c.fill(); c.strokeStyle = T.line; c.lineWidth = 3; c.stroke();
     text(c, key, pad + 145, y + 31, { size: 25, weight: 750, align: 'center', base: 'middle', spacing: 2 });

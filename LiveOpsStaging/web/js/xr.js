@@ -47,6 +47,9 @@ const HANDLE = { w: 0.34, h: 0.04, px: [640, 76] }, FLOAT = { dist: 3.2, w: 1.2,
 const SOURCES = ['ptz', 'thermal', 'uav'], LAYOUT_KEY = 'liveops.cockpit.v2';
 const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+// The inspection camera follows the right hand only while the hand is raised to point into the site: a hand resting low
+// leaves it looking straight ahead (the robot returns it there by itself when no aim arrives).
+const AIM_FLOOR = -20;
 
 const VERT = `#version 300 es
 in vec3 aPos; in vec2 aUV; uniform mat4 uMVP; uniform mat4 uModel; uniform vec4 uUV; out vec2 vUV; out vec3 vWorld;
@@ -200,6 +203,13 @@ class Deck {
     const full = az[1] - az[0] >= 359;
     this.pano = { mesh: this.mesh(verts, idx), az, el, full, range: full ? [-1, V(el[0]), 3, V(el[1]) - V(el[0])] : [U(az[0]), V(el[0]), U(az[1]) - U(az[0]), V(el[1]) - V(el[0])] };
   }
+  // May the right hand aim the camera now? After a recentre only once it has clearly moved (8°) from where it was.
+  aimFree(ray) {
+    if (!this.aimHeld) return true;
+    if (!this.aimRef) { this.aimRef = { az: ray.az, el: ray.el }; return false; }
+    if (Math.abs(wrap(ray.az - this.aimRef.az)) > 8 || Math.abs(ray.el - this.aimRef.el) > 8) { this.aimHeld = false; return true; }
+    return false;
+  }
   covers(az, el) { const p = this.pano; return !!p && (p.full || (az > p.az[0] && az < p.az[1])) && el < p.el[0] && el > p.el[1]; }
 
   // ----- per-frame updates
@@ -281,6 +291,22 @@ class Deck {
     this.height = this.floorSpace === false ? headMatrix[13] : clamp(headMatrix[13], 0.95, 1.9);
     this.rig = M.trs(headMatrix[12], 0, headMatrix[14], yaw); this.rigInverse = M.invert(this.rig);
     this.centred = true; this.layout();
+  }
+  // One action lines everything up on the robot's front, where the operator is looking: the view (the surround picture
+  // is drawn in the same frame as the cockpit), every panel back in its home place, and the inspection camera pointing
+  // straight ahead. Runs at the start of every headset session and on Recentre (left Y, or the menu).
+  realign(headMatrix) {
+    if (headMatrix) this.recentre(headMatrix);
+    for (const name of MOVABLE) { const p = PANELS[name], slot = this.slots[name]; slot.az = p.az; slot.el = p.el; slot.scale = 1; }
+    this.grab = null; this.menu = false; this.layout(); this.save();
+    this.aimHeld = true; this.aimRef = null;          // the camera stays centred until the hand points somewhere new
+    const st = store.state;
+    if (st && (st.assets || []).some((a) => a.sel)) send('select', { s: '' });     // a tracked asset would hold the camera
+    send('centre');
+    const now = performance.now();
+    this.toast = { text: 'Recentred · view, panels and camera face the robot’s front', role: 'toast', from: now, until: now + 3200 };
+    for (const name in this.surfaces) this.dirty[name] = true;
+    this.dirty.handles = true;
   }
 
   // Where the head is and where it looks, in the cockpit's own frame. Degrees, right and up positive.
@@ -515,7 +541,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     return { source, hand: source.handedness, origin: [m[12], m[13], m[14]], direction: [-m[8], -m[9], -m[10]] };
   };
   const pulse = (source, strength, ms) => { const a = source.gamepad && source.gamepad.hapticActuators && source.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); };
-  const hooks = { recentre: () => { if (headMatrix) deck.recentre(headMatrix); }, exit: () => session.end() };
+  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => session.end() };
 
   session.addEventListener('select', (event) => {
     const ray = deck.rays.find((r) => r.source === event.inputSource);
@@ -540,7 +566,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     if (driving) tally.driven += step;
     if (++frames === 180 || frames % 5400 === 0) report('info', frames === 180 ? 'headset rendering · video ' + (store.frame ? store.frame.displayWidth + 'x' + store.frame.displayHeight + ' at ' + store.decodeFps + ' fps' : 'not decoding') + ' · delay ' + (store.latency != null ? Math.round(store.latency) + ' ms' : 'n/a') + ' · controllers ' + session.inputSources.length : summary());
     headMatrix = pose.transform.matrix;
-    if (!deck.centred) deck.recentre(headMatrix);
+    if (!deck.centred) deck.realign(headMatrix);          // every session starts lined up on the robot's front
     const gaze = deck.track(headMatrix);
 
     // controllers: left stick drives, right stick zooms, triggers select, left grip talks
@@ -555,7 +581,7 @@ export async function startHeadset(canvas, mode, onEnd) {
         if (edge(1)) { talkDown(); tally.talks++; pulse(source, 0.4, 30); deck.dirty.assistant = deck.dirty.caption = true; }
         if (release(1)) { talkUp(); deck.dirty.assistant = deck.dirty.caption = true; }
         if (edge(4)) act('mode');
-        if (edge(5)) deck.recentre(headMatrix);
+        if (edge(5)) deck.realign(headMatrix);
         if (edge(3)) { act('stop'); pulse(source, 1, 200); }      // pressing the drive stick in is the stop button
       } else {
         grip = { down: edge(1), up: release(1), held: now[1], stick: Math.abs(pad.axes[3]) > 0.2 ? pad.axes[3] : 0, source };
@@ -590,11 +616,12 @@ export async function startHeadset(canvas, mode, onEnd) {
       } else if (driving) { driving = false; send('drive', { a: 0, b: 0 }); tally.stops++; stoppedAt = time; }
       if (zoom) { send('ptz', { a: 0, b: 0, c: zoom * 0.05 }); tally.zoomed += 66; }
     }
-    // The inspection camera looks where the right hand points, unless it is busy tracking a selected asset.
+    // The inspection camera looks where the raised right hand points, unless it is busy tracking a selected asset.
     if (time - lastAim > 100) {
       lastAim = time;
       const right = rays.find((r) => r.hand === 'right'), st = store.state;
-      if (right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)) send('aim', { a: right.az, b: right.el });
+      if (right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)
+        && right.el > AIM_FLOOR && deck.aimFree(right)) send('aim', { a: right.az, b: right.el });
     }
     if (time - lastHead > 200) { lastHead = time; tell({ t: 'head', a: gaze.yaw, b: gaze.pitch }); }
     const alert = store.state && store.state.alert, alertState = alert && alert.active ? alert.state : '';
@@ -623,7 +650,7 @@ export function startSimulation(canvas, kind) {
   deck.recentre(M.trs(0, 1.5, 0));
   window.liveopsDeck = deck;                                   // handy when inspecting the preview from the console
   window.liveopsTurn = (a, e) => { az = a; el = e; };          // degrees: right and up positive
-  const hooks = { recentre: () => { az = 0; el = 0; }, exit: () => { location.search = ''; } };
+  const hooks = { recentre: () => { az = 0; el = 0; deck.realign(); }, exit: () => { location.search = ''; } };
   const resize = () => { const k = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); };
   addEventListener('resize', resize); resize();
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });

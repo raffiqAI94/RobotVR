@@ -55,3 +55,15 @@ RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --p
 ```
 It stops the service, restores the player in a private temp folder with `rsync --delete` (player logs untouched), verifies
 every file against the snapshot's manifest, starts the service and waits for the robot node.
+
+## Release candidate rc-20261129-ops (carries Live Ops code; NOT installed until the owner approves)
+
+`Staging/rc-20261129-ops`: player from commit a2a5538 (site display name "UAE Oil Refinery") and six Live Ops code files from
+d1c4808 (`code/`, checksums in `CODESUMS`; list in `RemasterPipeline/release/code-files.txt`): gateway.py, extras.py,
+web/js/net.js, voice.js, xr.js, docs/protocol.md. `release.sh` now also snapshots the production copies of those files
+(`pre-release-<ts>-code.tar.zst` + `.files` + `.added`) and installs them in the same stop window; `rollback.sh
+--code-snapshot <that tar>` restores them (and removes files the release added). Rehearsed 2026-11-29 13:30 on a simulated
+copy: install 6 s, rollback 9 s, player and code byte-identical to production afterwards.
+
+Once it is installed, rolling back takes **both** snapshots of that release (player + code). Going all the way back to the
+original demo = the original player (`pre-release-20261128_224733-player.tar.zst`) **plus** that release's code snapshot.

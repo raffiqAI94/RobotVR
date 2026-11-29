@@ -6,4 +6,5 @@ gateway/extras.py
 web/js/net.js
 web/js/voice.js
 web/js/xr.js
+web/js/panels.js
 docs/protocol.md
