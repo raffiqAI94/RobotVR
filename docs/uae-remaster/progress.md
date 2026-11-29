@@ -32,7 +32,7 @@
   carried per frame (type-3 header); small half-rate shadowless surround for the periphery; wall display's surround view uses
   the window too. Evidence `Captures/field-20261129/{vrfocus,vrcompare,vredge}`: registration 0.0° (NCC 0.955), window follows
   the head, steady 30 fps at 15–16 ms work (std 14–16 ms at 57–59 fps), same-view crops std vs vr.
-- **Not yet verified on the Quest itself:** hardware decode of 3840x1808@30 and the feel of the window following the head.
+- **Live since 15:28** (`rc-20261129-vr`, regression `Captures/p6-vr` all pass). **Not yet verified on the Quest itself:** hardware decode of 3840x1808@30 and the feel of the window following the head (falls back to std by itself after 15 s of slow decoding).
 
 ### 2026-11-29: field fixes after the user's VR check
 - **User reports (remote Quest via the Mac relay):** ~4 s delay / 2–26 fps on a ~5.6 Mbit/s link; 360° not visible in VR;

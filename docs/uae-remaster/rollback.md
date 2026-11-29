@@ -91,3 +91,18 @@ RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --p
 **Back to the original pre-remaster demo:** same command with
 `--snapshot /data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/pre-release-20261128_224733-player.tar.zst` (keep the
 `--code-snapshot` above).
+
+## Production release, 2026-11-29 15:28 — VR focus streaming (approved by the user: "switch it when tests pass")
+
+`Staging/rc-20261129-vr`: player f2d3e2f + 9 Live Ops code files from 09f12b6. Regression `Captures/p6-vr` all exit 0 (missions
+6/6 on all sites, pick, ptz, stops, assistant 1391/0, insights 44/0, report 544), rehearsal passed. Verified: robot up, NVENC
+2880x1800 @ 60 std (vr switches on with a headset session), UAE Oil Refinery, code = CODESUMS, 0 errors.
+
+**Back to the 14:24 version (fixes, no VR focus):**
+```
+RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production \
+  --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_152830-player.tar.zst \
+  --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_152830-code.tar.zst
+```
+Further back: apply the 14:24 section's commands after this one (code snapshots chain: 152830 restores the 14:24 code,
+142400 restores the original code).
