@@ -13,7 +13,7 @@ namespace TatweerXR.LiveOps
     {
         public static readonly string[] SceneNames = { "ADNOC_InspectionV8", "CivilDefence_InspectionV8", "Police_InspectionV8" };
         public static readonly string[] SiteIds = { "adnoc", "civildefence", "police" };
-        public static readonly string[] SiteNames = { "ADNOC Refinery", "Civil Defence Station", "Police Traffic District" };
+        public static readonly string[] SiteNames = { "UAE Oil Refinery", "Civil Defence Station", "Police Traffic District" };
         const string ScenePath = "Assets/TatweerXR/ShowcaseV8/Scenes/";
         static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
