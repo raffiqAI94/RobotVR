@@ -106,3 +106,10 @@ RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --p
 ```
 Further back: apply the 14:24 section's commands after this one (code snapshots chain: 152830 restores the 14:24 code,
 142400 restores the original code).
+
+## Production release, 2026-11-29 15:54 — steadier VR focus window (approved by the user: "exited VR, switch it")
+
+`Staging/rc-20261129-vr2`: same player f2d3e2f, code 059ac66 (focus window holds still inside 10°/7° of the gaze; ptz ignores
+hand tremor < 1.5°). Staging check: trembling head -> 1 window centre over 135 frames; 30° turn -> one move. Verified: robot
+up, NVENC, std 60 (vr with a headset), code = CODESUMS, 0 errors. Back to the 15:28 version:
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_155439-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_155439-code.tar.zst`
