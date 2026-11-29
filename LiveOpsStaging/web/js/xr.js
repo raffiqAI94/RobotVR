@@ -548,11 +548,28 @@ export async function startHeadset(canvas, mode, onEnd) {
   let lastSend = 0, lastAim = 0, lastHead = 0, lastMode = 0, headMatrix = null, frames = 0, failed = false, slow = 0, lastTime = 0;
   let lastStick = 0, lastDrive = null, stoppedAt = -1e9, dropped = false, driving = false, alertWas = '', aimSent = null;
   // what the session was like, for the site log
-  const tally = { started: performance.now(), lag: [Infinity, 0, 0, 0], decode: [Infinity, 0], presses: 0, driven: 0, stops: 0, blips: 0, dropouts: 0, talks: 0, zoomed: 0 };
+  const tally = { started: performance.now(), lag: [Infinity, 0, 0, 0], decode: [Infinity, 0], presses: 0, driven: 0, stops: 0, blips: 0, dropouts: 0, talks: 0, zoomed: 0,
+    held: [0, 0, 0, 0, 0, 0], unshown: 0, moves: 0, untagged: 0 };
+  // How evenly the video reaches the eyes: how many headset refreshes each picture stayed up (30 fps on a 90 Hz headset:
+  // 3 every time is perfectly even; a mix of 2 and 4 is the link's unevenness, seen as judder while things move).
+  let shownSeq = -1, heldFor = 0, lastFa = null, lastFe = null;
+  const watchPictures = () => {
+    if (store.frameSeq !== shownSeq) {
+      if (shownSeq >= 0 && heldFor > 0) { tally.held[Math.min(5, heldFor)]++; tally.unshown += Math.max(0, store.frameSeq - shownSeq - 1); }
+      shownSeq = store.frameSeq; heldFor = 0;
+      const p = store.pose;
+      if (tile('focus') && p) {
+        if (p.fa == null) tally.untagged++;
+        else if (p.fa !== lastFa || p.fe !== lastFe) { if (lastFa != null) tally.moves++; lastFa = p.fa; lastFe = p.fe; }
+      }
+    }
+    heldFor++;
+  };
   const summary = () => {
     const s = (ms) => Math.round(ms / 1000) + ' s', lag = tally.lag;
     return 'session summary · ' + s(performance.now() - tally.started) + ' · delay ' + (lag[3] ? Math.round(lag[0]) + '–' + Math.round(lag[1]) + ' ms, mean ' + Math.round(lag[2] / lag[3]) : 'n/a')
-      + ' · slow frames ' + slow + '/' + frames + ' · video ' + (store.frame ? store.frame.displayWidth + 'x' + store.frame.displayHeight : 'not decoding') + ' decoding at ' + (tally.decode[0] === Infinity ? 'n/a' : tally.decode[0] + '–' + tally.decode[1]) + ' fps'
+      + ' · slow frames ' + slow + '/' + frames + ' · pictures held 1/2/3/4/5+ refreshes ' + tally.held.slice(1).join('/') + ', never shown ' + tally.unshown
+      + ' · focus window moves ' + tally.moves + (tally.untagged ? ', untagged frames ' + tally.untagged : '') + ' · video '+ (store.frame ? store.frame.displayWidth + 'x' + store.frame.displayHeight : 'not decoding') + ' decoding at ' + (tally.decode[0] === Infinity ? 'n/a' : tally.decode[0] + '–' + tally.decode[1]) + ' fps'
       + ' · driving ' + s(tally.driven) + ' · stick let go ' + tally.stops + '× (' + tally.blips + ' pushed again within 0.7 s) · controller dropouts ' + tally.dropouts
       + ' · presses ' + tally.presses + ' · spoke to assistant ' + tally.talks + '× · zooming ' + s(tally.zoomed) + (store.build ? ' · build ' + store.build : '');
   };
@@ -583,6 +600,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     const step = lastTime ? Math.min(100, time - lastTime) : 0;
     if (lastTime && time - lastTime > 20) slow++;
     lastTime = time;
+    watchPictures();
     if (store.latency != null && frames % 9 === 0) { const l = tally.lag; l[0] = Math.min(l[0], store.latency); l[1] = Math.max(l[1], store.latency); l[2] += store.latency; l[3]++; }
     if (frames > 300 && frames % 90 === 0 && store.decodeFps) { tally.decode[0] = Math.min(tally.decode[0], store.decodeFps); tally.decode[1] = Math.max(tally.decode[1], store.decodeFps); }
     if (driving) tally.driven += step;

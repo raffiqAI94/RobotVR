@@ -54,6 +54,13 @@ A client must be layout-driven: a `video` message without `layout` means the who
 Per-frame mark (Unity → gateway, control channel, sent just before the frame): 
 `{"t":"f","n":frame,"ts":capture_ms,"p":ptz_pan,"q":ptz_tilt,"v":ptz_fov,"h":heading,"x":x,"z":z}`
 `p`,`q` are nose-relative; `h` is the body heading in the world (0–360); `x`,`z` the robot position in metres.
+Robot nodes from 2026-11-29 add `"c":connection,"i":index`: the frame connection to the encoder (counting up from 1 per node
+process) and the frame's place in it (from 0). **Pairing:** the gateway matches each encoded frame with its mark by index,
+never by counting: the encoder's FLV timestamp is `index / fps` (ffmpeg drops the first frame it reads, so counting put
+every frame one mark behind). Marks without `c`/`i` are indexed in arrival order per encoder, ignoring marks captured before
+that encoder started. An encoded frame whose mark has not arrived waits up to 80 ms, then goes with the poses of the frame
+before. `/api/status` `pairing` counts `stale` marks (earlier encoder), `not_returned` (frames the encoder dropped: 1 per
+start), `waited` and `unpaired`.
 
 Binary video message (gateway → client): 40-byte little-endian header `<BBHIdffffff` then one Annex B access unit.
 `type=2, flags(bit0 keyframe), reserved, frame, capture_ms, ptz_pan, ptz_tilt, ptz_fov, heading, x, z`.
