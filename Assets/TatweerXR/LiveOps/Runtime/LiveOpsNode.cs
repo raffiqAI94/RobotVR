@@ -349,7 +349,9 @@ namespace TatweerXR.LiveOps
                     if (wanted != "low" && wanted != "std" && wanted != "ultra" && wanted != "vr" || wanted == quality) break;
                     quality = wanted; SiteLook.Profile = quality; throttled = false; backOff = 30f; ApplyRate();
                     pump?.Dispose(); pump = null; ConfigureCameras(cameras);
-                    Event("info", "Stream quality · " + quality + " · " + cameras.Width + "x" + cameras.Height + " @ " + fps + " fps");
+                    // a = 1: switched by the gateway for a headset session; not an operator decision, so not in the site log.
+                    if (command.a < .5f) Event("info", "Stream quality · " + quality + " · " + cameras.Width + "x" + cameras.Height + " @ " + fps + " fps");
+                    else Debug.Log("Live Ops stream quality · " + quality + " (headset session) · " + cameras.Width + "x" + cameras.Height + " @ " + fps + " fps");
                     break;
                 case "ack": site.Acknowledge(); break;
                 case "dispatch": site.Dispatch(); break;
