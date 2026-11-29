@@ -22,6 +22,7 @@ namespace TatweerXR.LiveOps
         int controlPort = 9610, fps = 60, fpsCap = 60, panoSamples = 2;
         string quality = "std", dumpFolder;
         bool tour, loop, attract, deferredReadback, firstRowIsBottom = true, halfRateTiles = true, holdRate, throttled;
+        float gazeAz, gazeEl = -5f, gazeAt = -10f;
         float autoAck = 30f, panoDetail = .8f, slowFor, steadyAfter, workMs, easyFor, retryAfter, backOff = 30f;
         const float RecoverWorkMs = 14.5f;   // smoothed frame work under which a 30 fps fall-back returns to 60 (see Update)
 
@@ -70,7 +71,7 @@ namespace TatweerXR.LiveOps
                     case "-liveopsHost": host = next; break;
                     case "-liveopsPort": int.TryParse(next, out controlPort); break;
                     case "-liveopsFps": int.TryParse(next, out fpsCap); break;   // upper limit; each preset has its own rate
-                    case "-liveopsQuality": if (next == "ultra" || next == "std" || next == "low") quality = next; break;
+                    case "-liveopsQuality": if (next == "ultra" || next == "std" || next == "low" || next == "vr") quality = next; break;
                     case "-liveopsFlip": firstRowIsBottom = next != "0"; break;
                     case "-liveopsPanoDetail": float.TryParse(next, NumberStyles.Float, Culture, out panoDetail); break;
                     case "-liveopsPanoSamples": int.TryParse(next, out panoSamples); break;
@@ -120,10 +121,13 @@ namespace TatweerXR.LiveOps
         // Stream presets. Frame: the surround view on top, full width; below it the ptz tile with the thermal and overwatch
         // tiles beside it. Sizes keep every preset inside H.264 level 5.2, which headsets decode in hardware:
         // that is why ultra runs at 30 frames a second (this renderer does not hold 60 at that size anyway).
-        struct StreamPreset { public int width, height, pano, ptz, side, rate, kbps; }
+        // vr: for a headset session. A sharp focus window (110 x 64° at about 22 px/°, the headset's own density) follows the
+        // operator's head; the surround tile is small and only fills the rest (see RobotCameras.ConfigureFocus).
+        struct StreamPreset { public int width, height, pano, ptz, side, rate, kbps, focusW, focusH; }
 
         StreamPreset Preset()
         {
+            if (quality == "vr") return new StreamPreset { width = 3840, height = 1808, pano = 1440, ptz = 1440, side = 720, rate = 60, kbps = 32000, focusW = 2400, focusH = 1396 };
             if (quality == "ultra") return new StreamPreset { width = 3840, height = 2400, pano = 1440, ptz = 1664, side = 1088, rate = 30, kbps = 30000 };
             if (quality == "low") return new StreamPreset { width = 2304, height = 1440, pano = 864, ptz = 1024, side = 640, rate = 30, kbps = 8000 };
             return new StreamPreset { width = 2880, height = 1800, pano = 1080, ptz = 1280, side = 800, rate = 60, kbps = 18000 };
@@ -145,7 +149,8 @@ namespace TatweerXR.LiveOps
             cameras.FullCameras = panoFullCameras == 5 ? 5 : 4; cameras.SetPano(panoFull);
             SiteLook.Profile = quality;   // remaster P5: rendering profile follows the stream preset
             var preset = Preset();
-            cameras.Configure(preset.width, preset.height, preset.pano, preset.ptz, preset.side);
+            if (quality == "vr") cameras.ConfigureFocus(preset.width, preset.height, preset.focusW, preset.focusH, preset.ptz, preset.side, preset.pano);
+            else cameras.Configure(preset.width, preset.height, preset.pano, preset.ptz, preset.side);
             steadyAfter = Time.unscaledTime + 8f; slowFor = 0;
             if (pump != null && pump.Open && pumpBytes == cameras.FrameBytes) return;
             RequestVideo();
@@ -245,6 +250,12 @@ namespace TatweerXR.LiveOps
         {
             if (!site || !site.Ready || !cameras) return;
             double began = Time.realtimeSinceStartupAsDouble;
+            if (cameras.FocusOn)
+            {
+                // The focus window is centred where the headset operator looks; without news for 2 s it settles straight ahead.
+                bool fresh = Time.unscaledTime - gazeAt < 2f;
+                cameras.FocusAz = fresh ? gazeAz : 0f; cameras.FocusEl = fresh ? gazeEl : -5f;
+            }
             cameras.RenderFrame(Time.deltaTime);
             if (pump != null && pump.Open && cameras.FrameBytes == pumpBytes)
                 cameras.Capture(pump, frameNumber, UnixMs(), site.Heading, site.Position.x, site.Position.z);
@@ -318,6 +329,7 @@ namespace TatweerXR.LiveOps
                     else site.Tune(command.s, command.a, command.b, command.c);
                     break;
                 case "look": case "reref": case "view": case "stereo": break;   // from control rooms older than the atlas stream
+                case "gaze": gazeAz = command.a; gazeEl = command.b; gazeAt = Time.unscaledTime; break;   // the headset operator's head (from the gateway)
                 case "select": if (string.IsNullOrEmpty(command.s)) site.Deselect(); else site.SelectById(command.s); break;
                 case "inspect": site.InspectSelected(); break;
                 case "flag": site.FlagSelected(); break;
@@ -332,7 +344,7 @@ namespace TatweerXR.LiveOps
                     break;
                 case "quality":
                     string wanted = command.s == "high" ? "ultra" : command.s;
-                    if (wanted != "low" && wanted != "std" && wanted != "ultra" || wanted == quality) break;
+                    if (wanted != "low" && wanted != "std" && wanted != "ultra" && wanted != "vr" || wanted == quality) break;
                     quality = wanted; SiteLook.Profile = quality; throttled = false; backOff = 30f; ApplyRate();
                     pump?.Dispose(); pump = null; ConfigureCameras(cameras);
                     Event("info", "Stream quality · " + quality + " · " + cameras.Width + "x" + cameras.Height + " @ " + fps + " fps");

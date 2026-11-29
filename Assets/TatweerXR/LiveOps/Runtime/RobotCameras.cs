@@ -51,6 +51,16 @@ namespace TatweerXR.LiveOps
         public bool AlertBeacon;
         public bool FirstRowIsBottom = true;   // how the graphics API hands back a read-back buffer
         public float PanoDetail = .8f;         // pano camera resolution relative to the tile's own pixel density
+        // VR focus (the "vr" stream preset): two cameras at the surround eye render a sharp window around where the operator
+        // in the headset looks, resampled into its own equirectangular tile at about the headset's own pixel density. Its
+        // centre moves every frame and travels with the frame (see Capture), so the headset puts each frame's window
+        // exactly where it belongs; the small surround tile fills everything outside it.
+        public bool FocusOn { get; private set; }
+        public const float FocusSpanAz = 110f, FocusSpanEl = 64f, FocusElLimit = 14f;
+        public float FocusAz, FocusEl = -5f;              // wanted centre of the window, nose-relative degrees (set every frame)
+        public float FrameFocusAz { get; private set; }   // the centre the current frame was rendered with
+        public float FrameFocusEl { get; private set; }
+        public RectInt FocusTile { get; private set; }
         public int PanoSamples = 2, TileSamples = 4;
         public bool HalfRateTiles = true;      // thermal and overwatch tiles refresh on alternate frames
         // The grade applied to every camera's picture (see SiteLook), and the ptz camera's bloom.
@@ -68,6 +78,8 @@ namespace TatweerXR.LiveOps
         Camera ptz, heat, uav;
         readonly Camera[] pano = new Camera[MaxPano];
         readonly RenderTexture[] panoRaw = new RenderTexture[MaxPano], panoPlain = new RenderTexture[MaxPano];
+        readonly Camera[] focus = new Camera[2];
+        readonly RenderTexture[] focusRaw = new RenderTexture[2], focusPlain = new RenderTexture[2];
         int panoWidth;   // frame width the surround cameras were sized for
         RenderTexture ptzRaw, ptzPlain, thermalPlain, thermalFeed, heatMap, uavRaw, uavPlain, atlas, nv12, meter;
         float metered = -1;
@@ -128,6 +140,8 @@ namespace TatweerXR.LiveOps
             eye.SetParent(robot, false); eye.localPosition = EyeLocal;
             for (int i = 0; i < MaxPano; i++)
                 pano[i] = MakeCamera("Surround camera " + (i + 1), eye, Vector3.zero, template, true);
+            for (int i = 0; i < focus.Length; i++)
+                focus[i] = MakeCamera("Focus camera " + (i + 1), eye, Vector3.zero, template, true);
 
             thermal = new Material(LiveOpsFx.Shader("Thermal")) { hideFlags = HideFlags.HideAndDontSave };
             ramp = BuildRamp();
@@ -270,18 +284,39 @@ namespace TatweerXR.LiveOps
         public void Configure(int width, int height, int panoHeight, int ptzWidth, int sideWidth)
         {
             Release();
-            Width = width; Height = height;
+            Width = width; Height = height; FocusOn = false; FocusTile = new RectInt(0, 0, 0, 0);
             int ptzH = ptzWidth * 9 / 16, sideH = sideWidth * 9 / 16;
             PanoTile = new RectInt(0, 0, width, panoHeight);
             PtzTile = new RectInt(0, panoHeight, ptzWidth, ptzH);
             ThermalTile = new RectInt(ptzWidth, panoHeight, sideWidth, sideH);
             UavTile = new RectInt(ptzWidth + sideWidth, panoHeight, sideWidth, sideH);
+            Allocate(ptzWidth, ptzH, sideWidth, sideH);
+        }
 
+        // The "vr" layout: the focus window large on the left; on the right the ptz picture, thermal and overwatch side by
+        // side, and under them the surround view, small: it only fills what lies outside the focus window.
+        public void ConfigureFocus(int width, int height, int focusWidth, int focusHeight, int ptzWidth, int sideWidth, int panoWidth)
+        {
+            Release();
+            Width = width; Height = height; FocusOn = true;
+            int ptzH = ptzWidth * 9 / 16, sideH = sideWidth * 9 / 16;
+            int panoHeight = Mathf.RoundToInt(panoWidth * (ElTop - ElBottom) / (FrontRight - FrontLeft) * .5f) * 2;
+            FocusTile = new RectInt(0, 0, focusWidth, focusHeight);
+            PtzTile = new RectInt(focusWidth, 0, ptzWidth, ptzH);
+            ThermalTile = new RectInt(focusWidth, ptzH, sideWidth, sideH);
+            UavTile = new RectInt(focusWidth + sideWidth, ptzH, sideWidth, sideH);
+            PanoTile = new RectInt(focusWidth, ptzH + sideH, panoWidth, Mathf.Min(panoHeight, height - ptzH - sideH));
+            Allocate(ptzWidth, ptzH, sideWidth, sideH);
+        }
+
+        void Allocate(int ptzWidth, int ptzH, int sideWidth, int sideH)
+        {
             var pipeline = UniversalRenderPipeline.asset;
             if (pipeline && savedMsaa < 0) { savedMsaa = pipeline.msaaSampleCount; pipeline.msaaSampleCount = 4; }
 
-            panoWidth = width;
+            panoWidth = PanoTile.width;
             int camW = RigPano();
+            string focusNote = FocusOn ? RigFocus() : "";
 
             ptzRaw = Scene(ptzWidth, ptzH, TileSamples);
             for (int i = 0; i < haloChain.Length; i++) haloChain[i] = Glow(ptzWidth >> (i + 1), ptzH >> (i + 1));
@@ -304,13 +339,48 @@ namespace TatweerXR.LiveOps
             atlasMaterial.SetVector("_PtzRect", FrameRect(PtzTile));
             atlasMaterial.SetVector("_ThermalRect", FrameRect(ThermalTile));
             atlasMaterial.SetVector("_UavRect", FrameRect(UavTile));
+            atlasMaterial.SetVector("_FocusRect", FocusOn ? FrameRect(FocusTile) : new Vector4(2, 2, 2, 2));
 
             atlas = Target(width, height, 0);
             nv12 = new RenderTexture(width, height * 3 / 2, 0, RenderTextureFormat.R8, RenderTextureReadWrite.Linear)
             { name = "LiveOps NV12", filterMode = FilterMode.Point, useMipMap = false };
             nv12.Create();
             frame = 0;
-            Debug.Log("Live Ops cameras: frame " + width + "x" + height + " · surround cameras " + PanoCount + " x " + camW + " wide (" + PanoSamples + "x MSAA) · ptz " + ptzWidth + "x" + ptzH + " · thermal and overwatch " + sideWidth + "x" + sideH);
+            Debug.Log("Live Ops cameras: frame " + Width + "x" + Height + " · surround cameras " + PanoCount + " x " + camW + " wide (" + PanoSamples + "x MSAA) · ptz " + ptzWidth + "x" + ptzH + " · thermal and overwatch " + sideWidth + "x" + sideH + focusNote);
+        }
+
+        // Sizes the two focus cameras: the tile's pixel density at the middle of each picture, and a lens just wide enough
+        // for every direction of its half of the window at any centre elevation the node allows (found by sampling).
+        string RigFocus()
+        {
+            float density = FocusTile.width / FocusSpanAz, focal = density * Mathf.Rad2Deg;
+            float quarter = FocusSpanAz * .25f, half = FocusSpanAz * .5f, maxX = 0, maxY = 0;
+            for (int k = 0; k < 2; k++)
+                foreach (float centre in new[] { -FocusElLimit, 0f, FocusElLimit })
+                {
+                    var inverse = Quaternion.Inverse(Quaternion.Euler(-centre, k == 0 ? -quarter : quarter, 0));
+                    float a0 = k == 0 ? -half : -SeamBlend * 2, a1 = k == 0 ? SeamBlend * 2 : half;
+                    for (int i = 0; i <= 24; i++)
+                        for (int j = 0; j <= 24; j++)
+                        {
+                            float a = Mathf.Lerp(a0, a1, i / 24f) * Mathf.Deg2Rad, e = (centre + Mathf.Lerp(-FocusSpanEl * .5f, FocusSpanEl * .5f, j / 24f)) * Mathf.Deg2Rad;
+                            Vector3 d = inverse * new Vector3(Mathf.Cos(e) * Mathf.Sin(a), Mathf.Sin(e), Mathf.Cos(e) * Mathf.Cos(a));
+                            if (d.z <= .05f) continue;
+                            maxX = Mathf.Max(maxX, Mathf.Abs(d.x / d.z)); maxY = Mathf.Max(maxY, Mathf.Abs(d.y / d.z));
+                        }
+                }
+            int camW = Mathf.RoundToInt(focal * maxX * 1.02f) * 2, camH = Mathf.RoundToInt(focal * maxY * 1.02f) * 2;
+            float tanH = camW * .5f / focal, tanV = camH * .5f / focal;
+            for (int k = 0; k < focus.Length; k++)
+            {
+                focusRaw[k] = Scene(camW, camH, PanoSamples);
+                focusPlain[k] = Target(camW, camH, 0, 1, true);
+                focus[k].targetTexture = focusRaw[k]; focus[k].ResetAspect();
+                focus[k].fieldOfView = 2f * Mathf.Atan(tanV) * Mathf.Rad2Deg;
+            }
+            atlasMaterial.SetTexture("_Foc0", focusPlain[0]); atlasMaterial.SetTexture("_Foc1", focusPlain[1]);
+            atlasMaterial.SetVector("_FocLens", new Vector4(tanH, tanV, quarter, SeamBlend));
+            return " · focus window " + FocusSpanAz.ToString("0") + "x" + FocusSpanEl.ToString("0") + "° at " + density.ToString("0.0", CultureInfo.InvariantCulture) + " px/° from 2 cameras " + camW + "x" + camH;
         }
 
         // A tile (pixels from the top-left of the frame) as left, bottom, right, top in the frame's 0..1 coordinates.
@@ -364,6 +434,7 @@ namespace TatweerXR.LiveOps
             if (heat) heat.targetTexture = null;
             if (uav) uav.targetTexture = null;
             ReleasePano();
+            for (int k = 0; k < focus.Length; k++) { if (focus[k]) focus[k].targetTexture = null; Free(ref focusRaw[k]); Free(ref focusPlain[k]); }
             Free(ref ptzRaw); Free(ref ptzPlain); Free(ref thermalPlain); Free(ref thermalFeed); Free(ref meter); Free(ref heatMap); Free(ref uavRaw); Free(ref uavPlain); Free(ref atlas); Free(ref nv12);
             for (int i = 0; i < haloChain.Length; i++) Free(ref haloChain[i]);
         }
@@ -391,6 +462,22 @@ namespace TatweerXR.LiveOps
             {
                 pano[i].Render();
                 Develop(panoRaw[i], panoPlain[i], null);
+            }
+            if (FocusOn)
+            {
+                // The window follows the operator's head; this frame's centre goes out with it.
+                float c = Mathf.DeltaAngle(0, FocusAz), e = Mathf.Clamp(FocusEl, -FocusElLimit, FocusElLimit), quarter = FocusSpanAz * .25f;
+                FrameFocusAz = c; FrameFocusEl = e;
+                for (int k = 0; k < focus.Length; k++)
+                {
+                    var rotation = Quaternion.Euler(-e, c + (k == 0 ? -quarter : quarter), 0);
+                    focus[k].transform.localRotation = rotation;
+                    atlasMaterial.SetMatrix("_FRot" + k, Matrix4x4.Rotate(Quaternion.Inverse(rotation)));
+                    focus[k].Render();
+                    Develop(focusRaw[k], focusPlain[k], null);
+                }
+                atlasMaterial.SetVector("_FocRange", new Vector4(c - FocusSpanAz * .5f, c + FocusSpanAz * .5f, e + FocusSpanEl * .5f, e - FocusSpanEl * .5f));
+                atlasMaterial.SetVector("_FocYaw", new Vector4(c, 0, 0, 0));
             }
             Prepare?.Invoke(1);
             ptz.Render();
@@ -486,6 +573,7 @@ namespace TatweerXR.LiveOps
             if (pump == null || !pump.Open || inFlight >= 3) return false;
             int expected = FrameBytes;
             float pan = Mathf.DeltaAngle(0, Pan), tilt = Tilt, fov = Fov;
+            float fa = FocusOn ? FrameFocusAz : float.NaN, fe = FocusOn ? FrameFocusEl : float.NaN;
             if (Immediate)
             {
                 var now = AsyncGPUReadback.Request(nv12, 0, TextureFormat.R8);
@@ -496,7 +584,7 @@ namespace TatweerXR.LiveOps
                 var target = pump.Rent();
                 if (target.Length != expected) return false;
                 pixels.CopyTo(target);
-                pump.Offer(target, number, captured, pan, tilt, fov, heading, x, z);
+                pump.Offer(target, number, captured, pan, tilt, fov, heading, x, z, fa, fe);
                 return true;
             }
             inFlight++;
@@ -509,7 +597,7 @@ namespace TatweerXR.LiveOps
                 var buffer = pump.Rent();
                 if (buffer.Length != expected) return;
                 data.CopyTo(buffer);
-                pump.Offer(buffer, number, captured, pan, tilt, fov, heading, x, z);
+                pump.Offer(buffer, number, captured, pan, tilt, fov, heading, x, z, fa, fe);
             });
             return true;
         }
@@ -592,7 +680,8 @@ namespace TatweerXR.LiveOps
             var c = CultureInfo.InvariantCulture;
             string Tile(RectInt r, string more = "") => "{\"x\":" + r.x.ToString(c) + ",\"y\":" + r.y.ToString(c) + ",\"w\":" + r.width.ToString(c) + ",\"h\":" + r.height.ToString(c) + more + "}";
             string range = ",\"az\":[" + AzLeft.ToString(c) + "," + AzRight.ToString(c) + "],\"el\":[" + ElTop.ToString(c) + "," + ElBottom.ToString(c) + "]";
-            return "{\"pano\":" + Tile(PanoTile, range) + ",\"ptz\":" + Tile(PtzTile) + ",\"thermal\":" + Tile(ThermalTile) + ",\"uav\":" + Tile(UavTile) + "}";
+            string focusTile = FocusOn ? ",\"focus\":" + Tile(FocusTile, ",\"span\":[" + FocusSpanAz.ToString(c) + "," + FocusSpanEl.ToString(c) + "]") : "";
+            return "{\"pano\":" + Tile(PanoTile, range) + ",\"ptz\":" + Tile(PtzTile) + ",\"thermal\":" + Tile(ThermalTile) + ",\"uav\":" + Tile(UavTile) + focusTile + "}";
         }
 
         void OnDestroy()

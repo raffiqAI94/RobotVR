@@ -91,7 +91,7 @@ namespace TatweerXR.LiveOps
     // Raw frames to the encoder the gateway started. A slow encoder drops frames here instead of stalling rendering.
     public sealed class FramePump : IDisposable
     {
-        struct Frame { public byte[] data; public long number; public double captured; public float pan, tilt, fov, heading, x, z; }
+        struct Frame { public byte[] data; public long number; public double captured; public float pan, tilt, fov, heading, x, z, fa, fe; }
 
         readonly GatewayLink link;
         readonly int frameBytes;
@@ -119,9 +119,10 @@ namespace TatweerXR.LiveOps
         }
 
         // Each frame travels with the ptz pose and the body pose it was taken at, so the control room can place it exactly.
-        public void Offer(byte[] data, long number, double captured, float pan, float tilt, float fov, float heading, float x, float z)
+        // fa, fe: centre of the VR focus window this frame was rendered with (NaN when the stream has none).
+        public void Offer(byte[] data, long number, double captured, float pan, float tilt, float fov, float heading, float x, float z, float fa = float.NaN, float fe = float.NaN)
         {
-            if (!open || failed || !queue.TryAdd(new Frame { data = data, number = number, captured = captured, pan = pan, tilt = tilt, fov = fov, heading = heading, x = x, z = z }))
+            if (!open || failed || !queue.TryAdd(new Frame { data = data, number = number, captured = captured, pan = pan, tilt = tilt, fov = fov, heading = heading, x = x, z = z, fa = fa, fe = fe }))
             {
                 Dropped++;
                 pool.Add(data);
@@ -148,7 +149,8 @@ namespace TatweerXR.LiveOps
                         // The mark goes first so the gateway can pair the encoded frame with its capture time.
                         link.Send("{\"t\":\"f\",\"n\":" + frame.number.ToString(culture) + ",\"ts\":" + frame.captured.ToString("F1", culture)
                             + ",\"p\":" + frame.pan.ToString("F2", culture) + ",\"q\":" + frame.tilt.ToString("F2", culture) + ",\"v\":" + frame.fov.ToString("F2", culture)
-                            + ",\"h\":" + frame.heading.ToString("F2", culture) + ",\"x\":" + frame.x.ToString("F3", culture) + ",\"z\":" + frame.z.ToString("F3", culture) + "}");
+                            + ",\"h\":" + frame.heading.ToString("F2", culture) + ",\"x\":" + frame.x.ToString("F3", culture) + ",\"z\":" + frame.z.ToString("F3", culture)
+                            + (float.IsNaN(frame.fa) ? "" : ",\"fa\":" + frame.fa.ToString("F2", culture) + ",\"fe\":" + frame.fe.ToString("F2", culture)) + "}");
                         stream.Write(frame.data, 0, frameBytes);
                         Sent++;
                         pool.Add(frame.data);
