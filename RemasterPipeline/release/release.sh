@@ -17,7 +17,13 @@ TARGET="$(readlink -f "$TARGET")"; RC="$(readlink -f "$RC")"
 [ -x "$TARGET/player/TatweerRobotNode.x86_64" ] || { echo "refusing: $TARGET/player is not a robot node player"; exit 2; }
 if [ "$TARGET" = "$PROD" ]; then
   [ "$PRODUCTION" = 1 ] && [ "${TATWEER_RELEASE_APPROVED:-}" = yes ] || { echo "refusing: production target needs --production and TATWEER_RELEASE_APPROVED=yes (owner approval)"; exit 3; }
-  online=$(curl -fs -m 3 http://127.0.0.1:8600/api/status | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('clients') or []) + len(d.get('headsets') or []))" 2>/dev/null || echo unknown)
+  if status_json=$(curl -fs -m 3 http://127.0.0.1:8600/api/status); then
+    online=$(printf '%s' "$status_json" | python3 -c "import json,sys; d=json.load(sys.stdin); print(len(d.get('clients') or []) + len(d.get('headsets') or []))" 2>/dev/null || echo unknown)
+  elif pgrep -u "$USER" -f '[T]atweerXR_LiveOps/gateway/gateway.py' >/dev/null; then
+    online=unknown                       # a gateway process that does not answer: do not guess
+  else
+    online=0; echo "production service is stopped (no gateway process): nobody connected"
+  fi
   [ "$online" = 0 ] || { echo "refusing: $online clients connected to production"; exit 3; }
 else
   [ "$PRODUCTION" = 0 ] || { echo "refusing: --production given for a non-production target"; exit 2; }

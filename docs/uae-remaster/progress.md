@@ -24,7 +24,25 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
-### State after the production release (2026-11-28 23:08) — resume here
+### 2026-11-29: field fixes after the user's VR check — resume here
+- **User reports (remote Quest via the Mac relay):** ~4 s delay / 2–26 fps on a ~5.6 Mbit/s link; 360° not visible in VR;
+  assistant speaking on its own; view, panels and camera not lined up after recentre; rename ADNOC → "UAE Oil Refinery".
+- **Findings (measured):** the delay was link backlog hidden in the SSH tunnel/kernel buffers (old code over an emulated
+  5.6 Mbit/s link: 13.7 s p50, 20 fps). Robot side alignment is exact (centred ptz at az 0.0/el −4.4 in the surround,
+  old and new player, front and full; drives along its heading) — the misalignment was the headset: saved panel moves
+  and the ptz following a resting right hand. The stream stayed on Low after the automatic step-down.
+- **Fixes (LiveOpsStaging, commits a2a5538, d1c4808, 1986beb):** frame confirmations + skip-ahead + link-fit bitrate cap
+  (new code over the same link: 30 fps, p95 149 ms; recovers to full rate when the link improves; hidden/asleep pages
+  never set the cap); quality restored at each headset session; assistant operator-led (guidance/hands-free off,
+  follows the robot's unattended mode); 360 switch closes the menu + caption; one Recentre aligns view, panels and
+  camera (also at session start); ptz follows only a raised hand; site display name "UAE Oil Refinery" (player).
+- **Release tooling:** RCs can carry Live Ops code (`release/code-files.txt`, CODESUMS, code snapshot + rollback);
+  dev-only scripts (liveops.sh, staging.sh, build-robot-node.sh carry guards) are refused. Rehearsed 13:30.
+- **Evidence:** `Captures/field-20261129/` (link A/B JSON + harness, headset-view screenshots + notes, alignment measurements), `Captures/p6-ops` (regression).
+- **Cleanup (user-approved):** /data/Raffiq now holds only TatweerXR, TatweerXR_LiveOps, TatweerXR_Remaster, TatweerXR_Snapshots.
+- **Next:** RC with player a2a5538 + code 1986beb → owner approval → `release.sh --production` (code snapshot kept).
+
+### State after the production release (2026-11-28 23:08)
 - **Live in production:** `rc-20261128-en` (commit `1b2107b`): all-step13 scenes (people with fixed garment winding) + English-only sign textures + live-node fall-back recovery at 14.5 ms smoothed work with a leaky count. Verified after the switch: robot up, NVENC, 60 fps, 0 player-log errors.
 - **Snapshots / rollback:** `/data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/` — `..._224733` = original pre-remaster player, `..._230758` = RC3 (bilingual). Commands in `rollback.md`.
 - **Evidence:** `evidence.json` (check_evidence: only `headset` not pass), `qa/perf-all-step11.md` (P5), `qa/asset-pipeline.md`, `qa/licence-coverage.md`, `qa/rollback-rehearsal.md`, `Captures/p6-rc2` (regression), `Captures/all-step13/14` (final captures), review §15.
