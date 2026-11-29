@@ -67,3 +67,27 @@ copy: install 6 s, rollback 9 s, player and code byte-identical to production af
 
 Once it is installed, rolling back takes **both** snapshots of that release (player + code). Going all the way back to the
 original demo = the original player (`pre-release-20261128_224733-player.tar.zst`) **plus** that release's code snapshot.
+
+## Production release, 2026-11-29 14:24 (approved by the user: "test, then switch")
+
+After the 13:54 workstation reboot left the service stopped, the full regression ran on the new version (`Captures/p6-ops2`:
+missions 6/6 on all sites, identical to p6-rc2; stop/pick/ptz pass; assistant 1391/0, insights 44/0, report 544; the three
+mission scripts exited 1 only when writing their scratch JSON, fixed in tests/mission.py), the RC was rehearsed on a copy
+(released and rolled-back players both ran on staging), then `release.sh --production` installed
+`Staging/rc-20261129-ops2` (player a2a5538 "UAE Oil Refinery" + 7 Live Ops code files from 1986beb). Verified: robot up,
+NVENC 2880x1800 @ 60 std, code on disk = CODESUMS, 0 player-log and gateway errors.
+
+| Saved before the install (`/data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/`) | What it is |
+|---|---|
+| `pre-release-20261129_142400-player.tar.zst` | the player live since 2026-11-28 23:08 (rc-20261128-en, English-only remaster) |
+| `pre-release-20261129_142400-code.tar.zst` (+ `.files`, `.added`) | the Live Ops code files as they were (old control room, gateway, assistant) |
+
+**Back to yesterday's state (English remaster, old code):**
+```
+RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production \
+  --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_142400-player.tar.zst \
+  --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_142400-code.tar.zst
+```
+**Back to the original pre-remaster demo:** same command with
+`--snapshot /data/Raffiq/TatweerXR_Snapshots/20261128_pre_release/pre-release-20261128_224733-player.tar.zst` (keep the
+`--code-snapshot` above).

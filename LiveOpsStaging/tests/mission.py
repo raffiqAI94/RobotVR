@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Runs one full unattended mission on a site (autonomous, incident auto-acknowledged) and reports how it went.
    mission.py <site> [max seconds] [autoack seconds]"""
-import asyncio, json, math, sys, time, aiohttp
+import asyncio, json, math, os, sys, time, aiohttp
 INCIDENT = {"adnoc": "PUMP-P14", "civildefence": "GEN-G02", "police": "VEHICLE-A01"}
 site = sys.argv[1]; limit = float(sys.argv[2]) if len(sys.argv) > 2 else 420; ack = float(sys.argv[3]) if len(sys.argv) > 3 else 5
 async def main():
@@ -81,6 +81,7 @@ async def main():
             print("assistant lines during the mission (from %s):" % begin)
             for l in lines:
                 if begin <= l[:8] <= end and ("band" in l or "alert" in l.lower() or "leave" in l): print("   +%3.0f s  %s" % ((lambda h, m, x: h * 3600 + m * 60 + x - (int(begin[:2]) * 3600 + int(begin[3:5]) * 60 + int(begin[6:8])))(int(l[:2]), int(l[3:5]), int(l[6:8])), l[9:200]))
+            os.makedirs("/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/phase4", exist_ok=True)
             json.dump({"series": series, "events": [(t - t0, l, x) for t, l, x in events], "report": report}, open("/tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/phase4/mission_%s.json" % site, "w"))
             await send(cmd="autoack", a=0); await send(cmd="mode", s="manual")
 asyncio.run(main())

@@ -40,7 +40,8 @@
   dev-only scripts (liveops.sh, staging.sh, build-robot-node.sh carry guards) are refused. Rehearsed 13:30.
 - **Evidence:** `Captures/field-20261129/` (link A/B JSON + harness, headset-view screenshots + notes, alignment measurements), `Captures/p6-ops` (regression).
 - **Cleanup (user-approved):** /data/Raffiq now holds only TatweerXR, TatweerXR_LiveOps, TatweerXR_Remaster, TatweerXR_Snapshots.
-- **Next:** RC with player a2a5538 + code 1986beb → owner approval → `release.sh --production` (code snapshot kept).
+- **Live since 2026-11-29 14:24:** `rc-20261129-ops2` (player a2a5538 + code 1986beb) after a full regression (`Captures/p6-ops2`) and a rehearsal; rollback commands in `rollback.md`. The workstation had rebooted at 13:54 (nothing restarts Live Ops by itself).
+- **Open (user):** VR check of the new build (headset gate), Arabic review, real agency names, perf budget.
 
 ### State after the production release (2026-11-28 23:08)
 - **Live in production:** `rc-20261128-en` (commit `1b2107b`): all-step13 scenes (people with fixed garment winding) + English-only sign textures + live-node fall-back recovery at 14.5 ms smoothed work with a leaky count. Verified after the switch: robot up, NVENC, 60 fps, 0 player-log errors.
