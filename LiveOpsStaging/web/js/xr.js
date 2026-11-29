@@ -67,6 +67,17 @@ void main(){
   float e = smoothstep(0.0, 0.035, min(min(l.x, 1.0 - l.x), min(l.y, 1.0 - l.y)));
   o = vec4(texture(uTex, vUV).rgb, 1.0) * e * uAlpha;
 }`;
+// The VR focus window: a patch of the sphere placed from this frame's own centre, sharp, fading into the surround at its edges.
+const VERT_FOCUS = `#version 300 es
+in vec3 aPos; uniform mat4 uMVP; uniform vec4 uBox; uniform vec4 uUV; out vec2 vUV; out vec2 vST;
+void main(){
+  float az = radians(mix(uBox.x, uBox.y, aPos.x)), el = radians(mix(uBox.z, uBox.w, aPos.y));
+  vUV = uUV.xy + aPos.xy * uUV.zw; vST = aPos.xy;
+  gl_Position = uMVP * vec4(cos(el) * sin(az), sin(el), -cos(el) * cos(az), 1.0);
+}`;
+const FRAG_FOCUS = `#version 300 es
+precision highp float; in vec2 vUV; in vec2 vST; uniform sampler2D uTex; uniform float uAlpha; out vec4 o;
+void main(){ float e = smoothstep(0.0, 0.06, min(min(vST.x, 1.0 - vST.x), min(vST.y, 1.0 - vST.y))); o = vec4(texture(uTex, vUV).rgb, 1.0) * e * uAlpha; }`;
 const FRAG_FLOOR = `#version 300 es
 precision highp float; in vec3 vWorld; uniform vec4 uColor; out vec4 o;
 void main(){
@@ -88,12 +99,13 @@ class Deck {
     for (const name of MOVABLE) { const p = PANELS[name], k = saved[name] || {}; this.slots[name] = { az: k.az ?? p.az, el: k.el ?? p.el, scale: k.scale ?? 1, open: k.open ?? true }; }
     this.tags = []; this.videoSeq = -1; this.panoKey = ''; this.pano = null; this.lastAlert = '';
     this.tex = this.program(VERT, FRAG_TEX); this.color = this.program(VERT, FRAG_COLOR);
-    this.panoProgram = this.program(VERT, FRAG_PANO); this.floor = this.program(VERT, FRAG_FLOOR);
+    this.panoProgram = this.program(VERT, FRAG_PANO); this.floor = this.program(VERT, FRAG_FLOOR); this.focusProgram = this.program(VERT_FOCUS, FRAG_FOCUS);
     this.aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     this.meshes = {
       quad: this.mesh([-0.5, 0.5, 0, 0, 0, 0.5, 0.5, 0, 1, 0, -0.5, -0.5, 0, 0, 1, 0.5, -0.5, 0, 1, 1], [0, 2, 1, 1, 2, 3]),
       ground: this.mesh([-12, 0, -12, 0, 0, 12, 0, -12, 1, 0, -12, 0, 12, 0, 1, 12, 0, 12, 1, 1], [0, 2, 1, 1, 2, 3]),
       line: this.mesh([0, 0, 0, 0, 0, 0, 0, -1, 0, 0], [0, 1]),
+      focus: (() => { const v = [], ix = [], X = 64, Y = 36; for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) { v.push(i / X, j / Y, 0, 0, 0); if (i < X && j < Y) { const k = j * (X + 1) + i; ix.push(k, k + X + 1, k + 1, k + 1, k + X + 1, k + X + 2); } } return this.mesh(v, ix); })(),
     };
     this.videoTexture = this.texture(false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([6, 9, 13, 255]));
@@ -164,7 +176,7 @@ class Deck {
     }
     gl.bindAttribLocation(p, 0, 'aPos'); gl.bindAttribLocation(p, 1, 'aUV'); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
-    const u = {}; for (const name of ['uMVP', 'uModel', 'uUV', 'uTex', 'uAlpha', 'uColor']) u[name] = gl.getUniformLocation(p, name);
+    const u = {}; for (const name of ['uMVP', 'uModel', 'uUV', 'uTex', 'uAlpha', 'uColor', 'uBox']) u[name] = gl.getUniformLocation(p, name);
     return { p, u };
   }
   mesh(vertices, indices) {
@@ -431,6 +443,16 @@ class Deck {
       if (!this.passthrough) flat(this.floor, this.meshes.ground, M.identity(), [0.11, 0.67, 0.9, 1]);
       // the site, all around
       if (this.pano && store.frame) textured(this.panoProgram, this.pano.mesh, M.trs(this.head[0], this.head[1], this.head[2], 0, 0, FAR, FAR, FAR), this.videoTexture, full, linked ? 1 : 0.3, this.pano.range);
+      // the sharp focus window, exactly where this frame was rendered
+      const ft = tile('focus'), pose = store.pose;
+      if (ft && store.frame && v && pose && pose.fa != null && !this.passthrough) {
+        const span = ft.span || [110, 64], prog = this.focusProgram;
+        gl.useProgram(prog.p); gl.uniformMatrix4fv(prog.u.uMVP, false, M.mul(vp, M.trs(this.head[0], this.head[1], this.head[2], 0, 0, FAR, FAR, FAR)));
+        gl.uniform4f(prog.u.uBox, pose.fa - span[0] / 2, pose.fa + span[0] / 2, pose.fe + span[1] / 2, pose.fe - span[1] / 2);
+        gl.uniform4f(prog.u.uUV, (ft.x + 1) / fw, (ft.y + 1) / fh, (ft.w - 2) / fw, (ft.h - 2) / fh); gl.uniform1f(prog.u.uAlpha, linked ? 1 : 0.3);
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.videoTexture); gl.uniform1i(prog.u.uTex, 0);
+        gl.bindVertexArray(this.meshes.focus.vao); gl.drawElements(gl.TRIANGLES, this.meshes.focus.count, gl.UNSIGNED_SHORT, 0);
+      }
       for (const tag of this.tags) {
         if (!tag.show) continue;
         const colour = tag.a.s === 2 ? [0.94, 0.27, 0.31, 1] : tag.a.s === 1 ? [0.96, 0.65, 0.14, 1] : [0.2, 0.78, 0.48, 1];
@@ -623,7 +645,7 @@ export async function startHeadset(canvas, mode, onEnd) {
       if (right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)
         && right.el > AIM_FLOOR && deck.aimFree(right)) send('aim', { a: right.az, b: right.el });
     }
-    if (time - lastHead > 200) { lastHead = time; tell({ t: 'head', a: gaze.yaw, b: gaze.pitch }); }
+    if (time - lastHead > 50) { lastHead = time; tell({ t: 'head', a: gaze.yaw, b: gaze.pitch }); }   // 20 Hz: the robot centres the focus window on it
     const alert = store.state && store.state.alert, alertState = alert && alert.active ? alert.state : '';
     if (alertState !== alertWas) { if (alertState === 'ACTIVE') for (const s of session.inputSources) pulse(s, 1, 350); alertWas = alertState; }
 
@@ -644,7 +666,7 @@ export async function startHeadset(canvas, mode, onEnd) {
 export function startSimulation(canvas, kind) {
   const params = new URLSearchParams(location.search);
   const gl = makeContext(canvas), deck = cockpit = new Deck(gl, kind === 'ar');
-  let az = Number(params.get('az')) || 0, el = Number(params.get('el')) || 0, drag = null, mouse = null, lastAim = 0;
+  let az = Number(params.get('az')) || 0, el = Number(params.get('el')) || 0, drag = null, mouse = null, lastAim = 0, lastHead = 0;
   const fov = (Number(params.get('fov')) || 100) * RAD;
   if (params.get('welcome') === '0') deck.welcome = false;
   deck.recentre(M.trs(0, 1.5, 0));
@@ -670,6 +692,7 @@ export function startSimulation(canvas, kind) {
     const projection = M.perspective(2 * Math.atan(Math.tan(fov / 2) / (w / h)), w / h, 0.05, 100);
     const head = M.trs(0, 1.5, 0, -az * RAD, el * RAD), view = M.invert(head);
     deck.track(head);
+    if (time - lastHead > 50) { lastHead = time; tell({ t: 'head', a: az, b: el }); }   // like the headset: the focus window follows
     if (mouse) {
       const nx = mouse.x / innerWidth * 2 - 1, ny = 1 - mouse.y / innerHeight * 2, inv = M.invert(M.mul(projection, view));
       const near = M.point4(inv, [nx, ny, -1]), far = M.point4(inv, [nx, ny, 1]), d = [far[0] - near[0], far[1] - near[1], far[2] - near[2]], len = Math.hypot(...d);

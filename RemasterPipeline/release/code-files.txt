@@ -7,4 +7,6 @@ web/js/net.js
 web/js/voice.js
 web/js/xr.js
 web/js/panels.js
+web/js/surround.js
+web/js/app.js
 docs/protocol.md

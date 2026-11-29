@@ -6,6 +6,7 @@ in vec2 aPos; out vec2 vUV; void main(){ vUV = aPos * 0.5 + 0.5; gl_Position = v
 const FS = `#version 300 es
 precision highp float; in vec2 vUV; out vec4 o;
 uniform sampler2D uTex; uniform vec4 uTile; uniform vec2 uAz; uniform vec2 uEl; uniform vec4 uView; uniform float uFull;
+uniform vec4 uFTile; uniform vec4 uFBox; uniform float uFOn;   // the VR focus window (vr stream): tile, and azimuth/elevation box this frame
 void main(){
   vec2 p = (vUV * 2.0 - 1.0) * vec2(uView.z * uView.w, uView.z);
   vec3 d = normalize(vec3(p, 1.0));
@@ -14,10 +15,17 @@ void main(){
   d = vec3(d.x * cy + d.z * sy, d.y, -d.x * sy + d.z * cy);
   float az = degrees(atan(d.x, d.z)), el = degrees(asin(clamp(d.y, -1.0, 1.0)));
   vec2 t = vec2((az - uAz.x) / (uAz.y - uAz.x), (uEl.x - el) / (uEl.x - uEl.y));
-  vec3 back = mix(vec3(0.035, 0.05, 0.07), vec3(0.015, 0.022, 0.03), vUV.y);
-  if (t.x < 0.0 || t.x > 1.0 || t.y < 0.0 || t.y > 1.0) { o = vec4(back, 1.0); return; }
-  float edge = smoothstep(0.0, 0.012, min(mix(min(t.x, 1.0 - t.x), 1.0, uFull), min(t.y, 1.0 - t.y)));   // a full circle has no left/right edge
-  o = vec4(mix(back, texture(uTex, uTile.xy + t * uTile.zw).rgb, edge), 1.0);
+  vec3 back = mix(vec3(0.035, 0.05, 0.07), vec3(0.015, 0.022, 0.03), vUV.y), c = back;
+  if (t.x >= 0.0 && t.x <= 1.0 && t.y >= 0.0 && t.y <= 1.0) {
+    float edge = smoothstep(0.0, 0.012, min(mix(min(t.x, 1.0 - t.x), 1.0, uFull), min(t.y, 1.0 - t.y)));   // a full circle has no left/right edge
+    c = mix(back, texture(uTex, uTile.xy + t * uTile.zw).rgb, edge);
+  }
+  if (uFOn > 0.5) {
+    float d = mod(az - 0.5 * (uFBox.x + uFBox.y) + 540.0, 360.0) - 180.0;
+    vec2 f = vec2(d / (uFBox.y - uFBox.x) + 0.5, (uFBox.z - el) / (uFBox.z - uFBox.w));
+    if (f.x >= 0.0 && f.x <= 1.0 && f.y >= 0.0 && f.y <= 1.0) c = mix(c, texture(uTex, uFTile.xy + f * uFTile.zw).rgb, smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y))));
+  }
+  o = vec4(c, 1.0);
 }`;
 
 export class Surround {
@@ -29,7 +37,7 @@ export class Surround {
     for (const [type, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
     gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return;
-    this.p = p; this.u = {}; for (const n of ['uTex', 'uTile', 'uAz', 'uEl', 'uView', 'uFull']) this.u[n] = gl.getUniformLocation(p, n);
+    this.p = p; this.u = {}; for (const n of ['uTex', 'uTile', 'uAz', 'uEl', 'uView', 'uFull', 'uFTile', 'uFBox', 'uFOn']) this.u[n] = gl.getUniformLocation(p, n);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -68,7 +76,7 @@ export class Surround {
     return u < 0 || u > 1 || v < 0 || v > 1 ? null : { u, v };
   }
 
-  draw(frame, seq, tile, frameW, frameH) {
+  draw(frame, seq, tile, frameW, frameH, focus, pose) {
     if (!this.ok || !frame || !tile) return;
     const gl = this.gl, c = this.canvas, r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
     const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
@@ -82,6 +90,12 @@ export class Surround {
     gl.uniform4f(this.u.uTile, tile.x / frameW, tile.y / frameH, tile.w / frameW, tile.h / frameH);
     gl.uniform2f(this.u.uAz, tile.az[0], tile.az[1]); gl.uniform2f(this.u.uEl, tile.el[0], tile.el[1]); gl.uniform1f(this.u.uFull, tile.az[1] - tile.az[0] >= 359 ? 1 : 0);
     gl.uniform4f(this.u.uView, this.yaw * R, this.pitch * R, Math.tan(this.fov * R / 2), w / h);
+    const fOn = !!(focus && pose && pose.fa != null), span = (focus && focus.span) || [110, 64];
+    gl.uniform1f(this.u.uFOn, fOn ? 1 : 0);
+    if (fOn) {
+      gl.uniform4f(this.u.uFTile, (focus.x + 1) / frameW, (focus.y + 1) / frameH, (focus.w - 2) / frameW, (focus.h - 2) / frameH);
+      gl.uniform4f(this.u.uFBox, pose.fa - span[0] / 2, pose.fa + span[0] / 2, pose.fe + span[1] / 2, pose.fe - span[1] / 2);
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 }

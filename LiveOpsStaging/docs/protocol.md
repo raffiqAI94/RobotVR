@@ -59,6 +59,17 @@ Binary video message (gateway → client): 40-byte little-endian header `<BBHIdf
 `type=2, flags(bit0 keyframe), reserved, frame, capture_ms, ptz_pan, ptz_tilt, ptz_fov, heading, x, z`.
 (`type=1` with a 28-byte header is the old format and is no longer sent.)
 
+**VR focus stream (`quality: "vr"`, 3840x1808 @ 30).** While a headset session runs, the gateway switches the robot to the
+`vr` preset (`{"cmd":"quality","s":"vr","a":1}`; `a:1` = automatic, kept out of the site log) and back to the previous quality
+when it ends (gateway `--no-vr-focus` turns this off). The layout gains a `focus` tile, e.g.
+`"focus":{"x":0,"y":0,"w":2400,"h":1396,"span":[110,64]}`: a sharp equirectangular window (110 x 64°, ~22 px/°) rendered
+around where the operator looks; the `pano` tile shrinks to a small surround that only fills the rest. The headset reports its
+gaze (`{"t":"head","a":yaw,"b":pitch}`, 20 Hz, nose-relative degrees); the gateway passes it to the robot as the internal command
+`{"cmd":"gaze","a","b"}`. Each frame of this stream carries the window centre it was rendered with: frame mark fields
+`"fa","fe"`, and binary message **type 3** with a 48-byte header `<BBHIdffffffff` = the type-2 header + `focus_az, focus_el`.
+The window covers azimuth `focus_az ± span[0]/2` and elevation `focus_el ± span[1]/2` (centre elevation within ±14°).
+Clients draw the `focus` tile over the `pano` at exactly that frame's centre (pages that only know types 1 and 2 ignore type 3).
+
 Frame confirmation (client → gateway, at most every 40 ms, always the newest frame that arrived, decoded or not):
 `{"t":"ack","n":frame,"v":1|0}` (`v`: the page is on screen). Frames arrive in order, so it confirms every frame sent before.
 The gateway uses it to keep the delay low on a slow link (an SSH tunnel and kernel buffers can hold seconds of video

@@ -84,14 +84,15 @@ function confirm(number) {
 
 function onBinary(buffer) {
   const view = new DataView(buffer), type = view.getUint8(0);
-  if (type !== 1 && type !== 2) return;
+  if (type !== 1 && type !== 2 && type !== 3) return;
   confirm(view.getUint32(4, true));      // every frame that arrives, decoded or not
   if (!decoder || decoder.state !== 'configured') return;
-  const head = type === 2 ? 40 : 28, key = (view.getUint8(1) & 1) === 1;
+  const head = type === 3 ? 48 : type === 2 ? 40 : 28, key = (view.getUint8(1) & 1) === 1;
   if (needKey && !key) return;
   const stamp = Math.round(view.getFloat64(8, true) * 1000);
   const pose = { pan: view.getFloat32(16, true), tilt: view.getFloat32(20, true), fov: view.getFloat32(24, true), hdg: store.state ? store.state.hdg : 0, x: 0, z: 0 };
-  if (type === 2) { pose.hdg = view.getFloat32(28, true); pose.x = view.getFloat32(32, true); pose.z = view.getFloat32(36, true); }
+  if (type >= 2) { pose.hdg = view.getFloat32(28, true); pose.x = view.getFloat32(32, true); pose.z = view.getFloat32(36, true); }
+  if (type === 3) { pose.fa = view.getFloat32(40, true); pose.fe = view.getFloat32(44, true); }   // centre of this frame's VR focus window
   poses.set(stamp, pose);
   if (poses.size > 120) poses.delete(poses.keys().next().value);
   if (decoder.decodeQueueSize > 8) { needKey = true; return; }   // fell behind: resume at the next keyframe
@@ -220,8 +221,9 @@ function watchDecoder(now) {
   const immersed = document.body.classList.contains('headset') && !document.body.classList.contains('sim') && now - (store.renderAt || 0) < 1000 && document.visibilityState === 'visible';
   if (!v || !immersed || sent < 15 || store.role !== 'operator') { behind = 0; return; }
   behind = store.decodeFps < sent * 0.6 ? behind + 1 : 0;
-  const lighter = { ultra: 'std', std: 'low' }[v.quality];
-  if (behind >= 6 && lighter && now - steppedAt > 25000) {
+  const lighter = { vr: 'std', ultra: 'std', std: 'low' }[v.quality];
+  // The VR stream keeps its focus window as long as it can: the gateway first fits the bitrate to the link.
+  if (behind >= (v.quality === 'vr' ? 15 : 6) && lighter && now - steppedAt > 25000) {
     steppedAt = now; behind = 0;
     report('info', 'decoding ' + store.decodeFps + ' of ' + sent + ' fps at ' + v.w + 'x' + v.h + ' · asking for the ' + lighter + ' stream');
     send('quality', { s: lighter, auto: 1 });

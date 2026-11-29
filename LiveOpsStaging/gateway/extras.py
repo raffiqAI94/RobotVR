@@ -127,6 +127,11 @@ class Extras:
         kind = data.get("t")
         if kind == "head":
             self.relay_head(client, {"t": "head", "a": data.get("a", 0), "b": data.get("b", 0)} if data.get("on", True) else {"t": "head", "on": False})
+            if data.get("on", True):
+                try:
+                    self.hub.gaze(client, data.get("a", 0), data.get("b", 0))
+                except (TypeError, ValueError):
+                    pass
             return True
         if kind not in ("ask", "mic", "guide"):
             return False

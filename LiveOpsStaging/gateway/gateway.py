@@ -31,10 +31,11 @@ from aiohttp import WSMsgType, web
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
 DATA = Path(os.environ.get("TATWEER_LIVEOPS_DATA", Path.home() / ".local/share/TatweerXR/LiveOps"))
-INTERNAL_COMMANDS = {"clients", "videoReady"}     # sent to the robot by the gateway itself, never forwarded from a page
+INTERNAL_COMMANDS = {"clients", "videoReady", "gaze"}     # sent to the robot by the gateway itself, never forwarded from a page
 log = logging.getLogger("liveops")
 
 MSG_VIDEO = 2   # 40-byte header: see docs/protocol.md, section 1
+MSG_VIDEO_FOCUS = 3   # 48 bytes: the same plus the centre of the VR focus window this frame was rendered with
 START = b"\x00\x00\x00\x01"
 
 
@@ -151,7 +152,7 @@ class Client:
             item = await self.queue.get()
             if isinstance(item, (bytes, bytearray)):
                 await self.ws.send_bytes(item)
-                if item[0] == MSG_VIDEO and len(item) >= 16:
+                if item[0] in (MSG_VIDEO, MSG_VIDEO_FOCUS) and len(item) >= 16:
                     number, captured = struct.unpack_from("<Id", item, 4)
                     self.inflight.append((number, len(item), time.monotonic(), captured))
                     if len(self.inflight) > 600:
@@ -205,6 +206,7 @@ class Hub:
         self.cap_changed = 0.0
         self.probe_every = 45.0
         self.auto_from = None                # the quality before an automatic step-down, restored at the next headset session
+        self.vr_from = None                  # the quality to go back to when the headset session that switched to vr ends
         self.load_history()
         (DATA / "snapshots").mkdir(parents=True, exist_ok=True)
 
@@ -238,12 +240,12 @@ class Hub:
 
     def on_unit(self, unit, key):
         if self.frame_marks:
-            number, captured, pan, tilt, fov, heading, x, z = self.frame_marks.popleft()
+            number, captured, pan, tilt, fov, heading, x, z, fa, fe = self.frame_marks.popleft()
             lag = now_ms() - captured   # render readback + encode, measured on this machine's clock
             self.pipeline_ms = lag if self.pipeline_ms is None else self.pipeline_ms * 0.9 + lag * 0.1
         else:
             self.unmarked += 1
-            number, captured, pan, tilt, fov, heading, x, z = self.seq, now_ms(), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+            number, captured, pan, tilt, fov, heading, x, z, fa, fe = self.seq, now_ms(), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, None, None
         self.seq += 1
         if key and self.codec and self.video is not None:
             codec = self.codec
@@ -257,7 +259,11 @@ class Hub:
             return
         # 40-byte header: type, flags, reserved, frame number, capture time, then the pose of this exact frame:
         # ptz pan, tilt and field of view, body heading and position
-        message = struct.pack("<BBHIdffffff", MSG_VIDEO, 1 if key else 0, 0, number & 0xFFFFFFFF, captured, pan, tilt, fov, heading, x, z) + unit
+        if fa is not None and fe is not None:      # a frame with a VR focus window: its centre travels with it
+            message = struct.pack("<BBHIdffffffff", MSG_VIDEO_FOCUS, 1 if key else 0, 0, number & 0xFFFFFFFF, captured, pan, tilt, fov, heading, x, z,
+                                  float(fa), float(fe)) + unit
+        else:
+            message = struct.pack("<BBHIdffffff", MSG_VIDEO, 1 if key else 0, 0, number & 0xFFFFFFFF, captured, pan, tilt, fov, heading, x, z) + unit
         self.window_bytes += len(unit)
         self.window_frames += 1
         for c in self.clients:
@@ -317,6 +323,8 @@ class Hub:
                         self.note(client, "view=%s %s" % (kind, " ".join("%s=%s" % kv for kv in client.info.items())))
                         if kind == "headset" and before != "headset" and client.role == "operator":
                             self.on_headset_start(client)
+                        elif before == "headset" and kind != "headset":
+                            self.on_headset_end(client)
                         if self.extras:
                             self.extras.on_kind(client, before)
                     client.rtt = data.get("rtt")
@@ -336,12 +344,15 @@ class Hub:
                             self.auto_from = self.video.get("quality")
                     elif data["cmd"] == "quality":
                         self.auto_from = None       # the operator chose a quality: that is the one to keep
+                        self.vr_from = None
                     self.tell_unity(data)
         finally:
             pump.cancel()
             self.clients.discard(client)
             if self.cap_owner is client:
                 self.lift_cap("the slow viewer left")
+            if client.kind == "headset":
+                self.on_headset_end(client)
             if self.extras and client.kind == "headset":
                 self.extras.relay_head(client, {"t": "head", "on": False})
             self.note(client, "left, %d online" % len(self.clients))
@@ -402,7 +413,7 @@ class Hub:
                 self.unmarked -= 1
             else:
                 self.frame_marks.append((data["n"], data["ts"], data.get("p", 0.0), data.get("q", 0.0), data.get("v", 0.0),
-                                         data.get("h", 0.0), data.get("x", 0.0), data.get("z", 0.0)))
+                                         data.get("h", 0.0), data.get("x", 0.0), data.get("z", 0.0), data.get("fa"), data.get("fe")))
             return
         data = json.loads(line)
         kind = data.get("t")
@@ -542,8 +553,8 @@ class Hub:
             judges.append(c)
             if not settled or sum(list(c.behind)[-10:]) < 5:
                 continue
-            if c.kind == "headset" and self.video.get("quality") not in ("low", None):
-                continue        # a headset first asks the robot for a lighter stream (net.js watchDecoder)
+            if c.kind == "headset" and self.video.get("quality") in ("std", "ultra"):
+                continue        # a headset first asks the robot for a lighter stream (net.js watchDecoder); vr keeps its window and is capped
             if slow is None or c.link_kbps() < slow.link_kbps():
                 slow = c
         current = int(self.video.get("kbps") or self.base_kbps())
@@ -573,12 +584,33 @@ class Hub:
                 self.set_cap(up, self.cap_owner, "the link kept up, trying more")
 
     def on_headset_start(self, client):
-        """Each headset session starts at the operator's own stream quality: an earlier slow link does not stick."""
-        if self.auto_from and self.video and self.video.get("quality") != self.auto_from:
-            self.note(client, "info: new headset session · stream back to %s (it was lowered automatically earlier)" % self.auto_from)
-            self.tell_unity({"cmd": "quality", "s": self.auto_from})
+        """A headset session gets the VR stream (a sharp focus window that follows the operator's head) and starts with no
+        bitrate cap: an earlier slow link does not stick. The quality from before comes back when the session ends."""
+        current = (self.video or {}).get("quality")
+        base = next((q for q in (self.auto_from, current) if q and q != "vr"), "std")
         self.auto_from = None
         self.lift_cap("new headset session")
+        if self.args.no_vr_focus:
+            if current != base:
+                self.note(client, "info: new headset session · stream back to %s (it was lowered automatically earlier)" % base)
+                self.tell_unity({"cmd": "quality", "s": base})
+            return
+        self.vr_from = base
+        if current != "vr":
+            self.note(client, "info: headset session · VR stream with a focus window that follows the head (back to %s after)" % base)
+            self.tell_unity({"cmd": "quality", "s": "vr", "a": 1})
+
+    def on_headset_end(self, client):
+        if any(c is not client and c.kind == "headset" and c.role == "operator" for c in self.clients):
+            return                          # another headset is still immersed
+        back, self.vr_from = self.vr_from, None
+        if back and (self.video or {}).get("quality") == "vr":
+            self.tell_unity({"cmd": "quality", "s": back, "a": 1})
+
+    def gaze(self, client, yaw, pitch):
+        """Where the immersed operator looks (nose-relative degrees): the robot centres the VR focus window there."""
+        if client.role == "operator" and client.kind == "headset" and (self.video or {}).get("quality") == "vr":
+            self.tell_unity({"cmd": "gaze", "a": round(float(yaw), 2), "b": round(float(pitch), 2)})
 
     async def stop_encoder(self):
         proc, self.encoder = self.encoder, None
@@ -764,6 +796,7 @@ async def main():
     parser.add_argument("--local-only", action="store_true", help="listen on loopback only (staging): no Tailscale address, no HTTPS")
     parser.add_argument("--kbps", type=int, default=0, help="override the bitrate requested by the robot node")
     parser.add_argument("--software", action="store_true", help="encode on the CPU instead of NVENC")
+    parser.add_argument("--no-vr-focus", action="store_true", help="headset sessions keep the operator's stream instead of the VR focus stream")
     parser.add_argument("--guide", action="store_true",
                         help="start with the assistant's spoken guidance on (unattended booth loop). Without it the assistant "
                              "only speaks when the operator talks to it; guidance can still be switched on from the menu")

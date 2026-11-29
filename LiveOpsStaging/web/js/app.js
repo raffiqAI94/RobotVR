@@ -278,7 +278,7 @@ function frameLoop() {
     if (view === 'surround') {
       const head = store.head && performance.now() - store.head.at < 1500 ? store.head : null;
       if (head && followHead) surround.look(surround.yaw + (((head.az - surround.yaw) + 540) % 360 - 180) * 0.2, surround.pitch + (head.el - surround.pitch) * 0.2);
-      surround.draw(frame, store.frameSeq, tile('pano'), fw, fh);
+      surround.draw(frame, store.frameSeq, tile('pano'), fw, fh, tile('focus'), store.pose);
     } else { const t = tile(view) || tile('ptz'); if (t) drawTile(videoCtx, video, frame, t, 1920); }
     // thumbnails at a third of the rate
     if (tick % 3 === 0) for (const th of thumbs) { const t = tileOf(th.name); cls(th.button, 'none', !t); if (t) drawTile(th.ctx, th.canvas, frame, t, 384); }
