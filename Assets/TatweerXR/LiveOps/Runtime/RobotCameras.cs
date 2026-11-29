@@ -257,6 +257,8 @@ namespace TatweerXR.LiveOps
                     panoPlain[i] = Target(camW, camH, 0, 1, true);
                     pano[i].transform.localRotation = PanoRotation(i);
                     pano[i].targetTexture = panoRaw[i]; pano[i].ResetAspect(); pano[i].fieldOfView = PanoVerticalFov;
+                    // With a focus window the surround only fills the periphery at low density: no shadow pass for it.
+                    pano[i].GetUniversalAdditionalCameraData().renderShadows = !FocusOn;
                 }
                 atlasMaterial.SetTexture("_Cam" + i, i < PanoCount ? (Texture)panoPlain[i] : Texture2D.blackTexture);
                 atlasMaterial.SetMatrix("_Rot" + i, Matrix4x4.Rotate(Quaternion.Inverse(PanoRotation(i))));
@@ -458,11 +460,13 @@ namespace TatweerXR.LiveOps
             beaconMaterial.SetColor("_Color", AlertBeacon ? new Color(.8f, .1f, .08f) : new Color(.9f, .55f, .1f));
 
             Prepare?.Invoke(0);
-            for (int i = 0; i < PanoCount; i++)
-            {
-                pano[i].Render();
-                Develop(panoRaw[i], panoPlain[i], null);
-            }
+            // With a focus window the low-density surround refreshes on alternate frames (it is only seen at the edges).
+            if (!FocusOn || frame < 2 || (frame & 1) == 0)
+                for (int i = 0; i < PanoCount; i++)
+                {
+                    pano[i].Render();
+                    Develop(panoRaw[i], panoPlain[i], null);
+                }
             if (FocusOn)
             {
                 // The window follows the operator's head; this frame's centre goes out with it.

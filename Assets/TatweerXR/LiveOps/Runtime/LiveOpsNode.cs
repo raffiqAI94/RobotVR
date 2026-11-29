@@ -122,12 +122,14 @@ namespace TatweerXR.LiveOps
         // tiles beside it. Sizes keep every preset inside H.264 level 5.2, which headsets decode in hardware:
         // that is why ultra runs at 30 frames a second (this renderer does not hold 60 at that size anyway).
         // vr: for a headset session. A sharp focus window (110 x 64° at about 22 px/°, the headset's own density) follows the
-        // operator's head; the surround tile is small and only fills the rest (see RobotCameras.ConfigureFocus).
+        // operator's head; the surround tile is small and only fills the rest (see RobotCameras.ConfigureFocus). 30 frames a
+        // second: the headset turns the view itself at its own rate, so the stream spends its budget on sharpness (measured
+        // on the shared GPU: 20-24 ms of work a frame at this size, std 14-16 ms).
         struct StreamPreset { public int width, height, pano, ptz, side, rate, kbps, focusW, focusH; }
 
         StreamPreset Preset()
         {
-            if (quality == "vr") return new StreamPreset { width = 3840, height = 1808, pano = 1440, ptz = 1440, side = 720, rate = 60, kbps = 32000, focusW = 2400, focusH = 1396 };
+            if (quality == "vr") return new StreamPreset { width = 3840, height = 1808, pano = 1440, ptz = 1440, side = 720, rate = 30, kbps = 24000, focusW = 2400, focusH = 1396 };
             if (quality == "ultra") return new StreamPreset { width = 3840, height = 2400, pano = 1440, ptz = 1664, side = 1088, rate = 30, kbps = 30000 };
             if (quality == "low") return new StreamPreset { width = 2304, height = 1440, pano = 864, ptz = 1024, side = 640, rate = 30, kbps = 8000 };
             return new StreamPreset { width = 2880, height = 1800, pano = 1080, ptz = 1280, side = 800, rate = 60, kbps = 18000 };
