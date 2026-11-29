@@ -1,0 +1,36 @@
+site adnoc · COMPLETE after 225 s · phase COMPLETE · 6/6 checkpoints
+report: {"site": "UAE Oil Refinery", "mission": "Process Unit Integrity Patrol", "robot": "TATWEER ROVER R-01", "incident": "Transfer pump P-14 \u00b7 bearing over-temperature", "duration": 225.0, "distance": 147.0, "responseSec": 5.0, "resolveSec": 33.0, "battery": 91.4, "checkpoints": 6, "normal": 4, "anomalies": 2, "evidence": 2}
+worst per-frame yaw 30.0 °/s · linear accel 3.94 m/s² · lowest render rate 56 fps
+stuck episodes (no progress for 15 s while driving): [(16, 'TRANSIT', 0, 'route corner 1/2 · 4.8 m left · speed plan 0.00 (limit 1.90)')]
+     -0 info     Autonomous patrol engaged
+      0 mission  Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+     34 ok       Checkpoint 1/6 · Environmental mast · Supply voltage 12.1 V · normal
+     52 ok       Checkpoint 2/6 · Valve manifold V-107 · Indicated pressure 4.2 bar · normal
+     64 ok       Checkpoint 3/6 · Heat exchanger E-08 · Outlet temperature 48.9 °C · normal
+     99 alert    ALERT · Transfer pump P-14 · bearing over-temperature · 96 °C (limit 75 °C)
+    104 ack      Alert auto-acknowledged · response time 5.0 s
+    109 dispatch Maintenance crew M-2 dispatched · ETA 14 s
+    123 dispatch Maintenance crew M-2 on scene · Pump isolated and standby pump P-15 online. Bearing cooling to normal.
+    132 ok       Incident closed · Transfer pump P-14 verified at 54 °C · patrol resumes
+    182 ok       Checkpoint 5/6 · Storage vessel T-101 · Level indication 67.9 % · normal
+    216 warn     Checkpoint 6/6 · Transfer gallery P-203 · Support vibration 5.6 mm/s · out of band · work order recommended
+    218 info     All checkpoints visited · returning to dock
+    225 mission  Mission complete · 6 checkpoints · 2 findings · 147 m travelled
+incident asset PUMP-P14: band 30.0–75.0 · left the band at 79 s · alert at 99 s · 20 s out of band before the alert
+in band: starts 59.3 (65 % of the way to the edge) · rise 12.22 per minute · smallest rise in any 60 s window 11.90 · noise (std) 0.09 · 4x noise 0.36 · 4 % of band 1.80
+reading every 5 s: 1 s 59.3 °C · 6 s 60.2 °C · 11 s 61.3 °C · 16 s 62.3 °C · 21 s 63.6 °C · 26 s 64.4 °C · 31 s 65.5 °C · 36 s 66.5 °C · 41 s 67.6 °C · 46 s 68.6 °C · 51 s 69.5 °C · 56 s 70.6 °C · 61 s 71.7 °C · 67 s 72.6 °C · 72 s 73.6 °C · 77 s 74.7 °C · 82 s 75.7 °C (out) · 87 s 76.5 °C (out) · 92 s 77.0 °C (out) · 97 s 77.5 °C (out) · 102 s 95.8 °C (ALERT) · 107 s 96 °C (ALERT) · 112 s 95.7 °C (ALERT) · 117 s 95.7 °C (ALERT) · 122 s 95.7 °C (ALERT) · 127 s 77.9 °C (ALERT) · 132 s 53.9 °C · 137 s 54.1 °C · 142 s 54.1 °C · 147 s 54.0 °C · 152 s 54.0 °C · 157 s 54.0 °C · 162 s 53.9 °C · 167 s 53.7 °C · 172 s 53.9 °C · 177 s 54.1 °C · 182 s 54.2 °C · 187 s 54.3 °C · 192 s 54.1 °C · 197 s 54.0 °C · 202 s 53.8 °C · 207 s 53.8 °C · 212 s 53.9 °C · 217 s 54.0 °C · 222 s 53.9 °C
+detector kinds seen (best each):
+   asset    MET-M01              Environmental mast                   conf 0.98 box [0.43, 0.27, 0.6, 0.75] value '12.1 V'
+   gauge    GAUGE-MET-M01        Supply voltage gauge                 conf 0.91 box [0.1, 0.58, 0.23, 0.91] value '12.1 V'
+   hotspot  HOTSPOT-PUMP-P14     Hot spot · Transfer pump P-14        conf 0.96 box [0.44, 0.4, 0.57, 0.63] value '95.8 °C'
+   person   PERSON-1             Process technician                   conf 0.94 box [0.19, 0.41, 0.27, 0.65] value ''
+   vapour   VAPOUR-PUMP-P14      Vapour plume                         conf 0.82 box [0.5, 0.25, 0.58, 0.45] value ''
+detections during the alert: [{"id": "PUMP-P14", "kind": "asset", "label": "Transfer pump P-14", "value": "96.3 \u00b0C", "conf": 0.9700000286102295, "box": [0.2639999985694885, 0.10599999874830246, 0.7400000095367432, 0.8700000047683716]}, {"id": "HOTSPOT-PUMP-P14", "kind": "hotspot", "label": "Hot spot \u00b7 Transfer pump P-14", "value": "96.3 \u00b0C", "conf": 0.949999988079071, "box": [0.4410000145435333, 0.4059999883174896, 0.5690000057220459, 0.6370000243186951]}, {"id": "VAPOUR-PUMP-P14", "kind": "vapour", "label": "Vapour plume", "value": "", "conf": 0.7599999904632568, "box": [0.3019999861717224, 0.0, 0.722000002861023, 0.5989999771118164]}]
+assistant lines during the mission (from 16:09:45):
+   + 34 s  assistant (guide): Environmental mast: 12.1 V, within band.
+   + 52 s  assistant (guide): Valve manifold V-107: 4.2 bar, within band.
+   + 61 s  assistant (guide): Transfer pump P-14 is rising 12.2 °C a minute; out of band in about 15 seconds. Shall I inspect it?
+   + 70 s  assistant (guide): Heat exchanger E-08: 48.9 °C, within band.
+   + 99 s  assistant (guide): Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+   +182 s  assistant (guide): Storage vessel T-101: 67.9 %, within band.
+   +216 s  assistant (guide): Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?

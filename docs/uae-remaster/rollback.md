@@ -113,3 +113,11 @@ Further back: apply the 14:24 section's commands after this one (code snapshots 
 hand tremor < 1.5°). Staging check: trembling head -> 1 window centre over 135 frames; 30° turn -> one move. Verified: robot
 up, NVENC, std 60 (vr with a headset), code = CODESUMS, 0 errors. Back to the 15:28 version:
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_155439-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_155439-code.tar.zst`
+
+## Production release, 2026-11-29 16:36 — 160° VR focus window (approved by the user: "switch it")
+
+`Staging/rc-20261129-vr3`: player 08fbdaf (3 focus cameras, 160 x 64° at 22 px/°, vr 3840x2160 @ 30, 26 Mbit/s), code c78c5db
+(window re-centred only beyond 25° across / 10° up-down, 5° grid). Checks: registration <= 0.06° at 5 points, 1 window centre
+through head tremor, 30 fps at 21-24 ms, smoke (ADNOC mission 6/6, pick 3/7 as before, stop link/manual), rehearsal passed.
+Back to the 15:54 version:
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_163642-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_163642-code.tar.zst`
