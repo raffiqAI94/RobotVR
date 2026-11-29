@@ -90,7 +90,7 @@ export class Surround {
     gl.uniform4f(this.u.uTile, tile.x / frameW, tile.y / frameH, tile.w / frameW, tile.h / frameH);
     gl.uniform2f(this.u.uAz, tile.az[0], tile.az[1]); gl.uniform2f(this.u.uEl, tile.el[0], tile.el[1]); gl.uniform1f(this.u.uFull, tile.az[1] - tile.az[0] >= 359 ? 1 : 0);
     gl.uniform4f(this.u.uView, this.yaw * R, this.pitch * R, Math.tan(this.fov * R / 2), w / h);
-    const fOn = !!(focus && pose && pose.fa != null), span = (focus && focus.span) || [110, 64];
+    const fOn = !!(focus && pose && pose.fa != null), span = (focus && focus.span) || [160, 64];
     gl.uniform1f(this.u.uFOn, fOn ? 1 : 0);
     if (fOn) {
       gl.uniform4f(this.u.uFTile, (focus.x + 1) / frameW, (focus.y + 1) / frameH, (focus.w - 2) / frameW, (focus.h - 2) / frameH);

@@ -21,13 +21,13 @@ Shader "TatweerXR/LiveOps/Atlas"
             float4 _Range;                  // azimuth left, azimuth right, elevation top, elevation bottom (degrees)
             float4 _Lens;                   // tan(horizontal half angle), tan(vertical half angle), camera yaw step, seam blend half width (degrees)
             float4 _PanoRect, _PtzRect, _ThermalRect, _UavRect;   // each tile as left, bottom, right, top in frame coordinates 0..1
-            // VR focus window (the "vr" preset): two cameras resampled into their own equirectangular tile around this frame's centre.
-            sampler2D _Foc0, _Foc1;
-            float4x4 _FRot0, _FRot1;        // body frame -> focus camera frame
+            // VR focus window (the "vr" preset): three cameras resampled into their own equirectangular tile around this frame's centre.
+            sampler2D _Foc0, _Foc1, _Foc2;
+            float4x4 _FRot0, _FRot1, _FRot2;   // body frame -> focus camera frame
             float4 _FocusRect;              // the tile (outside 0..1 when there is none)
             float4 _FocRange;               // azimuth left, right, elevation top, bottom of the window this frame (degrees)
-            float4 _FocLens;                // tan(horizontal half angle), tan(vertical half angle), camera yaw offset, seam blend (degrees)
-            float4 _FocYaw;                 // x: the window's centre azimuth, where the two cameras meet
+            float4 _FocLens;                // tan(horizontal half angle), tan(vertical half angle), half a camera's sector, seam blend (degrees)
+            float4 _FocYaw;                 // yaw of focus cameras 0..2 this frame (degrees, nose-relative)
 
             float2 Inside(float4 rect, float2 uv) { return (uv - rect.xy) / (rect.zw - rect.xy); }
             bool Covers(float4 rect, float2 uv) { return uv.x >= rect.x && uv.x < rect.z && uv.y >= rect.y && uv.y < rect.w; }
@@ -63,9 +63,10 @@ Shader "TatweerXR/LiveOps/Atlas"
                     float faz = lerp(_FocRange.x, _FocRange.y, q.x), fel = lerp(_FocRange.w, _FocRange.z, q.y);
                     float fa = radians(faz), fe = radians(fel);
                     float3 fd = float3(cos(fe) * sin(fa), sin(fe), cos(fe) * cos(fa));
-                    float w1 = smoothstep(-_FocLens.w, _FocLens.w, faz - _FocYaw.x);
-                    half3 f = tex2Dlod(_Foc0, float4(ProjectFocus(_FRot0, fd), 0, 0)).rgb * (1 - w1) + tex2Dlod(_Foc1, float4(ProjectFocus(_FRot1, fd), 0, 0)).rgb * w1;
-                    return half4(f, 1);
+                    float3 w = 1 - smoothstep(_FocLens.z - _FocLens.w, _FocLens.z + _FocLens.w, abs(faz - _FocYaw.xyz));
+                    half3 f = tex2Dlod(_Foc0, float4(ProjectFocus(_FRot0, fd), 0, 0)).rgb * w.x + tex2Dlod(_Foc1, float4(ProjectFocus(_FRot1, fd), 0, 0)).rgb * w.y
+                            + tex2Dlod(_Foc2, float4(ProjectFocus(_FRot2, fd), 0, 0)).rgb * w.z;
+                    return half4(f / max(w.x + w.y + w.z, 1e-4), 1);
                 }
                 // Tiles are separate textures sampled without mips, clamped at their own edges: neighbours never bleed into each other.
                 half3 ptz = tex2Dlod(_Ptz, float4(saturate(Inside(_PtzRect, i.uv)), 0, 0)).rgb;

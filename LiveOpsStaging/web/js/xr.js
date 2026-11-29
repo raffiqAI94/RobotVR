@@ -446,7 +446,7 @@ class Deck {
       // the sharp focus window, exactly where this frame was rendered
       const ft = tile('focus'), pose = store.pose;
       if (ft && store.frame && v && pose && pose.fa != null && !this.passthrough) {
-        const span = ft.span || [110, 64], prog = this.focusProgram;
+        const span = ft.span || [160, 64], prog = this.focusProgram;
         gl.useProgram(prog.p); gl.uniformMatrix4fv(prog.u.uMVP, false, M.mul(vp, M.trs(this.head[0], this.head[1], this.head[2], 0, 0, FAR, FAR, FAR)));
         gl.uniform4f(prog.u.uBox, pose.fa - span[0] / 2, pose.fa + span[0] / 2, pose.fe + span[1] / 2, pose.fe - span[1] / 2);
         gl.uniform4f(prog.u.uUV, (ft.x + 1) / fw, (ft.y + 1) / fh, (ft.w - 2) / fw, (ft.h - 2) / fh); gl.uniform1f(prog.u.uAlpha, linked ? 1 : 0.3);

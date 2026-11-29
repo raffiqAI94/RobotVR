@@ -612,19 +612,20 @@ class Hub:
 
     def gaze(self, client, yaw, pitch):
         """Where the immersed operator looks (nose-relative degrees): the robot centres the VR focus window there.
-        The window moves only when the operator looks well away from its centre (10° across, 7° up or down), and then in
-        one step to whole degrees. In between, the robot's focus cameras stand perfectly still, so the picture is as steady
-        as the fixed surround: a head is never still, and re-rendering on every small movement makes fine detail shimmer."""
+        The window (160° across, wider than the headset's view) moves only when the operator really turns: 25° across or 10°
+        up or down from its centre, then in one step to a 5° grid. In between, the robot's focus cameras stand perfectly
+        still, so the picture is as steady as the fixed surround. (A window that followed every head movement re-rendered
+        all the time and swept its sharp/soft edge across the view: the whole picture looked as if it shook.)"""
         if not (client.role == "operator" and client.kind == "headset" and (self.video or {}).get("quality") == "vr"):
             return
         yaw, pitch, now = float(yaw), max(-14.0, min(14.0, float(pitch))), time.time()
         last = self.gaze_sent
-        if last is not None and abs(((yaw - last[0]) + 540) % 360 - 180) < 10 and abs(pitch - last[1]) < 7:
+        if last is not None and abs(((yaw - last[0]) + 540) % 360 - 180) < 25 and abs(pitch - last[1]) < 10:
             if now - self.gaze_sent_at > 1.0:      # keep it fresh: without news for 2 s the robot centres the window ahead
                 self.gaze_sent_at = now
                 self.tell_unity({"cmd": "gaze", "a": last[0], "b": last[1]})
             return
-        self.gaze_sent, self.gaze_sent_at = (round(yaw), round(pitch)), now
+        self.gaze_sent, self.gaze_sent_at = (int(round(yaw / 5.0)) * 5, int(round(pitch / 5.0)) * 5), now
         self.tell_unity({"cmd": "gaze", "a": self.gaze_sent[0], "b": self.gaze_sent[1]})
 
     async def stop_encoder(self):
