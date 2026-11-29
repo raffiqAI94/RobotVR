@@ -24,7 +24,17 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
-### 2026-11-29: field fixes after the user's VR check — resume here
+### 2026-11-29 afternoon: VR focus streaming — resume here
+- **User:** the flat-screen camera view is sharp but the VR view is low-detail; VR must reach the same level to justify itself.
+- **Measured:** headset surround was 13.1 px/° (Current view) / 8 px/° (360°) against ~22–25 px/° the Quest 3 shows.
+- **Built (player f2d3e2f, code a7ba7bb):** `vr` preset (3840x1808 @ 30, 24 Mbit/s) used automatically for a headset session:
+  a 110x64° focus window at 21.8 px/° rendered by two cameras around the operator's gaze (20 Hz from the headset), its centre
+  carried per frame (type-3 header); small half-rate shadowless surround for the periphery; wall display's surround view uses
+  the window too. Evidence `Captures/field-20261129/{vrfocus,vrcompare,vredge}`: registration 0.0° (NCC 0.955), window follows
+  the head, steady 30 fps at 15–16 ms work (std 14–16 ms at 57–59 fps), same-view crops std vs vr.
+- **Not yet verified on the Quest itself:** hardware decode of 3840x1808@30 and the feel of the window following the head.
+
+### 2026-11-29: field fixes after the user's VR check
 - **User reports (remote Quest via the Mac relay):** ~4 s delay / 2–26 fps on a ~5.6 Mbit/s link; 360° not visible in VR;
   assistant speaking on its own; view, panels and camera not lined up after recentre; rename ADNOC → "UAE Oil Refinery".
 - **Findings (measured):** the delay was link backlog hidden in the SSH tunnel/kernel buffers (old code over an emulated

@@ -24,6 +24,14 @@ if [ "$TARGET" = "$PROD" ]; then
   else
     online=0; echo "production service is stopped (no gateway process): nobody connected"
   fi
+  if [ "$online" != 0 ] && [ "${TATWEER_RELEASE_ALLOW_VIEWERS:-}" = yes ] && [ -n "${status_json:-}" ]; then
+    # The owner allowed the switch with control rooms open: screens reconnect by themselves after the restart. Never
+    # while someone is in a headset session.
+    immersed=$(printf '%s' "$status_json" | python3 -c "import json,sys; print(sum(1 for c in json.load(sys.stdin).get('clients') or [] if c.get('view')=='headset'))" 2>/dev/null || echo unknown)
+    [ "$immersed" = 0 ] || { echo "refusing: a headset session is live in production ($immersed)"; exit 3; }
+    echo "$online control room(s) connected, none in a headset: switching anyway (TATWEER_RELEASE_ALLOW_VIEWERS=yes); they reconnect after the restart"
+    online=0
+  fi
   [ "$online" = 0 ] || { echo "refusing: $online clients connected to production"; exit 3; }
 else
   [ "$PRODUCTION" = 0 ] || { echo "refusing: --production given for a non-production target"; exit 2; }
