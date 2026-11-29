@@ -66,9 +66,26 @@ function resetDecoder() {
   VideoDecoder.isConfigSupported(config).then((r) => { if (!r.supported) report('error', 'this device cannot decode ' + config.codec + ' at ' + store.video.w + 'x' + store.video.h); }).catch(() => { });
 }
 
+// Tell the gateway which frame arrived (at most every 40 ms, and always the newest one). On a slow link the gateway
+// then skips frames to keep the delay low, and fits the bitrate to what really gets through.
+// Sent straight from the message handler (timers are slowed down in background tabs); the trailing timer only covers the
+// last frame before a pause. v: whether this page is on screen, so a hidden tab never sets the stream's bitrate.
+let ackFrame = -1, ackTimer = 0, ackAt = 0;
+function sendAck() {
+  if (ackTimer) { clearTimeout(ackTimer); ackTimer = 0; }
+  ackAt = performance.now();
+  tell({ t: 'ack', n: ackFrame, v: document.visibilityState === 'visible' ? 1 : 0 });
+}
+function confirm(number) {
+  ackFrame = number;
+  if (performance.now() - ackAt >= 40) sendAck();
+  else if (!ackTimer) ackTimer = setTimeout(sendAck, 40);
+}
+
 function onBinary(buffer) {
   const view = new DataView(buffer), type = view.getUint8(0);
   if (type !== 1 && type !== 2) return;
+  confirm(view.getUint32(4, true));      // every frame that arrives, decoded or not
   if (!decoder || decoder.state !== 'configured') return;
   const head = type === 2 ? 40 : 28, key = (view.getUint8(1) & 1) === 1;
   if (needKey && !key) return;

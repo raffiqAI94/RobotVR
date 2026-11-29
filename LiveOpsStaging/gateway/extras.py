@@ -27,7 +27,12 @@ class Extras:
         self.chat = collections.deque(maxlen=12)      # recent assistant lines, for control rooms that join late
         self.chat_id = 0
         self.state = "idle"
-        self.guide_on = True
+        # Operator-led by default: the assistant answers when spoken to and stays quiet otherwise (alerts still sound
+        # their alarm tone). Guidance (briefing, checkpoint read-outs, offers) is on when the robot runs the unattended
+        # booth loop (its state carries autoAck > 0), with --guide, or when the operator switches it on (menu or voice);
+        # once the operator has chosen, that choice stands.
+        self.guide_on = bool(getattr(hub.args, "guide", False))
+        self.guide_chosen = self.guide_on
         self.busy = False
         self.report_ready = None
         self.assistant = self.recorder = self.report = None
@@ -45,6 +50,8 @@ class Extras:
                 self.assistant = assistant_module.Assistant(self.data, llm_url=llm_url, llm_model=llm_model, insights=self.insights)
             except TypeError:
                 self.assistant = assistant_module.Assistant(self.data, llm_url=llm_url, llm_model=llm_model)
+            if hasattr(self.assistant, "set_guide"):
+                self.assistant.set_guide(self.guide_on)
             if hasattr(self.assistant, "load"):
                 self.assistant.load()        # a few seconds once, so the first question does not stall the stream
             log.info("AI assistant ready%s", " (free-form answers through %s)" % llm_model if llm_url else "")
@@ -69,6 +76,8 @@ class Extras:
                 self.insights.observe(data)
             except Exception:
                 log.exception("insights.observe failed")
+        if kind == "state" and not self.guide_chosen and bool(data.get("autoAck")) != self.guide_on:
+            self.apply_guide(bool(data.get("autoAck")))
         if self.assistant:
             try:
                 self.assistant.observe(data)
@@ -86,6 +95,12 @@ class Extras:
                 self.report_ready = done if done.get("t") == "report_ready" else {"t": "report_ready", "id": mission_id, "url": "/report/%s" % mission_id, "pdf": "/report/%s.pdf" % mission_id, "summary": done}
                 self.hub.broadcast(json.dumps(self.report_ready))
                 log.info("mission %s recorded · report at /report/%s", mission_id, mission_id)
+
+    def apply_guide(self, on):
+        self.guide_on = bool(on)
+        if self.assistant and hasattr(self.assistant, "set_guide"):
+            self.assistant.set_guide(self.guide_on)
+        self.set_state(self.state)
 
     def greet(self, client):
         """A control room has just connected: bring it up to date."""
@@ -118,10 +133,8 @@ class Extras:
         if client.role != "operator":
             return True
         if kind == "guide":
-            self.guide_on = bool(data.get("on"))
-            if self.assistant and hasattr(self.assistant, "set_guide"):
-                self.assistant.set_guide(self.guide_on)
-            self.set_state(self.state)
+            self.guide_chosen = True
+            self.apply_guide(bool(data.get("on")))
         elif kind == "ask":
             text = str(data.get("text", "")).strip()[:300]
             if text:
@@ -254,7 +267,7 @@ class Extras:
         ui = list(self.field(reply, "ui", []) or [])
         for action in ui:
             if isinstance(action, dict) and action.get("ui") == "guide":
-                self.guide_on = bool(action.get("on"))
+                self.guide_on, self.guide_chosen = bool(action.get("on")), True     # the operator asked by voice
         expect = bool(self.field(reply, "expect", False))
         if not text:
             if ui:

@@ -77,14 +77,65 @@ class Client:
         self.kind = "screen"
         self.device = "browser"
         self.info = {}
+        # Frames the page has confirmed it received (pages from this build on send {"t":"ack","n":frame}). On a slow link
+        # the backlog builds up downstream of this socket (an SSH tunnel and the kernel buffer seconds of video), so the
+        # queue below never looks full: only the page's own confirmations show how far behind it really is.
+        self.acks = False
+        self.inflight = collections.deque()      # (frame number, bytes, sent at, captured at) not yet confirmed
+        self.delivered = collections.deque()     # (confirmed at, bytes, seconds the link was busy with them), last 4 s
+        self.ack_seen = 0.0
+        self.visible = True
+        self.delay_ms = None                     # capture -> received by the page, on this machine's clock
+        self.behind = collections.deque(maxlen=12)   # one entry per second: did this page fall behind in it
+        self.dropped_at_tick = 0
+        self.last_ack_at = 0.0
+
+    def allowed_ms(self):
+        return 450 + min(float(self.rtt or 0), 400)
+
+    def lagging(self):
+        return self.acks and bool(self.inflight) and (time.monotonic() - self.inflight[0][2]) * 1000 > self.allowed_ms()
+
+    def on_ack(self, number, visible=True):
+        self.acks = True
+        now = time.monotonic()
+        self.ack_seen, self.visible = now, visible
+        # Frames arrive in the order they were sent, so confirming one confirms every frame sent before it.
+        upto = next((i for i, entry in enumerate(self.inflight) if entry[0] == number), -1)
+        if upto < 0:
+            return
+        # The link was busy with these frames from the later of: the first one being sent, the previous confirmation.
+        # Bytes per busy second is what the link can carry, even while frames are being skipped and it idles at times.
+        busy = max(0.001, now - max(self.inflight[0][2], self.last_ack_at))
+        self.last_ack_at = now
+        captured, total = None, 0
+        for _ in range(upto + 1):
+            _, size, _, captured = self.inflight.popleft()
+            total += size
+        self.delivered.append((now, total, busy))
+        if captured:            # the newest frame confirmed: how old it was when the page had it
+            delay = now_ms() - captured
+            if 0 <= delay < 30000:
+                self.delay_ms = delay if self.delay_ms is None else self.delay_ms * 0.8 + delay * 0.2
+        while self.delivered and now - self.delivered[0][0] > 4:
+            self.delivered.popleft()
+
+    def delivered_kbps(self):
+        """What reached the page over the last 4 s."""
+        return sum(size for _, size, _ in self.delivered) * 8 / 1000 / 4
+
+    def link_kbps(self):
+        """What the link carries while it is busy (an estimate of its capacity)."""
+        busy = sum(b for _, _, b in self.delivered)
+        return sum(size for _, size, _ in self.delivered) * 8 / 1000 / busy if busy > 0.5 else self.delivered_kbps()
 
     def offer(self, item, is_video=False, key=False):
         if is_video:
             if self.need_key and not key:
                 return
-            if self.queue.qsize() >= 12:
-                # The link is behind. Skip ahead to the next keyframe instead of
-                # letting latency grow.
+            if self.queue.qsize() >= 12 or self.lagging():
+                # The link is behind. Skip ahead to the next keyframe (and skip that too while it is still behind)
+                # instead of letting latency grow.
                 self.need_key = True
                 self.dropped += 1
                 return
@@ -100,6 +151,11 @@ class Client:
             item = await self.queue.get()
             if isinstance(item, (bytes, bytearray)):
                 await self.ws.send_bytes(item)
+                if item[0] == MSG_VIDEO and len(item) >= 16:
+                    number, captured = struct.unpack_from("<Id", item, 4)
+                    self.inflight.append((number, len(item), time.monotonic(), captured))
+                    if len(self.inflight) > 600:
+                        self.inflight.popleft()
             else:
                 await self.ws.send_str(item)
 
@@ -140,6 +196,15 @@ class Hub:
         self.site_id = None
         self.history_dirty = False
         self.auto_quality_at = 0.0
+        # Fitting the stream to a slow link: the encoder's bitrate is capped below what the slowest operator page
+        # really receives, so that page gets every frame at a low delay instead of seconds of backlog.
+        self.node_kbps = None                # what the robot node asked for (its quality preset)
+        self.kbps_cap = None
+        self.cap_link = None                 # the slow link's measured capacity when the cap was set
+        self.cap_owner = None
+        self.cap_changed = 0.0
+        self.probe_every = 45.0
+        self.auto_from = None                # the quality before an automatic step-down, restored at the next headset session
         self.load_history()
         (DATA / "snapshots").mkdir(parents=True, exist_ok=True)
 
@@ -236,7 +301,12 @@ class Hub:
                     data = json.loads(msg.data)
                 except ValueError:
                     continue
-                if data.get("t") == "ping":
+                if data.get("t") == "ack":
+                    try:
+                        client.on_ack(int(data.get("n", -1)), data.get("v", 1) != 0)
+                    except (TypeError, ValueError):
+                        pass
+                elif data.get("t") == "ping":
                     client.offer(json.dumps({"t": "pong", "t0": data.get("t0"), "t1": now_ms()}))
                 elif data.get("t") == "hello":
                     kind = str(data.get("kind", "screen"))[:16]
@@ -245,6 +315,8 @@ class Hub:
                         before = client.kind
                         client.kind, client.info = kind, info or client.info
                         self.note(client, "view=%s %s" % (kind, " ".join("%s=%s" % kv for kv in client.info.items())))
+                        if kind == "headset" and before != "headset" and client.role == "operator":
+                            self.on_headset_start(client)
                         if self.extras:
                             self.extras.on_kind(client, before)
                     client.rtt = data.get("rtt")
@@ -260,10 +332,16 @@ class Hub:
                         continue
                     if data["cmd"] == "quality" and data.get("auto"):
                         self.auto_quality_at = time.time()
+                        if self.auto_from is None and self.video:
+                            self.auto_from = self.video.get("quality")
+                    elif data["cmd"] == "quality":
+                        self.auto_from = None       # the operator chose a quality: that is the one to keep
                     self.tell_unity(data)
         finally:
             pump.cancel()
             self.clients.discard(client)
+            if self.cap_owner is client:
+                self.lift_cap("the slow viewer left")
             if self.extras and client.kind == "headset":
                 self.extras.relay_head(client, {"t": "head", "on": False})
             self.note(client, "left, %d online" % len(self.clients))
@@ -374,6 +452,7 @@ class Hub:
                     self.broadcast(self.video_msg)
                 return
             self.video = fresh
+            self.node_kbps = fresh.get("kbps")
             self.video_msg = None
             asyncio.ensure_future(self.start_encoder())
 
@@ -396,7 +475,9 @@ class Hub:
     def encoder_command(self, software):
         v, a = self.video, self.args
         fps = int(v["fps"])
-        kbps = int(a.kbps or v.get("kbps") or 8000)
+        kbps = self.base_kbps()
+        if self.kbps_cap:
+            kbps = min(kbps, self.kbps_cap)
         v["kbps"] = kbps
         # The robot node sends NV12, upright, BT.709 limited range: the GPU encoder takes it without any conversion.
         cmd = [a.ffmpeg, "-hide_banner", "-loglevel", "warning", "-nostdin",
@@ -415,6 +496,89 @@ class Hub:
         cmd += ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
                 "-vsync", "0", "-flush_packets", "1", "-f", "flv", "-flvflags", "no_duration_filesize", "pipe:1"]
         return cmd
+
+    # ---------- fitting the stream to a slow link ----------
+    def base_kbps(self):
+        return int(self.args.kbps or self.node_kbps or (self.video or {}).get("kbps") or 8000)
+
+    def set_cap(self, kbps, owner, why):
+        self.kbps_cap, self.cap_owner, self.cap_changed = kbps, owner, time.time()
+        log.info("stream bitrate capped at %d kbit/s (%s)", kbps, why)
+        if owner is not None:
+            self.note(owner, "info: link fit · stream capped at %.1f Mbit/s (%s)" % (kbps / 1000, why))
+        self.restart_encoder()
+
+    def lift_cap(self, why):
+        if self.kbps_cap is None:
+            return
+        self.kbps_cap, self.cap_owner, self.cap_changed, self.probe_every, self.cap_link = None, None, time.time(), 45.0, None
+        log.info("stream bitrate cap lifted (%s)", why)
+        self.restart_encoder()
+
+    def restart_encoder(self):
+        if self.video is None or self.unity is None:
+            return
+        self.video_msg = None        # the new bitrate goes out with the new encoder's first keyframe
+        asyncio.ensure_future(self.start_encoder())
+
+    def fit_link(self):
+        """Once a second. An operator page that keeps falling behind gets the stream capped below what it really
+        receives; once everyone has kept up for a while the cap is raised again step by step."""
+        now = time.time()
+        if self.video is None or self.encoder is None:
+            return
+        settled = now - self.encoder_started > 10
+        slow, judges = None, []
+        for c in self.clients:
+            if not c.acks:
+                continue
+            c.behind.append(c.dropped > c.dropped_at_tick or c.lagging())
+            c.dropped_at_tick = c.dropped
+            # Only an operator page on screen that keeps confirming frames tells us about its link. A hidden tab or a
+            # headset taken off (asleep) confirms late or not at all: it still has frames skipped, but never sets the rate.
+            if c.role != "operator" or not c.visible or time.monotonic() - c.ack_seen > 2:
+                c.behind.clear()
+                continue
+            judges.append(c)
+            if not settled or sum(list(c.behind)[-10:]) < 5:
+                continue
+            if c.kind == "headset" and self.video.get("quality") not in ("low", None):
+                continue        # a headset first asks the robot for a lighter stream (net.js watchDecoder)
+            if slow is None or c.link_kbps() < slow.link_kbps():
+                slow = c
+        current = int(self.video.get("kbps") or self.base_kbps())
+        if slow is not None:
+            got = slow.link_kbps()
+            target = max(1500, int(got * 0.8) // 250 * 250)
+            if now - self.cap_changed > 12 and target < current * 0.9:
+                if self.kbps_cap is not None and now - self.cap_changed < 40:
+                    self.probe_every = min(self.probe_every * 2, 300.0)    # the last step up did not hold
+                self.cap_link = got
+                self.set_cap(target, slow, "its link carries %.1f Mbit/s, the stream needs %.1f" % (got / 1000, current / 1000))
+            return
+        if self.kbps_cap and settled and now - self.cap_changed > self.probe_every \
+                and not any(any(c.behind) for c in judges):
+            up = int(self.kbps_cap * 1.25) // 250 * 250
+            ceiling = int(self.cap_link * 0.85) // 250 * 250 if self.cap_link else None
+            if ceiling and up > ceiling:
+                if ceiling > self.kbps_cap:
+                    up = ceiling                  # as close to the measured link as stays smooth
+                elif now - self.cap_changed < 180:
+                    return                        # at that ceiling: look above it only every few minutes (a better network)
+                else:
+                    self.cap_link = None
+            if up >= self.base_kbps():
+                self.lift_cap("the link kept up")
+            else:
+                self.set_cap(up, self.cap_owner, "the link kept up, trying more")
+
+    def on_headset_start(self, client):
+        """Each headset session starts at the operator's own stream quality: an earlier slow link does not stick."""
+        if self.auto_from and self.video and self.video.get("quality") != self.auto_from:
+            self.note(client, "info: new headset session · stream back to %s (it was lowered automatically earlier)" % self.auto_from)
+            self.tell_unity({"cmd": "quality", "s": self.auto_from})
+        self.auto_from = None
+        self.lift_cap("new headset session")
 
     async def stop_encoder(self):
         proc, self.encoder = self.encoder, None
@@ -505,12 +669,16 @@ class Hub:
                 self.save_history()
             self.stats = {"kbps": round(self.window_bytes * 8 / 1000), "fps": self.window_frames}
             self.window_bytes = self.window_frames = 0
+            try:
+                self.fit_link()
+            except Exception:
+                log.exception("link fit failed")
             headsets = [c for c in self.clients if c.device.startswith("Quest")]
             self.broadcast(json.dumps({"t": "stats", "kbps": self.stats["kbps"], "fps": self.stats["fps"],
                                        "relay": self.relay, "headsets": len(headsets), "host": self.args.advertise, "port": self.args.port,
                                        "immersed": sum(1 for c in headsets if c.kind == "headset"),
                                        "clients": len(self.clients), "robot": self.unity is not None,
-                                       "encoder": self.encoder_name if self.encoder else None, "now": now_ms(),
+                                       "encoder": self.encoder_name if self.encoder else None, "now": now_ms(), "cap": self.kbps_cap,
                                        "siteMs": round(self.pipeline_ms) if self.pipeline_ms is not None else None}))
 
     # ---------- http ----------
@@ -518,7 +686,11 @@ class Hub:
         return web.json_response({"robot": self.unity is not None, "encoder": self.encoder_name if self.encoder else None,
                                   "video": self.video, "stats": self.stats, "seq": self.seq,
                                   "siteMs": round(self.pipeline_ms, 1) if self.pipeline_ms is not None else None,
-                                  "clients": [{"device": c.device, "role": c.role, "view": c.kind, "skipped": c.dropped, **c.info} for c in self.clients],
+                                  "clients": [{"device": c.device, "role": c.role, "view": c.kind, "skipped": c.dropped,
+                                               "delay_ms": round(c.delay_ms) if c.delay_ms is not None else None,
+                                               "received_kbps": round(c.delivered_kbps()) if c.acks else None,
+                                               "link_kbps": round(c.link_kbps()) if c.acks else None, **c.info} for c in self.clients],
+                                  "cap_kbps": self.kbps_cap,
                                   "tls": self.args.tls_port, "relay": self.relay,
                                   "site": json.loads(self.site).get("name") if self.site else None})
 
@@ -592,6 +764,9 @@ async def main():
     parser.add_argument("--local-only", action="store_true", help="listen on loopback only (staging): no Tailscale address, no HTTPS")
     parser.add_argument("--kbps", type=int, default=0, help="override the bitrate requested by the robot node")
     parser.add_argument("--software", action="store_true", help="encode on the CPU instead of NVENC")
+    parser.add_argument("--guide", action="store_true",
+                        help="start with the assistant's spoken guidance on (unattended booth loop). Without it the assistant "
+                             "only speaks when the operator talks to it; guidance can still be switched on from the menu")
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg") or "ffmpeg")
     parser.add_argument("--llm-url", default="", help="optional OpenAI-compatible endpoint for free-form assistant answers")
     parser.add_argument("--llm-model", default="")

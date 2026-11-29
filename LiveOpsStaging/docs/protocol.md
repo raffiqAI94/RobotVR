@@ -59,6 +59,19 @@ Binary video message (gateway → client): 40-byte little-endian header `<BBHIdf
 `type=2, flags(bit0 keyframe), reserved, frame, capture_ms, ptz_pan, ptz_tilt, ptz_fov, heading, x, z`.
 (`type=1` with a 28-byte header is the old format and is no longer sent.)
 
+Frame confirmation (client → gateway, at most every 40 ms, always the newest frame that arrived, decoded or not):
+`{"t":"ack","n":frame,"v":1|0}` (`v`: the page is on screen). Frames arrive in order, so it confirms every frame sent before.
+The gateway uses it to keep the delay low on a slow link (an SSH tunnel and kernel buffers can hold seconds of video
+that the gateway's own queue never sees):
+- a page whose oldest unconfirmed frame was sent more than 450 ms (+ its round trip) ago has frames skipped up to the next
+  keyframe that it can take in time;
+- an operator page on screen that keeps falling behind (5 of 10 s) gets the encoder's bitrate capped at 80 % of what its
+  link carries while busy (minimum 1.5 Mbit/s); the cap is raised 25 % at a time after 45 s of keeping up (up to 85 % of
+  the measured link, above that every 3 minutes), and lifted when that page leaves or a new headset session starts.
+  Hidden pages and pages that stopped confirming (a headset taken off) never set the cap. `stats.cap` and
+  `/api/status` (`cap_kbps`, per client `delay_ms`, `received_kbps`, `link_kbps`) show it.
+Pages that do not confirm (older builds) are served as before.
+
 ## 2. Commands (client → gateway → Unity): `{"cmd":name,"s":string,"a":num,"b":num,"c":num}`
 
 Unchanged: `site`, `tour`, `mode`(s=auto|manual), `select`(s=id or ""), `inspect`, `flag`, `wo`(s=diagnose|service|validate), `goto`, `ack`, `dispatch`,

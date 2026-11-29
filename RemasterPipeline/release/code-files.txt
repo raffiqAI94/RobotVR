@@ -1,0 +1,9 @@
+# Live Ops code files a release candidate carries besides the player, as paths inside the Live Ops root.
+# make-rc.sh copies each from LiveOpsStaging/ (committed state only); release.sh snapshots the production copies first.
+# Never list scripts/liveops.sh or scripts/build-robot-node.sh: the dev copies carry dev-only guards.
+gateway/gateway.py
+gateway/extras.py
+web/js/net.js
+web/js/voice.js
+web/js/xr.js
+docs/protocol.md

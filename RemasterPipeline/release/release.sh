@@ -1,5 +1,6 @@
 #!/bin/bash
-# Install a release candidate player into a Live Ops root, after a pre-release snapshot of the player it replaces.
+# Install a release candidate (player, and the Live Ops code files it carries in code/) into a Live Ops root, after a
+# pre-release snapshot of what it replaces.
 #   release.sh --target <liveops root> --rc <Staging/rc-...> --snapshots <dir> [--production]
 # Simulated target (any copy): files only. Production target (/data/Raffiq/TatweerXR_LiveOps): needs --production AND
 # TATWEER_RELEASE_APPROVED=yes (set only after the owner's explicit approval), no connected clients; stops the service,
@@ -23,6 +24,8 @@ else
 fi
 t0=$(date +%s)
 echo "== verify RC"; (cd "$RC/player" && sha256sum --quiet -c ../SHA256SUMS) || { echo "RC files do not match SHA256SUMS"; exit 4; }; echo "RC files OK"
+HASCODE=0; [ -f "$RC/CODESUMS" ] && HASCODE=1
+if [ "$HASCODE" = 1 ]; then (cd "$RC/code" && sha256sum --quiet -c ../CODESUMS) || { echo "RC code does not match CODESUMS"; exit 4; }; echo "RC code OK ($(wc -l < "$RC/CODESUMS") files)"; fi
 echo "== pre-release snapshot"
 mkdir -p "$SNAP"; chmod 700 "$SNAP"
 ts=$(date +%Y%m%d_%H%M%S); tarf="$SNAP/pre-release-$ts-player.tar.zst"
@@ -30,15 +33,30 @@ tar --zstd -cf "$tarf" -C "$TARGET" --exclude=player/logs player
 (cd "$TARGET/player" && find . -type f ! -path './logs/*' -print0 | sort -z | xargs -0 sha256sum) > "$SNAP/pre-release-$ts-player.files"
 (cd "$SNAP" && sha256sum "$(basename "$tarf")" >> SHA256SUMS); chmod 600 "$SNAP"/*
 echo "snapshot $tarf ($(du -h "$tarf" | cut -f1))"
+codetar=""
+if [ "$HASCODE" = 1 ]; then
+  # The production copies of the files the RC replaces (and which of them are new), so rollback.sh can restore them.
+  codetar="$SNAP/pre-release-$ts-code.tar.zst"; present=()
+  : > "$SNAP/pre-release-$ts-code.added"
+  while read -r _ f; do if [ -f "$TARGET/$f" ]; then present+=("$f"); else echo "$f" >> "$SNAP/pre-release-$ts-code.added"; fi; done < "$RC/CODESUMS"
+  if [ ${#present[@]} -gt 0 ]; then tar --zstd -cf "$codetar" -C "$TARGET" "${present[@]}"; (cd "$TARGET" && sha256sum "${present[@]}") > "$SNAP/pre-release-$ts-code.files"
+  else tar --zstd -cf "$codetar" --files-from /dev/null; : > "$SNAP/pre-release-$ts-code.files"; fi
+  (cd "$SNAP" && sha256sum "$(basename "$codetar")" >> SHA256SUMS); chmod 600 "$SNAP"/*
+  echo "code snapshot $codetar (${#present[@]} files)"
+fi
 if [ "$TARGET" = "$PROD" ]; then echo "== stop service"; "$PROD/scripts/liveops.sh" stop; fi
 t1=$(date +%s)
 echo "== install"; rsync -a --delete --exclude=/logs/ "$RC/player/" "$TARGET/player/"
 if (cd "$TARGET/player" && find . -type f ! -path './logs/*' -print0 | sort -z | xargs -0 sha256sum) | diff -q - "$RC/SHA256SUMS" >/dev/null; then echo "installed player identical to RC"; else echo "INSTALL MISMATCH: roll back with rollback.sh --snapshot $tarf"; exit 4; fi
+if [ "$HASCODE" = 1 ]; then
+  rsync -a "$RC/code/" "$TARGET/"
+  if (cd "$TARGET" && sha256sum --quiet -c "$RC/CODESUMS"); then echo "installed code identical to RC"; else echo "CODE INSTALL MISMATCH: roll back with rollback.sh --snapshot $tarf --code-snapshot $codetar"; exit 4; fi
+fi
 t2=$(date +%s)
 if [ "$TARGET" = "$PROD" ]; then
   echo "== start service"; "$PROD/scripts/liveops.sh" start
   for _ in $(seq 1 120); do curl -fs -m 2 http://127.0.0.1:8600/api/status | grep -q '"robot": true' && break; sleep 1; done
-  if curl -fs -m 2 http://127.0.0.1:8600/api/status | grep -q '"robot": true'; then echo "robot node up"; else echo "ROBOT NODE NOT UP: roll back with rollback.sh --snapshot $tarf --production"; exit 4; fi
+  if curl -fs -m 2 http://127.0.0.1:8600/api/status | grep -q '"robot": true'; then echo "robot node up"; else echo "ROBOT NODE NOT UP: roll back with rollback.sh --snapshot $tarf${codetar:+ --code-snapshot $codetar} --production"; exit 4; fi
 fi
 flag=""; [ "$TARGET" = "$PROD" ] && flag=" --production"
-echo "release done: snapshot+verify $((t1-t0)) s, install $((t2-t1)) s; rollback: rollback.sh --target $TARGET --snapshot $tarf$flag"
+echo "release done: snapshot+verify $((t1-t0)) s, install $((t2-t1)) s; rollback: rollback.sh --target $TARGET --snapshot $tarf${codetar:+ --code-snapshot $codetar}$flag"

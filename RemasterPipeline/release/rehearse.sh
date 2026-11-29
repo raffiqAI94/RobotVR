@@ -26,11 +26,17 @@ manifest "$PROD/player" > "$SIMROOT/production-player.files"
 manifest "$SIM/player" | diff -q - "$SIMROOT/production-player.files" >/dev/null || { echo "copy differs from production"; exit 4; }; echo "copy identical to production player ($(wc -l < "$SIMROOT/production-player.files") files)"
 echo "== release into the copy"
 "$DEV/RemasterPipeline/release/release.sh" --target "$SIM" --rc "$RC" --snapshots "$SNAP"
+if [ -f "$RC/CODESUMS" ]; then (cd "$SIM" && sha256sum --quiet -c "$RC/CODESUMS") && echo "copy carries the RC code"; fi
 echo "== released player on staging"; stage_check "$SIM/player"
 echo "== roll back the copy"
-"$DEV/RemasterPipeline/release/rollback.sh" --target "$SIM" --snapshot "$(ls "$SNAP"/pre-release-*-player.tar.zst | head -1)"
+CODESNAP="$(ls "$SNAP"/pre-release-*-code.tar.zst 2>/dev/null | head -1 || true)"
+"$DEV/RemasterPipeline/release/rollback.sh" --target "$SIM" --snapshot "$(ls "$SNAP"/pre-release-*-player.tar.zst | head -1)" ${CODESNAP:+--code-snapshot "$CODESNAP"}
 manifest "$SIM/player" | diff -q - "$SIMROOT/production-player.files" >/dev/null || { echo "ROLLED-BACK COPY DIFFERS"; exit 4; }; echo "rolled-back copy identical to the production player"
 diff -rq --exclude=logs "$PROD/player" "$SIM/player" || { echo "diff -r found differences"; exit 4; }; echo "diff -r against production: no differences"
+if [ -f "$RC/CODESUMS" ]; then
+  while read -r _ f; do cmp -s "$PROD/$f" "$SIM/$f" || { echo "CODE DIFFERS after rollback: $f"; exit 4; }; done < "$RC/CODESUMS"
+  echo "rolled-back code identical to production ($(wc -l < "$RC/CODESUMS") files)"
+fi
 echo "== rolled-back player on staging"; stage_check "$SIM/player"
 } 2>&1 | tee "$LOG"
 {

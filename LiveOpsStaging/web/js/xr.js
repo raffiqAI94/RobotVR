@@ -368,7 +368,7 @@ class Deck {
     else if (id === 'help') { this.menu = false; this.welcome = true; this.dirty.welcome = true; }
     else if (id === 'exit') hooks.exit();
     else if (id.startsWith('ask:')) ask(id.slice(4));
-    else { act(id); if (id.startsWith('site:') || id.startsWith('mission:')) this.menu = false; }
+    else { act(id); if (id.startsWith('site:') || id.startsWith('mission:') || id.startsWith('pano:')) this.menu = false; }   // closed, so the result is in view
     for (const name of ['menu', 'bar', 'context', 'mission', 'assistant', 'tags', 'float', 'monitor', 'status']) this.dirty[name] = true;
     return true;
   }
@@ -447,12 +447,18 @@ class Deck {
 }
 
 // What the assistant asks the cockpit to do ("thermal view", "drone view"), and short confirmations of things that happened.
-let cockpit = null;
+let cockpit = null, panoCover = '';
 on((type, msg) => {
   if (!cockpit || !msg) return;
   const toast = (text) => { const now = performance.now(); cockpit.toast = { text, role: 'toast', from: now, until: now + 3200 }; cockpit.dirty.caption = true; };
   if (type === 'snapshot' && !msg.old) toast('Photo ' + msg.id + ' saved to the evidence record');
   if (type === 'report_ready') toast('Inspection report ready on the wall display');
+  if (type === 'video') {
+    // Confirm a surround switch once the robot's stream really has the new layout (360° only adds what is behind you).
+    const p = msg.layout && msg.layout.pano, cover = p && p.az ? (p.az[1] - p.az[0] >= 359 ? 'full' : 'front') : '';
+    if (cover && panoCover && cover !== panoCover) toast(cover === 'full' ? 'Full 360° view · turn around: behind the robot is shown too' : 'Current view · the front 220° around you, sharpest');
+    if (cover) panoCover = cover;
+  }
   if (type !== 'assistant' || !msg.ui) return;
   for (const action of msg.ui) if (action.ui === 'view') cockpit.cycleSource({ thermal: 'thermal', uav: 'uav', drone: 'uav', overview: 'uav' }[action.s] || 'ptz');
 });

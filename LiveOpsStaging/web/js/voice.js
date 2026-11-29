@@ -1,12 +1,12 @@
 // Sound for the control room: the assistant's voice, the microphone, and short signal tones.
 // The assistant is a voice agent: it can be interrupted, it speaks sentence by sentence as the sound arrives,
-// and when it asks something it opens the microphone by itself and waits for the answer.
+// and when it asks something it can open the microphone by itself for the answer (hands-free, off by default).
 import { store, on, tell, tellBinary, report } from './net.js';
 
 let audio = null;
 export const sound = {
   on: true, speaking: null, listening: false, mode: '', level: 0, micReady: false, micError: '',
-  handsFree: true,          // open the microphone after the assistant asks a question
+  handsFree: false,         // open the microphone by itself after the assistant asks a question (off: the operator presses to talk)
 };
 
 export function unlockAudio() {
