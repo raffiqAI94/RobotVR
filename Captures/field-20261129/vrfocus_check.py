@@ -100,6 +100,7 @@ with sync_playwright() as pw:
     vr.screenshot(path=str(out / "vr_turned40.png"))
     turn(0, -3); time.sleep(3)
     grab(out / "vr_atlas")
+    notes["pose_at_grab"] = pose()          # the window centre the grabbed frames carry (the head is still: it does not move)
     st = state(); notes["work_ms_vr"] = st.get("workMs"); notes["fps_vr"] = (status().get("stats") or {}).get("fps")
     # wall display in surround view following the headset
     wall = b.new_page(viewport={"width": 1512, "height": 945})
@@ -119,17 +120,19 @@ with sync_playwright() as pw:
 
 # geometry: the focus tile against the surround tile, for this frame's window centre
 lay = notes["vr_layout"]; f, pz = lay["focus"], lay["pano"]
-fa, fe = (notes.get("pose_ahead") or {}).get("fa", 0), (notes.get("pose_ahead") or {}).get("fe", -3)
+fa, fe = (notes.get("pose_at_grab") or {}).get("fa", 0), (notes.get("pose_at_grab") or {}).get("fe", 0)
 focus_img, pano_img = gray(str(out / "vr_atlas_focus.png")), gray(str(out / "vr_atlas_pano.png"))
 fpx = f["w"] / f["span"][0]; ppx = pz["w"] / (pz["az"][1] - pz["az"][0])
-# middle 30 x 16 degrees of the focus tile, scaled down to the surround tile's density, searched in the surround
-cw, ch = int(30 * fpx), int(16 * fpx); cx, cy = f["w"] // 2, f["h"] // 2
-tmpl = np.asarray(focus_img.crop((cx - cw // 2, cy - ch // 2, cx + cw // 2, cy + ch // 2)).resize((int(30 * ppx), int(16 * ppx)), Image.LANCZOS), dtype=np.float64)
-x, y, score = ncc_search(np.asarray(pano_img, dtype=np.float64), tmpl)
-found_az = pz["az"][0] + (x + tmpl.shape[1] / 2) / ppx
-found_el = pz["el"][0] - (y + tmpl.shape[0] / 2) / (pz["h"] / (pz["el"][0] - pz["el"][1]))
-notes["focus_vs_surround"] = {"window_centre": [fa, fe], "found_in_surround_at": [round(found_az, 2), round(found_el, 2)], "match": round(score, 3),
-                              "focus_px_per_deg": round(fpx, 1), "surround_px_per_deg_vr": round(ppx, 1)}
+# 24 x 14 degree patches of the focus tile at five places across the window (centre, both camera seams' sides, up, down),
+# scaled down to the surround tile's density and searched in the surround: each must be found where the window says it is
+pe = pz["h"] / (pz["el"][0] - pz["el"][1]); pano_arr = np.asarray(pano_img, dtype=np.float64); checks = []
+for da, de in ((0, 0), (-55, 0), (55, 0), (0, 18), (0, -18)):
+    cx, cy = int(f["w"] / 2 + da * fpx), int(f["h"] / 2 - de * fpx); cw, ch = int(24 * fpx), int(14 * fpx)
+    tmpl = np.asarray(focus_img.crop((cx - cw // 2, cy - ch // 2, cx + cw // 2, cy + ch // 2)).resize((int(24 * ppx), int(14 * pe)), Image.LANCZOS), dtype=np.float64)
+    x, y, score = ncc_search(pano_arr, tmpl)
+    found = (pz["az"][0] + (x + tmpl.shape[1] / 2) / ppx, pz["el"][0] - (y + tmpl.shape[0] / 2) / pe)
+    checks.append({"expected": [fa + da, fe + de], "found": [round(found[0], 2), round(found[1], 2)], "error_deg": round(max(abs(found[0] - fa - da), abs(found[1] - fe - de)), 2), "match": round(score, 3)})
+notes["focus_vs_surround"] = {"window_centre": [fa, fe], "checks": checks, "focus_px_per_deg": round(fpx, 1), "surround_px_per_deg_vr": round(ppx, 1)}
 std_lay = None
 try:
     std_pano = gray(str(out / "std_atlas_pano.png"))
