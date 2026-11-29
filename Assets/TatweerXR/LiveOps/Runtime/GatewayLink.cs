@@ -101,6 +101,11 @@ namespace TatweerXR.LiveOps
         volatile bool running = true, failed, open;
         TcpClient client;
 
+        // Each connection to an encoder has its own id (counting up) and numbers its frames from 0 in the order they enter
+        // the encoder; every mark carries both ("c", "i"), so the gateway pairs an encoded frame with exactly its mark.
+        static int connections;
+        public readonly int Id = System.Threading.Interlocked.Increment(ref connections);
+
         public bool Failed => failed;
         public bool Open => open;
         public long Sent { get; private set; }
@@ -147,7 +152,8 @@ namespace TatweerXR.LiveOps
                     {
                         if (!queue.TryTake(out var frame, 200)) continue;
                         // The mark goes first so the gateway can pair the encoded frame with its capture time.
-                        link.Send("{\"t\":\"f\",\"n\":" + frame.number.ToString(culture) + ",\"ts\":" + frame.captured.ToString("F1", culture)
+                        link.Send("{\"t\":\"f\",\"n\":" + frame.number.ToString(culture) + ",\"c\":" + Id.ToString(culture) + ",\"i\":" + Sent.ToString(culture)
+                            + ",\"ts\":" + frame.captured.ToString("F1", culture)
                             + ",\"p\":" + frame.pan.ToString("F2", culture) + ",\"q\":" + frame.tilt.ToString("F2", culture) + ",\"v\":" + frame.fov.ToString("F2", culture)
                             + ",\"h\":" + frame.heading.ToString("F2", culture) + ",\"x\":" + frame.x.ToString("F3", culture) + ",\"z\":" + frame.z.ToString("F3", culture)
                             + (float.IsNaN(frame.fa) ? "" : ",\"fa\":" + frame.fa.ToString("F2", culture) + ",\"fe\":" + frame.fe.ToString("F2", culture)) + "}");

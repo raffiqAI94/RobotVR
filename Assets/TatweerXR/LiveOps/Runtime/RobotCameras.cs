@@ -464,13 +464,14 @@ namespace TatweerXR.LiveOps
             beaconMaterial.SetColor("_Color", AlertBeacon ? new Color(.8f, .1f, .08f) : new Color(.9f, .55f, .1f));
 
             Prepare?.Invoke(0);
-            // With a focus window the low-density surround refreshes on alternate frames (it is only seen at the edges).
-            if (!FocusOn || frame < 2 || (frame & 1) == 0)
-                for (int i = 0; i < PanoCount; i++)
-                {
-                    pano[i].Render();
-                    Develop(panoRaw[i], panoPlain[i], null);
-                }
+            // The surround renders every frame, also around a focus window: refreshed on alternate frames only, it stood
+            // still while the robot moved and then jumped two frames' worth, so the edge between it and the focus window
+            // shook at 15 Hz whenever the robot drove or turned.
+            for (int i = 0; i < PanoCount; i++)
+            {
+                pano[i].Render();
+                Develop(panoRaw[i], panoPlain[i], null);
+            }
             if (FocusOn)
             {
                 // The window follows the operator's head; this frame's centre goes out with it.

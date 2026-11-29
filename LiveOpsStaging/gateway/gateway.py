@@ -181,8 +181,22 @@ class Hub:
         self.encoder_task = None
         self.encoder_lock = asyncio.Lock()   # one encoder start at a time
         self.encoder_wanted = 0              # the newest start request; older queued ones are skipped
-        self.frame_marks = collections.deque(maxlen=600)
-        self.unmarked = 0
+        # Pairing each encoded frame with the robot's mark for it (capture time, poses, focus-window centre). The encoder
+        # stamps every frame it returns with its place in its input (FLV timestamp = index / fps), and every mark gets
+        # its frame's place in that same input as it arrives, so the two are matched by index, never by counting.
+        # (Counting went wrong for good: ffmpeg drops the first frame it reads, so every frame carried the mark of the
+        # one before it. Harmless for a fixed camera; in VR, each move of the focus window then drew one frame 25-30°
+        # away from where it belonged: a visible jolt.)
+        self.frame_marks = collections.deque(maxlen=600)   # (index, number, captured, pan, tilt, fov, heading, x, z, fa, fe)
+        self.mark_index = 0          # index the next mark of this encoder gets
+        self.marks_from = 0.0        # marks captured before this encoder was started belong to an earlier one
+        self.unit_index = -1         # index of the newest frame already sent on
+        self.waiting = []            # encoded frames whose mark is still on its way (index, unit, key), oldest first
+        self.waiting_timer = None
+        self.last_mark = None
+        self.pairing = {"stale": 0, "not_returned": 0, "waited": 0, "unpaired": 0}
+        self.pump_seen = self.pump_min = 0  # frame connections of the robot node now connected (see on_mark)
+        self.encoder_fps = 30
         self.headers = b""
         self.codec = None
         self.seq = 0
@@ -239,14 +253,89 @@ class Hub:
         for c in self.clients:
             c.offer(text)
 
-    def on_unit(self, unit, key):
-        if self.frame_marks:
-            number, captured, pan, tilt, fov, heading, x, z, fa, fe = self.frame_marks.popleft()
+    # ---------- pairing encoded frames with their marks ----------
+    def on_mark(self, data):
+        if "i" in data:
+            # Robot nodes from 2026-11-29 say which frame connection the mark belongs to ("c", counting up) and the frame's
+            # place in it ("i"): exact, whatever the timing of an encoder restart.
+            pump = int(data.get("c", 0))
+            if pump < self.pump_min:
+                self.pairing["stale"] += 1  # a connection to an earlier encoder
+                return
+            self.pump_seen = max(self.pump_seen, pump)
+            self.pump_min = pump            # and from now on only this connection or a newer one
+            index = int(data["i"])
+        else:
+            if data["ts"] < self.marks_from:
+                self.pairing["stale"] += 1  # taken for the encoder before this one
+                return
+            index, self.mark_index = self.mark_index, self.mark_index + 1
+        if index <= self.unit_index:
+            return                          # its frame already went on without it
+        self.frame_marks.append((index, data["n"], data["ts"], data.get("p", 0.0), data.get("q", 0.0), data.get("v", 0.0),
+                                 data.get("h", 0.0), data.get("x", 0.0), data.get("z", 0.0), data.get("fa"), data.get("fe")))
+        if self.waiting:
+            self.release_waiting()
+
+    def mark_for(self, index):
+        """The mark of encoder input `index` if it has arrived; marks of frames the encoder never returned are dropped."""
+        while self.frame_marks and self.frame_marks[0][0] < index:
+            self.frame_marks.popleft()
+            self.pairing["not_returned"] += 1
+        return self.frame_marks[0] if self.frame_marks and self.frame_marks[0][0] == index else None
+
+    def on_encoded(self, unit, key, index):
+        if not self.waiting and self.mark_for(index) is not None:
+            self.send_unit(unit, key, index, self.frame_marks.popleft())
+            return
+        # The frame came back from the encoder before its mark arrived: hold it (and the ones behind it) briefly.
+        self.waiting.append((index, unit, key))
+        if self.waiting_timer is None:
+            self.waiting_timer = asyncio.get_event_loop().call_later(0.08, self.release_waiting, True)
+
+    def release_waiting(self, timed_out=False):
+        if timed_out:
+            self.waiting_timer = None
+        while self.waiting:
+            index, unit, key = self.waiting[0]
+            mark = self.mark_for(index)
+            if mark is not None:
+                self.frame_marks.popleft()
+                self.pairing["waited"] += 1
+            elif not timed_out and not (self.frame_marks and self.frame_marks[0][0] > index):
+                break                       # still on its way
+            self.waiting.pop(0)
+            self.send_unit(unit, key, index, mark)
+        if not self.waiting and self.waiting_timer is not None:
+            self.waiting_timer.cancel()
+            self.waiting_timer = None
+
+    def reset_pairing(self):
+        self.frame_marks.clear()
+        self.mark_index, self.marks_from, self.unit_index, self.last_mark = 0, now_ms(), -1, None
+        self.pump_min = self.pump_seen + 1     # the new encoder is fed by a new frame connection
+        self.waiting = []
+        if self.waiting_timer is not None:
+            self.waiting_timer.cancel()
+            self.waiting_timer = None
+
+    def send_unit(self, unit, key, index, mark):
+        self.unit_index = max(self.unit_index, index)
+        if mark is not None:
+            _, number, captured, pan, tilt, fov, heading, x, z, fa, fe = self.last_mark = mark
             lag = now_ms() - captured   # render readback + encode, measured on this machine's clock
             self.pipeline_ms = lag if self.pipeline_ms is None else self.pipeline_ms * 0.9 + lag * 0.1
+        elif self.last_mark is not None:
+            # Its mark never came: the poses of the frame before are the best guess (only the capture time is new).
+            self.pairing["unpaired"] += 1
+            _, number, _, pan, tilt, fov, heading, x, z, fa, fe = self.last_mark
+            number, captured = number + 1, now_ms()
         else:
-            self.unmarked += 1
+            self.pairing["unpaired"] += 1
             number, captured, pan, tilt, fov, heading, x, z, fa, fe = self.seq, now_ms(), 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, None, None
+        self.on_unit(unit, key, number, captured, pan, tilt, fov, heading, x, z, fa, fe)
+
+    def on_unit(self, unit, key, number, captured, pan, tilt, fov, heading, x, z, fa, fe):
         self.seq += 1
         if key and self.codec and self.video is not None:
             codec = self.codec
@@ -402,6 +491,7 @@ class Hub:
                 self.state = None
                 self.video_msg = None
                 log.info("robot node disconnected")
+                self.pump_seen = self.pump_min = 0   # a restarted node counts its frame connections from 1 again
                 self.broadcast(json.dumps({"t": "robot", "online": False}))
                 await self.stop_encoder()
 
@@ -409,12 +499,7 @@ class Hub:
         kind = None
         # Frame marks are frequent: avoid a full JSON parse for them.
         if line.startswith(b'{"t":"f"'):
-            data = json.loads(line)
-            if self.unmarked > 0:
-                self.unmarked -= 1
-            else:
-                self.frame_marks.append((data["n"], data["ts"], data.get("p", 0.0), data.get("q", 0.0), data.get("v", 0.0),
-                                         data.get("h", 0.0), data.get("x", 0.0), data.get("z", 0.0), data.get("fa"), data.get("fe")))
+            self.on_mark(json.loads(line))
             return
         data = json.loads(line)
         kind = data.get("t")
@@ -649,8 +734,8 @@ class Hub:
             if software is None:
                 software = self.args.software
             self.headers, self.codec = b"", None
-            self.frame_marks.clear()
-            self.unmarked = 0
+            self.reset_pairing()
+            self.encoder_fps = int(self.video["fps"]) or 30
             cmd = self.encoder_command(software)
             self.encoder_name = "x264 (CPU)" if software else "NVENC (GPU)"
             log.info("encoder: %s %sx%s @ %s fps", self.encoder_name, self.video["w"], self.video["h"], self.video["fps"])
@@ -687,7 +772,10 @@ class Hub:
                     nals = [nal for nal in split_avcc(body[5:]) if (nal[0] & 0x1F) not in (7, 8, 9)]
                     if nals:
                         self.encoder_units += 1
-                        self.on_unit((self.headers if key else b"") + b"".join(START + nal for nal in nals), key)
+                        # presentation time (decode time + composition offset) in ms = the frame's place in the input / fps
+                        pts = (int.from_bytes(head[4:7], "big") | (head[7] << 24)) + int.from_bytes(body[2:5], "big", signed=True)
+                        self.on_encoded((self.headers if key else b"") + b"".join(START + nal for nal in nals), key,
+                                        int(round(pts * self.encoder_fps / 1000.0)))
         except (asyncio.IncompleteReadError, ConnectionError, IndexError):
             pass
 
@@ -732,7 +820,7 @@ class Hub:
     # ---------- http ----------
     async def status(self, request):
         return web.json_response({"robot": self.unity is not None, "encoder": self.encoder_name if self.encoder else None,
-                                  "video": self.video, "stats": self.stats, "seq": self.seq,
+                                  "video": self.video, "stats": self.stats, "seq": self.seq, "pairing": self.pairing,
                                   "siteMs": round(self.pipeline_ms, 1) if self.pipeline_ms is not None else None,
                                   "clients": [{"device": c.device, "role": c.role, "view": c.kind, "skipped": c.dropped,
                                                "delay_ms": round(c.delay_ms) if c.delay_ms is not None else None,
