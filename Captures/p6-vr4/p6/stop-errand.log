@@ -1,0 +1,15 @@
+errand to TANK-T101                TRANSIT  MANUAL  cp 0 done 0 | spd 1.90 | hold ''       paused False | pan  -46.0 | Driving to Storage vessel T-101 · touch the stick to take over
+  STOP: at rest after 0.24 s, 0.21 m after the command
+stopped during errand              TRANSIT  MANUAL  cp 0 done 0 | spd 0.00 | hold 'operator' paused True  | pan  -46.2 | Stopped by the control room
+  moved during 3 s stopped: 0.000 m
+4 s after resume                   TRANSIT  MANUAL  cp 0 done 0 | spd 1.74 | hold ''       paused False | pan  -54.7 | Driving to Storage vessel T-101 · touch the stick to take over
+  moved after resume: 5.64 m
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Control room link restored · robot released
+  EVENT warn Robot stopped by the control room · patrol to checkpoint 1/6 on hold
+  EVENT info Robot released by the control room · patrol to checkpoint 1/6 continues
+  EVENT info Operator took manual control of TATWEER ROVER R-01
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Robot sent to Storage vessel T-101
+  EVENT warn Robot stopped by the control room · drive to Storage vessel T-101 on hold
+  EVENT info Robot released by the control room · drive to Storage vessel T-101 continues

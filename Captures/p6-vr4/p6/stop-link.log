@@ -1,0 +1,26 @@
+manual, driving                    TRANSIT  MANUAL  cp 0 done 0 | spd 2.16 | hold ''       paused False | pan    0.0 | Manual control · drive to checkpoint 1 · Environmental mast, or switch
+  HOLD: at rest after ?, 0.00 m
+no control room (stick still pushed) TRANSIT  MANUAL  cp 0 done 0 | spd 1.90 | hold ''       paused False | pan    0.0 | Manual control · drive to checkpoint 1 · Environmental mast, or switch
+control room back, stick pushed 2 s TRANSIT  MANUAL  cp 0 done 0 | spd 1.90 | hold ''       paused False | pan    0.0 | Manual control · drive to checkpoint 1 · Environmental mast, or switch
+auto patrol                        TRANSIT  AUTO    cp 0 done 0 | spd 0.00 | hold ''       paused False | pan    0.0 | En route to checkpoint 1/6 · Environmental mast
+auto, no control room 4 s          TRANSIT  AUTO    cp 0 done 0 | spd 1.87 | hold ''       paused False | pan    0.0 | En route to checkpoint 1/6 · Environmental mast
+  moved during those 4 s: 2.32 m
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Robot sent to Storage vessel T-101
+  EVENT warn Robot stopped by the control room · drive to Storage vessel T-101 on hold
+  EVENT info Robot released by the control room · drive to Storage vessel T-101 continues
+  EVENT warn Control room link lost · TATWEER ROVER R-01 holding position
+  EVENT info Autonomous patrol engaged
+  EVENT info Presenter: jump to the incident checkpoint
+  EVENT info Control room link restored · robot released
+  EVENT alert ALERT · Transfer pump P-14 · bearing over-temperature · 96 °C (limit 75 °C)
+  EVENT ack Alert acknowledged by control room · response time 0.2 s
+  EVENT dispatch Maintenance crew M-2 dispatched · ETA 14 s
+  EVENT warn Robot stopped by the control room · drive to Storage vessel T-101 on hold
+  EVENT dispatch Maintenance crew M-2 on scene · Pump isolated and standby pump P-15 online. Bearing cooling to normal.
+  EVENT ok Incident closed · Transfer pump P-14 verified at 54 °C · patrol resumes
+  EVENT info Robot released by the control room · drive to Storage vessel T-101 continues
+  EVENT info Operator took manual control of TATWEER ROVER R-01
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Autonomous patrol engaged
+  EVENT info Operator took manual control of TATWEER ROVER R-01

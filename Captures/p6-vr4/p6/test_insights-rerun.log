@@ -1,0 +1,4 @@
+re-run 2026-11-29 19:21 (first run: 44 checks, 1 failed: snapshot() under 5 ms at 5.19 ms on the shared machine; insights.py unchanged since 1986beb)
+}
+
+44 checks, 0 failed

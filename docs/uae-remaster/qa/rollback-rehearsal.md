@@ -1,6 +1,6 @@
 # Rollback rehearsal (simulated production copy)
 
-Run 2026-11-29 16:17 by `RemasterPipeline/release/rehearse.sh` with RC `Staging/rc-20261129-vr3` (08fbdaf). Production was only read (copied); the copy lives in `Staging/sim-20261129_161501`, the staging stack (loopback 8700) ran each player state.
+Run 2026-11-29 19:22 by `RemasterPipeline/release/rehearse.sh` with RC `Staging/rc-20261129-vr4` (ab9a242). Production was only read (copied); the copy lives in `Staging/sim-20261129_191959`, the staging stack (loopback 8700) ran each player state.
 
 ```
 == simulated production copy
@@ -10,12 +10,12 @@ copy identical to production player (190 files)
 RC files OK
 RC code OK (9 files)
 == pre-release snapshot
-snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_161501/snapshots/pre-release-20261129_161515-player.tar.zst (454M)
-code snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_161501/snapshots/pre-release-20261129_161515-code.tar.zst (9 files)
+snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_191959/snapshots/pre-release-20261129_192013-player.tar.zst (454M)
+code snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_191959/snapshots/pre-release-20261129_192013-code.tar.zst (9 files)
 == install
 installed player identical to RC
 installed code identical to RC
-release done: snapshot+verify 13 s, install 6 s; rollback: rollback.sh --target /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_161501/TatweerXR_LiveOps --snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_161501/snapshots/pre-release-20261129_161515-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_161501/snapshots/pre-release-20261129_161515-code.tar.zst
+release done: snapshot+verify 14 s, install 6 s; rollback: rollback.sh --target /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_191959/TatweerXR_LiveOps --snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_191959/snapshots/pre-release-20261129_192013-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Remaster/Staging/sim-20261129_191959/snapshots/pre-release-20261129_192013-code.tar.zst
 copy carries the RC code
 == released player on staging
 robot True | site UAE Oil Refinery | fps 60
@@ -26,7 +26,7 @@ code snapshot OK
 == restore
 restored player identical to the pre-release snapshot
 restored code identical to the pre-release snapshot
-rollback done in 9 s
+rollback done in 10 s
 rolled-back copy identical to the production player
 diff -r against production: no differences
 rolled-back code identical to production (9 files)

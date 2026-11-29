@@ -1,0 +1,9 @@
+site adnoc heading 86.0
+  MET-M01      az  -124.4 el   -5.8 d   7.9 m  outside  -> selected MET-M01 OK
+  VALVE-V107   az  -107.8 el   -1.9 d   9.0 m  in pano  -> selected VALVE-V107 OK
+  HX-E08       az  -120.7 el   -1.5 d  24.3 m  outside  -> selected VIS-0131 (something nearer on that line)
+  PUMP-P14     az   -70.2 el   -0.8 d  35.4 m  in pano  -> selected VIS-0050 (something nearer on that line)
+  TANK-T101    az  -113.6 el    0.9 d  38.3 m  outside  -> selected VIS-0131 (something nearer on that line)
+  RACK-P203    az   -86.5 el    9.1 d  12.2 m  in pano  -> selected RACK-P203 OK
+  DOCK-D01     az   149.2 el  -72.6 d   2.0 m  outside  -> selected VIS-0241 (something nearer on that line)
+  3 of 7 assets selected by pointing at their bearing

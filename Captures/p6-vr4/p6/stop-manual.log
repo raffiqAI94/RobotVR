@@ -1,0 +1,10 @@
+driving forward (full stick)       TRANSIT  MANUAL  cp 0 done 0 | spd 1.92 | hold ''       paused False | pan    0.0 | Manual control · drive to checkpoint 1 · Environmental mast, or switch
+  STOP: at rest after 0.31 s, 0.24 m after the command
+stopped, stick still pushed        TRANSIT  MANUAL  cp 0 done 0 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room
+  moved while stopped with the stick pushed: 0.000 m
+  camera while stopped: pan 0.0 -> 0.0
+resumed, stick pushed 2 s          TRANSIT  MANUAL  cp 0 done 0 | spd 1.80 | hold ''       paused False | pan    0.0 | Manual control · drive to checkpoint 1 · Environmental mast, or switch
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT warn Robot stopped by the control room
+  EVENT info Robot released by the control room

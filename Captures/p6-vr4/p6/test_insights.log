@@ -1,0 +1,240 @@
+1. Synthetic series
+    flat, noisy                    trend stable  rate   0.000/min  forecast null                                           anomaly 0.00  health  96  risk low      No action needed.
+    steady rise 1.5/min            trend rising  rate   1.521/min  forecast {"limit": 75.0, "which": "max", "seconds": 493, "conf": 0.85} anomaly 0.00  health  78  risk medium   Inspect it now; it is heading out of band.
+    steady rise 3.0/min            trend rising  rate   3.017/min  forecast {"limit": 75.0, "which": "max", "seconds": 100, "conf": 0.96} anomaly 0.00  health  49  risk high     Inspect it now; it is heading out of band.
+    steady rise 0.8/min            trend rising  rate   0.817/min  forecast {"limit": 75.0, "which": "max", "seconds": 1177, "conf": 0.38} anomaly 0.00  health  88  risk low      Watch the trend on the next patrol.
+    steady fall 2/min              trend falling rate  -1.974/min  forecast {"limit": 30.0, "which": "min", "seconds": 609, "conf": 0.74} anomaly 0.00  health  96  risk low      Watch the trend on the next patrol.
+    rise, only 60 s of data        trend stable  rate   0.000/min  forecast null                                           anomaly 0.00  health  93  risk low      No action needed.
+    step +8 at 290 s               trend rising  rate  12.000/min  forecast null                                           anomaly 0.99  health  70  risk medium   Unusual behaviour; have the robot inspect it.
+    … 200 s after the step         trend stable  rate   0.000/min  forecast null                                           anomaly 0.00  health  90  risk low      No action needed.
+    quantised small reading        trend stable  rate   0.000/min  forecast null                                           anomaly 0.00  health  99  risk low      No action needed.
+
+2. Bands, alert limit, ranking, summary
+    summary: Site health 46 of 100: Transfer pump P-14 is the main risk, rising 3 °C a minute, out of band in about 2 minutes, and 1 more needs attention.
+
+3. Previous missions and vision
+    since: {'mission': 'SYNTHETIC-20261127-090000', 'value': 52.0, 'delta': 9.4}   anomaly 0.67
+
+4. Costs (7 assets, 2 states a second)
+    observe(): median 8.3 µs, p99 13.9 µs, max 81 µs
+    snapshot(): median 2.38 ms, max 5.19 ms (a repeated call on the same state is cached)
+    FAIL  snapshot() under 5 ms  5.19 ms
+
+5. The recorded mission (readings that do not evolve yet)
+    pump at the alert              trend rising  rate   6.416/min  forecast null                                           anomaly 0.78  health   0  risk critical Follow the incident response: acknowledge, dispatch, verify.
+    summary at the end: Site health 45 of 100: Transfer gallery P-203 is the main risk, out of band at 5.6 mm/s, and 1 more needs attention.
+
+6. Example `insights` snapshot (synthetic: pump rising 3 °C a minute, gallery out of band)
+{
+ "ts": 1800000299500,
+ "summary": "Site health 46 of 100: Transfer pump P-14 is the main risk, rising 3 °C a minute, out of band in about 2 minutes, and 1 more needs attention.",
+ "assets": [
+  {
+   "id": "MET-M01",
+   "label": "Environmental mast",
+   "unit": "V",
+   "value": 12.1,
+   "health": 97,
+   "risk": "low",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "No action needed.",
+   "band": {
+    "min": 11.5,
+    "max": 12.8,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.1,
+    "fit": 0.0,
+    "step": false
+   }
+  },
+  {
+   "id": "VALVE-V107",
+   "label": "Valve manifold V-107",
+   "unit": "bar",
+   "value": 4.2,
+   "health": 100,
+   "risk": "low",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "No action needed.",
+   "band": {
+    "min": 3.8,
+    "max": 4.6,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.1,
+    "fit": 0.0,
+    "step": false
+   }
+  },
+  {
+   "id": "HX-E08",
+   "label": "Heat exchanger E-08",
+   "unit": "°C",
+   "value": 49.2,
+   "health": 96,
+   "risk": "low",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "No action needed.",
+   "band": {
+    "min": 42.0,
+    "max": 58.0,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.1483,
+    "fit": 0.0,
+    "step": false
+   }
+  },
+  {
+   "id": "PUMP-P14",
+   "label": "Transfer pump P-14",
+   "unit": "°C",
+   "value": 70.0,
+   "health": 49,
+   "risk": "high",
+   "trend": "rising",
+   "rate": 3.017,
+   "per": "min",
+   "forecast": {
+    "limit": 75.0,
+    "which": "max",
+    "seconds": 100,
+    "conf": 0.96
+   },
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "Inspect it now; it is heading out of band.",
+   "band": {
+    "min": 30.0,
+    "max": 75.0,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.351,
+    "fit": 0.97,
+    "step": false
+   }
+  },
+  {
+   "id": "TANK-T101",
+   "label": "Storage vessel T-101",
+   "unit": "%",
+   "value": 68.0,
+   "health": 77,
+   "risk": "low",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "No action needed.",
+   "band": {
+    "min": 25.0,
+    "max": 80.0,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.3706,
+    "fit": 0.0,
+    "step": false
+   }
+  },
+  {
+   "id": "RACK-P203",
+   "label": "Transfer gallery P-203",
+   "unit": "mm/s",
+   "value": 5.6,
+   "health": 16,
+   "risk": "high",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "Open a work order; it is out of band.",
+   "band": {
+    "min": 0.0,
+    "max": 4.5,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.1,
+    "fit": 0.0,
+    "step": false
+   }
+  },
+  {
+   "id": "DOCK-D01",
+   "label": "Rover charging dock",
+   "unit": "V",
+   "value": 25.2,
+   "health": 92,
+   "risk": "low",
+   "trend": "stable",
+   "rate": 0.0,
+   "per": "min",
+   "forecast": null,
+   "anomaly": 0.0,
+   "since": null,
+   "advice": "No action needed.",
+   "band": {
+    "min": 24.0,
+    "max": 27.0,
+    "source": "card"
+   },
+   "basis": {
+    "seconds": 300,
+    "points": 64,
+    "noise": 0.1,
+    "fit": 0.0,
+    "step": false
+   }
+  }
+ ],
+ "ranking": [
+  "PUMP-P14",
+  "RACK-P203",
+  "TANK-T101",
+  "DOCK-D01",
+  "HX-E08",
+  "MET-M01",
+  "VALVE-V107"
+ ],
+ "site_health": 46
+}
+
+44 checks, 1 failed
+  FAIL  snapshot() under 5 ms  5.19 ms

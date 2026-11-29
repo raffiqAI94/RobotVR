@@ -24,7 +24,28 @@
 | Blender heroes CD/Police (8: hydrant, generator, SCBA rack, hose trolley, training tower, cordon barrier, EV charger, lighting mast) | blender-engineer | done, all gates pass incl. UV < 1 % | `RemasterPipeline/out/blender/`, `recipes/README.md` | — |
 | Evidence all-step3: browser (wall, headset, decoded atlas) for 3 sites + interleaved perf | qa | running/done | `Captures/all-step3/browser`, `perf-*` | evaluate vs budget |
 
-### 2026-11-29 afternoon: VR focus streaming — resume here
+### 2026-11-29 evening: occasional VR jolts — resume here
+- **User (after the vr3 release, live 16:36):** "steady now and sharp but some frames randomly got jitter, shaking and vibrating".
+  Headset summary of that session: 45/23,813 headset frames over 20 ms (90 Hz), decode 18–32 fps, delay 84–217 ms.
+- **Measured (`Captures/field-20261129/vrjitter.py`, staging; every frame's header + decoded picture compared pair by pair):**
+  1. **Root cause:** every frame carried the robot's mark of the frame before. ffmpeg drops the first frame it reads
+     (`-fflags nobuffer` during the probe; 40 in, 39 out, first output = input 1, FLV ts 33 ms; same for x264 and NVENC) and the
+     gateway paired encoded frames with marks by counting. Invisible on flat screens; in VR each focus-window move drew one
+     frame 25–30° away from where it belonged (vrjitter1: picture changed one frame before its tag at all 15 moves).
+  2. With a focus window the surround rendered on alternate frames: while the robot moved, it stood still on 131 of 261 frames,
+     so the edge of the sharp window shook at 15 Hz (driving, turning, also "Return to dock").
+  3. Not causes: robot pose with nobody driving (spread 0.0), picture with robot and window still (shift 0.0 px), robot frame
+     pacing (30 fps, capture interval p95 37 ms), untagged frames (0).
+- **Fixes (commit ab9a242, player + gateway):** gateway pairs by the encoder's own index (FLV timestamp × fps); marks carry
+  their frame connection and index (`"c"`, `"i"`); older players indexed on arrival, marks from before the encoder start
+  dropped; a frame whose mark is late waits ≤ 80 ms; `/api/status` `pairing` counters. Surround renders every frame in vr.
+  **vrjitter3 (new player):** 18 window moves, picture and tag change on the same frame, 0 misplaced frames, pairing
+  0 stale / 0 unpaired; surround still on 2 of 261 moving frames; work p50 21.3 / p95 23.3 ms at a steady 30 fps.
+- **Headset summary (commit 5d54231)** now reports how many refreshes each picture stayed up (1/2/3/4/5+; 3 = even at 90 Hz),
+  pictures never shown, window moves, untagged frames: the next Quest session shows whether any judder left is the link.
+- Side effect: every reported delay so far included one extra frame (~33 ms); the true delay is that much lower.
+
+### 2026-11-29 afternoon: VR focus streaming
 - **User:** the flat-screen camera view is sharp but the VR view is low-detail; VR must reach the same level to justify itself.
 - **Measured:** headset surround was 13.1 px/° (Current view) / 8 px/° (360°) against ~22–25 px/° the Quest 3 shows.
 - **Built (player f2d3e2f, code a7ba7bb):** `vr` preset (3840x1808 @ 30, 24 Mbit/s) used automatically for a headset session:
