@@ -152,3 +152,11 @@ headset menu. Checks: relay + headset 22/22, staging 11/11, page 12/12, rehearsa
 code = CODESUMS, no gateway errors, headset scene through https://<tailnet>:8643 live. Station restarted with it.
 Back to the 13:36 version (real1):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_135732-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_135732-code.tar.zst`
+
+## Production release, 2026-11-30 14:21 — Real robot: drive over a jittery link, speed steps and status log in VR (approved: "switch it")
+
+`Staging/rc-20261130-real3`: same player ab9a242; code 69ce514 (15 files). Field report 14:02-14:05: "can't drive, huge latency"
+(stick input dropped as late on the hotspot link, refusal named the stick). Checks: unit 29, drive/command 32, page 12,
+relay + headset 24 (mock robot), staging 11/11, rehearsal passed. Robot bridge updated in its own folder the same minute.
+Back to the 13:57 version (real2):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_142051-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_142051-code.tar.zst`
