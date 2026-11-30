@@ -99,12 +99,15 @@ def range_source(foot, side, rng, mount_y, min_range, max_range, rx, covers=True
       - a reading at or under min_range means 'something very close': it is placed at min_range, never dropped
       - a reading at or over max_range means nothing within range: no point
       - covers=True: a fresh sensor makes its side 'known' (it is the side sensor); False: extra evidence only"""
+    # Reading conventions (REP 117): +inf = no echo, nothing within range (a valid 'clear'); -inf = closer than the
+    # sensor can measure; NaN = no valid reading (the side is then 'not observed').
+    valid = rng is not None and not (isinstance(rng, float) and math.isnan(rng))
     xy = None
-    if rng is not None and math.isfinite(rng) and rng < max_range:
-        rng = max(rng, min_range)
+    if valid and rng < max_range:
+        rng = max(rng, min_range)                         # also -inf: something very close
         y = max(abs(mount_y) + rng, foot.hw + 0.01)      # an echo that computes to inside the body outline is at the body's side
         xy = np.array([[0.0, y if side == "left" else -y]] * 3, dtype=np.float32)   # a range reading is one echo: it counts as min_points
-    return {"xy": xy, "rx": rx if (rng is not None and math.isfinite(rng)) else None, "covers": (side,), "evidence_only": not covers}
+    return {"xy": xy, "rx": rx if valid else None, "covers": (side,), "evidence_only": not covers}
 
 
 class DriveGate:
@@ -270,6 +273,7 @@ def robot_drivable(status, age, max_age=0.5):
 
 POSTURE_COMMANDS = ("stand", "sit", "crawl", "lock", "unlock", "walk_mode", "front_light_on", "front_light_off", "rear_light_on", "rear_light_off")
 DOCK_COMMANDS = ("dock", "undock", "dock_stop")
+SERVICE_COMMANDS = DOCK_COMMANDS + ("teleop_on", "teleop_off")      # calls of the robot's own services
 
 
 class CommandGate:
@@ -281,7 +285,7 @@ class CommandGate:
         (the robot's own safety controller applies its gates afterwards in any case)
       - a posture or dock command stops driving first: the caller latches the drive gate
     """
-    STOPPING = ("sit", "dock_stop")
+    STOPPING = ("sit", "dock_stop", "teleop_off")
 
     def __init__(self, enabled=False, allow=(), min_interval=1.0, clock=time.monotonic):
         self.enabled, self.allow, self.min_interval, self.clock = bool(enabled), tuple(allow), min_interval, clock
@@ -292,7 +296,7 @@ class CommandGate:
         now = self.clock()
         if not self.enabled:
             return False, "COMMANDS_DISABLED_IN_CONFIG"
-        if name not in self.allow or name not in POSTURE_COMMANDS + DOCK_COMMANDS:
+        if name not in self.allow or name not in POSTURE_COMMANDS + SERVICE_COMMANDS:
             return False, "COMMAND_NOT_ALLOWED"
         if client != lease_holder:
             return False, "NOT_IN_CONTROL"
@@ -305,4 +309,4 @@ class CommandGate:
                 return False, "ESTOP_ACTIVE"
         self.last = now
         self.log = (self.log + [(time.time(), client, name)])[-100:]
-        return True, "dock" if name in DOCK_COMMANDS else "posture"
+        return True, "service" if name in SERVICE_COMMANDS else "posture"

@@ -14,12 +14,11 @@ read:
   cameras:
     front: /front_camera/image_compressed
     rear: /rear_camera/image_compressed
-  obstacle_clouds:                                       # the fast obstacle clouds (body frame)
-    front_lidar: /cm/front_obstacles
-    rear_lidar: /cm/rear_obstacles
-  ultrasonics:
-    left: /uss/left/range
-    right: /uss/right/range
+  obstacle_clouds:                                       # the always-on merged LiDAR obstacle cloud (LiDAR package, not a navigation mode)
+    lidar: /velodyne_points_obstacles
+  ultrasonics:                                           # the vendor driver's raw readings; limits are applied here
+    left: /uss_driver/uss_left/range
+    right: /uss_driver/uss_right/range
   odometry: /odom/current_pose
 
 cameras:
@@ -38,7 +37,8 @@ zone:
   margin_side: 0.3           # metres beyond each side (owner's figure: 300 mm); corners are the full rectangle
   min_points: 3
   max_age_s: 0.4             # an obstacle cloud older than this makes its sectors 'unknown'
-  cloud_frames: [body]
+  cloud_frames: [velodyne, body]   # both are the body frame on this robot (identity transform)
+  split_merged_cloud: {front: front_lidar, rear: rear_lidar, min_x: 0.7}   # a half without any point = that LiDAR not observed
   cloud_covers:              # which sectors each LiDAR is trusted to cover (to be confirmed by the stationary test)
     front_lidar: [front, front_left, front_right]
     rear_lidar: [rear, rear_left, rear_right]
@@ -65,7 +65,12 @@ drive:
 # ---- posture, lights and docking: off unless enabled here; only the names in `allow` are ever sent
 commands:
   enabled: false
-  allow: [stand, sit, crawl, lock, unlock, front_light_on, front_light_off, rear_light_on, rear_light_off, dock, undock, dock_stop]
+  allow: [teleop_on, teleop_off, stand, sit, crawl, lock, unlock, front_light_on, front_light_off, rear_light_on, rear_light_off, dock, undock, dock_stop]
   posture_topic: /robot/posture/command     # the robot's safety controller applies its own gates to every command
-  dock_services: {dock: /dock/start, undock: /dock/exit, dock_stop: /dock/stop}
+  services:                                 # the robot's own services (answers are relayed to the operator)
+    dock: {service: /dock/start}
+    undock: {service: /dock/exit}
+    dock_stop: {service: /dock/stop}
+    teleop_on: {service: /robot/control/manual_takeover, data: true}     # "Manual takeover": the robot accepts teleop and posture commands
+    teleop_off: {service: /robot/control/manual_takeover, data: false}
   min_interval_s: 1.0

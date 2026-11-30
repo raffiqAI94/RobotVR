@@ -41,7 +41,7 @@ async def main():
     user_pubs = [l.strip() for l in pubs.splitlines() if l.strip() and "/rosout" not in l and "/parameter_events" not in l]
     subs = [l.strip().split(":")[0] for l in info.split("Subscribers:")[1].split("Publishers:")[0].splitlines() if l.strip() and "/parameter_events" not in l] if "Subscribers:" in info else []
     check("read-only bridge has no publishers of its own", user_pubs == [], str(user_pubs))
-    check("bridge subscribes only to the configured topics", sorted(subs) == sorted(["/robot/safety/status", "/front_camera/image_compressed", "/rear_camera/image_compressed", "/cm/front_obstacles", "/cm/rear_obstacles", "/uss/left/range", "/uss/right/range", "/odom/current_pose"]), "%d topics" % len(subs))
+    check("bridge subscribes only to the configured topics", sorted(subs) == sorted(["/robot/safety/status", "/front_camera/image_compressed", "/rear_camera/image_compressed", "/velodyne_points_obstacles", "/uss_driver/uss_left/range", "/uss_driver/uss_right/range", "/odom/current_pose"]), "%d topics" % len(subs))
     statuses, events, frames = [], [], {0: [], 1: []}
     async def listen():
         async with aiohttp.ClientSession() as s:

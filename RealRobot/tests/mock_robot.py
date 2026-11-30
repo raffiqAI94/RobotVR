@@ -21,7 +21,7 @@ from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage, PointCloud2, PointField, Range
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
-from std_srvs.srv import Trigger
+from std_srvs.srv import SetBool, Trigger
 from PIL import Image, ImageDraw
 
 HL, HW = 0.62, 0.34
@@ -50,9 +50,10 @@ class Mock(Node):
         super().__init__("mock_robot_fixture")
         self.t0 = time.time(); self.frame_no = 0; self.heard = None
         self.status = self.create_publisher(String, "/robot/safety/status", 10)
-        self.front = self.create_publisher(PointCloud2, "/cm/front_obstacles", qos_profile_sensor_data)
-        self.rear = self.create_publisher(PointCloud2, "/cm/rear_obstacles", qos_profile_sensor_data)
-        self.uss = {s: self.create_publisher(Range, "/uss/%s/range" % s, qos_profile_sensor_data) for s in ("left", "right")}
+        self.merged = self.create_publisher(PointCloud2, "/velodyne_points_obstacles", qos_profile_sensor_data)
+        self.uss = {s: self.create_publisher(Range, "/uss_driver/uss_%s/range" % s, qos_profile_sensor_data) for s in ("left", "right")}
+        self.takeover = True
+        self.create_service(SetBool, "/robot/control/manual_takeover", self.on_takeover)
         self.cam = {n: self.create_publisher(CompressedImage, "/%s_camera/image_compressed" % n, qos_profile_sensor_data) for n in ("front", "rear")}
         self.odom = self.create_publisher(Odometry, "/odom/current_pose", qos_profile_sensor_data)
         # what a bridge with drive enabled would send (never the case in the read-only tests): only recorded
@@ -72,6 +73,9 @@ class Mock(Node):
         if new: self.posture = new
         self.detail = "FIXTURE last command: " + m.data
 
+    def on_takeover(self, req, res):
+        self.takeover = bool(req.data); res.success = True; res.message = "fixture teleop mode " + ("on" if req.data else "off"); return res
+
     def on_dock(self, res, state):
         self.dock = state; self.detail = "FIXTURE dock: " + state; res.success = True; res.message = "fixture " + state; return res
 
@@ -81,7 +85,7 @@ class Mock(Node):
     def fast(self):
         heard = self.heard and time.time() - self.heard[0] < 0.5
         s = {"state": "MANUAL_CONTROL", "reason": "MANUAL_TAKEOVER", "detail": self.detail, "posture": self.posture, "estop": False, "operator_estop": False,
-             "safety_takeover": True, "manual_takeover": True, "autonomous_enabled": False, "comm_fault": False, "motor_overtemp": False, "owner": "TELEOP",
+             "safety_takeover": True, "manual_takeover": self.takeover, "autonomous_enabled": False, "comm_fault": False, "motor_overtemp": False, "owner": "TELEOP" if self.takeover else "UNKNOWN",
              "teleops_owned": True, "walking": True, "stopped": not heard, "teleop_override": False, "override_guard": "IDLE", "obstacle_sensing_fresh": True}
         self.status.publish(String(data=json.dumps(s)))
         o = Odometry(); o.header.stamp = self.get_clock().now().to_msg()
@@ -93,14 +97,14 @@ class Mock(Node):
         if 8 <= t < 16: f.append(blob(HL + 1.6 - 1.3 * (t - 8) / 8, 0.0, seed=int(t * 6)))
         if 16 <= t < 22: r.append(blob(-(HL + 0.35), 0.05, seed=int(t * 6)))
         if 22 <= t < 28: f.append(blob(HL + 0.28, HW + 0.28, seed=int(t * 6)))
-        self.front.publish(cloud(self, np.concatenate(f)))
-        if not 28 <= t < 33: self.rear.publish(cloud(self, np.concatenate(r)))
+        # one merged cloud, like the robot's LiDAR package; while the rear LiDAR is 'down' its half is simply missing
+        m = cloud(self, np.concatenate(f + ([] if 28 <= t < 33 else r))); m.header.frame_id = "velodyne"; self.merged.publish(m)
 
     def ranges(self):
         t = self.t()
         for side, val in (("left", 0.45 if 22 <= t < 28 else 1.0), ("right", 1.2)):
             m = Range(); m.header.stamp = self.get_clock().now().to_msg(); m.header.frame_id = "uss_%s_link" % side
-            m.radiation_type, m.field_of_view, m.min_range, m.max_range, m.range = Range.ULTRASOUND, 0.6, 0.2, 2.0, float(val)
+            m.radiation_type, m.field_of_view, m.min_range, m.max_range, m.range = Range.ULTRASOUND, 0.0, 0.0, 0.0, float(val)   # the raw driver leaves the limits at 0
             self.uss[side].publish(m)
 
     def images(self):

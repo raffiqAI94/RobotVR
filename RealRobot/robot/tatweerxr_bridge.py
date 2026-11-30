@@ -10,8 +10,9 @@ anything of the robot's existing software. It is one extra ROS node (/tatweerxr_
                            drive gate in zone.py: one operator, neutral + enable, dead-man, stop zone 0.5 m front and rear /
                            0.3 m sides measured from the footprint, unknown area = stop, speed cap, latched holds
          commands.enabled  one publisher on /robot/posture/command (stand, sit, crawl, lock, unlock, lights: only the names
-                           in commands.allow) and, if allowed, calls of the robot's dock services (/dock/start|exit|stop)
-         It never touches e-stop, manual takeover, ownership, parameters or any other topic. The robot's own safety
+                           in commands.allow) and, if allowed, calls of the robot's own services: docking
+                           (/dock/start|exit|stop) and teleop mode on/off (/robot/control/manual_takeover)
+         It never touches e-stop, reset, autonomy, ownership, parameters or any other topic. The robot's own safety
          controller stays in front of everything it sends.
 
 Clients (the TatweerXR workstation) connect by WebSocket:  ws://<robot tailnet address>:<port>/?token=<token>
@@ -38,7 +39,7 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zone import DOCK_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
+from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
 VERSION = "0.2"
@@ -83,7 +84,7 @@ def start_ros(cfg, latest, gate, commands, loop, report):
     from sensor_msgs.msg import CompressedImage, PointCloud2, Range
     from nav_msgs.msg import Odometry
     from geometry_msgs.msg import Twist
-    from std_srvs.srv import Trigger
+    from std_srvs.srv import SetBool, Trigger
 
     try:                                  # leave SIGINT / SIGTERM to this process, so stop_bridge.sh ends it at once
         from rclpy.signals import SignalHandlerOptions
@@ -106,13 +107,23 @@ def start_ros(cfg, latest, gate, commands, loop, report):
             latest.status, latest.status_rx = {k: data.get(k) for k in STATUS_KEYS if k in data}, time.time(); count("status")
     node.create_subscription(String, read["safety_status"], on_status, newest)
 
+    split = cfg["zone"].get("split_merged_cloud")
+
     def on_cloud(name):
         def cb(msg):
             if msg.header.frame_id not in cfg["zone"]["cloud_frames"]:
                 return                         # a cloud in another frame is not used: its sectors go 'unknown'
-            xy = cloud_xy(msg)
+            xy, now, stamp = cloud_xy(msg, limit=12.0), time.time(), msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+            near = xy[(np.abs(xy[:, 0]) < 3.5) & (np.abs(xy[:, 1]) < 3.5)]
             with latest.lock:
-                latest.clouds[name] = (xy, time.time(), msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9); count(name)
+                if not split:
+                    latest.clouds[name] = (near, now, stamp); count(name)
+                    return
+                # One merged cloud from two LiDARs: each half is 'fresh' only while that half of the cloud has points at all,
+                # so a LiDAR that has dropped out of the merge shows as 'not observed', not as a clear area.
+                for part, half in ((split["front"], xy[:, 0] > split["min_x"]), (split["rear"], xy[:, 0] < -split["min_x"])):
+                    if half.any():
+                        latest.clouds[part] = (near[near[:, 0] > 0] if part == split["front"] else near[near[:, 0] <= 0], now, stamp); count(part)
         return cb
     for name, topic in read["obstacle_clouds"].items():
         node.create_subscription(PointCloud2, topic, on_cloud(name), newest)
@@ -158,22 +169,24 @@ def start_ros(cfg, latest, gate, commands, loop, report):
     if commands.enabled:
         c = cfg["commands"]
         posture = node.create_publisher(String, c["posture_topic"], 10)
-        docks = {name: node.create_client(Trigger, c["dock_services"][name]) for name in DOCK_COMMANDS if name in commands.allow}
+        docks = {name: (node.create_client(SetBool if "data" in spec else Trigger, spec["service"]), spec)
+                 for name, spec in c["services"].items() if name in commands.allow and name in SERVICE_COMMANDS}
 
         def send(name, kind):
-            """Publishes a posture command, or calls a dock service and reports its answer when it comes."""
+            """Publishes a posture command, or calls one of the robot's services and reports its answer when it comes."""
             if kind == "posture":
                 posture.publish(String(data=name)); return "SENT"
-            client = docks.get(name)
+            client, spec = docks.get(name, (None, None))
             if client is None or not client.service_is_ready():
-                return "DOCK_SERVICE_NOT_AVAILABLE"
-            future = client.call_async(Trigger.Request())
+                return "ROBOT_SERVICE_NOT_AVAILABLE"
+            request = SetBool.Request(data=bool(spec["data"])) if "data" in spec else Trigger.Request()
+            future = client.call_async(request)
             future.add_done_callback(lambda f: loop.call_soon_threadsafe(
                 report, name, bool(f.result().success) if f.exception() is None else False,
                 (f.result().message if f.exception() is None else str(f.exception()))[:200]))
             return "CALLED"
-        log.warning("COMMANDS ARE ENABLED IN THE CONFIGURATION: %s on %s%s", ", ".join(n for n in commands.allow if n not in DOCK_COMMANDS), c["posture_topic"],
-                    " · dock services: " + ", ".join(docks) if docks else "")
+        log.warning("COMMANDS ARE ENABLED IN THE CONFIGURATION: %s on %s%s", ", ".join(n for n in commands.allow if n not in SERVICE_COMMANDS), c["posture_topic"],
+                    " · robot services: " + ", ".join(docks) if docks else "")
     if publish is None and send is None:
         log.info("read-only: this node has no publishers")
     threading.Thread(target=lambda: rclpy.spin(node), daemon=True, name="ros").start()
@@ -388,7 +401,7 @@ class Bridge:
 
     def command_answer(self, name, success, message):
         """The robot's answer to a dock service call."""
-        log.info("dock %s -> %s %s", name, success, message)
+        log.info("robot service %s -> %s %s", name, success, message)
         self.last_command = {"name": name, "ok": success, "result": "ROBOT: " + (message or ("ok" if success else "refused")), "time": time.time(), "by": "robot"}
         self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
 
@@ -415,7 +428,10 @@ class Bridge:
             now = time.time()
             with self.latest.lock:
                 st, st_rx, odom = self.latest.status, self.latest.status_rx, self.latest.odom
-                ranges = {k: {"range": round(v[0], 3), "age": round(now - v[1], 3)} for k, v in self.latest.ranges.items()}
+                # JSON has no infinity: "no_echo" = nothing within range, "too_close" = under the sensor's minimum
+                ranges = {k: {"range": round(v[0], 3) if np.isfinite(v[0]) else None, "age": round(now - v[1], 3),
+                              "reading": "ok" if np.isfinite(v[0]) else "no_echo" if v[0] > 0 else "too_close" if v[0] < 0 else "invalid"}
+                          for k, v in self.latest.ranges.items()}
                 cams = {k: {"stamp": v[1], "age": round(now - v[2], 3), "seq": v[3]} for k, v in self.latest.frames.items()}
                 clouds = [v[0] for v in self.latest.clouds.values() if now - v[1] <= self.cfg["zone"]["max_age_s"]]
             pts = np.concatenate(clouds) if clouds else np.zeros((0, 2), np.float32)
@@ -524,8 +540,8 @@ def main():
         print("  allowed clients: %d · token: %d characters" % (len(cfg["allow"]), len(token)))
         print("  reads %d topics: %s" % (len([t for t in topics if t]), ", ".join(t for t in topics if t)))
         writes = ([cfg["drive"]["topic"] + " (gated drive, max %.2f m/s)" % cfg["drive"]["max_vx"]] if cfg["drive"]["enabled"] else []) + \
-                 ([cfg["commands"]["posture_topic"] + " (" + ", ".join(n for n in cfg["commands"]["allow"] if n not in DOCK_COMMANDS) + ")"] if cfg["commands"]["enabled"] else []) + \
-                 (["dock services: " + ", ".join(n for n in cfg["commands"]["allow"] if n in DOCK_COMMANDS)] if cfg["commands"]["enabled"] and any(n in DOCK_COMMANDS for n in cfg["commands"]["allow"]) else [])
+                 ([cfg["commands"]["posture_topic"] + " (" + ", ".join(n for n in cfg["commands"]["allow"] if n not in SERVICE_COMMANDS) + ")"] if cfg["commands"]["enabled"] else []) + \
+                 (["robot services: " + ", ".join(n for n in cfg["commands"]["allow"] if n in SERVICE_COMMANDS)] if cfg["commands"]["enabled"] and any(n in SERVICE_COMMANDS for n in cfg["commands"]["allow"]) else [])
         print("  writes: %s" % ("; ".join(writes) if writes else "nothing (drive and commands are off)"))
         print("  stop zone: %.2f m front and rear, %.2f m sides, from a %.2f x %.2f m footprint" % (cfg["zone"]["margin_front_rear"], cfg["zone"]["margin_side"], 2 * cfg["zone"]["half_length"], 2 * cfg["zone"]["half_width"]))
         print("  camera resize: %s" % resize)

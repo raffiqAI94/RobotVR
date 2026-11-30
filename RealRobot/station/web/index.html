@@ -158,10 +158,12 @@ function drawTop() {
   // ultrasonics
   if (status && hello && hello.ultrasonics) for (const side of ['left', 'right']) {
     const u = status.ultrasonics[side]; if (!u || u.age > 1) continue;
-    const s = side === 'left' ? 1 : -1, y0 = s * hello.ultrasonics.mount_y, [ax, ay] = P(0.18, y0), [bx, by] = P(0.18, y0 + s * Math.min(u.range, 2.2));
+    if (u.reading === 'invalid') continue;
+    const reach = u.reading === 'no_echo' ? 2.2 : u.reading === 'too_close' ? 0.2 : Math.min(u.range, 2.2);
+    const s = side === 'left' ? 1 : -1, y0 = s * hello.ultrasonics.mount_y, [ax, ay] = P(0.18, y0), [bx, by] = P(0.18, y0 + s * reach);
     g.strokeStyle = '#38a8f0'; g.lineWidth = 2; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
     g.beginPath(); g.moveTo(bx, by - 16); g.lineTo(bx, by + 16); g.stroke();
-    g.fillStyle = '#38a8f0'; g.font = '11px system-ui'; g.textAlign = s > 0 ? 'right' : 'left'; g.fillText(u.range.toFixed(2) + ' m', bx - s * 6, by - 20);
+    g.fillStyle = '#38a8f0'; g.font = '11px system-ui'; g.textAlign = s > 0 ? 'right' : 'left'; g.fillText(u.reading === 'no_echo' ? 'no echo' : u.reading === 'too_close' ? 'very close' : u.range.toFixed(2) + ' m', bx - s * 6, by - 20);
   }
   // obstacle points
   if (status && fresh) { g.fillStyle = '#ffd166'; const p = status.points_cm; for (let i = 0; i + 1 < p.length; i += 2) { const [x, y] = P(p[i] / 100, p[i + 1] / 100); g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
@@ -204,9 +206,9 @@ function tick() {
   if (events.length) drawEvents();
 }
 // ---- controls
-const LABEL = { stand: 'Stand', sit: 'Sit', crawl: 'Crawl', lock: 'Lock', unlock: 'Unlock', walk_mode: 'Walk mode', front_light_on: 'Front light on', front_light_off: 'Front light off',
+const LABEL = { teleop_on: 'Teleop mode on', teleop_off: 'Teleop mode off', stand: 'Stand', sit: 'Sit', crawl: 'Crawl', lock: 'Lock', unlock: 'Unlock', walk_mode: 'Walk mode', front_light_on: 'Front light on', front_light_off: 'Front light off',
   rear_light_on: 'Rear light on', rear_light_off: 'Rear light off', dock: 'Dock', undock: 'Undock', dock_stop: 'Stop docking' };
-const CONFIRM = ['dock', 'undock', 'lock'];
+const CONFIRM = ['dock', 'undock', 'lock', 'teleop_on'];
 function buildCommands() {
   const box = $('cmds'); box.innerHTML = '';
   for (const name of (hello.write.commands || [])) {

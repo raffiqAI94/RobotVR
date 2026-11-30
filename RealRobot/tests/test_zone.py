@@ -88,6 +88,15 @@ class Geometry(unittest.TestCase):
         close = range_source(FOOT, "right", 0.05, -0.10, 0.2, 2.0, 100.0)             # under the sensor's minimum: very close, not 'nothing'
         self.assertIn("right", report(extra={"uss_right": close})["occupied"])
 
+    def test_ultrasonic_no_echo_is_clear_and_nan_is_unknown(self):
+        inf = float("inf")
+        r = report(extra={"uss_right": range_source(FOOT, "right", inf, 0.10, 0.2, 2.0, 100.0)}, front_rx=None, rear_rx=None)
+        self.assertNotIn("right", r["unknown"]); self.assertNotIn("right", r["occupied"])
+        r = report(extra={"uss_right": range_source(FOOT, "right", float("nan"), 0.10, 0.2, 2.0, 100.0)}, front_rx=None, rear_rx=None)
+        self.assertIn("right", r["unknown"])
+        r = report(extra={"uss_right": range_source(FOOT, "right", -inf, 0.10, 0.2, 2.0, 100.0)})
+        self.assertIn("right", r["occupied"])
+
     def test_ultrasonic_is_the_side_sensor(self):
         """With only the ultrasonics fresh, the sides are known; front, rear and corners are not."""
         src = {"uss_left": range_source(FOOT, "left", 1.2, 0.10, 0.2, 2.0, 100.0), "uss_right": range_source(FOOT, "right", 2.0, 0.10, 0.2, 2.0, 100.0)}
@@ -206,7 +215,7 @@ class Commands(unittest.TestCase):
 
     def test_allowed_command_from_the_lease_holder(self):
         self.assertEqual(self.c.request("A", "A", "stand", OK_STATUS, 0.1), (True, "posture"))
-        self.clock.t += 2; self.assertEqual(self.c.request("A", "A", "dock", OK_STATUS, 0.1), (True, "dock"))
+        self.clock.t += 2; self.assertEqual(self.c.request("A", "A", "dock", OK_STATUS, 0.1), (True, "service"))
 
     def test_refusals(self):
         self.assertEqual(self.c.request("B", "A", "stand", OK_STATUS, 0.1), (False, "NOT_IN_CONTROL"))
