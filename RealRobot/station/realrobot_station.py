@@ -40,6 +40,7 @@ class Station:
         self.controller = None          # the one browser connection that may drive and send commands
         self.caps = {}                  # browser -> can it decode H.264 video
         self.codec = None               # what this station asked the robot for
+        self.bundle_at = 0.0            # when the last evidence bundle was made
         self.snaps = []                 # evidence bundles waiting for full snapshots: [(folder, label, cameras still missing)]
         # Screens that reach this station through the Live Ops gateway (the port the headset uses has no login) need
         # the control code to take control. A browser on this workstation itself (loopback, direct) does not.
@@ -70,7 +71,7 @@ class Station:
         url = "%s/?token=%s" % (self.args.bridge.rstrip("/"), self.token)
         while True:
             try:
-                async with websockets.connect(url, max_size=8 << 20, ping_interval=5, ping_timeout=20, open_timeout=10) as ws:
+                async with websockets.connect(url, max_size=8 << 20, ping_interval=2, ping_timeout=6, open_timeout=5, close_timeout=1) as ws:
                     self.set_link(True)
                     self.robot_ws = ws; self.codec = None
                     await self.choose_codec()
@@ -88,7 +89,7 @@ class Station:
             except Exception as e:
                 log.info("bridge: %s", (type(e).__name__ + " " + str(e))[:100])
             self.set_link(False)
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(0.3)
 
     async def ping(self, ws):
         while True:
@@ -117,15 +118,17 @@ class Station:
             return
         if t == "hello":
             self.hello = m
+            asyncio.ensure_future(self.choose_codec())          # now known: can this bridge switch the pictures off
         elif t == "status":
             self.last_status = d
             self.finish_bundles()
-        elif t == "zone_event" and self.save and d.get("to") == "occupied":
+        elif t == "zone_event" and self.save and d.get("to") == "occupied" and d.get("advisory") is False and time.time() - self.bundle_at > 60.0:      # only while driving, at most once a minute
             self.start_bundle(d)
         self.tell(m)
 
     # ---- evidence around a zone intrusion: the event, the status, and the frames just before and after it
     def start_bundle(self, event):
+        self.bundle_at = time.time()
         folder = self.save / ("%s_event%03d_%s" % (time.strftime("%Y%m%d-%H%M%S"), event["id"], event["sector"]))
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "event.json").write_text(json.dumps({"event": event, "status_at_event": self.last_status, "clock_robot_minus_station": self.offset}, indent=1))
@@ -148,13 +151,14 @@ class Station:
         await ws.send_str(json.dumps({"t": "photo", "ok": n > 0, "result": "%d pictures saved · %s" % (n, folder.name) if n else "NO_PICTURE_ARRIVED"}))
 
     def ask_snapshot(self, folder, label):
-        self.snaps.append([folder, label, {0, 1}])
+        self.snaps = [k for k in self.snaps if time.time() - k[3] < 15.0]        # one that never came does not hold up the next
+        self.snaps.append([folder, label, {0, 1}, time.time()])
         asyncio.ensure_future(self.to_robot({"t": "snapshot"}))
 
     def store_snapshot(self, cam, rx, jpeg):
         if not self.snaps:
             return
-        folder, label, missing = self.snaps[0]
+        folder, label, missing = self.snaps[0][:3]
         if cam in missing or cam == 2:                      # the inspection camera is extra: a bundle never waits for it
             (folder / ("%s_%s_rx%.3f.jpg" % (("front", "rear", "ptz")[cam], label, rx))).write_bytes(jpeg)
             missing.discard(cam)
@@ -163,7 +167,11 @@ class Station:
 
     async def choose_codec(self):
         """H.264 video from the robot when every screen here can decode it (much smoother on a thin link); else pictures."""
-        want = "h264" if self.caps and all(self.caps.values()) else "jpeg"
+        offers = (json.loads(self.hello).get("video") if self.hello else None) or ["jpeg", "h264"]
+        if not self.caps:                        # nobody is watching: no pictures at all
+            want = "off" if "off" in offers else "h264"
+        else:
+            want = "h264" if all(self.caps.values()) else "jpeg"
         if want != self.codec and await self.to_robot({"t": "video", "codec": want}):
             self.codec = want; log.info("cameras from the robot as %s", want)
             self.tell(json.dumps({"t": "codec", "codec": want}))
@@ -176,7 +184,6 @@ class Station:
                     stamp, rx, jpeg = self.frames[cam][-1]
                     (folder / ("%s_after_rx%.3f.jpg" % (name, rx))).write_bytes(jpeg)
             (folder / "status_after.json").write_text(json.dumps(self.last_status, indent=1))
-            self.ask_snapshot(folder, "after")
             self.pending.remove((due, folder))
 
     # ---- control: one screen at a time

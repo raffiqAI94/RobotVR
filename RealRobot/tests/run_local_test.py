@@ -41,7 +41,7 @@ async def main():
     user_pubs = [l.strip() for l in pubs.splitlines() if l.strip() and "/rosout" not in l and "/parameter_events" not in l]
     subs = [l.strip().split(":")[0] for l in info.split("Subscribers:")[1].split("Publishers:")[0].splitlines() if l.strip() and "/parameter_events" not in l] if "Subscribers:" in info else []
     check("read-only bridge has no publishers of its own", user_pubs == [], str(user_pubs))
-    check("bridge subscribes only to the configured topics", sorted(subs) == sorted(["/robot/safety/status", "/front_camera/image_compressed", "/rear_camera/image_compressed", "/velodyne_points_obstacles", "/uss_driver/uss_left/range", "/uss_driver/uss_right/range", "/odom/current_pose"]), "%d topics" % len(subs))
+    check("bridge subscribes only to the configured topics", sorted(subs) == sorted(["/robot/safety/status", "/front_camera/image_compressed", "/rear_camera/image_compressed", "/velodyne_points_obstacles", "/uss_driver/uss_left/range", "/uss_driver/uss_right/range", "/odom/current_pose", "/dock/status"]), "%d topics" % len(subs))
     statuses, events, frames = [], [], {0: [], 1: []}
     async def listen():
         async with aiohttp.ClientSession() as s:
@@ -88,7 +88,7 @@ async def main():
     check("camera frames arrive (front, rear)", fr(0, 2, 30) > 4 and fr(1, 2, 30) > 4, "%.1f / %.1f fps" % (fr(0, 2, 30), fr(1, 2, 30)))
     check("frozen rear camera: no rear frames while frozen", fr(1, 34, 37.5) == 0, "%.1f fps" % fr(1, 34, 37.5))
     bundles = sorted((out / "events").glob("*")) if (out / "events").exists() else []
-    check("evidence bundle saved for an intrusion (event + frames before and after)", any((b / "event.json").exists() and list(b.glob("front_before_*")) and list(b.glob("rear_after_*")) for b in bundles), "%d bundles" % len(bundles))
+    check("nobody driving: zone events make no evidence bundles (no picture bursts on the robot's Wi-Fi)", len(ev) > 0 and not bundles, "%d events, %d bundles" % (len(ev), len(bundles)))
     check("drive gate reports disabled in every status", all(d["drive"]["enabled_in_config"] is False and not d["drive"]["armed"] for _, d in statuses), "%d statuses" % len(statuses))
     (out / "result.json").write_text(json.dumps({"checks": checks, "statuses": len(statuses), "events": [d for _, d in events]}, indent=1))
 

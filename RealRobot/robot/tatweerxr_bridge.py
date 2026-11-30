@@ -253,7 +253,7 @@ class Bridge:
         self.send_command = None
         self.last_command = None
         self.busy, self.slow = 0.0, False      # camera frames waiting behind a slow link
-        self.ptz = PtzCamera(cfg.get("ptz") or {}, lambda: bool(self.clients), self.ptz_picture)
+        self.ptz = PtzCamera(cfg.get("ptz") or {}, lambda: any(c["codec"] != "off" for c in self.clients.values()), self.ptz_picture)
         self.cams = list(cfg["read"]["cameras"]) + (["ptz"] if self.ptz.use else [])
         v = cfg.get("video") or {}
         self.ladder = v.get("ladder") or {}
@@ -263,7 +263,7 @@ class Bridge:
         self.drops = {i: collections.deque() for i in range(len(self.cams))}
         self.level_at = {i: 0.0 for i in range(len(self.cams))}
         self.fed_seq = {}
-        self.log_sent = None
+        self.log_sent, self.snap_at = None, 0.0
         self.fed_at = {}
         self.journal = []                       # recent operator-facing events: the status log on every display
         self.gate_was = None
@@ -273,6 +273,7 @@ class Bridge:
         self.clients = {}           # websocket -> {"id", "queue", "sent": {camera: seq}}
         self.zone = None
         self.was = {}               # sector -> "clear" | "occupied" | "unknown"
+        self.clear_since = {}       # sector -> since when it has looked clear, before that is reported
         self.dock_was = None        # the dock phase last reported (zone paused while set)
         self.events = []
         self.event_id = 0
@@ -319,8 +320,13 @@ class Bridge:
             return
         for s in SECTORS:
             state = "unknown" if s in self.zone["unknown"] else "occupied" if s in self.zone["occupied"] else "clear"
+            if state == "clear" and self.was.get(s) not in (None, "clear"):
+                if now - self.clear_since.setdefault(s, now) < 1.0:
+                    continue
+            else:
+                self.clear_since.pop(s, None)
             if self.was.get(s) not in (None, state):
-                self.event_id += 1
+                self.clear_since.pop(s, None); self.event_id += 1
                 sec = self.zone["sectors"][s]
                 with self.latest.lock:
                     st = dict(self.latest.status or {})
@@ -400,7 +406,7 @@ class Bridge:
                                        "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None,
                                                  "commands": list(self.commands.allow) if self.commands.enabled else []},
                                        "limits": {"max_vx": self.gate.max_vx, "max_wz": self.gate.max_wz, "deadman_s": self.gate.deadman},
-                                       "video": ["jpeg", "h264"],
+                                       "video": ["jpeg", "h264", "off"],
                                        "events": self.events[-10:]}))
 
         async def writer():
@@ -428,7 +434,7 @@ class Bridge:
                 except ValueError:
                     continue
                 if m.get("t") == "video":
-                    client["codec"] = "h264" if m.get("codec") == "h264" else "jpeg"; client["v"] = {}
+                    client["codec"] = m.get("codec") if m.get("codec") in ("h264", "off") else "jpeg"; client["v"] = {}; client["video"].clear(); client["frames"].clear()
                     log.info("client %s: cameras as %s", client["id"], client["codec"])
                 elif m.get("t") == "snapshot":
                     self.snapshot(client)
@@ -485,13 +491,17 @@ class Bridge:
 
     # ---------------- camera video
     def snapshot(self, client):
-        """The newest full picture of each camera, once (evidence for a zone event; not for display)."""
+        """The newest picture of each camera, once, scaled down (evidence; not for display). At most one set every 10 s:
+        three pictures at once are a burst the robot's Wi-Fi feels."""
+        if time.time() - self.snap_at < 10.0:
+            return
+        self.snap_at = time.time()
         with self.latest.lock:
             frames = dict(self.latest.frames)
         for index, name in sorted(enumerate(self.cams), key=lambda p: p[0] < 2):      # the inspection camera first: a bundle closes with front and rear
             if name in frames:
                 jpeg, stamp, rx, seq = frames[name]
-                self.offer_text(client, MAGIC + struct.pack("<BBHddI", 1, index, 2, stamp, rx, seq & 0xFFFFFFFF) + jpeg)
+                self.offer_text(client, MAGIC + struct.pack("<BBHddI", 1, index, 2, stamp, rx, seq & 0xFFFFFFFF) + shrink(jpeg, 1280, 65))
 
     @staticmethod
     def offer_text(client, item):
@@ -667,7 +677,8 @@ class Bridge:
                 cm = np.clip(np.round(pts * 100), -32000, 32000).astype("<i2")
                 packet = MAGIC + struct.pack("<BBH", 3, 0, len(cm)) + cm.tobytes()
                 for c in self.clients.values():
-                    self.offer_text(c, packet)
+                    if c["codec"] != "off":
+                        self.offer_text(c, packet)
             last = self.journal[-1]["time"] if self.journal else None
             if last != self.log_sent:
                 self.log_sent = last; self.broadcast(json.dumps({"t": "log", "entries": self.journal[-12:]}))
@@ -713,7 +724,7 @@ class Bridge:
         self.loop = asyncio.get_event_loop()
         self.ptz.start()
         tasks = [self.control_loop(), self.status_loop(), self.video_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cams)]
-        async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=5, ping_timeout=20):
+        async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=2, ping_timeout=6):
             log.info("listening on %s:%d · allowed %d address(es) · drive %s · commands %s", host, port, len(self.cfg["allow"]),
                      "ENABLED (max %.2f m/s)" % self.gate.max_vx if self.gate.enabled_in_config else "off", "ENABLED" if self.commands.enabled else "off")
             await asyncio.gather(*tasks)
