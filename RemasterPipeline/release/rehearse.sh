@@ -34,7 +34,11 @@ CODESNAP="$(ls "$SNAP"/pre-release-*-code.tar.zst 2>/dev/null | head -1 || true)
 manifest "$SIM/player" | diff -q - "$SIMROOT/production-player.files" >/dev/null || { echo "ROLLED-BACK COPY DIFFERS"; exit 4; }; echo "rolled-back copy identical to the production player"
 diff -rq --exclude=logs "$PROD/player" "$SIM/player" || { echo "diff -r found differences"; exit 4; }; echo "diff -r against production: no differences"
 if [ -f "$RC/CODESUMS" ]; then
-  while read -r _ f; do cmp -s "$PROD/$f" "$SIM/$f" || { echo "CODE DIFFERS after rollback: $f"; exit 4; }; done < "$RC/CODESUMS"
+  # a file the release added must be gone again (absent in both); every other file byte-identical to production
+  while read -r _ f; do
+    if [ ! -e "$PROD/$f" ] && [ ! -e "$SIM/$f" ]; then continue; fi
+    cmp -s "$PROD/$f" "$SIM/$f" || { echo "CODE DIFFERS after rollback: $f"; exit 4; }
+  done < "$RC/CODESUMS"
   echo "rolled-back code identical to production ($(wc -l < "$RC/CODESUMS") files)"
 fi
 echo "== rolled-back player on staging"; stage_check "$SIM/player"
