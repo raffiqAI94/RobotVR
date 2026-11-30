@@ -53,7 +53,7 @@ async def main():
                         if d.get("t") == "status": statuses.append((now, d))
                         elif d.get("t") == "zone_event": events.append((now, d))
                         elif d.get("t") == "hello": hello.update(d)
-                    elif m.type == aiohttp.WSMsgType.BINARY: frames[m.data[5]].append(now)
+                    elif m.type == aiohttp.WSMsgType.BINARY and m.data[4] in (1, 2): frames[m.data[5]].append(now)
     hello = {}; task = asyncio.ensure_future(listen())
     async with async_playwright() as pw:
         b = await pw.chromium.launch(channel="chrome", headless=True)

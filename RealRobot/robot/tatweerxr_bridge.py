@@ -22,16 +22,20 @@ Messages to clients
   text  {"t":"hello", ...}                       once: footprint, margin, cameras, what is writable
   text  {"t":"status", ...}                      5 Hz: robot safety state, source ages, zone report, obstacle points, drive gate
   text  {"t":"zone_event", ...}                  when a sector becomes occupied / clear / unknown
-  bin   b"TXR1" + <BBHddI> + JPEG                camera frames: kind=1, camera index, 0, header stamp, receive time, sequence
+  bin   b"TXR1" + <BBHddI> + JPEG                camera picture: kind=1, camera index, flags (bit 1: evidence snapshot), header stamp, receive time, sequence
+  bin   b"TXR1" + <BBHddI> + H.264 Annex B       camera video (clients that asked for it): kind=2, camera, flags (bit 0: key frame), stamp, receive time, frame number
+  bin   b"TXR1" + <BBH> + int16 pairs            obstacle points near the robot, centimetres in the body frame: kind=3, 0, count (2 Hz)
+  text  {"t":"log","entries":[...]}              the status log, when it changes
 Messages from clients
   {"t":"ping","t0":...}                          -> {"t":"pong","t0":...,"robot_time":...}
-  {"t":"ack","cam":i,"seq":n}                    a camera frame has arrived: the next one of that camera may be sent.
-                                                 This paces the pictures to what the link really carries (no backlog).
+  {"t":"ack","cam":i,"seq":n}                    a camera picture or video frame has arrived: paces the cameras to what the link really carries
+  {"t":"video","codec":"h264"|"jpeg"}            how this client wants the cameras (default jpeg)
+  {"t":"snapshot"}                               send the newest full picture of each camera once (evidence)
   {"t":"drive", "op":"acquire|enable|release|stop"}   acquire/release also serve commands; stop is open to every client
   {"t":"drive", "op":"frame","seq":n,"ms":client clock ms,"vx":-1..1,"wz":-1..1}
   {"t":"cmd", "name":"stand|sit|crawl|lock|unlock|front_light_on|...|dock|undock|dock_stop"}   lease holder only
 """
-import argparse, asyncio, hmac, http, json, logging, os, struct, subprocess, sys, threading, time
+import argparse, asyncio, collections, hmac, http, json, logging, os, struct, subprocess, sys, threading, time
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -40,6 +44,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
+from video import CamEncoder  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
 VERSION = "0.2"
@@ -233,6 +238,16 @@ class Bridge:
         self.send_command = None
         self.last_command = None
         self.busy, self.slow = 0.0, False      # camera frames waiting behind a slow link
+        v = cfg.get("video") or {}
+        self.ladder = v.get("ladder") or {}
+        self.level = {i: int(v.get("start_level", 1)) for i in range(len(cfg["read"]["cameras"]))}
+        self.window = int(v.get("window_frames", 8))
+        self.enc = {}                           # camera index -> CamEncoder, while some client wants video
+        self.drops = {i: collections.deque() for i in range(len(cfg["read"]["cameras"]))}
+        self.level_at = {i: 0.0 for i in range(len(cfg["read"]["cameras"]))}
+        self.fed_seq = {}
+        self.log_sent = None
+        self.fed_at = {}
         self.journal = []                       # recent operator-facing events: the status log on every display
         self.gate_was = None
         self.vendor_was = None
@@ -328,7 +343,8 @@ class Bridge:
     async def handler(self, ws):
         peer = ws.remote_address[0] if ws.remote_address else "?"
         client = {"id": "%s#%d" % (peer, id(ws) % 10000), "queue": asyncio.Queue(maxsize=20), "frames": {}, "wake": asyncio.Event(), "sent": {},
-                  "flight": {}, "trip": None}      # camera index -> (seq, time sent) of the frame not yet acknowledged; smoothed frame trip time
+                  "flight": {}, "trip": None,      # camera index -> (seq, time sent) of the picture not yet acknowledged; smoothed picture trip time
+                  "codec": "jpeg", "video": collections.deque(), "v": {}}   # video frames waiting (in order), per camera: key-frame need and frames in flight
         try:                                        # a small send buffer: what is not on its way yet stays here, where it can be replaced
             import socket
             sock = ws.transport.get_extra_info("socket")
@@ -344,6 +360,7 @@ class Bridge:
                                        "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None,
                                                  "commands": list(self.commands.allow) if self.commands.enabled else []},
                                        "limits": {"max_vx": self.gate.max_vx, "max_wz": self.gate.max_wz, "deadman_s": self.gate.deadman},
+                                       "video": ["jpeg", "h264"],
                                        "events": self.events[-10:]}))
 
         async def writer():
@@ -353,6 +370,8 @@ class Bridge:
                 while True:
                     while not client["queue"].empty():              # status and replies always go before pictures
                         await ws.send(client["queue"].get_nowait())
+                    if client["video"]:                             # video frames: every one, in order (they depend on each other)
+                        await ws.send(client["video"].popleft()); continue
                     if not client["frames"]:
                         break
                     cams = sorted(client["frames"]); turn += 1
@@ -368,7 +387,19 @@ class Bridge:
                     m = json.loads(raw)
                 except ValueError:
                     continue
-                if m.get("t") == "ack":
+                if m.get("t") == "video":
+                    client["codec"] = "h264" if m.get("codec") == "h264" else "jpeg"; client["v"] = {}
+                    log.info("client %s: cameras as %s", client["id"], client["codec"])
+                elif m.get("t") == "snapshot":
+                    self.snapshot(client)
+                elif m.get("t") == "ack" and m.get("kind") == 2:
+                    st = client["v"].get(m.get("cam"))
+                    if st:
+                        while st["flight"] and st["flight"][0][0] <= (m.get("seq") or -1):
+                            k, t0 = st["flight"].popleft()
+                            if k == m.get("seq"):
+                                trip = time.time() - t0; client["trip"] = trip if client["trip"] is None else 0.8 * client["trip"] + 0.2 * trip
+                elif m.get("t") == "ack":
                     cam, sent = m.get("cam"), client["flight"].get(m.get("cam"))
                     if sent and sent[0] == m.get("seq"):
                         trip = time.time() - sent[1]
@@ -387,6 +418,7 @@ class Bridge:
             self.clients.pop(ws, None)
             self.gate.release(client["id"], "LINK_LOST")
             log.info("client %s left (%d online)", client["id"], len(self.clients))
+            self.manage_video()
 
     def on_drive(self, client, m):
         op, who = m.get("op"), client["id"]
@@ -409,6 +441,83 @@ class Bridge:
         self.note("drive", "%s: %s" % (op, "ok" if ok else why.replace("_", " ").lower()))
         self.offer(client, json.dumps({"t": "drive", "op": op, "ok": ok, "result": why}))
 
+    # ---------------- camera video
+    def snapshot(self, client):
+        """The newest full picture of each camera, once (evidence for a zone event; not for display)."""
+        with self.latest.lock:
+            frames = dict(self.latest.frames)
+        for index, name in enumerate(self.cfg["read"]["cameras"]):
+            if name in frames:
+                jpeg, stamp, rx, seq = frames[name]
+                self.offer_text(client, MAGIC + struct.pack("<BBHddI", 1, index, 2, stamp, rx, seq & 0xFFFFFFFF) + jpeg)
+
+    @staticmethod
+    def offer_text(client, item):
+        """Queued like text (not replaceable), for one-off binary messages."""
+        q = client["queue"]
+        if not q.full():
+            q.put_nowait(item); client["wake"].set()
+
+    def video_unit(self, index, key, data, stamp, rx, number, codec):
+        """From an encoder thread: hand the frame to the event loop."""
+        self.loop.call_soon_threadsafe(self.deliver_video, index, key, data, stamp, rx, number, codec)
+
+    def deliver_video(self, index, key, data, stamp, rx, number, codec):
+        packet = MAGIC + struct.pack("<BBHddI", 2, index, 1 if key else 0, stamp, rx, number & 0xFFFFFFFF) + data
+        now = time.time()
+        for c in self.clients.values():
+            if c["codec"] != "h264":
+                continue
+            st = c["v"].setdefault(index, {"need_key": True, "flight": collections.deque(), "codec": None})
+            while st["flight"] and now - st["flight"][0][1] > 3.0:     # unacknowledged for 3 s: lost
+                st["flight"].clear(); st["need_key"] = True
+            if st["need_key"] and not key:
+                continue
+            if len(st["flight"]) >= self.window:                          # the link is behind: skip to the next key frame
+                st["need_key"] = True; self.drops[index].append(now); continue
+            st["need_key"] = False; st["flight"].append((number, now))
+            c["video"].append(packet); c["wake"].set()
+
+    def video_level(self, index):
+        names = list(self.cfg["read"]["cameras"])
+        ladder = self.ladder.get(names[index]) or [[640, 360, 10, 150]]
+        return ladder[max(0, min(len(ladder) - 1, self.level[index]))], len(ladder)
+
+    def manage_video(self):
+        """Encoders run while some client wants video. Quality follows the link: a step down when frames had to be
+        dropped in the last 8 s, a step up after 30 s without drops."""
+        wanted = any(c["codec"] == "h264" for c in self.clients.values())
+        now = time.time()
+        for index in range(len(self.cfg["read"]["cameras"])):
+            enc = self.enc.get(index)
+            if not wanted:
+                if enc:
+                    enc.stop(); del self.enc[index]
+                continue
+            d = self.drops[index]
+            while d and now - d[0] > 8.0:
+                d.popleft()
+            (w, h, fps, kbps), steps = self.video_level(index)
+            if enc is None and not self.level_at[index]:
+                self.level_at[index] = now                  # the first start counts as a change: 30 s without drops before going up
+            change = 0
+            if d and self.level[index] < steps - 1 and now - self.level_at[index] > 8.0:
+                change = 1
+            elif not d and self.level[index] > 0 and now - self.level_at[index] > 30.0:
+                change = -1
+            if change:
+                self.level[index] += change; self.level_at[index] = now; d.clear()
+                (w, h, fps, kbps), _ = self.video_level(index)
+                self.note("video", "%s camera %s: %dx%d, %d fps" % (list(self.cfg["read"]["cameras"])[index], "lower" if change > 0 else "higher", w, h, fps))
+            if enc is None or change or enc.proc is None or enc.proc.poll() is not None:
+                if enc:
+                    enc.stop()
+                enc = self.enc[index] = CamEncoder(index, w, h, fps, kbps, self.video_unit); enc.start()
+                for c in self.clients.values():
+                    if index in c["v"]:
+                        c["v"][index]["need_key"] = True; c["v"][index]["flight"].clear()
+                self.level_at[index] = self.level_at[index] or now
+
     def on_command(self, client, name):
         with self.latest.lock:
             st, rx = self.latest.status, self.latest.status_rx
@@ -430,6 +539,14 @@ class Bridge:
         self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
 
     # ---------------- periodic work
+    async def video_loop(self):
+        while True:
+            await asyncio.sleep(1.0)
+            try:
+                self.manage_video()
+            except Exception:
+                log.exception("video")
+
     async def control_loop(self):
         """20 Hz: zone report and, only with drive enabled, the gated command."""
         while True:
@@ -471,9 +588,6 @@ class Bridge:
                           for k, v in self.latest.ranges.items()}
                 cams = {k: {"stamp": v[1], "age": round(now - v[2], 3), "seq": v[3]} for k, v in self.latest.frames.items()}
                 clouds = [v[0] for v in self.latest.clouds.values() if now - v[1] <= self.cfg["zone"]["max_age_s"]]
-            pts = np.concatenate(clouds) if clouds else np.zeros((0, 2), np.float32)
-            if len(pts) > self.cfg["max_points"]:
-                pts = pts[np.linspace(0, len(pts) - 1, self.cfg["max_points"]).astype(int)]
             ok = self.robot_ok()
             self.broadcast(json.dumps({"t": "status", "now": now,
                                        "robot": dict(st or {}, age=None if st_rx is None else round(now - st_rx, 3)),
@@ -481,14 +595,27 @@ class Bridge:
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
                                        "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
                                        "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
-                                       "log": self.journal[-12:],
                                        "vendor": None if not self.latest.vendor else {"result": self.latest.vendor[0], "reason": self.latest.vendor[1], "age": round(now - self.latest.vendor[3], 2)},
                                        "frame_trip_s": max([c["trip"] for c in self.clients.values() if c["trip"] is not None] or [None], key=lambda v: v or 0),
-                                       "points_cm": np.round(pts * 100).astype(int).ravel().tolist()}))
+                                       }))
+            # obstacle points twice a second, as a small binary message; the status log only when it has changed
+            self.status_n = getattr(self, "status_n", 0) + 1
+            if self.status_n % max(1, round(self.cfg["status_hz"] / 2)) == 0:
+                pts = np.concatenate(clouds) if clouds else np.zeros((0, 2), np.float32)
+                pts = pts[(np.abs(pts[:, 0]) < 2.6) & (np.abs(pts[:, 1]) < 2.6)]
+                if len(pts) > self.cfg["max_points"]:
+                    pts = pts[np.linspace(0, len(pts) - 1, self.cfg["max_points"]).astype(int)]
+                cm = np.clip(np.round(pts * 100), -32000, 32000).astype("<i2")
+                packet = MAGIC + struct.pack("<BBH", 3, 0, len(cm)) + cm.tobytes()
+                for c in self.clients.values():
+                    self.offer_text(c, packet)
+            last = self.journal[-1]["time"] if self.journal else None
+            if last != self.log_sent:
+                self.log_sent = last; self.broadcast(json.dumps({"t": "log", "entries": self.journal[-12:]}))
 
     async def camera_loop(self, name, index):
         cam = self.cfg["cameras"]
-        period, loop = 1.0 / cam["max_fps"], asyncio.get_event_loop()
+        period, loop = 1.0 / max(cam["max_fps"], 15), asyncio.get_event_loop()
         while True:
             await asyncio.sleep(period)
             if not self.clients:
@@ -502,7 +629,11 @@ class Bridge:
             for c in self.clients.values():                               # an acknowledgement that never came frees the camera after 4 s
                 if index in c["flight"] and now - c["flight"][index][1] > 4.0:
                     del c["flight"][index]; c["trip"] = max(c["trip"] or 0, 4.0)
-            fresh = [c for c in self.clients.values() if c["sent"].get(name) != seq]
+            enc = self.enc.get(index)
+            if enc and self.fed_seq.get(index) != seq and now - self.fed_at.get(index, 0) >= 1.0 / enc.fps - 0.01:
+                self.fed_seq[index] = seq; self.fed_at[index] = now
+                loop.run_in_executor(None, enc.feed, jpeg, stamp, rx)
+            fresh = [c for c in self.clients.values() if c["codec"] == "jpeg" and c["sent"].get(name) != seq]
             want = [c for c in fresh if index not in c["frames"] and index not in c["flight"]]     # the previous picture has arrived
             if not want:
                 continue
@@ -520,7 +651,8 @@ class Bridge:
     async def run(self, host, port):
         from websockets.asyncio.server import serve
         self.publish, self.send_command = start_ros(self.cfg, self.latest, self.gate, self.commands, asyncio.get_event_loop(), self.command_answer)
-        tasks = [self.control_loop(), self.status_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cfg["read"]["cameras"])]
+        self.loop = asyncio.get_event_loop()
+        tasks = [self.control_loop(), self.status_loop(), self.video_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cfg["read"]["cameras"])]
         async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=5, ping_timeout=20):
             log.info("listening on %s:%d · allowed %d address(es) · drive %s · commands %s", host, port, len(self.cfg["allow"]),
                      "ENABLED (max %.2f m/s)" % self.gate.max_vx if self.gate.enabled_in_config else "off", "ENABLED" if self.commands.enabled else "off")

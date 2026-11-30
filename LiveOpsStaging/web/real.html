@@ -20,8 +20,8 @@
   .rcol { display: grid; gap: var(--gap); min-width: 0; }
   .rcams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
   .rpane { position: relative; background: var(--surface); border: 2px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
-  .rpane img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; }
-  .rpane.stale { border-color: var(--bad); } .rpane.stale img { opacity: .35; filter: grayscale(1); }
+  .rpane canvas.cam { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; }
+  .rpane.stale { border-color: var(--bad); } .rpane.stale canvas.cam { opacity: .35; filter: grayscale(1); }
   .rpane .rtag { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
   .rpane .rfrozen { position: absolute; inset: 0 0 28px; display: none; align-items: center; justify-content: center; font-size: clamp(16px, 2.2vw, 26px); font-weight: 800; text-shadow: 0 2px 8px #000; }
   .rpane.stale .frozen { display: flex; }
@@ -37,6 +37,8 @@
   #say { min-height: 18px; color: var(--mute); font-size: 12.5px; }
   #top { width: 100%; height: auto; display: block; border-radius: 8px; }
   .legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--mute); font-size: 11.5px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .next { font-weight: 700; padding: 9px 11px; border-radius: 8px; background: rgba(28, 171, 230, .14); color: var(--accent); }
+  .next.ok { background: rgba(52, 199, 123, .14); color: var(--ok); } .next.warn { background: rgba(245, 166, 35, .14); color: var(--warn); } .next.bad { background: rgba(240, 69, 79, .16); color: #ff7079; }
   .slog div { padding: 4px 0; border-top: 1px solid var(--line-soft); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slog div:first-child { border-top: 0; }
   #events div { padding: 6px 0; border-top: 1px solid var(--line-soft); font-size: 12.5px; } #events div:first-child { border-top: 0; }
   #pin input { font: 600 24px var(--mono); letter-spacing: .3em; text-align: center; width: 100%; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
@@ -71,6 +73,7 @@
       </article>
       <article class="panel">
         <div class="panel-head"><span class="eyebrow">Control</span></div>
+        <div class="next info" id="next">—</div>
         <button class="stopbig" id="stop2">STOP</button>
         <div class="row"><button class="primary" id="take">Take control</button><button class="go" id="enable" disabled>Enable drive</button></div>
         <div id="say"></div>
@@ -91,9 +94,9 @@
     </section>
     <section class="rcol centre">
       <div class="rcams">
-        <div class="rpane" id="pane0"><img id="img0" alt="Front camera"><div class="rtag"><span class="chip dark">Front</span><span class="chip dark" id="age0">no picture</span></div><div class="rfrozen"></div>
+        <div class="rpane" id="pane0"><canvas class="cam" id="img0" width="16" height="9" aria-label="Front camera"></canvas><div class="rtag"><span class="chip dark">Front</span><span class="chip dark" id="age0">no picture</span></div><div class="rfrozen"></div>
           <div class="rfoot"><span id="info0">waiting for the first frame</span><span>forward view</span></div></div>
-        <div class="rpane" id="pane1"><img id="img1" alt="Rear camera"><div class="rtag"><span class="chip dark">Rear</span><span class="chip dark" id="age1">no picture</span></div><div class="rfrozen"></div>
+        <div class="rpane" id="pane1"><canvas class="cam" id="img1" width="16" height="9" aria-label="Rear camera"></canvas><div class="rtag"><span class="chip dark">Rear</span><span class="chip dark" id="age1">no picture</span></div><div class="rfrozen"></div>
           <div class="rfoot"><span id="info1">waiting for the first frame</span><span>backward view</span></div></div>
       </div>
       <article class="panel">

@@ -123,17 +123,31 @@ class Gate(unittest.TestCase):
         self.assertEqual(g.acquire("A"), (False, "CONTROL_DISABLED_IN_CONFIG"))
         self.assertIsNone(g.tick(True, report()))
 
+    def settle(self, g, z=None, n=30):
+        out = None
+        for _ in range(n): self.clock.t += 0.05; self.send(g, *self.stick); out = g.tick(True, z or report())
+        return out
+
     def test_normal_drive_is_capped(self):
-        g = self.gate(); self.arm(g); self.send(g, 1.0, 0.0)
-        self.assertEqual(g.tick(True, report()), (0.30, 0.0))
-        g = self.gate(max_vx=0.5, max_wz=0.5); self.arm(g); self.send(g, 1.0, -1.0)
-        self.assertEqual(g.tick(True, report()), (0.5, -0.5))            # the owner's cap: 0.5 m/s
-        self.send(g, -1.0, 0.0); self.assertEqual(g.tick(True, report()), (-0.5, 0.0))
+        g = self.gate(); self.arm(g); self.stick = (1.0, 0.0)
+        self.assertEqual(self.settle(g), (0.30, 0.0))
+        g = self.gate(max_vx=0.5, max_wz=0.5); self.arm(g); self.stick = (1.0, -1.0)
+        self.assertEqual(self.settle(g), (0.5, -0.5))                    # the owner's cap: 0.5 m/s
+        self.stick = (-1.0, 0.0); self.assertEqual(self.settle(g), (-0.5, 0.0))
+
+    def test_gentle_start_and_instant_stop(self):
+        g = self.gate(max_vx=0.5); self.arm(g); self.stick = (1.0, 0.0)
+        speeds = [self.settle(g, n=1)[0] for _ in range(14)]
+        self.assertTrue(all(b >= a for a, b in zip(speeds, speeds[1:])) and abs(speeds[0] - 0.04) < 0.005, speeds[:4])   # 0.8 m/s² x 0.05 s
+        self.assertEqual(speeds[-1], 0.5)
+        self.stick = (0.0, 0.0); self.assertEqual(self.settle(g, n=1)[0], 0.0)          # releasing the stick: zero at once
+        self.stick = (1.0, 0.0); self.settle(g, n=10); self.stick = (-1.0, 0.0)
+        self.assertEqual(self.settle(g, n=1)[0], 0.0)                                       # reversing: through zero first
 
     def test_side_obstacle_blocks_turning_but_not_straight_driving(self):
         beside = blob_at(0.0, 0.34 + 0.2)
-        g = self.gate(); self.arm(g); self.send(g, 1, 0)
-        self.assertEqual(g.tick(True, report(front=beside))[0], 0.30)
+        g = self.gate(); self.arm(g); self.stick = (1, 0)
+        self.assertEqual(self.settle(g, report(front=beside))[0], 0.30)
         self.send(g, 0, 1); self.assertEqual(g.tick(True, report(front=beside)), (0.0, 0.0)); self.assertEqual(g.hold, "ZONE_STOP:left")
 
     def test_operator_stop_and_other_source(self):
@@ -169,8 +183,8 @@ class Gate(unittest.TestCase):
 
     def test_rear_obstacle_does_not_block_forward_but_blocks_reverse_and_turning(self):
         behind = blob(-(0.62 + 0.3), 0.0)
-        g = self.gate(); self.arm(g); self.send(g, 1, 0)
-        self.assertEqual(g.tick(True, report(rear=behind))[0], 0.30)
+        g = self.gate(); self.arm(g); self.stick = (1, 0)
+        self.assertEqual(self.settle(g, report(rear=behind))[0], 0.30)
         self.send(g, -1, 0); self.assertEqual(g.tick(True, report(rear=behind)), (0.0, 0.0)); self.assertEqual(g.hold, "ZONE_STOP:rear")
         g = self.gate(); self.arm(g); self.send(g, 0, 1)
         self.assertEqual(g.tick(True, report(rear=behind)), (0.0, 0.0))
@@ -186,7 +200,7 @@ class Gate(unittest.TestCase):
     def test_slows_towards_the_zone_edge(self):
         g = self.gate(); self.arm(g); self.send(g, 1, 0)
         # third-nearest point 0.65 m from the nose = 0.15 m outside the zone: (0.65 - 0.5) / 1.5 = 0.10 m/s
-        vx, _ = g.tick(True, report(front=blob(0.62 + 0.63, 0.0)))
+        self.stick = (1, 0); vx, _ = self.settle(g, report(front=blob(0.62 + 0.63, 0.0)))
         self.assertAlmostEqual(vx, 0.10, delta=0.01)
 
     def test_late_and_replayed_frames(self):

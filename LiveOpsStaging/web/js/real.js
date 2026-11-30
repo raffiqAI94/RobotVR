@@ -9,7 +9,9 @@ const onHeadset = /OculusBrowser|Quest/i.test(navigator.userAgent);
 let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
-const cams = [{ rx: null, stamp: null, url: null, n: 0, bytes: 0 }, { rx: null, stamp: null, url: null, n: 0, bytes: 0 }];
+const cams = [{ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }, { rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }];
+let points = [], pointsAt = 0, logEntries = [], codec = null;
+const decoders = [null, null];
 const browserNow = () => Date.now() / 1000;
 const robotNow = () => browserNow() + offBS + (offSR || 0);          // the robot's clock, as seen from this page
 const fmt = (s) => s == null ? '—' : s < 10 ? s.toFixed(2) + ' s' : Math.round(s) + ' s';
@@ -24,7 +26,10 @@ function connect() {
   const ws = sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/real/ws');
   ws.binaryType = 'arraybuffer';
   let pinger = null;
-  ws.onopen = () => { pinger = setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: browserNow() })), 1000); };
+  ws.onopen = () => {
+    pinger = setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: browserNow() })), 1000);
+    ws.send(JSON.stringify({ t: 'caps', h264: 'VideoDecoder' in window }));     // video when this browser can decode it
+  };
   ws.onclose = () => { clearInterval(pinger); control = { you: false, held: false }; pressed.clear(); link = { up: false, since: link.up ? browserNow() + offBS : link.since, station: false }; setTimeout(connect, 1000); };
   ws.onmessage = (e) => {
     if (typeof e.data !== 'string') return onFrame(e.data);
@@ -41,16 +46,52 @@ function connect() {
     else if (d.t === 'cmd') lastReply = `${LABEL[d.name] || d.name}: ${d.ok ? 'sent · ' : ''}${words(d.result)}`;
     else if (d.t === 'hello') { hello = d; events = (d.events || []).slice().reverse(); drawEvents(); buildCommands(); }
     else if (d.t === 'status') { status = d; statusAt = browserNow(); }
+    else if (d.t === 'log') logEntries = d.entries || [];
+    else if (d.t === 'codec') codec = d.codec;
     else if (d.t === 'zone_event') { events.unshift(d); events = events.slice(0, 8); drawEvents(); }
   };
 }
 function onFrame(buf) {
   const v = new DataView(buf);
-  if (v.getUint32(0, false) !== 0x54585231 || v.getUint8(4) !== 1) return;          // "TXR1", camera frame
-  const i = v.getUint8(5), c = cams[i]; if (!c) return;
-  c.stamp = v.getFloat64(8, true); c.rx = v.getFloat64(16, true); c.n++; c.bytes = buf.byteLength - 28;
-  const url = URL.createObjectURL(new Blob([new Uint8Array(buf, 28)], { type: 'image/jpeg' }));
-  const img = $('img' + i); img.onload = () => { if (c.url) URL.revokeObjectURL(c.url); c.url = url; c.shown = c.n; }; img.src = url;
+  if (v.byteLength < 8 || v.getUint32(0, false) !== 0x54585231) return;           // "TXR1"
+  const kind = v.getUint8(4);
+  if (kind === 3) { const n = v.getUint16(6, true); points = new Int16Array(buf.slice(8, 8 + 4 * n)); pointsAt = browserNow(); return; }   // obstacle points, cm
+  const i = v.getUint8(5), c = cams[i]; if (!c || v.byteLength < 28) return;
+  const flags = v.getUint16(6, true), stamp = v.getFloat64(8, true), rx = v.getFloat64(16, true), number = v.getUint32(24, true);
+  const shown = (when, bytes) => { c.stamp = when[0]; c.rx = when[1]; c.n++; c.bytes = bytes; c.shown = c.n; const t = performance.now(); c.rate.push(t); while (c.rate.length && t - c.rate[0] > 2000) c.rate.shift(); };
+  const draw = (source, w, h) => { const cv = $('img' + i); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } cv.getContext('2d').drawImage(source, 0, 0, w, h); };
+  if (kind === 1) {                                                                  // one JPEG picture
+    createImageBitmap(new Blob([new Uint8Array(buf, 28)], { type: 'image/jpeg' })).then((bm) => { draw(bm, bm.width, bm.height); bm.close(); shown([stamp, rx], buf.byteLength - 28); }).catch(() => { });
+    return;
+  }
+  if (kind !== 2 || !('VideoDecoder' in window)) return;                            // H.264 video frame
+  const key = (flags & 1) === 1, data = new Uint8Array(buf, 28);
+  let d = decoders[i];
+  if (!d || d.decoder.state === 'closed') {
+    if (!key) return;
+    const sps = findSps(data); if (!sps) return;
+    const when = new Map();
+    const decoder = new VideoDecoder({
+      output(frame) { const w = when.get(frame.timestamp); when.delete(frame.timestamp); draw(frame, frame.displayWidth, frame.displayHeight); frame.close(); if (w) shown(w, w[2]); },
+      error() { decoders[i] = null; },
+    });
+    decoder.configure({ codec: sps, optimizeForLatency: true });
+    d = decoders[i] = { decoder, when, codec: sps };
+  }
+  if (key) { const sps = findSps(data); if (sps && sps !== d.codec) { d.decoder.close(); decoders[i] = null; onFrame(buf); return; } }
+  if (d.decoder.decodeQueueSize > 6) { d.decoder.close(); decoders[i] = null; return; }   // fell behind: start again at the next key frame
+  const ts = number * 1000;
+  d.when.set(ts, [stamp, rx, data.byteLength]); if (d.when.size > 60) d.when.delete(d.when.keys().next().value);
+  try { d.decoder.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: ts, data })); } catch (e) { d.decoder.close(); decoders[i] = null; }
+}
+// The codec string from the first SPS in an Annex B frame: avc1.PPCCLL
+function findSps(b) {
+  for (let i = 0; i + 7 < b.length; i++) {
+    if (b[i] === 0 && b[i + 1] === 0 && b[i + 2] === 1 && (b[i + 3] & 0x1f) === 7) {
+      const h = (x) => x.toString(16).padStart(2, '0'); return 'avc1.' + h(b[i + 4]) + h(b[i + 5]) + h(b[i + 6]);
+    }
+  }
+  return null;
 }
 
 // ---- what every display (flat page and headset) shows: one place, so they never disagree
@@ -61,7 +102,7 @@ export function view() {
   const cap = hello ? hello.limits.max_vx : 0.5;
   return {
     now, live, linkUp: link.up, canDrive, canCmd, armed, control, hello, status, zone: z, cap, events,
-    cams: cams.map((c) => { const age = c.rx == null ? null : Math.max(0, now - c.rx); return { age, stale: c.rx != null && (age > 1.5 || !link.up), has: c.rx != null, n: c.n, bytes: c.bytes, lag: c.rx == null ? null : Math.max(0, c.rx - c.stamp) }; }),
+    cams: cams.map((c) => { const age = c.rx == null ? null : Math.max(0, now - c.rx); return { age, stale: c.rx != null && (age > 1.5 || !link.up), has: c.rx != null, n: c.n, bytes: c.bytes, lag: c.rx == null ? null : Math.max(0, c.rx - c.stamp), fps: c.rate.length / 2 }; }),
     link: link.up ? [live ? 'live' : 'no status ' + fmt(sAge), live ? 'ok' : 'warn'] : ['LOST · ' + fmt(Math.max(0, browserNow() + offBS - link.since)), 'bad'],
     robot: !robotText ? ['—', 'dim'] : !live ? ['unknown · last seen ' + robotText, 'warn'] : [robotText + (r.estop || r.operator_estop ? ' · E-STOP' : ''), r.estop || r.operator_estop ? 'bad' : ''],
     detail: live && r && r.detail ? r.detail : '',
@@ -73,10 +114,31 @@ export function view() {
     speed: cap * $('speed').value / 100, confirm: confirm && confirm.until > performance.now() ? confirm.name : null,
     pin: pinAsk ? { reason: pinAsk, entered: pinBuf.length } : null,
     rtt: robotRtt, latePct: d ? d.late_pct : null,
-    log: ((status && status.log) || []).slice(-8).reverse().map((e) => ({ age: fmt(Math.max(0, now - e.time)), kind: e.kind, text: e.text })),
+    log: logEntries.slice(-8).reverse().map((e) => ({ age: fmt(Math.max(0, now - e.time)), kind: e.kind, text: e.text })),
+    codec, next: nextStep(live, r, d, armed, canDrive),
+    speeds: d && d.armed && d.out ? 'sent ' + Math.abs(d.out[0]).toFixed(2) + ' · measured ' + (status.odom ? Math.abs(status.odom.vx).toFixed(2) : '—') + ' m/s' : '',
     linkLine: !link.up ? 'lost' : (robotRtt == null ? '—' : Math.round(robotRtt) + ' ms round trip') + (d && d.late_pct ? ' · ' + d.late_pct + ' % of stick input late' : ''),
     commands: canCmd ? hello.write.commands : [],
   };
+}
+
+// One plain instruction: what the operator should do now.
+function nextStep(live, r, d, armed, canDrive) {
+  if (!link.up) return ['Link to the robot lost · the robot holds · wait for "live"', 'bad'];
+  if (!live || !r) return ['Waiting for the robot', 'warn'];
+  if (r.estop || r.operator_estop) return ['E-stop is on · release it at the robot', 'bad'];
+  if (pinAsk) return ['Enter the control code', 'info'];
+  if (!control.you) return control.held ? ['Another screen has control', 'warn'] : ['Take control to operate the robot', 'info'];
+  if (!r.manual_takeover) return ['Press Teleop mode on', 'info'];
+  if (r.posture === 'LOCKED') return ['Press Unlock, then Stand', 'info'];
+  if (r.posture === 'LYING' || r.posture === 'SITTING' || r.posture === 'CRAWLING' || r.posture === 'UNKNOWN') return ['Press Stand before driving', 'info'];
+  if (!canDrive) return ['Driving is switched off on the robot', 'warn'];
+  if (armed) return ['Driving · release the stick to stop · B stops', 'ok'];
+  const hold = (d && d.hold) || '';
+  if (hold.startsWith('ZONE_STOP')) return ['Obstacle ' + words(hold.slice(10)) + ' · clear it, centre the stick, press A', 'bad'];
+  if (hold.startsWith('ZONE_UNKNOWN')) return ['Sensors not reporting ' + words(hold.slice(13)) + ' · wait, then press A', 'warn'];
+  if (/LINK|DEADMAN|LATE/.test(hold)) return ['Link dropped · centre the stick, press A', 'warn'];
+  return ['Centre the stick, press A (Enable drive)', 'info'];
 }
 
 function drawEvents() {
@@ -114,7 +176,7 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
     g.fillStyle = '#38a8f0'; g.font = `${Math.round(K * 0.12)}px system-ui`; g.textAlign = s > 0 ? 'right' : 'left';
     g.fillText(u.reading === 'no_echo' ? 'no echo' : u.reading === 'too_close' ? 'very close' : u.range.toFixed(2) + ' m', bx - s * 6, by - 18);
   }
-  if (status && fresh) { g.fillStyle = '#ffd166'; const p = status.points_cm; for (let i = 0; i + 1 < p.length; i += 2) { const [x, y] = P(p[i] / 100, p[i + 1] / 100); g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
+  if (fresh && browserNow() - pointsAt < 2) { g.fillStyle = '#ffd166'; const p = points; for (let i = 0; i + 1 < p.length; i += 2) { const [x, y] = P(p[i] / 100, p[i + 1] / 100); g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
   if (z && fresh) { g.font = `700 ${Math.round(K * 0.13)}px system-ui`; g.textAlign = 'center'; g.fillStyle = '#fff';
     const at = { front: [hl + mg + 0.16, 0], rear: [-hl - mg - 0.2, 0], left: [0, hw + ms + 0.3], right: [0, -hw - ms - 0.3], front_left: [hl + mg + 0.1, hw + ms + 0.25], front_right: [hl + mg + 0.1, -hw - ms - 0.25], rear_left: [-hl - mg - 0.15, hw + ms + 0.25], rear_right: [-hl - mg - 0.15, -hw - ms - 0.25] };
     for (const name of z.occupied) { const c = z.sectors[name].clearance; if (c == null) continue; const [x, y] = P(...at[name]); g.fillText(c.toFixed(2) + ' m', x, y + 4); } }
@@ -128,7 +190,7 @@ function tick() {
     $('pane' + i).classList.toggle('stale', c.stale);
     $('pane' + i).querySelector('.rfrozen').textContent = c.has ? 'FROZEN · ' + fmt(c.age) + ' old' : '';
     $('age' + i).textContent = !c.has ? 'no picture' : fmt(c.age) + ' old'; $('age' + i).className = 'chip dark ' + (!c.has ? '' : c.age > 1.5 ? 'bad' : c.age > 0.7 ? 'warn' : 'ok');
-    $('info' + i).textContent = !c.has ? 'waiting for the first frame' : `frame ${c.n} · ${Math.round(c.bytes / 1024)} KB · camera stamp ${fmt(c.lag)} before arrival`;
+    $('info' + i).textContent = !c.has ? 'waiting for the first frame' : `${codec === 'h264' ? 'video' : 'pictures'} · ${c.fps.toFixed(1)} per s · ${(c.bytes / 1024).toFixed(1)} KB each`;
   });
   put('link', v.link); $('linkBox').classList.toggle('live', v.live);
   put('robot', v.robot); $('robot').title = v.detail; put('base', v.base); put('drive', v.drive); put('zone', v.zoneText);
@@ -141,6 +203,7 @@ function tick() {
   $('linkline').textContent = v.linkLine;
   $('slog').innerHTML = v.log.length ? v.log.map((e) => `<div><span class="mono dim">${e.age}</span> <b class="${e.kind === 'robot' ? '' : e.kind === 'zone' ? 'warn' : 'dim'}">${e.kind}</b> ${e.text.replace(/</g, '&lt;')}</div>`).join('') : '<div class="mute">nothing yet</div>';
   $('say').textContent = v.say + (v.detail && !v.armed && control.you ? ' · robot: ' + v.detail : '');
+  $('next').textContent = v.next[0]; $('next').className = 'next ' + v.next[1];
   const b = $('banner'), why = !link.up ? 'Link to the robot lost. Pictures and readings below are old.' : status && !v.live ? 'No status from the robot. Readings below are old.' : '';
   b.hidden = !why; b.textContent = why;
   drawTop($('top'));

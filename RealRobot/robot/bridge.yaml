@@ -6,7 +6,7 @@ allow: []                    # client addresses that may connect; filled in by i
 token_file: ~/tatweerxr_ws/secrets/token
 
 status_hz: 5
-max_points: 500              # obstacle points sent for the top-down view
+max_points: 300              # obstacle points sent for the top-down view (within 2.6 m, twice a second)
 
 # ---- the ONLY topics this node subscribes to
 read:
@@ -30,6 +30,13 @@ cameras:
   slow_quality: 55
   tiny_width: 384            # when a picture takes about a second or more to arrive
   tiny_quality: 45
+
+video:                       # cameras as H.264 for clients that ask for it (ffmpeg on this computer, one thread each, low priority)
+  start_level: 1             # quality steps per camera: lower when frames had to be dropped, higher after 30 s without drops
+  window_frames: 8           # frames on their way to a client before it skips to the next key frame
+  ladder:                    # [width, height, fps, kbit/s], best first
+    front: [[640, 360, 12, 240], [480, 270, 10, 140], [320, 180, 8, 70]]
+    rear: [[480, 270, 8, 110], [320, 180, 6, 55], [256, 144, 4, 30]]
 
 zone:
   half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)

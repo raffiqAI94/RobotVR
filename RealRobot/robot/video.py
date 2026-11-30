@@ -1,0 +1,167 @@
+"""Camera video for thin links: each robot camera becomes an H.264 stream (ffmpeg, libx264, one thread, low priority).
+
+A JPEG picture per frame costs 25-80 KB; an H.264 frame of the same view costs 1-3 KB. On the robot's uplink (a few
+hundred kbit/s) that is the difference between about 1 and about 10 pictures a second.
+
+Measured on the workstation (raw frames in, FLV out): every input frame comes out, in order, the first one included,
+1-2 ms after it goes in; key frames every 2 s. The FLV timestamp of each frame is its input number, so every frame
+is paired exactly with the capture time of the picture it was made from.
+"""
+import logging
+import subprocess
+import threading
+import time
+
+import numpy as np
+
+log = logging.getLogger("tatweerxr_bridge.video")
+
+
+def avcc_to_annexb(data):
+    """Length-prefixed NAL units (FLV/AVCC, 4-byte lengths) -> Annex B, without AUD/SPS/PPS (those are added per key frame)."""
+    out, i = [], 0
+    while i + 4 <= len(data):
+        n = int.from_bytes(data[i:i + 4], "big"); i += 4
+        nal = data[i:i + n]; i += n
+        if nal and (nal[0] & 0x1F) not in (7, 8, 9):
+            out.append(b"\x00\x00\x00\x01" + nal)
+    return b"".join(out)
+
+
+def parse_avcc_config(body):
+    """SPS and PPS from an AVCDecoderConfigurationRecord."""
+    sets, i = [], 5
+    n = body[i] & 0x1F; i += 1
+    for _ in range(n):
+        size = int.from_bytes(body[i:i + 2], "big"); i += 2; sets.append(body[i:i + size]); i += size
+    n = body[i]; i += 1
+    for _ in range(n):
+        size = int.from_bytes(body[i:i + 2], "big"); i += 2; sets.append(body[i:i + size]); i += size
+    return sets
+
+
+_cv2 = None          # OpenCV module, or False once it is known not to work here
+
+
+def _opencv():
+    global _cv2
+    if _cv2 is None:
+        try:
+            import cv2
+            cv2.imdecode(np.zeros(1, np.uint8), cv2.IMREAD_COLOR)
+            _cv2 = cv2
+        except Exception:
+            _cv2 = False
+    return _cv2
+
+
+def decode_scaled(jpeg, width, height):
+    """JPEG -> BGR array of exactly width x height. OpenCV where it works (the robot), Pillow otherwise."""
+    cv2 = _opencv()
+    if cv2:
+        img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_REDUCED_COLOR_2 if width <= 960 else cv2.IMREAD_COLOR)
+        if img is None:
+            return None
+        if img.shape[1] != width or img.shape[0] != height:
+            img = cv2.resize(img, (width, height), interpolation=cv2.INTER_AREA)
+        return img
+    else:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(jpeg)); im.draft("RGB", (width, height))
+        im = im.convert("RGB").resize((width, height), Image.BILINEAR)
+        return np.ascontiguousarray(np.asarray(im)[:, :, ::-1])
+
+
+class CamEncoder:
+    """One camera's encoder. feed() takes the robot's JPEG; on_unit(index, key, annexb, stamp, rx, number) is called from the
+    reader thread for every encoded frame."""
+
+    def __init__(self, index, width, height, fps, kbps, on_unit, nice=10):
+        self.index, self.width, self.height, self.fps, self.kbps = index, int(width), int(height), int(fps), int(kbps)
+        self.on_unit, self.nice = on_unit, nice
+        self.proc, self.thread, self.headers, self.codec = None, None, b"", None
+        self.fed = {}                    # input number -> (stamp, rx)
+        self.count = 0
+        self.lock = threading.Lock()
+        self.started = 0.0
+
+    def describe(self):
+        return "%dx%d %d fps %d kbit/s" % (self.width, self.height, self.fps, self.kbps)
+
+    def start(self):
+        R = self.fps
+        cmd = ["nice", "-n", str(self.nice), "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-probesize", "32", "-analyzeduration", "0",
+               "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "%dx%d" % (self.width, self.height), "-framerate", str(R), "-i", "-",
+               "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-threads", "1",
+               "-x264-params", "keyint=%d:min-keyint=%d:scenecut=0:repeat-headers=1" % (2 * R, 2 * R),
+               "-b:v", "%dk" % self.kbps, "-maxrate", "%dk" % self.kbps, "-bufsize", "%dk" % max(8, self.kbps // 2),
+               "-flush_packets", "1", "-f", "flv", "-flvflags", "no_duration_filesize", "-"]
+        self.proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0)
+        self.fed, self.count, self.headers, self.codec, self.started = {}, 0, b"", None, time.time()
+        self.thread = threading.Thread(target=self._read, args=(self.proc,), daemon=True, name="video%d" % self.index); self.thread.start()
+        log.info("camera %d video: %s", self.index, self.describe())
+
+    def stop(self):
+        proc, self.proc = self.proc, None
+        if proc:
+            try:
+                proc.stdin.close()
+            except Exception:
+                pass
+            try:
+                proc.terminate(); proc.wait(timeout=2)
+            except Exception:
+                try: proc.kill()
+                except Exception: pass
+
+    def feed(self, jpeg, stamp, rx):
+        """Decode, scale and hand one picture to the encoder (call it from a worker thread: it blocks for a few ms)."""
+        proc = self.proc
+        if proc is None or proc.poll() is not None:
+            return False
+        img = decode_scaled(jpeg, self.width, self.height)
+        if img is None:
+            return False
+        with self.lock:
+            number = self.count; self.count += 1; self.fed[number] = (stamp, rx)
+            if len(self.fed) > 200:
+                for k in sorted(self.fed)[:-100]:
+                    del self.fed[k]
+        try:
+            proc.stdin.write(img.tobytes()); return True
+        except (BrokenPipeError, ValueError, OSError):
+            return False
+
+    def _read(self, proc):
+        out = proc.stdout
+
+        def exact(n):
+            b = b""
+            while len(b) < n:
+                c = out.read(n - len(b))
+                if not c:
+                    raise EOFError
+                b += c
+            return b
+        try:
+            exact(13)
+            while True:
+                head = exact(11); size = int.from_bytes(head[1:4], "big"); body = exact(size); exact(4)
+                if head[0] & 0x1F != 9 or size < 6 or body[0] & 0x0F != 7:
+                    continue
+                if body[1] == 0:                          # sequence header: SPS + PPS
+                    sets = parse_avcc_config(body[5:])
+                    self.headers = b"".join(b"\x00\x00\x00\x01" + s for s in sets)
+                    sps = sets[0]; self.codec = "avc1.%02x%02x%02x" % (sps[1], sps[2], sps[3])
+                    continue
+                key = (body[0] >> 4) == 1
+                stamp_ms = (int.from_bytes(head[4:7], "big") | (head[7] << 24)) + int.from_bytes(body[2:5], "big", signed=True)
+                number = int(round(stamp_ms * self.fps / 1000.0))
+                with self.lock:
+                    stamp, rx = self.fed.pop(number, (time.time(), time.time()))
+                data = avcc_to_annexb(body[5:])
+                if data:
+                    self.on_unit(self.index, key, (self.headers if key else b"") + data, stamp, rx, number, self.codec)
+        except (EOFError, ValueError, IndexError, OSError):
+            pass

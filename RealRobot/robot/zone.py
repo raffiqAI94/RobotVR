@@ -127,7 +127,7 @@ class DriveGate:
     """
 
     def __init__(self, enabled=False, max_vx=0.30, max_wz=0.30, deadman=0.30, late=0.15, status_max_age=0.5, ttc=1.5,
-                 clock=time.monotonic, commands=False):
+                 clock=time.monotonic, commands=False, accel=0.8, accel_turn=1.2):
         self.enabled_in_config = bool(enabled)
         self.commands_in_config = bool(commands)        # posture / lights / dock commands share the single-operator lease
         self.max_vx, self.max_wz, self.deadman, self.late, self.status_max_age, self.ttc = max_vx, max_wz, deadman, late, status_max_age, ttc
@@ -141,6 +141,9 @@ class DriveGate:
         self.offsets = collections.deque()   # (receive time, offset) of the last 3 s
         self.recent = collections.deque()    # (receive time, accepted) of the last 2 s: how much of the stream arrives in time
         self.zero_until = 0.0                # zeros are published until then after a stop, then nothing
+        self.accel, self.accel_turn = accel, accel_turn   # gentle start: speed rises at most this fast; it falls at once
+        self.out = (0.0, 0.0)
+        self.tick_at = None
         self.events = []
 
     # ---- lease
@@ -222,7 +225,9 @@ class DriveGate:
     def tick(self, robot_ok, zone):
         """robot_ok: True, or a reason string. zone: a zone_report(). Returns (vx, wz) to publish, or None."""
         now = self.clock()
+        dt = 0.05 if self.tick_at is None else max(0.0, min(0.1, now - self.tick_at)); self.tick_at = now
         if not self.armed:
+            self.out = (0.0, 0.0)
             return (0.0, 0.0) if now < self.zero_until else None
         if robot_ok is not True:
             return self._stop(str(robot_ok))
@@ -251,7 +256,15 @@ class DriveGate:
             if abs(vx) > 1e-3 and free is not None:
                 cap = max(0.0, (free - zone["margin"]) / self.ttc)
                 vx = math.copysign(min(abs(vx), cap), vx)
-        return (vx, wz)
+        self.out = (self.ramp(self.out[0], vx, self.accel * dt), self.ramp(self.out[1], wz, self.accel_turn * dt))
+        return self.out
+
+    @staticmethod
+    def ramp(current, target, step):
+        """Towards the target: up by at most `step`, down at once (a change of direction first goes to zero)."""
+        if target == 0 or current * target < 0 or abs(target) <= abs(current):
+            return target if current * target >= 0 else 0.0
+        return math.copysign(min(abs(target), abs(current) + step), target)
 
     def _stop(self, reason):
         if self.armed or self.hold != reason:
@@ -259,11 +272,13 @@ class DriveGate:
             self.events = self.events[-50:]
         self.armed, self.hold = False, reason
         self.zero_until = self.clock() + 0.5
+        self.out = (0.0, 0.0)
         return (0.0, 0.0)
 
     def state(self):
         return {"enabled_in_config": self.enabled_in_config, "commands_in_config": self.commands_in_config, "driver": self.driver, "armed": self.armed, "hold": self.hold,
                 "late_pct": round(100 * self.late_share()), "stick": None if self.last_frame is None else [round(self.last_frame[1], 2), round(self.last_frame[2], 2)],
+                "out": [round(self.out[0], 2), round(self.out[1], 2)],
                 "max_vx": self.max_vx, "max_wz": self.max_wz}
 
 

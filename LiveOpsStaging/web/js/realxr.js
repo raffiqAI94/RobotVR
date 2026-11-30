@@ -64,7 +64,7 @@ class Scene {
       g.font = '600 17px system-ui'; g.fillStyle = e.kind === 'zone' ? '#f5a623' : e.kind === 'robot' ? '#e9eef4' : '#8f9dad'; g.fillText((e.kind + ' · ' + e.text).slice(0, 44), 100, y); });
     const row = (y, label, [text, cls]) => { g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText(label, 28, y); g.fillStyle = colour[cls || '']; g.font = '600 21px system-ui'; g.fillText(String(text).slice(0, 36), 140, y); };
     row(694, 'ZONE', v.zoneText); row(722, 'BASE', v.base);
-    const ages = v.cams.map((c, i) => (i ? 'rear ' : 'front ') + (!c.has ? 'no picture' : c.stale ? 'FROZEN ' + c.age.toFixed(1) + ' s' : c.age.toFixed(2) + ' s')).join(' · ');
+    const ages = v.cams.map((c, i) => (i ? 'rear ' : 'front ') + (!c.has ? 'none' : c.stale ? 'FROZEN ' + c.age.toFixed(1) + ' s' : c.age.toFixed(2) + ' s ' + Math.round(c.fps) + '/s')).join(' · ');
     row(750, 'PICTURES', [ages, v.cams.some((c) => c.stale) ? 'bad' : v.cams.some((c) => c.age > 0.7) ? 'warn' : 'ok']);
     row(778, 'LINK', [v.linkLine, !v.linkUp ? 'bad' : (v.rtt || 0) > 400 || (v.latePct || 0) > 20 ? 'warn' : 'ok']);
     // right side: state, the one-line message, the buttons
@@ -73,7 +73,9 @@ class Scene {
     this.buttons = []; const hot = this.hover.filter(Boolean);
     g.fillStyle = colour[v.robot[1] || '']; g.font = '600 24px system-ui'; g.fillText(String(v.robot[0]).slice(0, 46), X, 76);
     g.fillStyle = colour[v.drive[1] || '']; g.font = '700 26px system-ui'; g.fillText('DRIVE · ' + String(v.drive[0]).toUpperCase().slice(0, 40), X, 116);
-    g.fillStyle = '#8f9dad'; g.font = '500 21px system-ui'; g.fillText(String(v.say + (v.notDrivable && !v.armed ? ' · ' + v.notDrivable : '')).slice(0, 62), X, 152);
+    const nc = { ok: ['rgba(52,199,123,.18)', '#34c77b'], warn: ['rgba(245,166,35,.18)', '#f5a623'], bad: ['rgba(240,69,79,.2)', '#ff7079'], info: ['rgba(28,171,230,.18)', '#45bdee'] }[v.next[1]] || ['#172230', '#e9eef4'];
+    g.fillStyle = nc[0]; g.beginPath(); g.roundRect(X, 130, RW, 40, 10); g.fill();
+    g.fillStyle = nc[1]; g.font = '700 22px system-ui'; g.fillText(('▶ ' + v.next[0]).slice(0, 60), X + 14, 151);
     const button = (id, label, x, y, w, h, enabled, style) => {
       const over = enabled && hot.includes(id);
       g.fillStyle = style === 'stop' ? (over ? '#ff5a63' : '#c2303a') : style === 'go' ? (over ? '#208a55' : '#17603c') : style === 'primary' ? (over ? '#45bdee' : '#1389bd') : style === 'confirm' ? '#8a5a12' : over ? '#243446' : '#172230';
@@ -107,7 +109,7 @@ class Scene {
     button('speed:-1', '−', X + 90, 648, 90, 54, true, ''); button('speed:1', '+', X + 330, 648, 90, 54, true, '');
     g.fillStyle = '#e9eef4'; g.font = '700 28px system-ui'; g.textAlign = 'center'; g.fillText(v.speed.toFixed(2) + ' m/s', X + 255, 676); g.textAlign = 'left';
     g.fillStyle = '#8f9dad'; g.font = '500 18px system-ui'; g.fillText('max ' + v.cap.toFixed(2), X + 440, 676);
-    g.fillText('Left stick drives · A enable · B or stick press STOP', X, 740);
+    g.fillText(v.speeds || 'Left stick drives · A enable · B or stick press STOP', X, 740);
     // cursors
     for (const c of this.cursor) { g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 9, 0, 7); g.fill(); g.strokeStyle = '#0a1018'; g.lineWidth = 3; g.stroke(); }
     this.upload(v);
@@ -156,7 +158,7 @@ class Scene {
     const gl = this.gl;
     this.api.cams.forEach((c, i) => {
       const img = this.api.images[i];
-      if (c.shown && c.shown !== this.camSeen[i] && img.complete && img.naturalWidth) {
+      if (c.shown && c.shown !== this.camSeen[i] && img.width > 16) {
         this.camSeen[i] = c.shown; gl.bindTexture(gl.TEXTURE_2D, this.cam[i]);
         try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { /* picture replaced while uploading */ }
       }

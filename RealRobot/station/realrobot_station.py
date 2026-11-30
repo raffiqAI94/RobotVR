@@ -38,6 +38,9 @@ class Station:
         self.pending = []               # evidence bundles waiting for their 'after' frames
         self.robot_ws = None
         self.controller = None          # the one browser connection that may drive and send commands
+        self.caps = {}                  # browser -> can it decode H.264 video
+        self.codec = None               # what this station asked the robot for
+        self.snaps = []                 # evidence bundles waiting for full snapshots: [(folder, label, cameras still missing)]
         # Screens that reach this station through the Live Ops gateway (the port the headset uses has no login) need
         # the control code to take control. A browser on this workstation itself (loopback, direct) does not.
         if not PIN_FILE.exists():
@@ -69,13 +72,14 @@ class Station:
             try:
                 async with websockets.connect(url, max_size=8 << 20, ping_interval=5, ping_timeout=20, open_timeout=10) as ws:
                     self.set_link(True)
-                    self.robot_ws = ws
+                    self.robot_ws = ws; self.codec = None
+                    await self.choose_codec()
                     pinger = asyncio.ensure_future(self.ping(ws))
                     try:
                         async for m in ws:
-                            if isinstance(m, (bytes, bytearray)) and m[:4] == b"TXR1" and len(m) > 28:
-                                # tell the robot this picture has arrived: it sends the next one of that camera only then
-                                await ws.send(json.dumps({"t": "ack", "cam": m[5], "seq": struct.unpack_from("<I", m, 24)[0]}))
+                            if isinstance(m, (bytes, bytearray)) and m[:4] == b"TXR1" and len(m) > 28 and m[4] in (1, 2) and not (m[6] & 2):
+                                # tell the robot this picture or video frame has arrived: it paces the camera on that
+                                await ws.send(json.dumps({"t": "ack", "kind": m[4], "cam": m[5], "seq": struct.unpack_from("<I", m, 24)[0]}))
                             self.on_robot(m)
                     finally:
                         pinger.cancel()
@@ -93,8 +97,11 @@ class Station:
 
     def on_robot(self, m):
         if isinstance(m, (bytes, bytearray)):
-            if m[:4] == b"TXR1" and len(m) > 28:
-                kind, cam, _, stamp, rx, seq = struct.unpack_from("<BBHddI", m, 4)
+            if m[:4] == b"TXR1" and len(m) > 28 and m[4] == 1:
+                kind, cam, flags, stamp, rx, seq = struct.unpack_from("<BBHddI", m, 4)
+                if flags & 2:                                   # a full snapshot for evidence: kept here, not shown
+                    self.store_snapshot(cam, rx, bytes(m[28:]))
+                    return
                 if cam in self.frames:
                     self.frames[cam].append((stamp, rx, bytes(m[28:])))
             self.tell(m)
@@ -125,8 +132,30 @@ class Station:
         for cam, name in ((0, "front"), (1, "rear")):
             for i, (stamp, rx, jpeg) in enumerate(list(self.frames[cam])[-3:]):
                 (folder / ("%s_before_%d_rx%.3f.jpg" % (name, i, rx))).write_bytes(jpeg)
+        self.ask_snapshot(folder, "at")                         # full pictures from the robot (also when the display gets video)
         self.pending.append((time.time() + 1.5, folder))
         log.info("evidence bundle %s", folder.name)
+
+    def ask_snapshot(self, folder, label):
+        self.snaps.append([folder, label, {0, 1}])
+        asyncio.ensure_future(self.to_robot({"t": "snapshot"}))
+
+    def store_snapshot(self, cam, rx, jpeg):
+        if not self.snaps:
+            return
+        folder, label, missing = self.snaps[0]
+        if cam in missing:
+            (folder / ("%s_%s_rx%.3f.jpg" % ("front" if cam == 0 else "rear", label, rx))).write_bytes(jpeg)
+            missing.discard(cam)
+        if not missing:
+            self.snaps.pop(0)
+
+    async def choose_codec(self):
+        """H.264 video from the robot when every screen here can decode it (much smoother on a thin link); else pictures."""
+        want = "h264" if self.caps and all(self.caps.values()) else "jpeg"
+        if want != self.codec and await self.to_robot({"t": "video", "codec": want}):
+            self.codec = want; log.info("cameras from the robot as %s", want)
+            self.tell(json.dumps({"t": "codec", "codec": want}))
 
     def finish_bundles(self):
         now = time.time()
@@ -136,6 +165,7 @@ class Station:
                     stamp, rx, jpeg = self.frames[cam][-1]
                     (folder / ("%s_after_rx%.3f.jpg" % (name, rx))).write_bytes(jpeg)
             (folder / "status_after.json").write_text(json.dumps(self.last_status, indent=1))
+            self.ask_snapshot(folder, "after")
             self.pending.remove((due, folder))
 
     # ---- control: one screen at a time
@@ -207,7 +237,7 @@ class Station:
         await ws.prepare(request)
         ws.proxied = "X-Real-Proxied" in request.headers           # came through the Live Ops gateway
         self.browsers.add(ws)
-        for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}),
+        for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}), json.dumps({"t": "codec", "codec": self.codec}),
                      json.dumps({"t": "control", "you": False, "held": self.controller is not None})):
             if item:
                 await ws.send_str(item)
@@ -222,8 +252,11 @@ class Station:
                         await ws.send_str(json.dumps({"t": "pong", "t0": d.get("t0"), "station_time": time.time()}))
                     elif d.get("t") in ("drive", "cmd"):
                         await self.on_browser(ws, d)
+                    elif d.get("t") == "caps":
+                        self.caps[ws] = bool(d.get("h264")); await self.choose_codec()
         finally:
             self.browsers.discard(ws)
+            self.caps.pop(ws, None); asyncio.ensure_future(self.choose_codec())
             if ws is self.controller:                    # the controlling screen is gone: the robot must stop and hold
                 await self.to_robot({"t": "drive", "op": "release"})
                 self.set_controller(None)
