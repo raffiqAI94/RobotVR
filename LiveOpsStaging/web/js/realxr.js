@@ -60,10 +60,10 @@ class Scene {
     g.fillStyle = '#8f9dad'; g.font = '700 20px system-ui'; g.fillText('AROUND THE ROBOT · NOSE UP', 28, 36);
     this.api.drawTop(this.hud, 22, 60, 470, 400);
     g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText('STATUS LOG', 28, 484);
-    v.log.slice(0, 7).forEach((e, i) => { const y = 512 + i * 24; g.font = '500 16px ui-monospace, monospace'; g.fillStyle = '#5d6b7b'; g.fillText(e.age.padStart(6), 28, y);
+    v.log.slice(0, 6).forEach((e, i) => { const y = 512 + i * 24; g.font = '500 16px ui-monospace, monospace'; g.fillStyle = '#5d6b7b'; g.fillText(e.age.padStart(6), 28, y);
       g.font = '600 17px system-ui'; g.fillStyle = e.kind === 'zone' ? '#f5a623' : e.kind === 'robot' ? '#e9eef4' : '#8f9dad'; g.fillText((e.kind + ' · ' + e.text).slice(0, 44), 100, y); });
     const row = (y, label, [text, cls]) => { g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText(label, 28, y); g.fillStyle = colour[cls || '']; g.font = '600 21px system-ui'; g.fillText(String(text).slice(0, 36), 140, y); };
-    row(694, 'ZONE', v.zoneText); row(722, 'BASE', v.base);
+    row(666, 'ZONE', v.zoneText); row(694, 'DOCK', v.dockText); row(722, 'BASE', v.base);
     const ages = v.cams.map((c, i) => (i ? 'rear ' : 'front ') + (!c.has ? 'none' : c.stale ? 'FROZEN ' + c.age.toFixed(1) + ' s' : c.age.toFixed(2) + ' s ' + Math.round(c.fps) + '/s')).join(' · ');
     row(750, 'PICTURES', [ages, v.cams.some((c) => c.stale) ? 'bad' : v.cams.some((c) => c.age > 0.7) ? 'warn' : 'ok']);
     row(778, 'LINK', [v.linkLine, !v.linkUp ? 'bad' : (v.rtt || 0) > 400 || (v.latePct || 0) > 20 ? 'warn' : 'ok']);

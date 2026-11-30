@@ -21,6 +21,7 @@ read:
     right: /uss_driver/uss_right/range
   odometry: /odom/current_pose
   vendor_result: /gateway/teleop/cmd_result              # the vendor gateway's answer to the drive commands (shown to the operator)
+  dock_status: /dock/status                              # the robot's own docking (JSON): while it docks, undocks or charges the stop zone is paused (owner's exception)
 
 cameras:
   max_fps: 6

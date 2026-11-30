@@ -43,7 +43,7 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
+from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, dock_phase, range_source, robot_drivable, zone_report  # noqa: E402
 from video import CamEncoder  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
@@ -64,6 +64,7 @@ class Latest:
         self.frames = {}            # camera name -> (jpeg bytes, header stamp, rx time, seq)
         self.counts = {}
         self.vendor = None          # the vendor gateway's last answer: (result, reason_code, detail, rx time)
+        self.dock, self.dock_rx = None, None    # the robot's own /dock/status (JSON) and when it arrived
         self.other_teleop = 0.0     # last time somebody else's non-zero command was seen on the teleop topic
         self.own_teleop = 0.0       # last time this bridge published there
 
@@ -158,6 +159,19 @@ def start_ros(cfg, latest, gate, commands, loop, report):
             node.create_subscription(CommandResult, read["vendor_result"], on_vendor, newest)
         except ImportError:
             log.info("vendor result topic not readable here (no robot_gateway_interfaces)")
+
+    DOCK_KEYS = ("connected", "arc_state", "docking", "charging", "undocking", "vendor_has_motion", "vendor_driving", "failure",
+                 "battery_percent", "can_start", "start_block_reason", "can_exit", "exit_block_reason", "last_command", "last_error")
+
+    def on_dock(msg):
+        try:
+            data = json.loads(msg.data)
+        except ValueError:
+            return
+        with latest.lock:
+            latest.dock, latest.dock_rx = {k: data.get(k) for k in DOCK_KEYS if k in data}, time.time(); count("dock")
+    if read.get("dock_status"):
+        node.create_subscription(String, read["dock_status"], on_dock, newest)
 
     def on_image(name):
         def cb(msg):
@@ -256,6 +270,7 @@ class Bridge:
         self.clients = {}           # websocket -> {"id", "queue", "sent": {camera: seq}}
         self.zone = None
         self.was = {}               # sector -> "clear" | "occupied" | "unknown"
+        self.dock_was = None        # the dock phase last reported (zone paused while set)
         self.events = []
         self.event_id = 0
         self.publish = None
@@ -285,6 +300,20 @@ class Bridge:
         now = time.time()
         z = self.cfg["zone"]
         self.zone = zone_report(self.foot, self.sources(), now, max_age=z["max_age_s"], min_points=z["min_points"])
+        phase = self.dock_phase()
+        self.zone["paused"] = phase                 # the owner's dock exception: the pile belongs in the zone now
+        if phase != self.dock_was:
+            if phase:
+                self.note("dock", {"docking": "robot docking itself · stop zone paused", "undocking": "robot undocking itself · stop zone paused",
+                                   "charging": "on the charging pile · stop zone paused", "on_dock": "standing on the dock · stop zone paused"}[phase])
+            elif self.dock_was:
+                with self.latest.lock:
+                    err = (self.latest.dock or {}).get("last_error") or ""
+                self.note("dock", "off the dock · stop zone active again" + (" · last dock result " + err.replace("_", " ").lower() if err else ""))
+            self.dock_was = phase
+        if phase:
+            self.was = {}                           # no zone alarms while paused; afterwards each sector reports afresh
+            return
         for s in SECTORS:
             state = "unknown" if s in self.zone["unknown"] else "occupied" if s in self.zone["occupied"] else "clear"
             if self.was.get(s) not in (None, state):
@@ -302,9 +331,17 @@ class Bridge:
                                                    " %.2f m" % sec["clearance"] if sec["clearance"] is not None and state == "occupied" else ""))
             self.was[s] = state
 
+    def dock_phase(self):
+        with self.latest.lock:
+            dock, rx = self.latest.dock, self.latest.dock_rx
+        return dock_phase(dock, None if rx is None else time.time() - rx)
+
     def robot_ok(self):
         with self.latest.lock:
             st, rx = self.latest.status, self.latest.status_rx
+        phase = self.dock_phase()
+        if phase:                                   # the robot's own docking drives (or the robot is on the pile): no stick
+            return "DOCK_" + phase.upper()
         return robot_drivable(st, None if rx is None else time.time() - rx, self.gate.status_max_age)
 
     # ---------------- network
@@ -431,6 +468,9 @@ class Bridge:
             ok, why = self.gate.acquire(who)
         elif op == "stop":
             self.gate.stop("OPERATOR_STOP"); ok, why = True, "OK"
+            if self.dock_phase() in ("docking", "undocking") and self.send_command and "dock_stop" in self.commands.allow:
+                # STOP also stops the robot's own docking (its dock bridge decides: mid-undock it lets the robot finish backing off)
+                self.note("command", "dock stop (from STOP): " + self.send_command("dock_stop", "service").replace("_", " ").lower())
         elif op == "enable":
             ok, why = self.gate.enable(who, self.robot_ok(), self.zone or {"unknown": list(SECTORS)},
                                        other_source_active=time.time() - self.latest.other_teleop < 1.0)
@@ -595,6 +635,7 @@ class Bridge:
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
                                        "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
                                        "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
+                                       "dock": None if not self.latest.dock else dict(self.latest.dock, phase=self.dock_phase(), age=round(now - self.latest.dock_rx, 2)),
                                        "vendor": None if not self.latest.vendor else {"result": self.latest.vendor[0], "reason": self.latest.vendor[1], "age": round(now - self.latest.vendor[3], 2)},
                                        "frame_trip_s": max([c["trip"] for c in self.clients.values() if c["trip"] is not None] or [None], key=lambda v: v or 0),
                                        }))

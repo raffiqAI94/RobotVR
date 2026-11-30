@@ -108,7 +108,9 @@ export function view() {
     detail: live && r && r.detail ? r.detail : '',
     base: !live ? ['—', 'dim'] : status.odom && Math.abs(status.odom.vx) + Math.abs(status.odom.wz) > 0.02 ? [`moving ${status.odom.vx.toFixed(2)} m/s`, 'warn'] : ['stationary', 'ok'],
     drive: !d ? ['—', 'dim'] : !d.enabled_in_config ? ['off on the robot', 'dim'] : d.armed ? ['ENABLED' + (control.you ? ' · this screen' : ''), 'warn'] : ['held · ' + words(d.hold || 'not enabled'), 'ok'],
-    zoneText: !z || !live ? ['—', 'dim'] : z.occupied.length ? ['OBSTACLE · ' + words(z.occupied.join(', ')), 'bad'] : z.unknown.length ? ['not observed: ' + words(z.unknown.join(', ')), 'warn'] : ['clear' + (z.min_clearance != null ? ' · nearest ' + z.min_clearance.toFixed(2) + ' m' : ''), 'ok'],
+    dockText: !live || !status.dock ? ['—', 'dim'] : status.dock.phase ? [DOCK_WORDS[status.dock.phase], 'warn']
+      : ['off the dock' + (status.dock.battery_percent != null ? ' · battery ' + Math.round(status.dock.battery_percent) + ' %' : '') + (status.dock.last_error ? ' · last: ' + words(status.dock.last_error.replace(/^DOCK_/, '')).toLowerCase() : ''), status.dock.last_error ? 'warn' : 'ok'],
+    zoneText: !z || !live ? ['—', 'dim'] : z.paused ? ['paused · ' + DOCK_WORDS[z.paused], ''] : z.occupied.length ? ['OBSTACLE · ' + words(z.occupied.join(', ')), 'bad'] : z.unknown.length ? ['not observed: ' + words(z.unknown.join(', ')), 'warn'] : ['clear' + (z.min_clearance != null ? ' · nearest ' + z.min_clearance.toFixed(2) + ' m' : ''), 'ok'],
     notDrivable: live && status.not_drivable_reason ? words(status.not_drivable_reason) : '',
     say: !hello ? '' : !(canDrive || canCmd) ? 'Control is switched off on the robot (read-only bridge).' : lastReply || (control.you ? (armed ? 'Driving enabled. Release to stop.' : 'You have control. Centre the stick, then Enable drive.') : control.held ? 'Another screen has control.' : 'Take control to drive or send commands.'),
     speed: cap * $('speed').value / 100, confirm: confirm && confirm.until > performance.now() ? confirm.name : null,
@@ -122,19 +124,27 @@ export function view() {
   };
 }
 
+// The owner's dock exception: while the robot docks, undocks or stands on its pile, the stop zone is paused (the pile belongs there).
+const DOCK_WORDS = { docking: 'robot docking itself', undocking: 'robot undocking itself', charging: 'charging on the pile', on_dock: 'standing on the dock' };
+
 // One plain instruction: what the operator should do now.
 function nextStep(live, r, d, armed, canDrive) {
   if (!link.up) return ['Link to the robot lost · the robot holds · wait for "live"', 'bad'];
   if (!live || !r) return ['Waiting for the robot', 'warn'];
   if (r.estop || r.operator_estop) return ['E-stop is on · release it at the robot', 'bad'];
+  const dock = status.dock && status.dock.phase;
+  if (dock === 'docking') return ['Docking · the robot drives itself · STOP aborts', 'info'];
+  if (dock === 'undocking') return ['Undocking · the robot backs off itself · wait', 'info'];
   if (pinAsk) return ['Enter the control code', 'info'];
   if (!control.you) return control.held ? ['Another screen has control', 'warn'] : ['Take control to operate the robot', 'info'];
+  if (dock === 'charging' || dock === 'on_dock') return ['On the dock · press Undock to leave it', 'info'];
   if (!r.manual_takeover) return ['Press Teleop mode on', 'info'];
   if (r.posture === 'LOCKED') return ['Press Unlock, then Stand', 'info'];
   if (r.posture === 'LYING' || r.posture === 'SITTING' || r.posture === 'CRAWLING' || r.posture === 'UNKNOWN') return ['Press Stand before driving', 'info'];
   if (!canDrive) return ['Driving is switched off on the robot', 'warn'];
   if (armed) return ['Driving · release the stick to stop · B stops', 'ok'];
   const hold = (d && d.hold) || '';
+  if (hold.startsWith('DOCK_')) return ['Docking finished · centre the stick, press A', 'info'];
   if (hold.startsWith('ZONE_STOP')) return ['Obstacle ' + words(hold.slice(10)) + ' · clear it, centre the stick, press A', 'bad'];
   if (hold.startsWith('ZONE_UNKNOWN')) return ['Sensors not reporting ' + words(hold.slice(13)) + ' · wait, then press A', 'warn'];
   if (/LINK|DEADMAN|LATE/.test(hold)) return ['Link dropped · centre the stick, press A', 'warn'];
@@ -161,7 +171,7 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
   for (let m = -3; m <= 3; m++) { g.beginPath(); g.moveTo(cx + m * K, y0); g.lineTo(cx + m * K, y0 + H); g.stroke(); g.beginPath(); g.moveTo(x0, cy + m * K); g.lineTo(x0 + W, cy + m * K); g.stroke(); }
   const hl = hello ? hello.footprint.half_length : 0.62, hw = hello ? hello.footprint.half_width : 0.34, mg = hello ? hello.margin : 0.5, ms = hello && hello.margin_side != null ? hello.margin_side : mg;
   const z = status && status.zone, fresh = status && browserNow() - statusAt < 1.0 && link.up;
-  const colour = (name) => !z || !fresh || z.unknown.includes(name) ? '#55606e' : z.occupied.includes(name) ? '#c93636' : '#1d5e3c';
+  const colour = (name) => !z || !fresh || z.unknown.includes(name) ? '#55606e' : z.paused ? '#24405e' : z.occupied.includes(name) ? '#c93636' : '#1d5e3c';
   const rect = (xa, ya, xb, yb, name) => { const [a, b] = P(xb, yb), [c, d] = P(xa, ya); g.fillStyle = colour(name); g.fillRect(a, b, c - a, d - b); };
   rect(hl, -hw, hl + mg, hw, 'front'); rect(-hl - mg, -hw, -hl, hw, 'rear'); rect(-hl, hw, hl, hw + ms, 'left'); rect(-hl, -hw - ms, hl, -hw, 'right');
   rect(hl, hw, hl + mg, hw + ms, 'front_left'); rect(hl, -hw - ms, hl + mg, -hw, 'front_right'); rect(-hl - mg, hw, -hl, hw + ms, 'rear_left'); rect(-hl - mg, -hw - ms, -hl, -hw, 'rear_right');
@@ -179,7 +189,8 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
   if (fresh && browserNow() - pointsAt < 2) { g.fillStyle = '#ffd166'; const p = points; for (let i = 0; i + 1 < p.length; i += 2) { const [x, y] = P(p[i] / 100, p[i + 1] / 100); g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
   if (z && fresh) { g.font = `700 ${Math.round(K * 0.13)}px system-ui`; g.textAlign = 'center'; g.fillStyle = '#fff';
     const at = { front: [hl + mg + 0.16, 0], rear: [-hl - mg - 0.2, 0], left: [0, hw + ms + 0.3], right: [0, -hw - ms - 0.3], front_left: [hl + mg + 0.1, hw + ms + 0.25], front_right: [hl + mg + 0.1, -hw - ms - 0.25], rear_left: [-hl - mg - 0.15, hw + ms + 0.25], rear_right: [-hl - mg - 0.15, -hw - ms - 0.25] };
-    for (const name of z.occupied) { const c = z.sectors[name].clearance; if (c == null) continue; const [x, y] = P(...at[name]); g.fillText(c.toFixed(2) + ' m', x, y + 4); } }
+    if (z.paused) g.fillText('STOP ZONE PAUSED · ' + DOCK_WORDS[z.paused].toUpperCase(), cx, y0 + 26);
+    else for (const name of z.occupied) { const c = z.sectors[name].clearance; if (c == null) continue; const [x, y] = P(...at[name]); g.fillText(c.toFixed(2) + ' m', x, y + 4); } }
   if (!fresh) { g.fillStyle = 'rgba(7,11,18,.6)'; g.fillRect(x0, y0, W, H); g.fillStyle = '#fff'; g.font = `700 ${Math.round(K * 0.17)}px system-ui`; g.textAlign = 'center'; g.fillText(link.up ? 'NO DATA FROM THE ROBOT' : 'LINK TO THE ROBOT LOST', cx, y0 + 26); }
   g.restore();
 }
@@ -193,7 +204,7 @@ function tick() {
     $('info' + i).textContent = !c.has ? 'waiting for the first frame' : `${codec === 'h264' ? 'video' : 'pictures'} · ${c.fps.toFixed(1)} per s · ${(c.bytes / 1024).toFixed(1)} KB each`;
   });
   put('link', v.link); $('linkBox').classList.toggle('live', v.live);
-  put('robot', v.robot); $('robot').title = v.detail; put('base', v.base); put('drive', v.drive); put('zone', v.zoneText);
+  put('robot', v.robot); $('robot').title = v.detail; put('base', v.base); put('drive', v.drive); put('zone', v.zoneText); put('dock', v.dockText);
   $('take').textContent = control.you ? 'Release control' : control.held ? 'Another screen has control' : 'Take control';
   $('take').disabled = !(v.canDrive || v.canCmd) || (control.held && !control.you) || !link.up;
   $('enable').disabled = !control.you || !v.canDrive || v.armed; $('enable').textContent = v.armed ? 'Drive enabled' : 'Enable drive';

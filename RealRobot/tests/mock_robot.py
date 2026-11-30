@@ -60,6 +60,7 @@ class Mock(Node):
         self.create_subscription(Twist, "/robot/control/teleop_cmd", self.on_cmd, 10)
         # posture, lights and dock commands: recorded and mirrored into the status (FIXTURE behaviour, not the real robot's)
         self.posture, self.detail, self.dock = "WALKING", "FIXTURE", "idle"
+        self.dock_pub = self.create_publisher(String, "/dock/status", 10)
         self.create_subscription(String, "/robot/posture/command", self.on_posture, 10)
         for name, state in (("start", "docking"), ("exit", "undocking"), ("stop", "idle")):
             self.create_service(Trigger, "/dock/" + name, lambda req, res, state=state: self.on_dock(res, state))
@@ -88,6 +89,9 @@ class Mock(Node):
              "safety_takeover": True, "manual_takeover": self.takeover, "autonomous_enabled": False, "comm_fault": False, "motor_overtemp": False, "owner": "TELEOP" if self.takeover else "UNKNOWN",
              "teleops_owned": True, "walking": True, "stopped": not heard, "teleop_override": False, "override_guard": "IDLE", "obstacle_sensing_fresh": True}
         self.status.publish(String(data=json.dumps(s)))
+        self.dock_pub.publish(String(data=json.dumps({"connected": True, "arc_state": "FIXTURE_" + self.dock.upper(), "docking": self.dock == "docking",
+                                                      "undocking": self.dock == "undocking", "charging": False, "vendor_has_motion": self.dock in ("docking", "undocking"),
+                                                      "can_exit": False, "last_command": self.dock, "last_error": ""})))
         o = Odometry(); o.header.stamp = self.get_clock().now().to_msg()
         if heard: o.twist.twist.linear.x, o.twist.twist.angular.z = self.heard[1], self.heard[2]
         self.odom.publish(o)

@@ -302,6 +302,29 @@ def robot_drivable(status, age, max_age=0.5):
     return True
 
 
+DOCK_PHASES = ("docking", "undocking", "charging", "on_dock")
+
+
+def dock_phase(dock, age, max_age=3.0):
+    """What the robot's own docking is doing, from its /dock/status: 'docking', 'undocking', 'charging', 'on_dock' or None.
+
+    The owner's exception: while the robot docks, undocks or sits on its charging pile, the pile is SUPPOSED to be inside
+    the stop zone. TatweerXR then stands aside: no zone stops or obstacle alarms, and no stick driving (the vendor's own
+    docking drives the robot, and callers must not send velocity while it does). A missing or stale dock status is no
+    exception (None): the zone works as always."""
+    if not dock or age is None or age > max_age or not dock.get("connected", True):
+        return None
+    if dock.get("undocking"):
+        return "undocking"
+    if dock.get("docking") or dock.get("vendor_has_motion") or dock.get("vendor_driving"):
+        return "docking"
+    if dock.get("charging"):
+        return "charging"
+    if dock.get("can_exit"):
+        return "on_dock"
+    return None
+
+
 POSTURE_COMMANDS = ("stand", "sit", "crawl", "lock", "unlock", "walk_mode", "front_light_on", "front_light_off", "rear_light_on", "rear_light_off")
 DOCK_COMMANDS = ("dock", "undock", "dock_stop")
 SERVICE_COMMANDS = DOCK_COMMANDS + ("teleop_on", "teleop_off")      # calls of the robot's own services

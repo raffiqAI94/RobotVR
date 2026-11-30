@@ -45,7 +45,11 @@ async def main():
         check("Dock asks for a second press", "Press again" in await page.inner_text("#cmds"))
         await page.click("#cmds button:has-text('Press again')"); await asyncio.sleep(1.2)
         check("Dock confirmed: the robot's answer is shown", "fixture docking" in await text("#say"), await text("#say"))
+        check("docking: stop zone paused, dock row and next step say so", "paused" in await text("#zone") and "docking" in await text("#dock") and "Docking" in await text("#next"),
+              "%s | %s | %s" % (await text("#zone"), await text("#dock"), await text("#next")))
         await page.screenshot(path=str(out / "controls.png"))
+        await page.click("#stop2"); await asyncio.sleep(1.2)
+        check("STOP while docking stops the docking: zone active again", "paused" not in await text("#zone") and "off the dock" in await text("#dock"), "%s | %s" % (await text("#zone"), await text("#dock")))
         await page.close(); await asyncio.sleep(1.0)
         check("controlling screen closed: control is free again", "Take control" in await text("#take", other) and "released" in (await text("#drive", other)).lower(), await text("#drive", other))
         await b.close()

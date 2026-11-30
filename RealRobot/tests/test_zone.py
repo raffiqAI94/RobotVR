@@ -262,5 +262,26 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.c.request("A", "A", "sit", None, None), (True, "posture"))          # sitting down is never held back by a stale status
 
 
+class DockPhaseTest(unittest.TestCase):
+    """The owner's exception: docking, undocking and standing or charging on the pile pause the stop zone and the stick."""
+    BASE = {"connected": True, "docking": False, "undocking": False, "charging": False, "vendor_has_motion": False, "can_exit": False}
+
+    def test_phases(self):
+        from zone import dock_phase
+        self.assertIsNone(dock_phase(self.BASE, 0.5))
+        self.assertEqual(dock_phase(dict(self.BASE, docking=True), 0.5), "docking")
+        self.assertEqual(dock_phase(dict(self.BASE, vendor_has_motion=True), 0.5), "docking")    # the vendor drives = docking
+        self.assertEqual(dock_phase(dict(self.BASE, undocking=True, vendor_has_motion=True), 0.5), "undocking")
+        self.assertEqual(dock_phase(dict(self.BASE, charging=True), 0.5), "charging")
+        self.assertEqual(dock_phase(dict(self.BASE, can_exit=True), 0.5), "on_dock")
+
+    def test_no_exception_without_fresh_status(self):
+        from zone import dock_phase
+        self.assertIsNone(dock_phase(None, None))
+        self.assertIsNone(dock_phase(dict(self.BASE, docking=True), 3.5))                         # stale: the zone works as always
+        self.assertIsNone(dock_phase(dict(self.BASE, docking=True, connected=False), 0.5))
+        self.assertIsNone(dock_phase(dict(self.BASE, failure=True, last_error="DOCK_FAILURE_SAFE"), 0.5))   # a failed dock is over
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
