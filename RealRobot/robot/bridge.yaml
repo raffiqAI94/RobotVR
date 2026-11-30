@@ -38,6 +38,19 @@ video:                       # cameras as H.264 for clients that ask for it (ffm
   ladder:                    # [width, height, fps, kbit/s], best first
     front: [[640, 360, 12, 240], [480, 270, 10, 140], [320, 180, 8, 70]]
     rear: [[480, 270, 8, 110], [320, 180, 6, 55], [256, 144, 4, 30]]
+    ptz: [[640, 360, 5, 160], [480, 270, 4, 90], [320, 180, 3, 45]]
+
+# ---- the inspection camera (HikMicro PTZ on the robot's own network), read over its picture interface. Off unless `use`.
+# Its login is a dedicated camera user in credentials_file (JSON username/password, chmod 600), never the console's.
+ptz:
+  use: false
+  control: false             # true = the operator in control may aim and zoom it (the robot console's own PTZ must stay off)
+  host: 192.168.168.64
+  credentials_file: ~/tatweerxr_ws/secrets/ptz.json
+  max_pan: 120               # degrees either side of straight ahead
+  min_tilt: -45
+  max_tilt: 45
+  max_zoom: 10
 
 zone:
   half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)

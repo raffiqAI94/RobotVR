@@ -6,7 +6,7 @@ TARGET="${1:?robot login, e.g. robot@<address>}"
 HERE="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 ME="$(tailscale ip -4 | head -1)"; [ -n "$ME" ] || { echo "this workstation has no Tailscale address"; exit 1; }
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
-cp "$HERE"/robot/{tatweerxr_bridge.py,zone.py,video.py,bridge.yaml,start_bridge.sh,stop_bridge.sh,set_control.py,README.md} "$STAGE/"
+cp "$HERE"/robot/{tatweerxr_bridge.py,zone.py,video.py,ptz.py,bridge.yaml,start_bridge.sh,stop_bridge.sh,set_control.py,README.md} "$STAGE/"
 python3 - "$STAGE/bridge.yaml" "$ME" <<'PY'
 import sys, re
 p, me = sys.argv[1], sys.argv[2]; s = open(p).read()

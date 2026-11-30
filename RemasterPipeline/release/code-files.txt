@@ -16,3 +16,4 @@ web/app.css
 web/real.html
 web/js/real.js
 web/js/realxr.js
+web/js/realpanels.js

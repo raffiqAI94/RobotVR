@@ -9,15 +9,17 @@ const onHeadset = /OculusBrowser|Quest/i.test(navigator.userAgent);
 let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
-const cams = [{ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }, { rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }];
+const cams = [0, 1, 2].map(() => ({ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }));      // front, rear, inspection camera (PTZ)
 let points = [], pointsAt = 0, logEntries = [], codec = null;
-const decoders = [null, null];
+const decoders = [null, null, null];
 const browserNow = () => Date.now() / 1000;
 const robotNow = () => browserNow() + offBS + (offSR || 0);          // the robot's clock, as seen from this page
 const fmt = (s) => s == null ? '—' : s < 10 ? s.toFixed(2) + ' s' : Math.round(s) + ' s';
 const tx = (m) => { if (sock && sock.readyState === 1) sock.send(JSON.stringify(m)); };
 const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
 
+let noticeText = '', noticeUntil = 0;
+const notice = (text) => { noticeText = text; noticeUntil = performance.now() + 3500; };
 export const LABEL = { teleop_on: 'Teleop mode on', teleop_off: 'Teleop mode off', stand: 'Stand', sit: 'Sit', crawl: 'Crawl', lock: 'Lock', unlock: 'Unlock', walk_mode: 'Walk mode',
   front_light_on: 'Front light on', front_light_off: 'Front light off', rear_light_on: 'Rear light on', rear_light_off: 'Rear light off', dock: 'Dock', undock: 'Undock', dock_stop: 'Stop docking' };
 const CONFIRM = ['dock', 'undock', 'lock', 'teleop_on'];
@@ -43,6 +45,7 @@ function connect() {
       if (d.op === 'acquire' && !d.ok && /^PIN/.test(d.result)) { askPin(d.result); return; }
       lastReply = `${d.op}: ${d.ok ? 'ok' : words(d.result)}`;
     }
+    else if (d.t === 'photo') { lastReply = 'photo: ' + (d.ok ? d.result : words(d.result)); notice(d.ok ? 'Photo: ' + d.result : 'Photo not saved · ' + words(d.result)); }
     else if (d.t === 'cmd') lastReply = `${LABEL[d.name] || d.name}: ${d.ok ? 'sent · ' : ''}${words(d.result)}`;
     else if (d.t === 'hello') { hello = d; events = (d.events || []).slice().reverse(); drawEvents(); buildCommands(); }
     else if (d.t === 'status') { status = d; statusAt = browserNow(); }
@@ -111,6 +114,8 @@ export function view() {
     dockText: !live || !status.dock ? ['—', 'dim'] : status.dock.phase ? [DOCK_WORDS[status.dock.phase], 'warn']
       : ['off the dock' + (status.dock.battery_percent != null ? ' · battery ' + Math.round(status.dock.battery_percent) + ' %' : '') + (status.dock.last_error ? ' · last: ' + words(status.dock.last_error.replace(/^DOCK_/, '')).toLowerCase() : ''), status.dock.last_error ? 'warn' : 'ok'],
     zoneText: !z || !live ? ['—', 'dim'] : z.paused ? ['paused · ' + DOCK_WORDS[z.paused], ''] : z.occupied.length ? ['OBSTACLE · ' + words(z.occupied.join(', ')), 'bad'] : z.unknown.length ? ['not observed: ' + words(z.unknown.join(', ')), 'warn'] : ['clear' + (z.min_clearance != null ? ' · nearest ' + z.min_clearance.toFixed(2) + ' m' : ''), 'ok'],
+    ptz: live && status.ptz ? status.ptz : { use: false, control: false, status: 'off', source: 'visible' }, notice: performance.now() < noticeUntil ? noticeText : '',
+    battery: live && status.dock && status.dock.battery_percent != null ? status.dock.battery_percent : null, odom: live ? status.odom : null, ultrasonics: live ? status.ultrasonics : null, hold: (d && d.hold) || '',
     notDrivable: live && status.not_drivable_reason ? words(status.not_drivable_reason) : '',
     say: !hello ? '' : !(canDrive || canCmd) ? 'Control is switched off on the robot (read-only bridge).' : lastReply || (control.you ? (armed ? 'Driving enabled. Release to stop.' : 'You have control. Centre the stick, then Enable drive.') : control.held ? 'Another screen has control.' : 'Take control to drive or send commands.'),
     speed: cap * $('speed').value / 100, confirm: confirm && confirm.until > performance.now() ? confirm.name : null,
@@ -126,6 +131,9 @@ export function view() {
 
 // The owner's dock exception: while the robot docks, undocks or stands on its pile, the stop zone is paused (the pile belongs there).
 const DOCK_WORDS = { docking: 'robot docking itself', undocking: 'robot undocking itself', charging: 'charging on the pile', on_dock: 'standing on the dock' };
+
+export const PTZ_WORDS = { off: 'PTZ not connected', no_login: 'PTZ: no camera login on the robot yet', login_file_not_private: 'PTZ: the login file must be private (chmod 600)', login_file_unreadable: 'PTZ: the login file cannot be read',
+  login_refused: 'PTZ: login refused · trying again in a minute', login_refused_stopped: 'PTZ: login refused three times · stopped', unreachable: 'PTZ camera not answering', starting: 'PTZ starting', ok: 'PTZ: waiting for a picture' };
 
 // One plain instruction: what the operator should do now.
 function nextStep(live, r, d, armed, canDrive) {
@@ -197,6 +205,8 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
 
 function tick() {
   const v = view(), put = (id, [text, cls]) => { const e = $(id); e.textContent = text; e.className = cls || ''; };
+  $('ptzwhy').textContent = v.cams[2].has && !v.cams[2].stale ? '' : PTZ_WORDS[v.ptz.status] || words(v.ptz.status);
+  $('ptzsrc').textContent = v.ptz.source === 'thermal' ? 'Thermal' : 'Visual'; $('ptzsrc').disabled = !control.you || v.ptz.status !== 'ok';
   v.cams.forEach((c, i) => {
     $('pane' + i).classList.toggle('stale', c.stale);
     $('pane' + i).querySelector('.rfrozen').textContent = c.has ? 'FROZEN · ' + fmt(c.age) + ' old' : '';
@@ -246,6 +256,10 @@ export const actions = {
     if (CONFIRM.includes(name) && !(confirm && confirm.name === name && confirm.until > performance.now())) { confirm = { name, until: performance.now() + 3000 }; return 'confirm'; }
     confirm = null; tx({ t: 'cmd', name }); return 'sent';
   },
+  // inspection camera: the robot side accepts these only from the screen in control, and moves only when that is switched on there
+  ptzSource(source) { tx({ t: 'ptz', op: 'source', source }); },
+  ptzGoto(pan, tilt, zoom) { tx({ t: 'ptz', op: 'goto', pan, tilt, zoom }); },
+  photo() { if (!control.you) { notice('Take control first'); return; } notice('Taking photos'); tx({ t: 'photo' }); },
   stick(vx, wz) { xrStick = vx == null ? null : [vx, wz]; },
 };
 function acquire(pin) {
@@ -270,6 +284,7 @@ function buildCommands() {
 $('stop').onclick = $('stop2').onclick = () => actions.stop();
 $('take').onclick = () => actions.take();
 $('enable').onclick = () => actions.enable();
+$('ptzsrc').onclick = () => actions.ptzSource(view().ptz.source === 'thermal' ? 'visible' : 'thermal');
 $('pinCancel').onclick = () => actions.pin('cancel');
 $('pinOk').onclick = () => { const v = $('pinValue').value.trim(); if (!v) return; pinBuf = v.replace(/\D/g, '').slice(0, 8); actions.pin('ok'); };
 $('pinValue').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pinOk').onclick(); });
@@ -300,7 +315,7 @@ function sendFrame(now = performance.now()) {
 setInterval(() => { if (!inXR) sendFrame(); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1')], cams, LABEL, endSession: null, sendFrame };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, endSession: null, sendFrame };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
   if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset

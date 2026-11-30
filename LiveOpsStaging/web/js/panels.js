@@ -99,6 +99,9 @@ function healthBar(c, x, y, w, h, health, risk) {
 const span = (seconds) => { const s = Math.max(0, Math.round(seconds || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const live = (S) => S.connected && S.robot && !!S.state;
 
+// The same drawing pieces for the physical robot's panels (realpanels.js), so both cockpits look alike.
+export const kit = { font: (...a) => font(...a), rr: (...a) => rr(...a), text: (...a) => text(...a), eyebrow: (...a) => eyebrow(...a), lines: (...a) => lines(...a), paragraph: (...a) => paragraph(...a), chip: (...a) => chip(...a), frame: (...a) => frame(...a), button: (...a) => button(...a) };
+
 // ---------------------------------------------------------------- status bar (top of the cockpit)
 
 export function drawStatus(c, w, h, S, now) {

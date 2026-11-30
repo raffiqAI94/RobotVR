@@ -136,6 +136,17 @@ class Station:
         self.pending.append((time.time() + 1.5, folder))
         log.info("evidence bundle %s", folder.name)
 
+    async def photo(self, ws):
+        """Evidence photo asked for by the operator: full pictures of every camera, kept on this workstation."""
+        if not self.save:
+            await ws.send_str(json.dumps({"t": "photo", "ok": False, "result": "NO_EVIDENCE_FOLDER"})); return
+        folder = self.save / (time.strftime("%Y%m%d-%H%M%S") + "_photo"); folder.mkdir(parents=True, exist_ok=True)
+        (folder / "status.json").write_text(json.dumps(self.last_status, indent=1))
+        self.ask_snapshot(folder, "photo")
+        await asyncio.sleep(3.0)
+        n = len(list(folder.glob("*.jpg")))
+        await ws.send_str(json.dumps({"t": "photo", "ok": n > 0, "result": "%d pictures saved · %s" % (n, folder.name) if n else "NO_PICTURE_ARRIVED"}))
+
     def ask_snapshot(self, folder, label):
         self.snaps.append([folder, label, {0, 1}])
         asyncio.ensure_future(self.to_robot({"t": "snapshot"}))
@@ -144,8 +155,8 @@ class Station:
         if not self.snaps:
             return
         folder, label, missing = self.snaps[0]
-        if cam in missing:
-            (folder / ("%s_%s_rx%.3f.jpg" % ("front" if cam == 0 else "rear", label, rx))).write_bytes(jpeg)
+        if cam in missing or cam == 2:                      # the inspection camera is extra: a bundle never waits for it
+            (folder / ("%s_%s_rx%.3f.jpg" % (("front", "rear", "ptz")[cam], label, rx))).write_bytes(jpeg)
             missing.discard(cam)
         if not missing:
             self.snaps.pop(0)
@@ -222,7 +233,7 @@ class Station:
             else:
                 await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": "BUSY: another screen has control"}))
         elif ws is not self.controller:
-            if t in ("drive", "cmd") and op != "frame":
+            if t in ("drive", "cmd", "photo") and op != "frame":
                 await ws.send_str(json.dumps({"t": t, "op": op, "ok": False, "result": "NOT_IN_CONTROL"}))
         elif t == "drive" and op == "release":
             await self.to_robot({"t": "drive", "op": "release"}); self.set_controller(None)
@@ -230,6 +241,10 @@ class Station:
             await self.to_robot({k: d.get(k) for k in ("t", "op", "seq", "ms", "vx", "wz") if k in d})
         elif t == "cmd":
             await self.to_robot({"t": "cmd", "name": str(d.get("name", ""))[:32]})
+        elif t == "ptz":
+            await self.to_robot({k: d.get(k) for k in ("t", "op", "source", "pan", "tilt", "zoom") if k in d})
+        elif t == "photo":
+            await self.photo(ws)
 
     # ---- browsers
     async def ws_handler(self, request):
@@ -250,7 +265,7 @@ class Station:
                         continue
                     if d.get("t") == "ping":
                         await ws.send_str(json.dumps({"t": "pong", "t0": d.get("t0"), "station_time": time.time()}))
-                    elif d.get("t") in ("drive", "cmd"):
+                    elif d.get("t") in ("drive", "cmd", "ptz", "photo"):
                         await self.on_browser(ws, d)
                     elif d.get("t") == "caps":
                         self.caps[ws] = bool(d.get("h264")); await self.choose_codec()

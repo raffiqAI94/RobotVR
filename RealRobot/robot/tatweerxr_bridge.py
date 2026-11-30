@@ -43,6 +43,7 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ptz import PtzCamera  # noqa: E402
 from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, dock_phase, range_source, robot_drivable, zone_report  # noqa: E402
 from video import CamEncoder  # noqa: E402
 
@@ -252,13 +253,15 @@ class Bridge:
         self.send_command = None
         self.last_command = None
         self.busy, self.slow = 0.0, False      # camera frames waiting behind a slow link
+        self.ptz = PtzCamera(cfg.get("ptz") or {}, lambda: bool(self.clients), self.ptz_picture)
+        self.cams = list(cfg["read"]["cameras"]) + (["ptz"] if self.ptz.use else [])
         v = cfg.get("video") or {}
         self.ladder = v.get("ladder") or {}
-        self.level = {i: int(v.get("start_level", 1)) for i in range(len(cfg["read"]["cameras"]))}
+        self.level = {i: int(v.get("start_level", 1)) for i in range(len(self.cams))}
         self.window = int(v.get("window_frames", 8))
         self.enc = {}                           # camera index -> CamEncoder, while some client wants video
-        self.drops = {i: collections.deque() for i in range(len(cfg["read"]["cameras"]))}
-        self.level_at = {i: 0.0 for i in range(len(cfg["read"]["cameras"]))}
+        self.drops = {i: collections.deque() for i in range(len(self.cams))}
+        self.level_at = {i: 0.0 for i in range(len(self.cams))}
         self.fed_seq = {}
         self.log_sent = None
         self.fed_at = {}
@@ -393,7 +396,7 @@ class Bridge:
         z = self.cfg["zone"]
         self.offer(client, json.dumps({"t": "hello", "bridge": "tatweerxr_bridge", "version": VERSION, "robot_time": time.time(), "you": client["id"],
                                        "footprint": {"half_length": self.foot.hl, "half_width": self.foot.hw}, "margin": self.foot.mx, "margin_side": self.foot.my, "sectors": list(SECTORS),
-                                       "cameras": list(self.cfg["read"]["cameras"].keys()), "ultrasonics": z.get("ultrasonics"),
+                                       "cameras": self.cams, "ultrasonics": z.get("ultrasonics"),
                                        "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None,
                                                  "commands": list(self.commands.allow) if self.commands.enabled else []},
                                        "limits": {"max_vx": self.gate.max_vx, "max_wz": self.gate.max_wz, "deadman_s": self.gate.deadman},
@@ -446,6 +449,8 @@ class Bridge:
                     self.offer(client, json.dumps({"t": "pong", "t0": m.get("t0"), "robot_time": time.time()}))
                 elif m.get("t") == "drive":
                     self.on_drive(client, m)
+                elif m.get("t") == "ptz":
+                    self.on_ptz(client, m)
                 elif m.get("t") == "cmd":
                     self.on_command(client, str(m.get("name", ""))[:32])
         except Exception as e:                # a broken connection is an ordinary event
@@ -483,7 +488,7 @@ class Bridge:
         """The newest full picture of each camera, once (evidence for a zone event; not for display)."""
         with self.latest.lock:
             frames = dict(self.latest.frames)
-        for index, name in enumerate(self.cfg["read"]["cameras"]):
+        for index, name in sorted(enumerate(self.cams), key=lambda p: p[0] < 2):      # the inspection camera first: a bundle closes with front and rear
             if name in frames:
                 jpeg, stamp, rx, seq = frames[name]
                 self.offer_text(client, MAGIC + struct.pack("<BBHddI", 1, index, 2, stamp, rx, seq & 0xFFFFFFFF) + jpeg)
@@ -516,7 +521,7 @@ class Bridge:
             c["video"].append(packet); c["wake"].set()
 
     def video_level(self, index):
-        names = list(self.cfg["read"]["cameras"])
+        names = self.cams
         ladder = self.ladder.get(names[index]) or [[640, 360, 10, 150]]
         return ladder[max(0, min(len(ladder) - 1, self.level[index]))], len(ladder)
 
@@ -525,7 +530,7 @@ class Bridge:
         dropped in the last 8 s, a step up after 30 s without drops."""
         wanted = any(c["codec"] == "h264" for c in self.clients.values())
         now = time.time()
-        for index in range(len(self.cfg["read"]["cameras"])):
+        for index in range(len(self.cams)):
             enc = self.enc.get(index)
             if not wanted:
                 if enc:
@@ -545,7 +550,7 @@ class Bridge:
             if change:
                 self.level[index] += change; self.level_at[index] = now; d.clear()
                 (w, h, fps, kbps), _ = self.video_level(index)
-                self.note("video", "%s camera %s: %dx%d, %d fps" % (list(self.cfg["read"]["cameras"])[index], "lower" if change > 0 else "higher", w, h, fps))
+                self.note("video", "%s camera %s: %dx%d, %d fps" % (self.cams[index], "lower" if change > 0 else "higher", w, h, fps))
             if enc is None or change or enc.proc is None or enc.proc.poll() is not None:
                 if enc:
                     enc.stop()
@@ -568,6 +573,21 @@ class Bridge:
         self.note("command", "%s: %s" % (name.replace("_", " "), result.replace("_", " ").lower()))
         self.last_command = {"name": name, "ok": ok, "result": result, "time": time.time(), "by": client["id"]}
         self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
+
+    # ---------------- inspection camera (PTZ)
+    def ptz_picture(self, jpeg, stamp):
+        with self.latest.lock:
+            old = self.latest.frames.get("ptz")
+            self.latest.frames["ptz"] = (jpeg, stamp, time.time(), old[3] + 1 if old else 1)
+
+    def on_ptz(self, client, m):
+        """Only the operator who holds the control lease; moving needs ptz.control in the configuration as well."""
+        if client["id"] != self.gate.driver:
+            return
+        if m.get("op") == "source":
+            self.ptz.set_source(str(m.get("source")))
+        elif m.get("op") == "goto":
+            self.ptz.goto(m.get("pan"), m.get("tilt"), m.get("zoom"))
 
     def command_answer(self, name, success, message):
         """The robot's answer to a dock service call."""
@@ -632,6 +652,7 @@ class Bridge:
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
                                        "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
                                        "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
+                                       "ptz": self.ptz.state(),
                                        "dock": None if not self.latest.dock else dict(self.latest.dock, phase=self.dock_phase(), age=round(now - self.latest.dock_rx, 2)),
                                        "vendor": None if not self.latest.vendor else {"result": self.latest.vendor[0], "reason": self.latest.vendor[1], "age": round(now - self.latest.vendor[3], 2)},
                                        "frame_trip_s": max([c["trip"] for c in self.clients.values() if c["trip"] is not None] or [None], key=lambda v: v or 0),
@@ -690,7 +711,8 @@ class Bridge:
         from websockets.asyncio.server import serve
         self.publish, self.send_command = start_ros(self.cfg, self.latest, self.gate, self.commands, asyncio.get_event_loop(), self.command_answer)
         self.loop = asyncio.get_event_loop()
-        tasks = [self.control_loop(), self.status_loop(), self.video_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cfg["read"]["cameras"])]
+        self.ptz.start()
+        tasks = [self.control_loop(), self.status_loop(), self.video_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cams)]
         async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=5, ping_timeout=20):
             log.info("listening on %s:%d · allowed %d address(es) · drive %s · commands %s", host, port, len(self.cfg["allow"]),
                      "ENABLED (max %.2f m/s)" % self.gate.max_vx if self.gate.enabled_in_config else "off", "ENABLED" if self.commands.enabled else "off")

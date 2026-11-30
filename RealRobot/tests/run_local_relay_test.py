@@ -8,6 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]; DEV = ROOT.parent; out = Path(sys.ar
 env = dict(os.environ, ROS_DOMAIN_ID="77", ROS_LOCALHOST_ONLY="1", PYTHONUNBUFFERED="1", TATWEER_REAL_STATION="http://127.0.0.1:8724"); ros = "source /opt/ros/humble/setup.bash && "
 token = out / "test_token"; token.write_text("local-test-token-0123456789abcdef"); token.chmod(0o600)
 cfg = yaml.safe_load((ROOT / "robot/bridge.yaml").read_text()); cfg["allow"] = ["127.0.0.1"]; cfg["token_file"] = str(token); cfg["drive"]["enabled"] = True; cfg["commands"]["enabled"] = True
+login = out / "ptz_login.json"; login.write_text('{"username": "fixture", "password": "fixture"}'); login.chmod(0o600)
+cfg["ptz"].update(use=True, control=True, host="127.0.0.1", port=8726, credentials_file=str(login))
 (out / "bridge_relay_test.yaml").write_text(yaml.safe_dump(cfg)); procs, checks = [], []
 (out / "mini_gateway.py").write_text('''import sys
 sys.path.insert(0, %r)
@@ -22,8 +24,9 @@ PIN = Path("~/.config/tatweerxr/control_pin").expanduser()
 async def main():
     from playwright.async_api import async_playwright
     start("mock", ros + "python3 %s/tests/mock_robot.py" % ROOT); t0 = time.time(); await asyncio.sleep(2)
+    start("ptz", "python3 %s/tests/mock_ptz.py 8726" % ROOT)
     start("bridge", ros + "python3 %s/robot/tatweerxr_bridge.py --config %s --listen 127.0.0.1 --port 8794" % (ROOT, out / "bridge_relay_test.yaml")); await asyncio.sleep(4)
-    start("station", "python3 %s/station/realrobot_station.py --bridge ws://127.0.0.1:8794 --token-file %s --port 8724" % (ROOT, token)); await asyncio.sleep(3)
+    start("station", "python3 %s/station/realrobot_station.py --bridge ws://127.0.0.1:8794 --token-file %s --port 8724 --save %s" % (ROOT, token, out / "photos")); await asyncio.sleep(3)
     start("gateway", "python3 %s" % (out / "mini_gateway.py")); await asyncio.sleep(2)
     pin = PIN.read_text().strip()
     async with async_playwright() as pw:
@@ -52,44 +55,68 @@ async def main():
         # the headset scene, in its desktop preview, directly on the station (no code needed on the workstation itself)
         xr = await b.new_page(viewport={"width": 1500, "height": 950}); errors = []
         xr.on("pageerror", lambda e: errors.append(str(e))); xr.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-        await xr.goto("http://127.0.0.1:8724/real.html?simxr=1"); await asyncio.sleep(6)
-        point = """(id) => { const s = window.realPreview.scene, k = s.buttons.find((b) => b.id === id); if (!k) return 'no button';
-          const m = s.models.hud, lx = (k.x + k.w / 2) / 1280 - 0.5, ly = 0.5 - (k.y + k.h / 2) / 800;
-          const w = [m[0] * lx + m[4] * ly + m[12], m[1] * lx + m[5] * ly + m[13], m[2] * lx + m[6] * ly + m[14]], o = [0.2, 1.3, 0.1];
-          const d = [w[0] - o[0], w[1] - o[1], w[2] - o[2]], n = Math.hypot(...d); s.point([[o, d.map((v) => v / n)]]); const h = s.hover[0]; s.press(0); return h; }"""
+        sockets = []; xr.on("websocket", lambda w: sockets.append(w.url))
+        await xr.goto("http://127.0.0.1:8724/real.html?simxr=1&welcome=0"); await asyncio.sleep(6)
+        point = "(id) => window.realPreview.pressId(id)"
         press = "() => 0"          # pointing and pressing happen together, like a trigger pull in the headset
         hov = await xr.evaluate(point, "take"); await xr.evaluate(press); await asyncio.sleep(0.8)
-        state = await xr.evaluate("() => window.realPreview.scene.api.view().control.you")
+        state = await xr.evaluate("() => window.realPreview.api.view().control.you")
         check("headset scene: a ray at 'Take control' finds the button, pressing takes control", hov == "take" and state is True, "hover %s, control %s" % (hov, state))
         while (time.time() - t0) % 44.0 > 6.0: await asyncio.sleep(0.2)
         hov = await xr.evaluate(point, "enable"); await xr.evaluate(press); await asyncio.sleep(0.6)
-        await xr.evaluate("() => window.realPreview.scene.api.actions.stick(1, 0)"); await asyncio.sleep(0.9)
-        v = await xr.evaluate("() => { const v = window.realPreview.scene.api.view(); return [v.armed, v.base[0]]; }")
+        await xr.evaluate("() => window.realPreview.api.actions.stick(1, 0)"); await asyncio.sleep(0.9)
+        v = await xr.evaluate("() => { const v = window.realPreview.api.view(); return [v.armed, v.base[0]]; }")
         check("headset scene: Enable, then the stick drives", hov == "enable" and v[0] is True and "moving" in v[1], str(v))
-        await xr.evaluate("() => window.realPreview.look(0, -0.12)"); await asyncio.sleep(0.5); await xr.screenshot(path=str(out / "headset_scene.png"))
+        await xr.evaluate("() => window.realPreview.look(0, 0)"); await asyncio.sleep(0.5); await xr.screenshot(path=str(out / "headset_scene.png"))
         shown = await xr.evaluate("() => getComputedStyle(document.getElementById('xr')).display !== 'none'")
         check("headset preview canvas is on screen", shown)
-        hov = await xr.evaluate(point, "stop"); await xr.evaluate(press); await asyncio.sleep(0.7)
-        v = await xr.evaluate("() => { const v = window.realPreview.scene.api.view(); return [v.armed, v.base[0], v.drive[0]]; }")
-        check("headset scene: STOP on the console stops with the stick still pushed", hov == "stop" and v[0] is False and v[1] == "stationary" and "operator stop" in v[2], str(v))
+        hov = await xr.evaluate(point, "halt"); await xr.evaluate(press); await asyncio.sleep(0.7)
+        v = await xr.evaluate("() => { const v = window.realPreview.api.view(); return [v.armed, v.base[0], v.drive[0]]; }")
+        check("headset scene: STOP on the console stops with the stick still pushed", hov == "halt" and v[0] is False and v[1] == "stationary" and "operator stop" in v[2], str(v))
         hov = await xr.evaluate(point, "cmd:sit"); await xr.evaluate(press); await asyncio.sleep(1.0)
-        check("headset scene: Sit from the console reaches the robot", hov == "cmd:sit" and "LYING" in await xr.evaluate("() => window.realPreview.scene.api.view().robot[0]"))
-        sp0 = await xr.evaluate("() => window.realPreview.scene.api.view().speed")
+        check("headset scene: Sit from the console reaches the robot", hov == "cmd:sit" and "LYING" in await xr.evaluate("() => window.realPreview.api.view().robot[0]"))
+        sp0 = await xr.evaluate("() => window.realPreview.api.view().speed")
         await xr.evaluate(point, "speed:1"); await asyncio.sleep(0.3); await xr.evaluate(point, "speed:1"); await asyncio.sleep(0.3)
-        sp1 = await xr.evaluate("() => window.realPreview.scene.api.view().speed")
+        sp1 = await xr.evaluate("() => window.realPreview.api.view().speed")
         await xr.evaluate(point, "speed:-1"); await asyncio.sleep(0.3)
-        sp2 = await xr.evaluate("() => window.realPreview.scene.api.view().speed")
+        sp2 = await xr.evaluate("() => window.realPreview.api.view().speed")
         check("headset console: speed + and − change the cap in 0.05 m/s steps", abs(sp1 - sp0 - 0.10) < 0.001 and abs(sp2 - sp1 + 0.05) < 0.001, "%.2f -> %.2f -> %.2f" % (sp0, sp1, sp2))
-        lg = await xr.evaluate("() => window.realPreview.scene.api.view().log.map((e) => e.kind + ': ' + e.text)")
+        lg = await xr.evaluate("() => window.realPreview.api.view().log.map((e) => e.kind + ': ' + e.text)")
         check("headset console: status log shows drive and command lines", any("drive:" in x for x in lg) and any("command:" in x for x in lg), " | ".join(lg[:4]))
-        await xr.evaluate("() => window.realPreview.look(0, -0.75)"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_console.png"))
+        # ---- the same cockpit as the simulator
+        same = await xr.evaluate("""async () => { const m = await import('./js/xr.js'), d = window.realPreview.deck; return [d instanceof m.Deck, JSON.stringify(Object.keys(m.PANELS).sort()) === JSON.stringify(Object.keys(d.surfaces).filter((n) => n !== 'float').sort()),
+          Object.entries(m.PANELS).every(([n, p]) => d.surfaces[n].canvas.width === p.px[0] && d.surfaces[n].canvas.height === p.px[1]), (d.hits.bar || []).length]; }""")
+        check("the real robot runs the simulator's own cockpit: same panels, sizes, five-button bar", same == [True, True, True, 5], str(same))
+        wsurl = [w for w in sockets if not w.endswith("/real/ws")]
+        check("the simulator's link is never opened on this page", not wsurl, str(wsurl))
+        P = lambda expr: xr.evaluate("() => { const v = window.realPreview.api.view(), d = window.realPreview.deck; return " + expr + "; }")
+        check("inspection camera (PTZ) picture is live in the centre monitor", await P("v.ptz.status") == "ok" and await P("v.cams[2].has && !v.cams[2].stale") and await P("d.source") == "ptz", str(await P("[v.ptz.status, v.cams[2].age]")))
+        await xr.screenshot(path=str(out / "headset_ptz.png"))
+        await xr.evaluate(point, "source"); await asyncio.sleep(1.0)
+        check("Monitor button: thermal", await P("[d.source, v.ptz.source].join()") == "thermal,thermal"); await xr.screenshot(path=str(out / "headset_thermal.png"))
+        await xr.evaluate(point, "source"); await asyncio.sleep(0.6)
+        check("Monitor button: rear camera as an option", await P("d.source") == "rear"); await xr.screenshot(path=str(out / "headset_rear_monitor.png"))
+        await xr.evaluate(point, "source"); await asyncio.sleep(0.8); check("Monitor button: back to the PTZ, visible", await P("[d.source, v.ptz.source].join()") == "ptz,visible")
+        await xr.evaluate("() => window.realPreview.api.actions.ptzGoto(25, -8, 3)"); await asyncio.sleep(1.2)
+        check("PTZ follows the operator in control", await P("[v.ptz.pan, v.ptz.tilt, v.ptz.zoom].join()") == "25,-8,3", str(await P("[v.ptz.pan, v.ptz.tilt, v.ptz.zoom]")))
+        await page.evaluate("async () => { const r = await import('./js/real.js'); r.actions.ptzGoto(-60, 0, 1); }"); await asyncio.sleep(1.0)
+        check("PTZ ignores a screen that has no control", await P("v.ptz.pan") == 25, str(await P("v.ptz.pan")))
+        await xr.evaluate(point, "snapshot"); await asyncio.sleep(4.2); shots = list((out / "photos").glob("*_photo/*.jpg"))
+        check("Photo button saves front, rear and PTZ pictures", {p.name.split("_")[0] for p in shots} >= {"front", "rear", "ptz"}, ", ".join(p.name for p in shots))
+        await xr.evaluate(point, "menu"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_menu.png"))
+        hov = await xr.evaluate(point, "main:1"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_rear_view.png"))
+        check("Menu: rear view on the main screen", hov == "main:1" and await P("d.main") == 1)
+        await xr.evaluate(point, "menu"); await asyncio.sleep(0.5); await xr.evaluate(point, "main:0"); await asyncio.sleep(0.4); check("Menu: back to the front view", await P("d.main") == 0)
+        await xr.evaluate("() => window.realPreview.look(0, -34)"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_console.png"))
+        await xr.evaluate("() => window.realPreview.look(-42, -30)"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_left.png"))
+        await xr.evaluate("() => window.realPreview.look(42, -30)"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_right.png"))
         check("headset scene runs without script errors", not errors, "; ".join(errors)[:160])
         await xr.close(); await asyncio.sleep(1.0)            # its control is released when the screen goes
         # ---- the headset scene THROUGH THE GATEWAY (as on the Quest): control code on the console keypad, then remembered
         q = await b.new_page(viewport={"width": 1500, "height": 950}); qerr = []; q.on("pageerror", lambda e: qerr.append(str(e)))
-        await q.goto("http://127.0.0.1:8725/real.html?simxr=1"); await asyncio.sleep(6)
+        await q.goto("http://127.0.0.1:8725/real.html?simxr=1&welcome=0"); await asyncio.sleep(6)
         await q.evaluate("() => { try { localStorage.removeItem('realDeviceKey'); sessionStorage.clear(); } catch (e) {} }")
-        V = lambda expr: q.evaluate("() => { const v = window.realPreview.scene.api.view(); return " + expr + "; }")
+        V = lambda expr: q.evaluate("() => { const v = window.realPreview.api.view(); return " + expr + "; }")
         h = await q.evaluate(point, "take"); await asyncio.sleep(0.9)
         check("headset via gateway: Take control shows the keypad on the console (not a hidden web dialog)", h == "take" and await V("v.pin && v.pin.reason") == "PIN_REQUIRED" and not await q.is_visible("#pin"))
         wrong = "000000" if pin != "000000" else "111111"
@@ -106,7 +133,7 @@ async def main():
         await q.evaluate(point, "take"); await asyncio.sleep(0.9)
         check("remembered headset: next time Take control works without the code", await V("v.control.you") is True and await V("v.pin") is None)
         await q.evaluate(point, "take"); await asyncio.sleep(0.5)
-        await q.evaluate(point, "switch"); await asyncio.sleep(2.5)
+        await q.evaluate(point, "menu"); await asyncio.sleep(0.6); await q.evaluate(point, "switch"); await asyncio.sleep(2.5)
         # (the entry dialog itself needs a headset browser; this test browser has none, so the address is what is checked)
         check("'Switch to simulated robot' on the console opens the simulator's headset entry", "/real.html" not in q.url and q.url.endswith("/?xr=1"), q.url)
         check("no script errors in the headset flow", not qerr, "; ".join(qerr)[:160])

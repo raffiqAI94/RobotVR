@@ -17,7 +17,7 @@ const TAG_R = 8, TAG_SPAN = 16.5, TAG_PX = [760, 104], TAGS = 9;
 const WINDOW = { az: [-62, 62], el: [30, -34] };
 // Cockpit panels: direction from the operator's resting head position (degrees), distance and size in metres,
 // texture size in pixels, and how many rendered frames pass between repaints.
-const PANELS = {
+export const PANELS = {
   status: { az: 0, el: 25, dist: 2.2, w: 1.6, h: 0.16, px: [1280, 128], every: 10 },
   map: { az: 0, el: -32, dist: 1.05, w: 0.38, h: 0.38, px: [840, 840], every: 12 },
   mission: { az: 0, el: -32, dist: 1.05, w: 0.50, h: 0.4565, px: [920, 840], every: 14 },
@@ -41,15 +41,15 @@ const PANELS = {
 }
 const PRESSABLE = ['mission', 'context', 'assistant', 'bar'];
 // Panels the operator can move, resize, close and reopen. The console bar and the status bar stay where they are.
-const MOVABLE = ['map', 'mission', 'monitor', 'context', 'assistant'];
+export const MOVABLE = ['map', 'mission', 'monitor', 'context', 'assistant'];
 const NAMES = { map: 'Map', mission: 'Mission', monitor: 'Camera', context: 'Asset', assistant: 'Assistant' };
 const HANDLE = { w: 0.34, h: 0.04, px: [640, 76] }, FLOAT = { dist: 3.2, w: 1.2, h: 0.8, px: [720, 480] };
 const SOURCES = ['ptz', 'thermal', 'uav'], LAYOUT_KEY = 'liveops.cockpit.v2';
-const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+export const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
+export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // The inspection camera follows the right hand only while the hand is raised to point into the site: a hand resting low
 // leaves it looking straight ahead (the robot returns it there by itself when no aim arrives).
-const AIM_FLOOR = -20;
+export const AIM_FLOOR = -20;
 
 const VERT = `#version 300 es
 in vec3 aPos; in vec2 aUV; uniform mat4 uMVP; uniform mat4 uModel; uniform vec4 uUV; out vec2 vUV; out vec3 vWorld;
@@ -87,7 +87,8 @@ void main(){
   o = vec4(uColor.rgb * a, a);
 }`;
 
-class Deck {
+// The cockpit. The physical robot's headset view (realxr.js) is this same class with its own painters and data.
+export class Deck {
   constructor(gl, passthrough) {
     this.gl = gl; this.passthrough = passthrough; this.frameCount = 0;
     this.rig = M.identity(); this.rigInverse = M.identity(); this.height = 1.5; this.centred = false;
@@ -123,6 +124,7 @@ class Deck {
       float: (c, w, h) => P.drawFloat(c, w, h, store, ui('float')),
       welcome: (c, w, h) => P.drawWelcome(c, w, h, store),
     };
+    Object.assign(painters, this.ownPainters(ui));
     this.surfaces = {}; this.hits = {}; let phase = 0;
     for (const name in PANELS) {
       const p = PANELS[name], canvas = Object.assign(document.createElement('canvas'), { width: p.px[0], height: p.px[1] });
@@ -137,6 +139,8 @@ class Deck {
     this.handleTexture = this.texture(true); this.dirty.handles = true;
     this.layout();
   }
+  ownPainters() { return {}; }          // another robot's cockpit paints its own panels
+  get names() { return NAMES; }
   get handsFree() { return sound.handsFree; }
   isOpen(name) { return !this.slots[name] || this.slots[name].open; }
   save() { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(this.slots)); } catch (e) { /* private mode */ } }
@@ -250,7 +254,7 @@ class Deck {
     if (this.dirty.handles) {
       this.dirty.handles = false;
       const c = this.handleCanvas.getContext('2d');
-      MOVABLE.forEach((name, i) => { c.setTransform(1, 0, 0, 1, 0, i * HANDLE.px[1]); P.drawHandle(c, HANDLE.px[0], HANDLE.px[1], NAMES[name], this.grab && this.grab.name === name ? 'grab' : this.hover && this.hover.surface === 'handle' && this.hover.id.endsWith(':' + name) ? (this.hover.id.startsWith('close') ? 'close' : 'hover') : ''); });
+      MOVABLE.forEach((name, i) => { c.setTransform(1, 0, 0, 1, 0, i * HANDLE.px[1]); P.drawHandle(c, HANDLE.px[0], HANDLE.px[1], this.names[name], this.grab && this.grab.name === name ? 'grab' : this.hover && this.hover.surface === 'handle' && this.hover.id.endsWith(':' + name) ? (this.hover.id.startsWith('close') ? 'close' : 'hover') : ''); });
       gl.bindTexture(gl.TEXTURE_2D, this.handleTexture); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.handleCanvas); gl.generateMipmap(gl.TEXTURE_2D);
     }
@@ -512,7 +516,7 @@ on((type, msg) => {
   for (const action of msg.ui) if (action.ui === 'view') cockpit.cycleSource({ thermal: 'thermal', uav: 'uav', drone: 'uav', overview: 'uav' }[action.s] || 'ptz');
 });
 
-function makeContext(canvas) {
+export function makeContext(canvas) {
   const gl = canvas.getContext('webgl2', { xrCompatible: true, alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) throw new Error('WebGL 2 is not available in this browser');
   return gl;
@@ -525,7 +529,7 @@ export async function headsetSupport() {
 }
 
 // Stick shaping: a dead centre, then gentle near the middle and full at the rim.
-const shape = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * Math.pow((a - 0.15) / 0.85, 1.5); };
+export const shape = (v) => { const a = Math.abs(v); return a < 0.15 ? 0 : Math.sign(v) * Math.pow((a - 0.15) / 0.85, 1.5); };
 
 // ---------------------------------------------------------------- real headset session
 

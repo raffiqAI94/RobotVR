@@ -24,7 +24,7 @@
   .rpane.stale { border-color: var(--bad); } .rpane.stale canvas.cam { opacity: .35; filter: grayscale(1); }
   .rpane .rtag { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
   .rpane .rfrozen { position: absolute; inset: 0 0 28px; display: none; align-items: center; justify-content: center; font-size: clamp(16px, 2.2vw, 26px); font-weight: 800; text-shadow: 0 2px 8px #000; }
-  .rpane.stale .frozen { display: flex; }
+  .rpane.stale .rfrozen { display: flex; } #ptzwhy:empty { display: none; } #ptzsrc { padding: 2px 10px; font-size: 11px; } #pane2 canvas.cam { max-height: 46vh; }
   .rpane .rfoot { padding: 6px 10px; color: var(--mute); font-size: 11.5px; border-top: 1px solid var(--line-soft); display: flex; justify-content: space-between; gap: 8px; white-space: nowrap; overflow: hidden; }
   .facts { display: grid; grid-template-columns: auto 1fr; gap: 7px 12px; align-items: baseline; } .facts dt { color: var(--mute); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; } .facts dd { font-weight: 600; min-width: 0; }
   .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: #ff7079; } .dim { color: var(--mute); font-weight: 500; }
@@ -100,6 +100,8 @@
         <div class="rpane" id="pane1"><canvas class="cam" id="img1" width="16" height="9" aria-label="Rear camera"></canvas><div class="rtag"><span class="chip dark">Rear</span><span class="chip dark" id="age1">no picture</span></div><div class="rfrozen"></div>
           <div class="rfoot"><span id="info1">waiting for the first frame</span><span>backward view</span></div></div>
       </div>
+      <div class="rpane" id="pane2"><canvas class="cam" id="img2" width="16" height="9" aria-label="Inspection camera"></canvas><div class="rtag"><span class="chip dark">Inspection camera</span><span class="chip dark" id="age2">no picture</span><span class="chip dark" id="ptzwhy"></span></div><div class="rfrozen"></div>
+        <div class="rfoot"><span id="info2">waiting for the first frame</span><button id="ptzsrc" disabled>Visual</button></div></div>
       <article class="panel">
         <div class="panel-head"><span class="eyebrow">Robot commands</span><span class="grow"></span><span class="mute small">Teleop mode, dock, undock and lock ask for a second press</span></div>
         <div class="cmds" id="cmds"></div>
