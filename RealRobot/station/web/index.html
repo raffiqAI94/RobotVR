@@ -30,6 +30,19 @@
   #banner { display:none; margin:10px 12px 0; padding:10px 14px; border-radius:8px; background:#3a0e0e; border:1px solid var(--bad); font-weight:600; }
   .legend { display:flex; gap:12px; flex-wrap:wrap; color:var(--dim); font-size:12px; margin-top:6px; }
   .sw { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+  #controls { margin:0 12px 14px; display:grid; grid-template-columns: 300px 1fr 1.3fr; gap:12px; align-items:start; }
+  @media (max-width: 1250px) { #controls { grid-template-columns: 1fr 1fr; } }
+  button { font:inherit; color:var(--text); background:#172233; border:1px solid #2a3b52; border-radius:8px; padding:10px 12px; cursor:pointer; touch-action:none; user-select:none; }
+  button:disabled { opacity:.38; cursor:not-allowed; }
+  button.primary { background:#12507a; border-color:#2b86c2; font-weight:600; } button.go { background:#17603c; border-color:#2fa568; font-weight:600; }
+  button.stop { background:#b3261e; border-color:#ff6b5e; font-weight:800; font-size:20px; letter-spacing:.08em; padding:16px; width:100%; }
+  button.held { background:#2b86c2; } button.confirm { background:#8a5a12; border-color:#f5a623; }
+  .pad { display:grid; grid-template-columns: repeat(3, 76px); grid-template-rows: repeat(2, 60px); gap:8px; justify-content:center; margin:8px 0; }
+  .pad button { font-size:22px; padding:0; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .cmds { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; }
+  #say { margin-top:8px; min-height:20px; color:var(--dim); font-size:13px; }
+  input[type=range] { flex:1; }
 </style>
 </head>
 <body>
@@ -51,11 +64,33 @@
     <div class="card">
       <h2>Around the robot · nose up</h2>
       <canvas id="top" width="430" height="470"></canvas>
-      <div class="legend"><span><i class="sw" style="background:#1d5e3c"></i>clear</span><span><i class="sw" style="background:#c93636"></i>obstacle inside 0.5 m</span><span><i class="sw" style="background:#55606e"></i>not observed</span><span><i class="sw" style="background:#38a8f0"></i>ultrasonic</span></div>
+      <div class="legend"><span><i class="sw" style="background:#1d5e3c"></i>clear</span><span><i class="sw" style="background:#c93636"></i>obstacle in the stop zone</span><span><i class="sw" style="background:#55606e"></i>not observed</span><span><i class="sw" style="background:#38a8f0"></i>ultrasonic</span></div>
     </div>
     <div class="card" style="margin-top:12px"><h2>Zone events</h2><div id="events"><div class="dim">none yet</div></div></div>
   </div>
 </main>
+<section id="controls">
+  <div class="card">
+    <h2>Control</h2>
+    <button class="stop" id="stop">STOP</button>
+    <div class="row"><button class="primary" id="take" style="flex:1">Take control</button><button class="go" id="enable" style="flex:1" disabled>Enable drive</button></div>
+    <div id="say"></div>
+  </div>
+  <div class="card">
+    <h2>Drive · hold to move · release stops</h2>
+    <div class="pad">
+      <button data-d="0,1" disabled title="turn left (A)">⟲</button><button data-d="1,0" disabled title="forward (W)">▲</button><button data-d="0,-1" disabled title="turn right (D)">⟳</button>
+      <span></span><button data-d="-1,0" disabled title="backward (S)">▼</button><span></span>
+    </div>
+    <div class="row"><span class="dim">Speed</span><input type="range" id="speed" min="10" max="100" value="40"><b id="speedv">0.20 m/s</b></div>
+    <div class="dim" style="font-size:12px;margin-top:6px">Keyboard: W A S D or arrows · Space = STOP · a connected gamepad's left stick also drives.</div>
+  </div>
+  <div class="card">
+    <h2>Robot commands</h2>
+    <div class="cmds" id="cmds"></div>
+    <div class="dim" style="font-size:12px;margin-top:8px">Dock, undock and lock ask for a second press. Every command stops driving first.</div>
+  </div>
+</section>
 <script>
 const $ = (id) => document.getElementById(id);
 let hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
@@ -64,19 +99,24 @@ const browserNow = () => Date.now() / 1000;
 const robotNow = () => browserNow() + offBS + (offSR || 0);          // the robot's clock, as seen from this page
 const fmt = (s) => s == null ? '—' : s < 10 ? s.toFixed(2) + ' s' : Math.round(s) + ' s';
 
+let sock = null, control = { you: false, held: false }, pressed = new Set(), seq = 0, lastReply = '';
+const tx = (m) => { if (sock && sock.readyState === 1) sock.send(JSON.stringify(m)); };
 function connect() {
-  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  const ws = sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   ws.binaryType = 'arraybuffer';
   let pinger = null;
   ws.onopen = () => { pinger = setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: browserNow() })), 1000); };
-  ws.onclose = () => { clearInterval(pinger); link = { up: false, since: link.up ? browserNow() + offBS : link.since, station: false }; setTimeout(connect, 1000); };
+  ws.onclose = () => { clearInterval(pinger); control = { you: false, held: false }; pressed.clear(); link = { up: false, since: link.up ? browserNow() + offBS : link.since, station: false }; setTimeout(connect, 1000); };
   ws.onmessage = (e) => {
     if (typeof e.data !== 'string') return onFrame(e.data);
     const d = JSON.parse(e.data);
     if (d.t === 'pong') { const now = browserNow(), rtt = now - d.t0; if (rtt <= bestRtt * 1.2) { bestRtt = Math.min(bestRtt, rtt); offBS = d.station_time - (d.t0 + rtt / 2); } }
     else if (d.t === 'clock') { if (d.robot_minus_station != null) offSR = d.robot_minus_station; }
     else if (d.t === 'link') link = d;
-    else if (d.t === 'hello') { hello = d; events = (d.events || []).slice().reverse(); drawEvents(); }
+    else if (d.t === 'control') { control = d; if (!d.you) pressed.clear(); }
+    else if (d.t === 'drive' && d.op !== 'frame') lastReply = `${d.op}: ${d.ok ? 'ok' : String(d.result).replace(/_/g, ' ').toLowerCase()}`;
+    else if (d.t === 'cmd') lastReply = `${LABEL[d.name] || d.name}: ${d.ok ? 'sent' : ''} ${String(d.result).replace(/_/g, ' ').toLowerCase()}`;
+    else if (d.t === 'hello') { hello = d; events = (d.events || []).slice().reverse(); drawEvents(); buildCommands(); }
     else if (d.t === 'status') { status = d; statusAt = browserNow(); }
     else if (d.t === 'zone_event') { events.unshift(d); events = events.slice(0, 8); drawEvents(); }
   };
@@ -104,16 +144,13 @@ function drawTop() {
   g.clearRect(0, 0, W, H); g.fillStyle = '#0a1018'; g.fillRect(0, 0, W, H);
   g.strokeStyle = '#141e2b'; g.lineWidth = 1;
   for (let m = -2; m <= 2; m++) { g.beginPath(); g.moveTo(cx + m * K, 0); g.lineTo(cx + m * K, H); g.stroke(); g.beginPath(); g.moveTo(0, cy + m * K); g.lineTo(W, cy + m * K); g.stroke(); }
-  const hl = hello ? hello.footprint.half_length : 0.62, hw = hello ? hello.footprint.half_width : 0.34, mg = hello ? hello.margin : 0.5;
+  const hl = hello ? hello.footprint.half_length : 0.62, hw = hello ? hello.footprint.half_width : 0.34, mg = hello ? hello.margin : 0.5, ms = hello && hello.margin_side != null ? hello.margin_side : mg;
   const z = status && status.zone, fresh = status && browserNow() - statusAt < 1.0 && link.up;
   const colour = (name) => !z || !fresh || z.unknown.includes(name) ? '#55606e' : z.occupied.includes(name) ? '#c93636' : '#1d5e3c';
   const rect = (x0, y0, x1, y1, name) => { const [a, b] = P(x1, y1), [c, d] = P(x0, y0); g.fillStyle = colour(name); g.fillRect(a, b, c - a, d - b); };
-  rect(hl, -hw, hl + mg, hw, 'front'); rect(-hl - mg, -hw, -hl, hw, 'rear'); rect(-hl, hw, hl, hw + mg, 'left'); rect(-hl, -hw - mg, hl, -hw, 'right');
-  for (const [sx, sy, name] of [[1, 1, 'front_left'], [1, -1, 'front_right'], [-1, 1, 'rear_left'], [-1, -1, 'rear_right']]) {
-    const [px, py] = P(sx * hl, sy * hw); g.fillStyle = colour(name); g.beginPath(); g.moveTo(px, py);
-    const start = sx > 0 ? (sy > 0 ? Math.PI : -Math.PI / 2) : (sy > 0 ? Math.PI / 2 : 0);      // quarter disc pointing away from the body
-    g.arc(px, py, mg * K, start, start + Math.PI / 2); g.closePath(); g.fill();
-  }
+  rect(hl, -hw, hl + mg, hw, 'front'); rect(-hl - mg, -hw, -hl, hw, 'rear'); rect(-hl, hw, hl, hw + ms, 'left'); rect(-hl, -hw - ms, hl, -hw, 'right');
+  rect(hl, hw, hl + mg, hw + ms, 'front_left'); rect(hl, -hw - ms, hl + mg, -hw, 'front_right'); rect(-hl - mg, hw, -hl, hw + ms, 'rear_left'); rect(-hl - mg, -hw - ms, -hl, -hw, 'rear_right');
+  g.strokeStyle = '#0a1018'; g.lineWidth = 1; { const [a1, b1] = P(hl + mg, hw + ms), [c1, d1] = P(-hl - mg, -hw - ms); g.strokeRect(a1, b1, c1 - a1, d1 - b1); }
   // footprint and nose
   const [fx, fy] = P(hl, hw); g.fillStyle = '#d9e2ec'; g.fillRect(fx, fy, 2 * hw * K, 2 * hl * K);
   g.fillStyle = '#0a1018'; g.beginPath(); const [nx, ny] = P(hl - 0.05, 0); g.moveTo(nx, ny); g.lineTo(nx - 16, ny + 26); g.lineTo(nx + 16, ny + 26); g.closePath(); g.fill();
@@ -130,7 +167,7 @@ function drawTop() {
   if (status && fresh) { g.fillStyle = '#ffd166'; const p = status.points_cm; for (let i = 0; i + 1 < p.length; i += 2) { const [x, y] = P(p[i] / 100, p[i + 1] / 100); g.fillRect(x - 1.5, y - 1.5, 3, 3); } }
   // nearest clearance per occupied sector
   if (z && fresh) { g.font = '700 12px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff';
-    const at = { front: [hl + mg + 0.16, 0], rear: [-hl - mg - 0.2, 0], left: [0, hw + mg + 0.3], right: [0, -hw - mg - 0.3], front_left: [hl + mg, hw + mg + 0.1], front_right: [hl + mg, -hw - mg - 0.1], rear_left: [-hl - mg, hw + mg + 0.1], rear_right: [-hl - mg, -hw - mg - 0.1] };
+    const at = { front: [hl + mg + 0.16, 0], rear: [-hl - mg - 0.2, 0], left: [0, hw + ms + 0.3], right: [0, -hw - ms - 0.3], front_left: [hl + mg + 0.1, hw + ms + 0.25], front_right: [hl + mg + 0.1, -hw - ms - 0.25], rear_left: [-hl - mg - 0.15, hw + ms + 0.25], rear_right: [-hl - mg - 0.15, -hw - ms - 0.25] };
     for (const name of z.occupied) { const c = z.sectors[name].clearance; if (c == null) continue; const [x, y] = P(...at[name]); g.fillText(c.toFixed(2) + ' m', x, y + 4); } }
   if (!fresh) { g.fillStyle = 'rgba(7,11,18,.6)'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.font = '700 16px system-ui'; g.textAlign = 'center'; g.fillText(link.up ? 'NO DATA FROM THE ROBOT' : 'LINK TO THE ROBOT LOST', cx, 26); }
 }
@@ -149,7 +186,16 @@ function tick() {
   $('robot').innerHTML = !robotText ? '—' : !live ? `<span class="warn">unknown</span> <span class="dim">· last seen ${robotText}</span>` : robotText + (r.estop || r.operator_estop ? ' · <span class="bad">E-STOP</span>' : '');
   $('base').innerHTML = !status || !live ? '—' : status.odom && Math.abs(status.odom.vx) + Math.abs(status.odom.wz) > 0.02 ? `<span class="warn">moving ${status.odom.vx.toFixed(2)} m/s</span>` : '<span class="ok">stationary</span>';
   const d = status && status.drive;
-  $('drive').innerHTML = !d ? '—' : !d.enabled_in_config ? '<span class="dim">off · read-only bridge</span>' : d.armed ? `<span class="warn">ENABLED · ${d.driver}</span>` : `<span class="ok">held · ${d.hold || 'not enabled'}</span>`;
+  $('drive').innerHTML = !d ? '—' : !d.enabled_in_config ? '<span class="dim">off on the robot</span>' : d.armed ? `<span class="warn">ENABLED${control.you ? ' · this screen' : ''}</span>` : `<span class="ok">held · ${(d.hold || 'not enabled').replace(/_/g, ' ').toLowerCase()}</span>`;
+  // controls follow what the robot side allows and who has control
+  const canDrive = !!(hello && hello.write.drive), canCmd = !!(hello && hello.write.commands && hello.write.commands.length), armed = !!(d && d.armed && control.you);
+  $('take').textContent = control.you ? 'Release control' : control.held ? 'Another screen has control' : 'Take control';
+  $('take').disabled = !(canDrive || canCmd) || (control.held && !control.you) || !link.up;
+  $('enable').disabled = !control.you || !canDrive || armed; $('enable').textContent = armed ? 'Drive enabled' : 'Enable drive';
+  document.querySelectorAll('.pad button').forEach((b) => { b.disabled = !armed; b.classList.toggle('held', pressed.has(b.dataset.d)); });
+  document.querySelectorAll('#cmds button').forEach((b) => { b.disabled = !control.you || !canCmd; });
+  const cap = hello ? hello.limits.max_vx : 0.5; $('speedv').textContent = (cap * $('speed').value / 100).toFixed(2) + ' m/s';
+  $('say').textContent = !hello ? '' : !(canDrive || canCmd) ? 'Control is switched off on the robot (read-only bridge).' : lastReply || (control.you ? (armed ? 'Driving enabled. Release the pad to stop.' : 'You have control. Centre the stick, then Enable drive.') : 'Take control to drive or send commands.');
   const z = status && status.zone;
   $('zone').innerHTML = !z || !live ? '—' : z.occupied.length ? `<span class="bad">OBSTACLE · ${z.occupied.join(', ').replace(/_/g, ' ')}</span>` : z.unknown.length ? `<span class="warn">not observed: ${z.unknown.join(', ').replace(/_/g, ' ')}</span>` : `<span class="ok">clear${z.min_clearance != null ? ' · nearest ' + z.min_clearance.toFixed(2) + ' m' : ''}</span>`;
   const b = $('banner'), why = !link.up ? 'Link to the robot lost. Pictures and readings below are old.' : status && !live ? 'No status from the robot. Readings below are old.' : '';
@@ -157,6 +203,42 @@ function tick() {
   drawTop();
   if (events.length) drawEvents();
 }
+// ---- controls
+const LABEL = { stand: 'Stand', sit: 'Sit', crawl: 'Crawl', lock: 'Lock', unlock: 'Unlock', walk_mode: 'Walk mode', front_light_on: 'Front light on', front_light_off: 'Front light off',
+  rear_light_on: 'Rear light on', rear_light_off: 'Rear light off', dock: 'Dock', undock: 'Undock', dock_stop: 'Stop docking' };
+const CONFIRM = ['dock', 'undock', 'lock'];
+function buildCommands() {
+  const box = $('cmds'); box.innerHTML = '';
+  for (const name of (hello.write.commands || [])) {
+    const b = document.createElement('button'); b.textContent = LABEL[name] || name; b.disabled = true;
+    b.onclick = () => {
+      if (CONFIRM.includes(name) && !b.classList.contains('confirm')) { b.classList.add('confirm'); b.textContent = 'Press again: ' + LABEL[name]; setTimeout(() => { b.classList.remove('confirm'); b.textContent = LABEL[name]; }, 3000); return; }
+      b.classList.remove('confirm'); b.textContent = LABEL[name]; tx({ t: 'cmd', name });
+    };
+    box.appendChild(b);
+  }
+}
+$('stop').onclick = () => { pressed.clear(); tx({ t: 'drive', op: 'stop' }); lastReply = 'stop sent'; };
+$('take').onclick = () => tx({ t: 'drive', op: control.you ? 'release' : 'acquire' });
+$('enable').onclick = () => tx({ t: 'drive', op: 'enable' });
+document.querySelectorAll('.pad button').forEach((b) => {
+  const down = (e) => { e.preventDefault(); if (!b.disabled) pressed.add(b.dataset.d); }, up = () => pressed.delete(b.dataset.d);
+  b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
+});
+const KEYS = { KeyW: '1,0', ArrowUp: '1,0', KeyS: '-1,0', ArrowDown: '-1,0', KeyA: '0,1', ArrowLeft: '0,1', KeyD: '0,-1', ArrowRight: '0,-1' };
+addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); $('stop').onclick(); } else if (KEYS[e.code] && !e.repeat) { e.preventDefault(); pressed.add(KEYS[e.code]); } });
+addEventListener('keyup', (e) => { if (KEYS[e.code]) pressed.delete(KEYS[e.code]); });
+addEventListener('blur', () => pressed.clear()); document.addEventListener('visibilitychange', () => pressed.clear());
+function stick() {
+  let vx = 0, wz = 0;
+  for (const k of pressed) { const [a, b] = k.split(',').map(Number); vx += a; wz += b; }
+  const pad = (navigator.getGamepads ? [...navigator.getGamepads()] : []).find((g) => g && g.axes.length >= 2);
+  if (pad) { const dz = (v) => Math.abs(v) < 0.15 ? 0 : v; vx += -dz(pad.axes[1]); wz += -dz(pad.axes[0]); }
+  const k = $('speed').value / 100;
+  return [Math.max(-1, Math.min(1, vx)) * k, Math.max(-1, Math.min(1, wz)) * k];
+}
+// 20 Hz while this screen has control: the robot side needs a steady stream (also of zeros) for its dead-man and its neutral check
+setInterval(() => { if (!control.you || !hello || !hello.write.drive) return; const [vx, wz] = stick(); tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx, wz }); }, 50);
 connect(); setInterval(tick, 200);
 </script>
 </body>

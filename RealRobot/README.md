@@ -17,7 +17,19 @@ python3 tests/run_local_drive_test.py <out dir>    # gated write path against th
 python3 tests/record_position.py <label> <sector> <measured m>   # stationary target test, one position at a time
 ```
 
-**Driving stays off.** `drive.enabled` is false in the installed configuration and the installer refuses any other
-value. The gate (one driver, neutral + enable, dead-man 0.3 s, late-frame rejection, 0.5 m zone from the footprint with
-corners, unknown = stop, 0.30 m/s cap, latched holds) is proven against the mock only. It needs the stationary
-detection test on the real sensors, and the owner's decision, before it is ever enabled on the robot.
+**Control is off until the owner switches it on.** The installed configuration has `drive.enabled: false` and
+`commands.enabled: false` (the installer refuses anything else); `./go.sh control on|off` is the only switch.
+
+| Function | How | Limits |
+|---|---|---|
+| Forward, backward, left and right turn | gated publisher on `/robot/control/teleop_cmd` | 0.5 m/s, 0.5 rad/s; one operator; neutral + enable; dead-man 0.3 s; latched holds |
+| Stop zone | 0.5 m ahead of the nose and behind the tail (LiDAR obstacle clouds), 0.3 m each side (ultrasonics, plus LiDAR points beside the body) | an area that is not observed counts as blocked |
+| Stand, sit, crawl, lock, unlock, front and rear light | `/robot/posture/command` (the robot's safety controller applies its own gates) | lease holder only; one per second; each stops driving first |
+| Dock, undock, stop docking | the robot's `/dock/start`, `/dock/exit`, `/dock/stop` services | second press to confirm |
+| STOP | every screen, always | latched hold |
+
+Tests against the mock robot (isolated ROS domain, loopback): 26 unit tests, 18 read-path checks, 32 drive and
+command checks, 12 page-control checks. None of the write path has run on the real robot yet.
+
+The bridge needs the robot's own stack running (safety controller, LiDAR filters, ultrasonics): without
+`/robot/safety/status` nothing is drivable, and without the obstacle clouds every sector is 'not observed'.

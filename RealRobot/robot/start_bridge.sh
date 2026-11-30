@@ -9,7 +9,7 @@ ENV_SCRIPT="${TATWEERXR_ROS_ENV:-$HOME/gps_ws/src/d1max_master_bringup/scripts/b
 # shellcheck disable=SC1090
 source "$ENV_SCRIPT" >/dev/null 2>&1
 python3 "$HERE/tatweerxr_bridge.py" --config "$HERE/bridge.yaml" --selftest || { echo "selftest failed: not started"; exit 1; }
-nohup nice -n 5 python3 "$HERE/tatweerxr_bridge.py" --config "$HERE/bridge.yaml" >> "$HERE/logs/bridge.log" 2>&1 &
+nohup nice -n 5 python3 "$HERE/tatweerxr_bridge.py" --config "$HERE/bridge.yaml" < /dev/null >> "$HERE/logs/bridge.log" 2>&1 &
 echo $! > "$HERE/run/bridge.pid"
 sleep 3
 if kill -0 "$(cat "$HERE/run/bridge.pid")" 2>/dev/null; then echo "bridge started (pid $(cat "$HERE/run/bridge.pid"))"; tail -3 "$HERE/logs/bridge.log"; else echo "bridge did not stay up:"; tail -15 "$HERE/logs/bridge.log"; exit 1; fi

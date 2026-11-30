@@ -5,10 +5,14 @@ It lives in its own folder (~/tatweerxr_ws), listens on its own port and does no
 anything of the robot's existing software. It is one extra ROS node (/tatweerxr_bridge) that
 
   READS  (subscriptions, newest message only, best effort):  the topics listed under `read` in bridge.yaml
-  WRITES nothing, unless `drive.enabled: true` in bridge.yaml. Then it creates ONE publisher, the robot's existing
-         remote-teleop input (/robot/control/teleop_cmd), behind the drive gate in zone.py: one driver, neutral + enable,
-         dead-man, 0.5 m zone measured from the footprint, unknown area = stop, low-speed cap, latched holds.
-         It never changes the robot's mode, posture, e-stop or ownership.
+  WRITES nothing, unless enabled in bridge.yaml:
+         drive.enabled     one publisher on the robot's existing remote-teleop input (/robot/control/teleop_cmd), behind the
+                           drive gate in zone.py: one operator, neutral + enable, dead-man, stop zone 0.5 m front and rear /
+                           0.3 m sides measured from the footprint, unknown area = stop, speed cap, latched holds
+         commands.enabled  one publisher on /robot/posture/command (stand, sit, crawl, lock, unlock, lights: only the names
+                           in commands.allow) and, if allowed, calls of the robot's dock services (/dock/start|exit|stop)
+         It never touches e-stop, manual takeover, ownership, parameters or any other topic. The robot's own safety
+         controller stays in front of everything it sends.
 
 Clients (the TatweerXR workstation) connect by WebSocket:  ws://<robot tailnet address>:<port>/?token=<token>
 Only addresses in `allow` are accepted, and only with the token.
@@ -20,8 +24,9 @@ Messages to clients
   bin   b"TXR1" + <BBHddI> + JPEG                camera frames: kind=1, camera index, 0, header stamp, receive time, sequence
 Messages from clients
   {"t":"ping","t0":...}                          -> {"t":"pong","t0":...,"robot_time":...}
-  {"t":"drive", "op":"acquire|enable|release"}   only with drive.enabled
+  {"t":"drive", "op":"acquire|enable|release|stop"}   acquire/release also serve commands; stop is open to every client
   {"t":"drive", "op":"frame","seq":n,"ms":client clock ms,"vx":-1..1,"wz":-1..1}
+  {"t":"cmd", "name":"stand|sit|crawl|lock|unlock|front_light_on|...|dock|undock|dock_stop"}   lease holder only
 """
 import argparse, asyncio, hmac, http, json, logging, os, struct, subprocess, sys, threading, time
 from pathlib import Path
@@ -31,10 +36,10 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zone import SECTORS, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
+from zone import DOCK_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
-VERSION = "0.1"
+VERSION = "0.2"
 MAGIC = b"TXR1"
 STATUS_KEYS = ("state", "reason", "detail", "posture", "estop", "operator_estop", "safety_takeover", "manual_takeover", "autonomous_enabled",
                "comm_fault", "motor_overtemp", "owner", "teleops_owned", "walking", "stopped", "teleop_override", "override_guard", "obstacle_sensing_fresh")
@@ -50,6 +55,8 @@ class Latest:
         self.odom = None            # (vx, wz, rx time)
         self.frames = {}            # camera name -> (jpeg bytes, header stamp, rx time, seq)
         self.counts = {}
+        self.other_teleop = 0.0     # last time somebody else's non-zero command was seen on the teleop topic
+        self.own_teleop = 0.0       # last time this bridge published there
 
 
 def cloud_xy(msg, limit=3.5):
@@ -65,8 +72,8 @@ def cloud_xy(msg, limit=3.5):
     return np.stack([x[keep], y[keep]], axis=1)
 
 
-def start_ros(cfg, latest, gate):
-    """The ROS side, in its own thread. Returns (node, publish function or None)."""
+def start_ros(cfg, latest, gate, commands, loop, report):
+    """The ROS side, in its own thread. Returns (publish drive or None, send command or None)."""
     import rclpy
     from rclpy.node import Node
     from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
@@ -74,8 +81,13 @@ def start_ros(cfg, latest, gate):
     from sensor_msgs.msg import CompressedImage, PointCloud2, Range
     from nav_msgs.msg import Odometry
     from geometry_msgs.msg import Twist
+    from std_srvs.srv import Trigger
 
-    rclpy.init(args=None)
+    try:                                  # leave SIGINT / SIGTERM to this process, so stop_bridge.sh ends it at once
+        from rclpy.signals import SignalHandlerOptions
+        rclpy.init(args=None, signal_handler_options=SignalHandlerOptions.NO)
+    except ImportError:
+        rclpy.init(args=None)
     node = Node("tatweerxr_bridge")
     newest = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT, durability=DurabilityPolicy.VOLATILE, history=HistoryPolicy.KEEP_LAST)
     read = cfg["read"]
@@ -132,12 +144,38 @@ def start_ros(cfg, latest, gate):
         pub = node.create_publisher(Twist, cfg["drive"]["topic"], QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE, durability=DurabilityPolicy.VOLATILE))
 
         def publish(vx, wz):
-            m = Twist(); m.linear.x = float(vx); m.angular.z = float(wz); pub.publish(m)
+            m = Twist(); m.linear.x = float(vx); m.angular.z = float(wz)
+            latest.own_teleop = time.time(); pub.publish(m)
+
+        def on_teleop(msg):            # is anybody else (the robot's own console) driving on the same input?
+            if abs(msg.linear.x) + abs(msg.linear.y) + abs(msg.angular.z) > 0.01 and time.time() - latest.own_teleop > 0.3:
+                latest.other_teleop = time.time()
+        node.create_subscription(Twist, cfg["drive"]["topic"], on_teleop, QoSProfile(depth=5, reliability=ReliabilityPolicy.BEST_EFFORT))
         log.warning("DRIVE IS ENABLED IN THE CONFIGURATION: one publisher on %s (gated)", cfg["drive"]["topic"])
-    else:
+    send = None
+    if commands.enabled:
+        c = cfg["commands"]
+        posture = node.create_publisher(String, c["posture_topic"], 10)
+        docks = {name: node.create_client(Trigger, c["dock_services"][name]) for name in DOCK_COMMANDS if name in commands.allow}
+
+        def send(name, kind):
+            """Publishes a posture command, or calls a dock service and reports its answer when it comes."""
+            if kind == "posture":
+                posture.publish(String(data=name)); return "SENT"
+            client = docks.get(name)
+            if client is None or not client.service_is_ready():
+                return "DOCK_SERVICE_NOT_AVAILABLE"
+            future = client.call_async(Trigger.Request())
+            future.add_done_callback(lambda f: loop.call_soon_threadsafe(
+                report, name, bool(f.result().success) if f.exception() is None else False,
+                (f.result().message if f.exception() is None else str(f.exception()))[:200]))
+            return "CALLED"
+        log.warning("COMMANDS ARE ENABLED IN THE CONFIGURATION: %s on %s%s", ", ".join(n for n in commands.allow if n not in DOCK_COMMANDS), c["posture_topic"],
+                    " · dock services: " + ", ".join(docks) if docks else "")
+    if publish is None and send is None:
         log.info("read-only: this node has no publishers")
     threading.Thread(target=lambda: rclpy.spin(node), daemon=True, name="ros").start()
-    return node, publish
+    return publish, send
 
 
 def shrink(jpeg, width, quality):
@@ -160,9 +198,14 @@ class Bridge:
     def __init__(self, cfg, token):
         self.cfg, self.token = cfg, token
         z = cfg["zone"]
-        self.foot = Footprint(z["half_length"], z["half_width"], z["margin"])
-        d = cfg["drive"]
-        self.gate = DriveGate(enabled=d["enabled"], max_vx=d["max_vx"], max_wz=d["max_wz"], deadman=d["deadman_s"], late=d["late_s"], status_max_age=d["status_max_age_s"])
+        self.foot = Footprint(z["half_length"], z["half_width"], z["margin_front_rear"], z["margin_side"])
+        d, c = cfg["drive"], cfg["commands"]
+        self.gate = DriveGate(enabled=d["enabled"], max_vx=d["max_vx"], max_wz=d["max_wz"], deadman=d["deadman_s"], late=d["late_s"], status_max_age=d["status_max_age_s"],
+                              commands=c["enabled"])
+        self.commands = CommandGate(c["enabled"], c["allow"], c["min_interval_s"])
+        self.send_command = None
+        self.last_command = None
+        self.busy, self.slow = 0.0, False      # camera frames waiting behind a slow link
         self.latest = Latest()
         self.clients = {}           # websocket -> {"id", "queue", "sent": {camera: seq}}
         self.zone = None
@@ -179,12 +222,12 @@ class Bridge:
         src = {}
         for name, covers in z["cloud_covers"].items():
             xy, rx, _ = clouds.get(name, (None, None, None))
-            src[name] = {"xy": xy, "rx": rx, "covers": tuple(covers)}
+            src[name] = {"xy": xy, "rx": rx, "covers": tuple(covers), "evidence": tuple((z.get("cloud_evidence") or {}).get(name, ()))}
         u = z.get("ultrasonics") or {}
         if u.get("use"):
             for side in ("left", "right"):
                 rng, rx = ranges.get(side, (None, None))
-                src["uss_" + side] = range_source(self.foot, side, rng, u["mount_y"], u["min_range"], u["max_range"], rx)
+                src["uss_" + side] = range_source(self.foot, side, rng, u["mount_y"], u["min_range"], u["max_range"], rx, covers=bool(u.get("side_sensor", True)))
         return src
 
     def update_zone(self):
@@ -217,11 +260,17 @@ class Bridge:
 
     @staticmethod
     def offer(client, item):
-        q = client["queue"]
-        if q.full():                     # a slow client loses old messages, never delays the others
-            try: q.get_nowait()
-            except asyncio.QueueEmpty: pass
-        q.put_nowait(item)
+        """Text (status, events, replies) is queued, oldest dropped first. A camera frame only replaces the unsent frame
+        of the same camera: on a slow link the operator gets fewer, current pictures, never a backlog of old ones."""
+        if isinstance(item, (bytes, bytearray)):
+            client["frames"][item[5]] = item
+        else:
+            q = client["queue"]
+            if q.full():
+                try: q.get_nowait()
+                except asyncio.QueueEmpty: pass
+            q.put_nowait(item)
+        client["wake"].set()
 
     def process_request(self, connection, request):
         peer = connection.remote_address[0] if connection.remote_address else ""
@@ -239,20 +288,29 @@ class Bridge:
 
     async def handler(self, ws):
         peer = ws.remote_address[0] if ws.remote_address else "?"
-        client = {"id": "%s#%d" % (peer, id(ws) % 10000), "queue": asyncio.Queue(maxsize=40), "sent": {}}
+        client = {"id": "%s#%d" % (peer, id(ws) % 10000), "queue": asyncio.Queue(maxsize=20), "frames": {}, "wake": asyncio.Event(), "sent": {}}
         self.clients[ws] = client
         log.info("client %s connected (%d online)", client["id"], len(self.clients))
         z = self.cfg["zone"]
         self.offer(client, json.dumps({"t": "hello", "bridge": "tatweerxr_bridge", "version": VERSION, "robot_time": time.time(), "you": client["id"],
-                                       "footprint": {"half_length": self.foot.hl, "half_width": self.foot.hw}, "margin": self.foot.margin, "sectors": list(SECTORS),
+                                       "footprint": {"half_length": self.foot.hl, "half_width": self.foot.hw}, "margin": self.foot.mx, "margin_side": self.foot.my, "sectors": list(SECTORS),
                                        "cameras": list(self.cfg["read"]["cameras"].keys()), "ultrasonics": z.get("ultrasonics"),
-                                       "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None},
+                                       "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None,
+                                                 "commands": list(self.commands.allow) if self.commands.enabled else []},
                                        "limits": {"max_vx": self.gate.max_vx, "max_wz": self.gate.max_wz, "deadman_s": self.gate.deadman},
                                        "events": self.events[-10:]}))
 
         async def writer():
+            turn = 0
             while True:
-                await ws.send(await client["queue"].get())
+                await client["wake"].wait(); client["wake"].clear()
+                while True:
+                    while not client["queue"].empty():              # status and replies always go before pictures
+                        await ws.send(client["queue"].get_nowait())
+                    if not client["frames"]:
+                        break
+                    cams = sorted(client["frames"]); turn += 1
+                    await ws.send(client["frames"].pop(cams[turn % len(cams)]))     # one picture, cameras in turn
         task = asyncio.ensure_future(writer())
         try:
             async for raw in ws:
@@ -266,6 +324,8 @@ class Bridge:
                     self.offer(client, json.dumps({"t": "pong", "t0": m.get("t0"), "robot_time": time.time()}))
                 elif m.get("t") == "drive":
                     self.on_drive(client, m)
+                elif m.get("t") == "cmd":
+                    self.on_command(client, str(m.get("name", ""))[:32])
         except Exception as e:                # a broken connection is an ordinary event
             log.info("client %s: %s", client["id"], type(e).__name__)
         finally:
@@ -283,14 +343,37 @@ class Bridge:
             return
         if op == "acquire":
             ok, why = self.gate.acquire(who)
+        elif op == "stop":
+            self.gate.stop("OPERATOR_STOP"); ok, why = True, "OK"
         elif op == "enable":
-            ok, why = self.gate.enable(who, self.robot_ok(), self.zone or {"unknown": list(SECTORS)})
+            ok, why = self.gate.enable(who, self.robot_ok(), self.zone or {"unknown": list(SECTORS)},
+                                       other_source_active=time.time() - self.latest.other_teleop < 1.0)
         elif op == "release":
             self.gate.release(who, "RELEASED"); ok, why = True, "OK"
         else:
             ok, why = False, "UNKNOWN_OP"
         log.info("drive %s by %s -> %s", op, who, why)
         self.offer(client, json.dumps({"t": "drive", "op": op, "ok": ok, "result": why}))
+
+    def on_command(self, client, name):
+        with self.latest.lock:
+            st, rx = self.latest.status, self.latest.status_rx
+        ok, kind = self.commands.request(client["id"], self.gate.driver, name, st, None if rx is None else time.time() - rx)
+        result = kind
+        if ok:
+            if self.gate.armed:
+                self.gate.stop("COMMAND:" + name)                 # a posture or dock command always stops driving first
+            result = self.send_command(name, kind) if self.send_command else "NO_COMMAND_PATH"
+            ok = result in ("SENT", "CALLED")
+        log.info("command %s by %s -> %s", name, client["id"], result)
+        self.last_command = {"name": name, "ok": ok, "result": result, "time": time.time(), "by": client["id"]}
+        self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
+
+    def command_answer(self, name, success, message):
+        """The robot's answer to a dock service call."""
+        log.info("dock %s -> %s %s", name, success, message)
+        self.last_command = {"name": name, "ok": success, "result": "ROBOT: " + (message or ("ok" if success else "refused")), "time": time.time(), "by": "robot"}
+        self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
 
     # ---------------- periodic work
     async def control_loop(self):
@@ -326,7 +409,8 @@ class Bridge:
                                        "robot": dict(st or {}, age=None if st_rx is None else round(now - st_rx, 3)),
                                        "drivable": ok if ok is True else False, "not_drivable_reason": None if ok is True else ok,
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
-                                       "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(),
+                                       "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
+                                       "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
                                        "points_cm": np.round(pts * 100).astype(int).ravel().tolist()}))
 
     async def camera_loop(self, name, index):
@@ -341,10 +425,15 @@ class Bridge:
             if frame is None:
                 continue
             jpeg, stamp, rx, seq = frame
-            want = [c for c in self.clients.values() if c["sent"].get(name) != seq]
+            fresh = [c for c in self.clients.values() if c["sent"].get(name) != seq]
+            want = [c for c in fresh if index not in c["frames"]]        # the previous picture of this camera has left
+            # a link that cannot carry the pictures gets smaller ones (and gets the full size back when it can)
+            self.busy = 0.9 * self.busy + 0.1 * (1.0 if fresh and len(want) < len(fresh) else 0.0)
+            self.slow = self.busy > 0.5 if not self.slow else self.busy > 0.15
             if not want:
                 continue
-            small = await loop.run_in_executor(None, shrink, jpeg, cam["width"], cam["quality"])
+            width, quality = (cam["slow_width"], cam["slow_quality"]) if self.slow else (cam["width"], cam["quality"])
+            small = await loop.run_in_executor(None, shrink, jpeg, width, quality)
             packet = MAGIC + struct.pack("<BBHddI", 1, index, 0, stamp, rx, seq & 0xFFFFFFFF) + small
             for c in want:
                 c["sent"][name] = seq
@@ -352,10 +441,11 @@ class Bridge:
 
     async def run(self, host, port):
         from websockets.asyncio.server import serve
-        _, self.publish = start_ros(self.cfg, self.latest, self.gate)
+        self.publish, self.send_command = start_ros(self.cfg, self.latest, self.gate, self.commands, asyncio.get_event_loop(), self.command_answer)
         tasks = [self.control_loop(), self.status_loop()] + [self.camera_loop(n, i) for i, n in enumerate(self.cfg["read"]["cameras"])]
-        async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=5, ping_timeout=5):
-            log.info("listening on %s:%d · allowed %d address(es) · drive %s", host, port, len(self.cfg["allow"]), "ENABLED" if self.gate.enabled_in_config else "disabled (read-only)")
+        async with serve(self.handler, host, port, process_request=self.process_request, max_size=4096, ping_interval=5, ping_timeout=20):
+            log.info("listening on %s:%d · allowed %d address(es) · drive %s · commands %s", host, port, len(self.cfg["allow"]),
+                     "ENABLED (max %.2f m/s)" % self.gate.max_vx if self.gate.enabled_in_config else "off", "ENABLED" if self.commands.enabled else "off")
             await asyncio.gather(*tasks)
 
 
@@ -410,9 +500,16 @@ def main():
         print("  listen %s:%d (%s)" % (host, port, "free" if free else "IN USE"))
         print("  allowed clients: %d · token: %d characters" % (len(cfg["allow"]), len(token)))
         print("  reads %d topics: %s" % (len([t for t in topics if t]), ", ".join(t for t in topics if t)))
-        print("  writes: %s" % (cfg["drive"]["topic"] + " (GATED, ENABLED)" if cfg["drive"]["enabled"] else "nothing (drive.enabled is false)"))
+        writes = ([cfg["drive"]["topic"] + " (gated drive, max %.2f m/s)" % cfg["drive"]["max_vx"]] if cfg["drive"]["enabled"] else []) + \
+                 ([cfg["commands"]["posture_topic"] + " (" + ", ".join(n for n in cfg["commands"]["allow"] if n not in DOCK_COMMANDS) + ")"] if cfg["commands"]["enabled"] else []) + \
+                 (["dock services: " + ", ".join(n for n in cfg["commands"]["allow"] if n in DOCK_COMMANDS)] if cfg["commands"]["enabled"] and any(n in DOCK_COMMANDS for n in cfg["commands"]["allow"]) else [])
+        print("  writes: %s" % ("; ".join(writes) if writes else "nothing (drive and commands are off)"))
+        print("  stop zone: %.2f m front and rear, %.2f m sides, from a %.2f x %.2f m footprint" % (cfg["zone"]["margin_front_rear"], cfg["zone"]["margin_side"], 2 * cfg["zone"]["half_length"], 2 * cfg["zone"]["half_width"]))
         print("  camera resize: %s" % resize)
         raise SystemExit(0 if free and cfg["allow"] else 1)
+    import signal
+    signal.signal(signal.SIGTERM, lambda *_: os._exit(0))      # nothing to save: stop means stop (a held drive gate ends with the process)
+    signal.signal(signal.SIGINT, lambda *_: os._exit(0))
     asyncio.run(Bridge(cfg, token).run(host, args.port or cfg["port"]))
 
 

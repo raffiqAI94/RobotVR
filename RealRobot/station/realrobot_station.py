@@ -8,7 +8,8 @@ view to browsers on this workstation (loopback only).
  - measures the clock difference to the robot, so the page can show the true age of every frame
  - tells the page when the link to the robot is down (frames and status then age visibly)
  - with --save: writes an evidence bundle (event, status, the camera frames around it) for every zone intrusion
-It sends nothing to the robot except pings (and, in a later version, the operator's drive messages when the bridge allows them).
+To the robot it sends pings and, from the ONE screen that has taken control, the operator's drive and command messages.
+The bridge on the robot decides what is allowed: this relay adds no rights.
 """
 import argparse, asyncio, json, logging, struct, time
 from collections import deque
@@ -33,6 +34,8 @@ class Station:
         self.frames = {0: deque(maxlen=14), 1: deque(maxlen=14)}     # camera index -> recent (stamp, rx, jpeg)
         self.save = Path(args.save) if args.save else None
         self.pending = []               # evidence bundles waiting for their 'after' frames
+        self.robot_ws = None
+        self.controller = None          # the one browser connection that may drive and send commands
 
     def tell(self, item):
         for ws in list(self.browsers):
@@ -55,14 +58,17 @@ class Station:
         url = "%s/?token=%s" % (self.args.bridge.rstrip("/"), self.token)
         while True:
             try:
-                async with websockets.connect(url, max_size=8 << 20, ping_interval=5, ping_timeout=5, open_timeout=5) as ws:
+                async with websockets.connect(url, max_size=8 << 20, ping_interval=5, ping_timeout=20, open_timeout=10) as ws:
                     self.set_link(True)
+                    self.robot_ws = ws
                     pinger = asyncio.ensure_future(self.ping(ws))
                     try:
                         async for m in ws:
                             self.on_robot(m)
                     finally:
                         pinger.cancel()
+                        self.robot_ws = None
+                        self.set_controller(None)        # the bridge has dropped the lease with the connection
             except Exception as e:
                 log.info("bridge: %s", (type(e).__name__ + " " + str(e))[:100])
             self.set_link(False)
@@ -120,12 +126,47 @@ class Station:
             (folder / "status_after.json").write_text(json.dumps(self.last_status, indent=1))
             self.pending.remove((due, folder))
 
+    # ---- control: one screen at a time
+    def set_controller(self, ws):
+        self.controller = ws
+        for b in list(self.browsers):
+            asyncio.ensure_future(self.safe_send(b, json.dumps({"t": "control", "you": b is ws, "held": ws is not None})))
+
+    async def to_robot(self, message):
+        if self.robot_ws is not None:
+            try:
+                await self.robot_ws.send(json.dumps(message)); return True
+            except Exception:
+                pass
+        return False
+
+    async def on_browser(self, ws, d):
+        t, op = d.get("t"), d.get("op")
+        if t == "drive" and op == "stop":                       # every screen may stop
+            await self.to_robot({"t": "drive", "op": "stop"})
+        elif t == "drive" and op == "acquire":
+            if self.controller in (None, ws):
+                if await self.to_robot({"t": "drive", "op": "acquire"}):
+                    self.set_controller(ws)
+            else:
+                await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": "BUSY: another screen has control"}))
+        elif ws is not self.controller:
+            if t in ("drive", "cmd") and op != "frame":
+                await ws.send_str(json.dumps({"t": t, "op": op, "ok": False, "result": "NOT_IN_CONTROL"}))
+        elif t == "drive" and op == "release":
+            await self.to_robot({"t": "drive", "op": "release"}); self.set_controller(None)
+        elif t == "drive" and op in ("enable", "frame"):
+            await self.to_robot({k: d.get(k) for k in ("t", "op", "seq", "ms", "vx", "wz") if k in d})
+        elif t == "cmd":
+            await self.to_robot({"t": "cmd", "name": str(d.get("name", ""))[:32]})
+
     # ---- browsers
     async def ws_handler(self, request):
         ws = web.WebSocketResponse(heartbeat=10, max_msg_size=1 << 16)
         await ws.prepare(request)
         self.browsers.add(ws)
-        for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None})):
+        for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}),
+                     json.dumps({"t": "control", "you": False, "held": self.controller is not None})):
             if item:
                 await ws.send_str(item)
         try:
@@ -137,8 +178,13 @@ class Station:
                         continue
                     if d.get("t") == "ping":
                         await ws.send_str(json.dumps({"t": "pong", "t0": d.get("t0"), "station_time": time.time()}))
+                    elif d.get("t") in ("drive", "cmd"):
+                        await self.on_browser(ws, d)
         finally:
             self.browsers.discard(ws)
+            if ws is self.controller:                    # the controlling screen is gone: the robot must stop and hold
+                await self.to_robot({"t": "drive", "op": "release"})
+                self.set_controller(None)
         return ws
 
     async def index(self, request):

@@ -21,6 +21,7 @@ from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage, PointCloud2, PointField, Range
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
+from std_srvs.srv import Trigger
 from PIL import Image, ImageDraw
 
 HL, HW = 0.62, 0.34
@@ -56,17 +57,30 @@ class Mock(Node):
         self.odom = self.create_publisher(Odometry, "/odom/current_pose", qos_profile_sensor_data)
         # what a bridge with drive enabled would send (never the case in the read-only tests): only recorded
         self.create_subscription(Twist, "/robot/control/teleop_cmd", self.on_cmd, 10)
+        # posture, lights and dock commands: recorded and mirrored into the status (FIXTURE behaviour, not the real robot's)
+        self.posture, self.detail, self.dock = "WALKING", "FIXTURE", "idle"
+        self.create_subscription(String, "/robot/posture/command", self.on_posture, 10)
+        for name, state in (("start", "docking"), ("exit", "undocking"), ("stop", "idle")):
+            self.create_service(Trigger, "/dock/" + name, lambda req, res, state=state: self.on_dock(res, state))
         self.create_timer(0.05, self.fast); self.create_timer(0.167, self.clouds); self.create_timer(0.1, self.ranges); self.create_timer(0.15, self.images)
 
     def on_cmd(self, m):
         self.heard = (time.time(), m.linear.x, m.angular.z)
+
+    def on_posture(self, m):
+        new = {"stand": "WALKING", "sit": "LYING", "crawl": "CRAWLING", "lock": "LOCKED", "unlock": "STANDING"}.get(m.data)
+        if new: self.posture = new
+        self.detail = "FIXTURE last command: " + m.data
+
+    def on_dock(self, res, state):
+        self.dock = state; self.detail = "FIXTURE dock: " + state; res.success = True; res.message = "fixture " + state; return res
 
     def t(self):
         return (time.time() - self.t0) % 44.0
 
     def fast(self):
         heard = self.heard and time.time() - self.heard[0] < 0.5
-        s = {"state": "MANUAL_CONTROL", "reason": "MANUAL_TAKEOVER", "detail": "FIXTURE", "posture": "WALKING", "estop": False, "operator_estop": False,
+        s = {"state": "MANUAL_CONTROL", "reason": "MANUAL_TAKEOVER", "detail": self.detail, "posture": self.posture, "estop": False, "operator_estop": False,
              "safety_takeover": True, "manual_takeover": True, "autonomous_enabled": False, "comm_fault": False, "motor_overtemp": False, "owner": "TELEOP",
              "teleops_owned": True, "walking": True, "stopped": not heard, "teleop_override": False, "override_guard": "IDLE", "obstacle_sensing_fresh": True}
         self.status.publish(String(data=json.dumps(s)))

@@ -2,7 +2,8 @@
 here is unit-tested on the workstation (RealRobot/tests/test_zone.py).
 
 Frame: the robot's body frame. x forward (nose), y left, metres.
-Zone: everything within MARGIN outward from the footprint boundary, corners included (distance to the rectangle).
+Zone: the footprint grown by margin_x ahead of the nose and behind the tail and by margin_y on each side (owner's
+figures: 0.5 m front and rear, 0.3 m sides). The corners are the full rectangle, so they are covered too.
 """
 import math
 import time
@@ -13,8 +14,14 @@ SECTORS = ("front", "front_left", "left", "rear_left", "rear", "rear_right", "ri
 
 
 class Footprint:
-    def __init__(self, half_length=0.62, half_width=0.34, margin=0.5):
-        self.hl, self.hw, self.margin = float(half_length), float(half_width), float(margin)
+    def __init__(self, half_length=0.62, half_width=0.34, margin_x=0.5, margin_y=0.3):
+        self.hl, self.hw, self.mx, self.my = float(half_length), float(half_width), float(margin_x), float(margin_y)
+
+    def in_zone(self, xy):
+        """True for each point inside the stop zone (and outside the body itself)."""
+        xy = np.asarray(xy, dtype=np.float32).reshape(-1, 2)
+        ax, ay = np.abs(xy[:, 0]), np.abs(xy[:, 1])
+        return (ax <= self.hl + self.mx) & (ay <= self.hw + self.my) & ~((ax <= self.hl) & (ay <= self.hw))
 
     def clearance(self, xy):
         """Distance outward from the footprint boundary for each point (0 for points on or inside it)."""
@@ -39,7 +46,8 @@ class Footprint:
 def zone_report(foot, sources, now, max_age=0.4, min_points=3, view_range=3.0):
     """What is around the robot, from the obstacle sources.
 
-    sources: {name: {"xy": Nx2 array or None, "rx": time the data arrived (None = never), "covers": sector names}}
+    sources: {name: {"xy": Nx2 array or None, "rx": time the data arrived (None = never), "covers": sector names,
+                     "evidence": more sector names where its points count but which it cannot prove clear}}
     A sector is 'unknown' when none of the sources covering it is fresh: unknown is never treated as clear.
     Returns a dict ready for JSON.
     """
@@ -59,16 +67,18 @@ def zone_report(foot, sources, now, max_age=0.4, min_points=3, view_range=3.0):
             continue
         xy = np.asarray(xy, dtype=np.float32).reshape(-1, 2)
         clear = foot.clearance(xy)
+        zone = foot.in_zone(xy)
         sec = foot.sector(xy)
         near = (clear <= view_range) & (sec >= 0)
+        counts_in = tuple(src["covers"]) + tuple(src.get("evidence", ()))
         for i, sname in enumerate(SECTORS):
-            if sname not in src["covers"]:
+            if sname not in counts_in:
                 continue
             pick = near & (sec == i)
             if not pick.any():
                 continue
             c = clear[pick]
-            inside = int((c <= foot.margin).sum())
+            inside = int(zone[pick].sum())
             # the nearest clearance that at least min_points points support (one stray point is not an obstacle)
             k = min(len(c), min_points) - 1
             nearest = float(np.partition(c, k)[k]) if len(c) >= min_points else None
@@ -80,17 +90,21 @@ def zone_report(foot, sources, now, max_age=0.4, min_points=3, view_range=3.0):
     unknown = [s for s in SECTORS if not sectors[s]["known"]]
     known_clear = [v["clearance"] for v in sectors.values() if v["clearance"] is not None]
     return {"sectors": sectors, "occupied": occupied, "unknown": unknown, "ages": ages,
-            "min_clearance": min(known_clear) if known_clear else None, "margin": foot.margin}
+            "min_clearance": min(known_clear) if known_clear else None, "margin": foot.mx, "margin_side": foot.my}
 
 
-def range_source(foot, side, rng, mount_y, min_range, max_range, rx):
+def range_source(foot, side, rng, mount_y, min_range, max_range, rx, covers=True):
     """A side ultrasonic as an obstacle source: one synthetic point at the measured range (x of the sensor ignored:
-    the cone is wide, so the reading stands for the whole side). Out-of-range readings carry no point."""
+    the cone is wide, so the reading stands for the whole side).
+      - a reading at or under min_range means 'something very close': it is placed at min_range, never dropped
+      - a reading at or over max_range means nothing within range: no point
+      - covers=True: a fresh sensor makes its side 'known' (it is the side sensor); False: extra evidence only"""
     xy = None
-    if rng is not None and min_range < rng < max_range and math.isfinite(rng):
-        y = mount_y + rng if side == "left" else -(abs(mount_y) + rng)
-        xy = np.array([[0.0, y]] * 3, dtype=np.float32)        # counted as min_points points: a range reading is one echo
-    return {"xy": xy, "rx": rx, "covers": (side,), "evidence_only": True}
+    if rng is not None and math.isfinite(rng) and rng < max_range:
+        rng = max(rng, min_range)
+        y = max(abs(mount_y) + rng, foot.hw + 0.01)      # an echo that computes to inside the body outline is at the body's side
+        xy = np.array([[0.0, y if side == "left" else -y]] * 3, dtype=np.float32)   # a range reading is one echo: it counts as min_points
+    return {"xy": xy, "rx": rx if (rng is not None and math.isfinite(rng)) else None, "covers": (side,), "evidence_only": not covers}
 
 
 class DriveGate:
@@ -109,8 +123,9 @@ class DriveGate:
     """
 
     def __init__(self, enabled=False, max_vx=0.30, max_wz=0.30, deadman=0.30, late=0.15, status_max_age=0.5, ttc=1.5,
-                 clock=time.monotonic):
+                 clock=time.monotonic, commands=False):
         self.enabled_in_config = bool(enabled)
+        self.commands_in_config = bool(commands)        # posture / lights / dock commands share the single-operator lease
         self.max_vx, self.max_wz, self.deadman, self.late, self.status_max_age, self.ttc = max_vx, max_wz, deadman, late, status_max_age, ttc
         self.clock = clock
         self.driver = None                   # client id holding the lease
@@ -124,8 +139,8 @@ class DriveGate:
 
     # ---- lease
     def acquire(self, client):
-        if not self.enabled_in_config:
-            return False, "DRIVE_DISABLED_IN_CONFIG"
+        if not (self.enabled_in_config or self.commands_in_config):
+            return False, "CONTROL_DISABLED_IN_CONFIG"
         if self.driver not in (None, client):
             return False, "BUSY:" + str(self.driver)
         self.driver = client
@@ -165,11 +180,17 @@ class DriveGate:
         now = self.clock()
         return self.last_frame is not None and now - self.last_frame[0] <= self.deadman and abs(self.last_frame[1]) < 0.02 and abs(self.last_frame[2]) < 0.02
 
-    def enable(self, client, robot_ok, zone):
+    def stop(self, reason="OPERATOR_STOP"):
+        """Any client may stop: zero now, and a latched hold."""
+        self._stop(reason)
+
+    def enable(self, client, robot_ok, zone, other_source_active=False):
         if not self.enabled_in_config:
             return False, "DRIVE_DISABLED_IN_CONFIG"
         if client != self.driver:
             return False, "NOT_DRIVER"
+        if other_source_active:
+            return False, "ANOTHER_TELEOP_SOURCE_IS_ACTIVE"
         if not self.neutral():
             return False, "STICK_NOT_NEUTRAL"
         if robot_ok is not True:
@@ -223,7 +244,7 @@ class DriveGate:
         return (0.0, 0.0)
 
     def state(self):
-        return {"enabled_in_config": self.enabled_in_config, "driver": self.driver, "armed": self.armed, "hold": self.hold,
+        return {"enabled_in_config": self.enabled_in_config, "commands_in_config": self.commands_in_config, "driver": self.driver, "armed": self.armed, "hold": self.hold,
                 "max_vx": self.max_vx, "max_wz": self.max_wz}
 
 
@@ -245,3 +266,43 @@ def robot_drivable(status, age, max_age=0.5):
     if status.get("posture") not in ("WALKING", "STANDING"):
         return "ROBOT_POSTURE_" + str(status.get("posture"))
     return True
+
+
+POSTURE_COMMANDS = ("stand", "sit", "crawl", "lock", "unlock", "walk_mode", "front_light_on", "front_light_off", "rear_light_on", "rear_light_off")
+DOCK_COMMANDS = ("dock", "undock", "dock_stop")
+
+
+class CommandGate:
+    """Posture, lights and docking commands from the operator who holds the lease. Returns what to do; the bridge does it.
+
+      - only names in the configured allow-list, only from the lease holder
+      - at most one command per min_interval (a held button cannot flood the robot)
+      - the robot's status must be fresh; nothing but 'sit' and 'dock_stop' while an e-stop is active is even tried
+        (the robot's own safety controller applies its gates afterwards in any case)
+      - a posture or dock command stops driving first: the caller latches the drive gate
+    """
+    STOPPING = ("sit", "dock_stop")
+
+    def __init__(self, enabled=False, allow=(), min_interval=1.0, clock=time.monotonic):
+        self.enabled, self.allow, self.min_interval, self.clock = bool(enabled), tuple(allow), min_interval, clock
+        self.last = -1e9
+        self.log = []
+
+    def request(self, client, lease_holder, name, status, status_age, status_max_age=0.5):
+        now = self.clock()
+        if not self.enabled:
+            return False, "COMMANDS_DISABLED_IN_CONFIG"
+        if name not in self.allow or name not in POSTURE_COMMANDS + DOCK_COMMANDS:
+            return False, "COMMAND_NOT_ALLOWED"
+        if client != lease_holder:
+            return False, "NOT_IN_CONTROL"
+        if now - self.last < self.min_interval:
+            return False, "TOO_SOON"
+        if name not in self.STOPPING:
+            if status is None or status_age is None or status_age > status_max_age:
+                return False, "ROBOT_STATUS_STALE"
+            if status.get("estop") or status.get("operator_estop"):
+                return False, "ESTOP_ACTIVE"
+        self.last = now
+        self.log = (self.log + [(time.time(), client, name)])[-100:]
+        return True, "dock" if name in DOCK_COMMANDS else "posture"

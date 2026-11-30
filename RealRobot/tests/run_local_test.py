@@ -73,7 +73,8 @@ async def main():
     occ = lambda rows, name: sum(1 for d in rows if name in d["zone"]["occupied"]) / max(1, len(rows))
     unk = lambda rows, name: sum(1 for d in rows if name in d["zone"]["unknown"]) / max(1, len(rows))
     check("hello: drive not writable", hello.get("write", {}).get("drive") is False, str(hello.get("write")))
-    check("clear scene: nothing occupied, nothing unknown", occ(during(1, 7), "front") == 0 and unk(during(1, 7), "rear") == 0)
+    quiet = during(39, 43.5); seen = sorted({x for d in quiet for x in d["zone"]["occupied"]} | {"?" + x for d in quiet for x in d["zone"]["unknown"]})
+    check("clear scene: nothing occupied, nothing unknown", quiet and not seen, "%d statuses, seen %s" % (len(quiet), seen))
     check("front target inside 0.5 m is reported in 'front'", occ(during(15.3, 16), "front") > 0.8, "%.0f %%" % (100 * occ(during(15.3, 16), "front")))
     check("front target outside 0.5 m is not reported", occ(during(9, 13.5), "front") == 0, "%.0f %%" % (100 * occ(during(9, 13.5), "front")))
     rear = during(17, 21.5); check("rear target reported in 'rear' with clearance and sensor", occ(rear, "rear") > 0.9 and rear and abs(rear[-1]["zone"]["sectors"]["rear"]["clearance"] - 0.3) < 0.12 and rear[-1]["zone"]["sectors"]["rear"]["source"] == "rear_lidar",

@@ -26,19 +26,26 @@ cameras:
   max_fps: 6
   width: 1280                # frames are scaled down to this width for the link (0 = send as received)
   quality: 72
+  slow_width: 640            # used automatically while the link cannot carry the full pictures
+  slow_quality: 55
 
 zone:
   half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)
   half_width: 0.34
-  margin: 0.5                # metres outward from the footprint boundary, corners included
+  margin_front_rear: 0.5     # metres beyond the nose and beyond the tail (owner's figure: 500 mm)
+  margin_side: 0.3           # metres beyond each side (owner's figure: 300 mm); corners are the full rectangle
   min_points: 3
   max_age_s: 0.4             # an obstacle cloud older than this makes its sectors 'unknown'
   cloud_frames: [body]
   cloud_covers:              # which sectors each LiDAR is trusted to cover (to be confirmed by the stationary test)
-    front_lidar: [front, front_left, front_right, left, right]
-    rear_lidar: [rear, rear_left, rear_right, left, right]
+    front_lidar: [front, front_left, front_right]
+    rear_lidar: [rear, rear_left, rear_right]
+  cloud_evidence:            # LiDAR points beside the body also count as obstacles there (the ultrasonics decide 'known')
+    front_lidar: [left, right]
+    rear_lidar: [left, right]
   ultrasonics:
-    use: true                # extra evidence for the sides; never proves a side clear
+    use: true
+    side_sensor: true        # the ultrasonics are the side sensors: a fresh reading makes its side 'known'
     mount_y: 0.10
     min_range: 0.2
     max_range: 2.0
@@ -47,8 +54,16 @@ zone:
 drive:
   enabled: false             # false = read-only: the node creates no publisher at all
   topic: /robot/control/teleop_cmd
-  max_vx: 0.30               # m/s
-  max_wz: 0.30               # rad/s
+  max_vx: 0.50               # m/s forward and backward (owner's figure)
+  max_wz: 0.50               # rad/s left and right turn
   deadman_s: 0.30
   late_s: 0.15
   status_max_age_s: 0.5
+
+# ---- posture, lights and docking: off unless enabled here; only the names in `allow` are ever sent
+commands:
+  enabled: false
+  allow: [stand, sit, crawl, lock, unlock, front_light_on, front_light_off, rear_light_on, rear_light_off, dock, undock, dock_stop]
+  posture_topic: /robot/posture/command     # the robot's safety controller applies its own gates to every command
+  dock_services: {dock: /dock/start, undock: /dock/exit, dock_stop: /dock/stop}
+  min_interval_s: 1.0

@@ -5,12 +5,20 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "robot"))
-from zone import SECTORS, DriveGate, Footprint, range_source, robot_drivable, zone_report
+from zone import SECTORS, CommandGate, DriveGate, Footprint, range_source, robot_drivable, zone_report
 
-FOOT = Footprint(0.62, 0.34, 0.5)
+FOOT = Footprint(0.62, 0.34, 0.5, 0.3)          # 0.5 m front and rear, 0.3 m sides
 ALL = tuple(SECTORS)
 FRONT, REAR = ("front", "front_left", "front_right", "left", "right"), ("rear", "rear_left", "rear_right", "left", "right")
 OK_STATUS = {"estop": False, "operator_estop": False, "manual_takeover": True, "owner": "TELEOP", "posture": "WALKING"}
+
+
+def blob_at(x, y, n=6):
+    """n points at exactly (x, y), spread a little along the other axis."""
+    p = np.zeros((n, 2), np.float32); p[:, 0] = x; p[:, 1] = y
+    if abs(x) > abs(y): p[:, 1] += np.linspace(-0.02, 0.02, n)
+    else: p[:, 0] += np.linspace(-0.02, 0.02, n)
+    return p
 
 
 def blob(x, y, n=6):
@@ -34,20 +42,26 @@ class Geometry(unittest.TestCase):
         np.testing.assert_allclose(c, [0.5, 0.3, 0.2, 0.0, 0.5], atol=1e-5)
 
     def test_eight_positions_inside_and_outside(self):
-        d_in, d_out = 0.45, 0.55          # just inside and just outside the 0.5 m boundary
-        k = 1 / np.sqrt(2)
+        """Front and rear: 0.5 m. Sides: 0.3 m. Corners: the full rectangle (0.5 m along, 0.3 m across)."""
         spots = {"front": (1, 0), "rear": (-1, 0), "left": (0, 1), "right": (0, -1),
                  "front_left": (1, 1), "front_right": (1, -1), "rear_left": (-1, 1), "rear_right": (-1, -1)}
         for name, (sx, sy) in spots.items():
-            for d, expect in ((d_in, True), (d_out, False)):
-                step = d * (k if sx and sy else 1.0)
-                p = blob(sx * (0.62 + step) if sx else 0.0, sy * (0.34 + step) if sy else 0.0)
-                if sx and not sy: p[:, 0] = sx * (0.62 + d); p[:, 1] = np.linspace(-0.02, 0.02, len(p))
-                if sy and not sx: p[:, 1] = sy * (0.34 + d); p[:, 0] = np.linspace(-0.02, 0.02, len(p))
-                if sx and sy: p[:, 0] = sx * (0.62 + step); p[:, 1] = sy * (0.34 + step)
+            for inside in (True, False):
+                ox = (0.45 if inside else 0.55) if sx else 0.0          # metres beyond the nose / tail
+                oy = (0.25 if inside else 0.35) if sy else 0.0          # metres beyond the side
+                if sx and sy and not inside: ox = 0.45                  # a corner point outside only sideways is still outside
+                p = np.zeros((6, 2), np.float32)
+                p[:, 0] = sx * (0.62 + ox) if sx else np.linspace(-0.02, 0.02, 6)
+                p[:, 1] = sy * (0.34 + oy) if sy else np.linspace(-0.02, 0.02, 6)
                 r = zone_report(FOOT, {"lidar": {"xy": p, "rx": 100.0, "covers": ALL}}, 100.0)
-                self.assertEqual(name in r["occupied"], expect, "%s at %.2f m: %s" % (name, d, r["occupied"]))
-                self.assertAlmostEqual(r["sectors"][name]["clearance"], d, delta=0.02)
+                self.assertEqual(name in r["occupied"], inside, "%s %s: %s" % (name, "inside" if inside else "outside", r["occupied"]))
+                self.assertAlmostEqual(r["sectors"][name]["clearance"], float(np.hypot(ox, oy)), delta=0.02)
+
+    def test_side_margin_is_300_mm(self):
+        self.assertIn("left", report(front=blob_at(0.0, 0.34 + 0.28))["occupied"])
+        self.assertNotIn("left", report(front=blob_at(0.0, 0.34 + 0.33))["occupied"])
+        self.assertIn("front", report(front=blob_at(0.62 + 0.48, 0.0))["occupied"])
+        self.assertNotIn("front", report(front=blob_at(0.62 + 0.53, 0.0))["occupied"])
 
     def test_one_stray_point_is_not_an_obstacle(self):
         r = report(front=np.array([[0.8, 0.0]], dtype=np.float32))
@@ -65,11 +79,22 @@ class Geometry(unittest.TestCase):
 
     def test_side_ultrasonic(self):
         us = range_source(FOOT, "left", 0.50, 0.10, 0.2, 2.0, 100.0)     # echo 0.50 m from a sensor 0.10 m off the centre line
-        r = report(extra={"uss_left": us})
+        r = report(extra={"uss_left": us})                               # = 0.26 m from the body side: inside 0.3 m
         self.assertIn("left", r["occupied"]); self.assertAlmostEqual(r["sectors"]["left"]["clearance"], 0.26, delta=0.01)
         self.assertEqual(r["sectors"]["left"]["source"], "uss_left")
+        self.assertNotIn("left", report(extra={"uss_left": range_source(FOOT, "left", 0.60, 0.10, 0.2, 2.0, 100.0)})["occupied"])   # 0.36 m: outside
         far = range_source(FOOT, "right", 1.6, -0.10, 0.2, 2.0, 100.0)
         self.assertNotIn("right", report(extra={"uss_right": far})["occupied"])
+        close = range_source(FOOT, "right", 0.05, -0.10, 0.2, 2.0, 100.0)             # under the sensor's minimum: very close, not 'nothing'
+        self.assertIn("right", report(extra={"uss_right": close})["occupied"])
+
+    def test_ultrasonic_is_the_side_sensor(self):
+        """With only the ultrasonics fresh, the sides are known; front, rear and corners are not."""
+        src = {"uss_left": range_source(FOOT, "left", 1.2, 0.10, 0.2, 2.0, 100.0), "uss_right": range_source(FOOT, "right", 2.0, 0.10, 0.2, 2.0, 100.0)}
+        r = zone_report(FOOT, src, 100.0)
+        self.assertEqual(set(r["unknown"]), set(SECTORS) - {"left", "right"}); self.assertEqual(r["occupied"], [])
+        stale = {"uss_left": range_source(FOOT, "left", 1.2, 0.10, 0.2, 2.0, 98.0)}
+        self.assertIn("left", zone_report(FOOT, stale, 100.0)["unknown"])
 
 
 class Gate(unittest.TestCase):
@@ -86,12 +111,27 @@ class Gate(unittest.TestCase):
 
     def test_disabled_in_config_never_passes_anything(self):
         g = DriveGate(enabled=False)
-        self.assertEqual(g.acquire("A"), (False, "DRIVE_DISABLED_IN_CONFIG"))
+        self.assertEqual(g.acquire("A"), (False, "CONTROL_DISABLED_IN_CONFIG"))
         self.assertIsNone(g.tick(True, report()))
 
     def test_normal_drive_is_capped(self):
         g = self.gate(); self.arm(g); self.send(g, 1.0, 0.0)
         self.assertEqual(g.tick(True, report()), (0.30, 0.0))
+        g = self.gate(max_vx=0.5, max_wz=0.5); self.arm(g); self.send(g, 1.0, -1.0)
+        self.assertEqual(g.tick(True, report()), (0.5, -0.5))            # the owner's cap: 0.5 m/s
+        self.send(g, -1.0, 0.0); self.assertEqual(g.tick(True, report()), (-0.5, 0.0))
+
+    def test_side_obstacle_blocks_turning_but_not_straight_driving(self):
+        beside = blob_at(0.0, 0.34 + 0.2)
+        g = self.gate(); self.arm(g); self.send(g, 1, 0)
+        self.assertEqual(g.tick(True, report(front=beside))[0], 0.30)
+        self.send(g, 0, 1); self.assertEqual(g.tick(True, report(front=beside)), (0.0, 0.0)); self.assertEqual(g.hold, "ZONE_STOP:left")
+
+    def test_operator_stop_and_other_source(self):
+        g = self.gate(); self.arm(g); self.send(g, 1, 0); g.tick(True, report()); g.stop()
+        self.assertEqual(g.hold, "OPERATOR_STOP"); self.assertEqual(g.tick(True, report()), (0.0, 0.0))
+        self.send(g, 0, 0)
+        self.assertEqual(g.enable("A", True, report(), other_source_active=True), (False, "ANOTHER_TELEOP_SOURCE_IS_ACTIVE"))
 
     def test_second_operator_is_refused(self):
         g = self.gate(); self.arm(g)
@@ -158,6 +198,29 @@ class Gate(unittest.TestCase):
         g = self.gate(); self.arm(g); self.send(g, 1, 0); g.release("A", "LINK_LOST")
         self.assertEqual(g.hold, "LINK_LOST"); self.assertIsNone(g.driver)
         self.assertEqual(g.tick(True, report()), (0.0, 0.0))
+
+
+class Commands(unittest.TestCase):
+    def setUp(self):
+        self.clock = Clock(); self.c = CommandGate(True, ("stand", "sit", "crawl", "lock", "unlock", "front_light_on", "dock", "undock", "dock_stop"), clock=self.clock)
+
+    def test_allowed_command_from_the_lease_holder(self):
+        self.assertEqual(self.c.request("A", "A", "stand", OK_STATUS, 0.1), (True, "posture"))
+        self.clock.t += 2; self.assertEqual(self.c.request("A", "A", "dock", OK_STATUS, 0.1), (True, "dock"))
+
+    def test_refusals(self):
+        self.assertEqual(self.c.request("B", "A", "stand", OK_STATUS, 0.1), (False, "NOT_IN_CONTROL"))
+        self.assertEqual(self.c.request("A", "A", "walk_mode", OK_STATUS, 0.1), (False, "COMMAND_NOT_ALLOWED"))     # not in this allow-list
+        self.assertEqual(self.c.request("A", "A", "reboot", OK_STATUS, 0.1), (False, "COMMAND_NOT_ALLOWED"))
+        self.assertEqual(self.c.request("A", "A", "stand", OK_STATUS, 3.0), (False, "ROBOT_STATUS_STALE"))
+        self.assertEqual(self.c.request("A", "A", "stand", dict(OK_STATUS, estop=True), 0.1), (False, "ESTOP_ACTIVE"))
+        self.assertEqual(CommandGate(False, ("stand",)).request("A", "A", "stand", OK_STATUS, 0.1), (False, "COMMANDS_DISABLED_IN_CONFIG"))
+
+    def test_rate_limit_and_stopping_commands(self):
+        self.assertTrue(self.c.request("A", "A", "stand", OK_STATUS, 0.1)[0])
+        self.assertEqual(self.c.request("A", "A", "crawl", OK_STATUS, 0.1), (False, "TOO_SOON"))
+        self.clock.t += 1.1
+        self.assertEqual(self.c.request("A", "A", "sit", None, None), (True, "posture"))          # sitting down is never held back by a stale status
 
 
 if __name__ == "__main__":
