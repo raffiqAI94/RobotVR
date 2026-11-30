@@ -1,0 +1,54 @@
+# TatweerXR bridge configuration (robot side). Separate from every existing configuration on the robot.
+
+listen: tailscale            # this machine's Tailscale address only (never all interfaces)
+port: 8790
+allow: []                    # client addresses that may connect; filled in by install_on_robot.sh (the TatweerXR workstation)
+token_file: ~/tatweerxr_ws/secrets/token
+
+status_hz: 5
+max_points: 500              # obstacle points sent for the top-down view
+
+# ---- the ONLY topics this node subscribes to
+read:
+  safety_status: /robot/safety/status                  # JSON from the robot's safety controller
+  cameras:
+    front: /front_camera/image_compressed
+    rear: /rear_camera/image_compressed
+  obstacle_clouds:                                       # the fast obstacle clouds (body frame)
+    front_lidar: /cm/front_obstacles
+    rear_lidar: /cm/rear_obstacles
+  ultrasonics:
+    left: /uss/left/range
+    right: /uss/right/range
+  odometry: /odom/current_pose
+
+cameras:
+  max_fps: 6
+  width: 1280                # frames are scaled down to this width for the link (0 = send as received)
+  quality: 72
+
+zone:
+  half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)
+  half_width: 0.34
+  margin: 0.5                # metres outward from the footprint boundary, corners included
+  min_points: 3
+  max_age_s: 0.4             # an obstacle cloud older than this makes its sectors 'unknown'
+  cloud_frames: [body]
+  cloud_covers:              # which sectors each LiDAR is trusted to cover (to be confirmed by the stationary test)
+    front_lidar: [front, front_left, front_right, left, right]
+    rear_lidar: [rear, rear_left, rear_right, left, right]
+  ultrasonics:
+    use: true                # extra evidence for the sides; never proves a side clear
+    mount_y: 0.10
+    min_range: 0.2
+    max_range: 2.0
+
+# ---- the ONLY topic this node can write, and only when enabled here
+drive:
+  enabled: false             # false = read-only: the node creates no publisher at all
+  topic: /robot/control/teleop_cmd
+  max_vx: 0.30               # m/s
+  max_wz: 0.30               # rad/s
+  deadman_s: 0.30
+  late_s: 0.15
+  status_max_age_s: 0.5

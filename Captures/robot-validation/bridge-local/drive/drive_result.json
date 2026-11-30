@@ -1,0 +1,107 @@
+[
+ [
+  "before anything: nothing reaches the robot",
+  true,
+  "vx 0.0"
+ ],
+ [
+  "stick pushed without lease or enable: no motion",
+  true,
+  ""
+ ],
+ [
+  "operator A takes the lease",
+  true,
+  "OK"
+ ],
+ [
+  "operator B is refused while A holds it",
+  true,
+  "BUSY:127.0.0.1#6320"
+ ],
+ [
+  "enable with the stick pushed is refused",
+  true,
+  "STICK_NOT_NEUTRAL"
+ ],
+ [
+  "enable after neutral",
+  true,
+  "OK"
+ ],
+ [
+  "full stick drives at the low-speed cap",
+  true,
+  "vx 0.30 m/s"
+ ],
+ [
+  "B's frames are ignored",
+  true,
+  "wz 0.00"
+ ],
+ [
+  "slows down as the target nears the zone",
+  true,
+  "0.30 m/s at 2 s before the zone"
+ ],
+ [
+  "target inside 0.5 m: stop and latched hold naming the sector",
+  true,
+  "ZONE_STOP:front"
+ ],
+ [
+  "obstacle gone, stick still pushed: the robot stays stopped",
+  true,
+  "ZONE_STOP:front"
+ ],
+ [
+  "re-enable needs a neutral stick first",
+  true,
+  "STICK_NOT_NEUTRAL"
+ ],
+ [
+  "neutral + enable re-arms",
+  true,
+  "OK"
+ ],
+ [
+  "target behind (scene 16-22 s) does not block forward",
+  true,
+  "vx 0.30"
+ ],
+ [
+  "but blocks reverse: stop, hold names the rear",
+  true,
+  "ZONE_STOP:rear"
+ ],
+ [
+  "rear LiDAR stale: enable refused, area not observed",
+  true,
+  "SENSORS_NOT_FRESH:rear_left,rear,rear_right"
+ ],
+ [
+  "sensors back: enable works again",
+  true,
+  "OK"
+ ],
+ [
+  "frames stop arriving: zero within the dead-man and latched",
+  true,
+  "moving 0.18 -> 0 after 0.39 s, hold DEADMAN"
+ ],
+ [
+  "frames resume with the stick pushed: no motion",
+  true,
+  ""
+ ],
+ [
+  "driver's connection drops: zero, hold LINK_LOST, lease free",
+  true,
+  "hold LINK_LOST"
+ ],
+ [
+  "after the stop the bridge publishes nothing",
+  true,
+  ""
+ ]
+]

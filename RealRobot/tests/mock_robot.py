@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""A MOCK robot for testing the bridge on the workstation: publishes the topics the bridge reads, with a scripted scene.
+Run it only on an isolated ROS domain (run_local_test.sh sets ROS_DOMAIN_ID=77 and ROS_LOCALHOST_ONLY=1); it has nothing
+to do with the real robot. Everything it shows is a FIXTURE and is labelled so in the camera pictures.
+
+Scene (repeats every 44 s):
+   0- 8 s  nothing near
+   8-16 s  a target approaches the nose from 1.6 m to 0.3 m
+  16-22 s  target 0.35 m behind the tail (front camera shows a clear view)
+  22-28 s  target at the front-left corner, 0.40 m; left ultrasonic reads 0.45 m
+  28-33 s  the rear LiDAR stops publishing (its sectors must become 'unknown')
+  33-38 s  nothing near; the rear camera freezes
+  38-44 s  nothing near
+"""
+import io, json, math, time
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from rclpy.qos import qos_profile_sensor_data
+from std_msgs.msg import String
+from sensor_msgs.msg import CompressedImage, PointCloud2, PointField, Range
+from nav_msgs.msg import Odometry
+from geometry_msgs.msg import Twist
+from PIL import Image, ImageDraw
+
+HL, HW = 0.62, 0.34
+
+
+def cloud(node, pts):
+    m = PointCloud2(); m.header.frame_id = "body"; m.header.stamp = node.get_clock().now().to_msg()
+    a = np.asarray(pts, np.float32).reshape(-1, 3)
+    m.height, m.width, m.point_step = 1, len(a), 12; m.row_step = 12 * len(a); m.is_dense = True
+    m.fields = [PointField(name=n, offset=4 * i, datatype=PointField.FLOAT32, count=1) for i, n in enumerate("xyz")]
+    m.data = a.tobytes(); return m
+
+
+def blob(x, y, n=40, r=0.06, seed=0):
+    g = np.random.default_rng(seed); p = g.normal(0, r, (n, 3)).astype(np.float32); p[:, 0] += x; p[:, 1] += y; p[:, 2] = np.abs(p[:, 2]) + 0.4; return p
+
+
+def background(front, seed):
+    g = np.random.default_rng(seed); n = 150
+    x = g.uniform(1.8, 3.2, n) * (1 if front else -1); y = g.uniform(-3, 3, n)
+    return np.stack([x, y, g.uniform(0.3, 1.5, n)], 1).astype(np.float32)
+
+
+class Mock(Node):
+    def __init__(self):
+        super().__init__("mock_robot_fixture")
+        self.t0 = time.time(); self.frame_no = 0; self.heard = None
+        self.status = self.create_publisher(String, "/robot/safety/status", 10)
+        self.front = self.create_publisher(PointCloud2, "/cm/front_obstacles", qos_profile_sensor_data)
+        self.rear = self.create_publisher(PointCloud2, "/cm/rear_obstacles", qos_profile_sensor_data)
+        self.uss = {s: self.create_publisher(Range, "/uss/%s/range" % s, qos_profile_sensor_data) for s in ("left", "right")}
+        self.cam = {n: self.create_publisher(CompressedImage, "/%s_camera/image_compressed" % n, qos_profile_sensor_data) for n in ("front", "rear")}
+        self.odom = self.create_publisher(Odometry, "/odom/current_pose", qos_profile_sensor_data)
+        # what a bridge with drive enabled would send (never the case in the read-only tests): only recorded
+        self.create_subscription(Twist, "/robot/control/teleop_cmd", self.on_cmd, 10)
+        self.create_timer(0.05, self.fast); self.create_timer(0.167, self.clouds); self.create_timer(0.1, self.ranges); self.create_timer(0.15, self.images)
+
+    def on_cmd(self, m):
+        self.heard = (time.time(), m.linear.x, m.angular.z)
+
+    def t(self):
+        return (time.time() - self.t0) % 44.0
+
+    def fast(self):
+        heard = self.heard and time.time() - self.heard[0] < 0.5
+        s = {"state": "MANUAL_CONTROL", "reason": "MANUAL_TAKEOVER", "detail": "FIXTURE", "posture": "WALKING", "estop": False, "operator_estop": False,
+             "safety_takeover": True, "manual_takeover": True, "autonomous_enabled": False, "comm_fault": False, "motor_overtemp": False, "owner": "TELEOP",
+             "teleops_owned": True, "walking": True, "stopped": not heard, "teleop_override": False, "override_guard": "IDLE", "obstacle_sensing_fresh": True}
+        self.status.publish(String(data=json.dumps(s)))
+        o = Odometry(); o.header.stamp = self.get_clock().now().to_msg()
+        if heard: o.twist.twist.linear.x, o.twist.twist.angular.z = self.heard[1], self.heard[2]
+        self.odom.publish(o)
+
+    def clouds(self):
+        t = self.t(); f, r = [background(True, 1)], [background(False, 2)]
+        if 8 <= t < 16: f.append(blob(HL + 1.6 - 1.3 * (t - 8) / 8, 0.0, seed=int(t * 6)))
+        if 16 <= t < 22: r.append(blob(-(HL + 0.35), 0.05, seed=int(t * 6)))
+        if 22 <= t < 28: f.append(blob(HL + 0.28, HW + 0.28, seed=int(t * 6)))
+        self.front.publish(cloud(self, np.concatenate(f)))
+        if not 28 <= t < 33: self.rear.publish(cloud(self, np.concatenate(r)))
+
+    def ranges(self):
+        t = self.t()
+        for side, val in (("left", 0.45 if 22 <= t < 28 else 1.0), ("right", 1.2)):
+            m = Range(); m.header.stamp = self.get_clock().now().to_msg(); m.header.frame_id = "uss_%s_link" % side
+            m.radiation_type, m.field_of_view, m.min_range, m.max_range, m.range = Range.ULTRASOUND, 0.6, 0.2, 2.0, float(val)
+            self.uss[side].publish(m)
+
+    def images(self):
+        t = self.t(); self.frame_no += 1
+        for name, colour in (("front", (40, 70, 110)), ("rear", (90, 60, 40))):
+            if name == "rear" and 33 <= t < 38: continue          # frozen rear camera
+            im = Image.new("RGB", (1280, 720), colour); d = ImageDraw.Draw(im)
+            x = int(640 + 500 * math.sin(time.time() * 1.5)); d.rectangle([x - 40, 300, x + 40, 420], fill=(240, 200, 40))
+            d.text((40, 40), "FIXTURE · %s camera · frame %d · scene %.1f s" % (name.upper(), self.frame_no, t), fill=(255, 255, 255))
+            d.text((40, 70), "ARROW POINTS TO THE ROBOT'S LEFT  <----", fill=(255, 255, 255))
+            buf = io.BytesIO(); im.save(buf, "JPEG", quality=70)
+            m = CompressedImage(); m.header.stamp = self.get_clock().now().to_msg(); m.header.frame_id = "camera_" + name; m.format = "jpeg"; m.data = buf.getvalue()
+            self.cam[name].publish(m)
+
+
+def main():
+    rclpy.init(); n = Mock()
+    try: rclpy.spin(n)
+    except KeyboardInterrupt: pass
+
+
+if __name__ == "__main__":
+    main()

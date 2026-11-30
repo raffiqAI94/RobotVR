@@ -1,0 +1,293 @@
+{
+ "checks": [
+  [
+   "bridge refuses a client with no token",
+   true,
+   "HTTP 401"
+  ],
+  [
+   "bridge refuses a client with wrong token",
+   true,
+   "HTTP 401"
+  ],
+  [
+   "read-only bridge has no publishers of its own",
+   true,
+   "[]"
+  ],
+  [
+   "bridge subscribes only to the configured topics",
+   true,
+   "8 topics"
+  ],
+  [
+   "page reports a lost link to the robot",
+   true,
+   "'No status from the robot. Readings below' / 'no status 9.12 s'"
+  ],
+  [
+   "hello: drive not writable",
+   true,
+   "{'drive': False, 'topic': None}"
+  ],
+  [
+   "clear scene: nothing occupied, nothing unknown",
+   true,
+   ""
+  ],
+  [
+   "front target inside 0.5 m is reported in 'front'",
+   true,
+   "100 %"
+  ],
+  [
+   "front target outside 0.5 m is not reported",
+   true,
+   "0 %"
+  ],
+  [
+   "rear target reported in 'rear' with clearance and sensor",
+   true,
+   "0.27 m via rear_lidar"
+  ],
+  [
+   "rear target does not mark the front",
+   true,
+   ""
+  ],
+  [
+   "corner target reported in 'front_left'; ultrasonic adds 'left'",
+   true,
+   ""
+  ],
+  [
+   "stopped rear LiDAR -> rear sectors 'unknown', never 'clear'",
+   true,
+   "100 %"
+  ],
+  [
+   "zone events carry sector, clearance, sensor and time",
+   true,
+   "14 events"
+  ],
+  [
+   "camera frames arrive (front, rear)",
+   true,
+   "4.2 / 4.2 fps"
+  ],
+  [
+   "frozen rear camera: no rear frames while frozen",
+   true,
+   "0.0 fps"
+  ],
+  [
+   "evidence bundle saved for an intrusion (event + frames before and after)",
+   true,
+   "4 bundles"
+  ],
+  [
+   "drive gate reports disabled in every status",
+   true,
+   "154 statuses"
+  ]
+ ],
+ "statuses": 154,
+ "events": [
+  {
+   "t": "zone_event",
+   "id": 1,
+   "time": 1796023914.1055639,
+   "sector": "front",
+   "from": "clear",
+   "to": "occupied",
+   "clearance_m": 0.465,
+   "sensor": "front_lidar",
+   "points_in_zone": 9,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 2,
+   "time": 1796023915.7895505,
+   "sector": "front",
+   "from": "occupied",
+   "to": "clear",
+   "clearance_m": 1.568,
+   "sensor": "front_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 3,
+   "time": 1796023915.7895505,
+   "sector": "rear",
+   "from": "clear",
+   "to": "occupied",
+   "clearance_m": 0.264,
+   "sensor": "rear_lidar",
+   "points_in_zone": 40,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 4,
+   "time": 1796023921.759474,
+   "sector": "left",
+   "from": "clear",
+   "to": "occupied",
+   "clearance_m": 0.21,
+   "sensor": "uss_left",
+   "points_in_zone": 3,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 5,
+   "time": 1796023921.8105216,
+   "sector": "front_left",
+   "from": "clear",
+   "to": "occupied",
+   "clearance_m": 0.326,
+   "sensor": "front_lidar",
+   "points_in_zone": 40,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 6,
+   "time": 1796023921.8105216,
+   "sector": "rear",
+   "from": "occupied",
+   "to": "clear",
+   "clearance_m": 1.33,
+   "sensor": "rear_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 7,
+   "time": 1796023927.7677393,
+   "sector": "left",
+   "from": "occupied",
+   "to": "clear",
+   "clearance_m": 0.76,
+   "sensor": "uss_left",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 8,
+   "time": 1796023927.8195024,
+   "sector": "front_left",
+   "from": "occupied",
+   "to": "clear",
+   "clearance_m": 1.517,
+   "sensor": "front_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 9,
+   "time": 1796023928.0238082,
+   "sector": "rear_left",
+   "from": "clear",
+   "to": "unknown",
+   "clearance_m": null,
+   "sensor": null,
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 10,
+   "time": 1796023928.0238082,
+   "sector": "rear",
+   "from": "clear",
+   "to": "unknown",
+   "clearance_m": null,
+   "sensor": null,
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 11,
+   "time": 1796023928.0238082,
+   "sector": "rear_right",
+   "from": "clear",
+   "to": "unknown",
+   "clearance_m": null,
+   "sensor": null,
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 12,
+   "time": 1796023932.8077672,
+   "sector": "rear_left",
+   "from": "unknown",
+   "to": "clear",
+   "clearance_m": 1.62,
+   "sensor": "rear_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 13,
+   "time": 1796023932.8077672,
+   "sector": "rear",
+   "from": "unknown",
+   "to": "clear",
+   "clearance_m": 1.33,
+   "sensor": "rear_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  },
+  {
+   "t": "zone_event",
+   "id": 14,
+   "time": 1796023932.8077672,
+   "sector": "rear_right",
+   "from": "unknown",
+   "to": "clear",
+   "clearance_m": 1.401,
+   "sensor": "rear_lidar",
+   "points_in_zone": 0,
+   "robot_state": "MANUAL_CONTROL",
+   "robot_stopped": true,
+   "advisory": true
+  }
+ ]
+}

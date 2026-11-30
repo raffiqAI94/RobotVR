@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""The WRITE path, end to end, on the WORKSTATION against the MOCK robot only (isolated ROS domain 77, loopback):
+a test bridge with drive.enabled TRUE, a client that behaves like an operator, and the mock, which records what
+arrives on /robot/control/teleop_cmd and mirrors it into its odometry. The real robot is not involved and its bridge
+configuration keeps drive.enabled false.
+
+   run_local_drive_test.py <out dir>
+"""
+import asyncio, json, os, signal, subprocess, sys, time
+from pathlib import Path
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]; out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+env = dict(os.environ, ROS_DOMAIN_ID="77", ROS_LOCALHOST_ONLY="1", PYTHONUNBUFFERED="1"); ros = "source /opt/ros/humble/setup.bash && "
+token = out / "test_token"; token.write_text("local-test-token-0123456789abcdef"); token.chmod(0o600)
+cfg = yaml.safe_load((ROOT / "robot/bridge.yaml").read_text()); cfg["allow"] = ["127.0.0.1"]; cfg["token_file"] = str(token); cfg["drive"]["enabled"] = True
+(out / "bridge_drive_test.yaml").write_text(yaml.safe_dump(cfg))
+procs, checks = [], []
+def start(name, cmd):
+    p = subprocess.Popen(["bash", "-c", cmd], env=env, stdout=open(out / (name + ".log"), "w"), stderr=subprocess.STDOUT, preexec_fn=os.setsid); procs.append(p)
+def check(name, ok, detail=""):
+    checks.append((name, bool(ok), detail)); print("%-4s %-70s %s" % ("ok" if ok else "FAIL", name, detail))
+URL = "ws://127.0.0.1:8792/?token=" + token.read_text()
+
+
+class Operator:
+    def __init__(self): self.st, self.replies, self.seq, self.stick = None, [], 0, None
+    async def open(self):
+        import websockets
+        self.ws = await websockets.connect(URL, max_size=8 << 20); self.task = asyncio.ensure_future(self.read()); self.push = asyncio.ensure_future(self.frames()); return self
+    async def read(self):
+        async for m in self.ws:
+            if isinstance(m, str):
+                d = json.loads(m)
+                if d["t"] == "status": self.st = d
+                elif d["t"] == "drive": self.replies.append(d)
+    async def frames(self):
+        while True:
+            if self.stick is not None:
+                self.seq += 1; await self.ws.send(json.dumps({"t": "drive", "op": "frame", "seq": self.seq, "ms": time.time() * 1000, "vx": self.stick[0], "wz": self.stick[1]}))
+            await asyncio.sleep(0.05)
+    async def op(self, name):
+        n = len(self.replies); await self.ws.send(json.dumps({"t": "drive", "op": name}))
+        for _ in range(40):
+            await asyncio.sleep(0.05)
+            r = [x for x in self.replies[n:] if x.get("op") == name]
+            if r: return r[-1]
+        return {}
+    vx = property(lambda self: self.st["odom"]["vx"] if self.st and self.st["odom"] else None)
+    hold = property(lambda self: self.st["drive"]["hold"] if self.st else None)
+    armed = property(lambda self: self.st["drive"]["armed"] if self.st else None)
+    async def close(self): self.push.cancel(); self.task.cancel(); await self.ws.close()
+
+
+async def main():
+    start("mock", ros + "python3 %s/tests/mock_robot.py" % ROOT); t0 = time.time(); await asyncio.sleep(2)
+    start("bridge", ros + "python3 %s/robot/tatweerxr_bridge.py --config %s --listen 127.0.0.1 --port 8792" % (ROOT, out / "bridge_drive_test.yaml")); await asyncio.sleep(4)
+    scene = lambda: (time.time() - t0) % 44.0
+    async def until(t):
+        while not (t <= scene() < t + 1.0): await asyncio.sleep(0.05)
+    a = await Operator().open(); b = await Operator().open(); await asyncio.sleep(1.0)
+    check("before anything: nothing reaches the robot", a.vx == 0 and a.st["robot"]["stopped"] is True, "vx %s" % a.vx)
+    a.stick = (1.0, 0.0); await asyncio.sleep(0.6)
+    check("stick pushed without lease or enable: no motion", a.vx == 0)
+    r = await a.op("acquire"); check("operator A takes the lease", r.get("ok"), r.get("result"))
+    r = await b.op("acquire"); check("operator B is refused while A holds it", r.get("ok") is False and str(r.get("result")).startswith("BUSY"), r.get("result"))
+    r = await a.op("enable"); check("enable with the stick pushed is refused", r.get("ok") is False and r.get("result") == "STICK_NOT_NEUTRAL", r.get("result"))
+    a.stick = (0.0, 0.0); await asyncio.sleep(0.3); r = await a.op("enable"); check("enable after neutral", r.get("ok"), r.get("result"))
+    a.stick = (1.0, 0.0); await asyncio.sleep(0.8)
+    check("full stick drives at the low-speed cap", a.vx is not None and abs(a.vx - 0.30) < 0.02, "vx %.2f m/s" % a.vx)
+    b.stick = (0.0, 1.0); await asyncio.sleep(0.5); check("B's frames are ignored", abs(a.st["odom"]["wz"]) < 0.01, "wz %.2f" % a.st["odom"]["wz"]); b.stick = None
+    # a target approaches the nose (scene 8-16 s) while A keeps the stick fully forward
+    await until(11.5); slow = a.vx
+    await until(15.6)
+    check("slows down as the target nears the zone", slow is not None and 0.0 < slow <= 0.30 and a.vx == 0, "%.2f m/s at 2 s before the zone" % slow)
+    check("target inside 0.5 m: stop and latched hold naming the sector", a.vx == 0 and not a.armed and a.hold == "ZONE_STOP:front", a.hold)
+    await until(17.0)                                # the front is clear again, the stick is still pushed
+    await asyncio.sleep(1.0); check("obstacle gone, stick still pushed: the robot stays stopped", a.vx == 0 and not a.armed, a.hold)
+    r = await a.op("enable"); check("re-enable needs a neutral stick first", r.get("ok") is False, r.get("result"))
+    a.stick = (0.0, 0.0); await asyncio.sleep(0.3); r = await a.op("enable"); check("neutral + enable re-arms", r.get("ok"), r.get("result"))
+    a.stick = (1.0, 0.0); await asyncio.sleep(0.7); check("target behind (scene 16-22 s) does not block forward", abs(a.vx - 0.30) < 0.02, "vx %.2f" % a.vx)
+    a.stick = (-1.0, 0.0); await asyncio.sleep(0.5); check("but blocks reverse: stop, hold names the rear", a.vx == 0 and a.hold == "ZONE_STOP:rear", a.hold)
+    a.stick = (0.0, 0.0); await until(29.5)
+    r = await a.op("enable"); check("rear LiDAR stale: enable refused, area not observed", r.get("ok") is False and str(r.get("result")).startswith("SENSORS_NOT_FRESH"), r.get("result"))
+    await until(34.5); await asyncio.sleep(0.3); r = await a.op("enable"); check("sensors back: enable works again", r.get("ok"), r.get("result"))
+    a.stick = (0.6, 0.0); await asyncio.sleep(0.7); moving = a.vx
+    a.stick = None; t1 = time.time()                 # frames stop arriving, the connection stays open
+    while a.vx and time.time() - t1 < 2: await asyncio.sleep(0.02)
+    check("frames stop arriving: zero within the dead-man and latched", moving > 0.1 and a.vx == 0 and time.time() - t1 < 0.75 and a.hold == "DEADMAN", "moving %.2f -> 0 after %.2f s, hold %s" % (moving, time.time() - t1, a.hold))
+    a.stick = (0.6, 0.0); await asyncio.sleep(0.8); check("frames resume with the stick pushed: no motion", a.vx == 0 and not a.armed)
+    a.stick = (0.0, 0.0); await asyncio.sleep(0.3); await a.op("enable"); a.stick = (0.6, 0.0); await asyncio.sleep(0.6); moving = a.vx
+    await a.close(); await asyncio.sleep(0.8)        # the driver's connection drops while driving
+    check("driver's connection drops: zero, hold LINK_LOST, lease free", moving > 0.1 and b.vx == 0 and b.hold == "LINK_LOST" and b.st["drive"]["driver"] is None, "hold %s" % b.hold)
+    await asyncio.sleep(1.5); check("after the stop the bridge publishes nothing", b.st["robot"]["stopped"] is True)
+    await b.close()
+    (out / "drive_result.json").write_text(json.dumps(checks, indent=1))
+
+try:
+    asyncio.run(main())
+finally:
+    for p in procs:
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+print("\n%d of %d checks passed" % (sum(1 for c in checks if c[1]), len(checks)))
+sys.exit(0 if checks and all(c[1] for c in checks) else 1)
