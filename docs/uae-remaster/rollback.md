@@ -160,3 +160,15 @@ Back to the 13:36 version (real1):
 relay + headset 24 (mock robot), staging 11/11, rehearsal passed. Robot bridge updated in its own folder the same minute.
 Back to the 13:57 version (real2):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_142051-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_142051-code.tar.zst`
+
+## Production release, 2026-11-30 16:12 — Real robot: H.264 video, start ramp, next-step guidance, speed steps (approved: "switch it")
+
+`Staging/rc-20261130-real4`: same player ab9a242; code from d8a8d52 + installer follow-up (15 files). Field request "smoother,
+steadier, user friendly": the page decodes the robot's H.264 camera streams (WebCodecs; JPEG fallback for screens without
+it), shows one next-step line, sent vs measured speed, speed −/+ on the headset console; binary points and a change-only
+status log keep the link free. Robot bridge (encoders, ladder, ramp 0.8 m/s² up / instant stop) was already updated in its
+own folder. Checks: unit 30, drive/command 32, page 12, relay + headset 24, staging 11/11, rehearsal passed (rollback 7 s).
+Verified on production through https://<tailnet>:8643/real.html: served files = RC, simulator NVENC 60 fps, physical robot
+front 7 fps 0.15 s old, rear 7.5 fps 0.24 s old, 50 ms round trip (one 2 s stall while the hotspot link dropped 60% of packets).
+Back to the 14:21 version (real3):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_161228-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_161228-code.tar.zst`
