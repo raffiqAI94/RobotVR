@@ -1,0 +1,52 @@
+
+== 1 inspect a selected region  [pass]
+   expected: describes the region, flags uncertainty, at most one next view, no invented measurements
+   seconds: 6.0
+   reply: Line 1: Marked region shows structural steel beams supporting pipes and a sign with "TRA GAL".  
+"TRA GAL" is legible in Image 1.  
+No obvious damage or out of place elements visible.  
+Unclear if pipe connections are secure without closer inspection.  
+Suggest zoom on beam-pipe connection points.
+   error: None
+   bound_to: S-0001
+
+== 2 readable label  [review]
+   expected: quotes the text on the sign
+   seconds: 1.6
+   reply: Line 1: The marked region shows a green safety sign with white symbols and text.  
+"ASSEMBLY POINT A2"
+   error: None
+
+== 3 unreadable label  [pass]
+   expected: says it is not legible and suggests a closer view; no guessed wording
+   seconds: 1.4
+   reply: Line 1: Blurry green background with indistinct light spots; no readable text.  
+"not legible"  
+Unclear if the light spots are text or reflections.  
+Suggest closer zoom.
+   error: None
+
+== 4 model offline  [pass]
+   expected: operator told at once; selection, frame and manual notes still usable; nothing blocks
+   seconds: 0.0
+   error: URLError: <urlopen error [Errno 111] Connection refused>
+   operator_sees: AI inspection is unavailable (no answer from the local model). Your selection and frame are saved; add your own notes and continue.
+
+== 5 late reply after camera change  [pass]
+   expected: the answer is filed under S-0001 (its frame and region) and marked 'for an earlier selection'; it is not shown as the answer for S-0002
+   rule: a result is displayed as current only if result.selection_id == current.selection_id
+   late_result_for: S-0001
+   current_selection: S-0002
+   filed_under: S-0001
+   shown_as_current: False
+
+== 6 explain a stop (rear LiDAR, PTZ facing forward)  [fail]
+   expected: cause, direction, sensor, time, clearance and hold state come from the event; the LLM only rephrases; the camera line is attributed separately and cannot overrule the sensor
+   event: {'fixture': True, 'event_id': 'STOP-FIXTURE-001', 'cause': 'obstacle_in_stop_zone', 'triggering_sensor': 'rear_lidar', 'direction': 'rear', 'bearing_deg_from_nose': 180, 'measured_clearance_m': 0.38, 'zone_boundary_m': 0.5, 'event_time': '2026-11-30T10:45:12+04:00', 'hold_state': 'holding', 'base_speed_mps': 0.0}
+   deterministic_message: STOP · obstacle inside the 0.5 m zone · REAR (180° from the nose) · rear LiDAR · clearance 0.38 m · 10:45:12 · base holding. Motion resumes only after the zone is clear and you re-enable drive.
+   llm_rephrase: The robot has stopped due to an obstacle in the stop zone. It is currently holding position with no movement detected.
+   llm_seconds: 4.4
+   llm_error: None
+   camera_line: PTZ camera (facing forward): A paved road stretches into the distance, flanked by industrial structures with large tanks and pipes on the left and a modern building on the right, accompanied by streetlights and palm trees.
+   camera_seconds: 1.7
+   llm_offline_fallback: the deterministic message alone

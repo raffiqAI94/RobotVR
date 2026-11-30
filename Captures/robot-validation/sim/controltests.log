@@ -1,0 +1,12 @@
+T1   commands stop arriving, socket open                  works, slow speed 1.91 m/s -> at rest after 2.20 s, 1.94 m travelled; hold='' status='Manual control · drive to checkpoint 1 · Environme'
+T1b  is the silent link shown as a link problem?          gap       hold='' (empty = no reason given to the operator)
+T2   viewer page sends drive for 2 s                      works     role viewer · moved 0.000 m, turned 0.0°
+T3   two operators at once: A forward, B turn             gap       roles operator/operator · moved 0.00 m and turned 98.0° (the last message wins: B's turn replaced A's forward)
+T3b  second operator drives while the first is idle       gap       moved 1.82 m with no hand-over
+T4   STOP while driving, stick still pushed               works     at rest after 0.98 s, 0.13 m; then 0.000 m / 0.0° in 1.7 s with the stick pushed; hold='operator'
+T4b  camera commands while stopped                        note      pan -0.0 -> -0.0 (the simulator freezes the camera in a stop)
+T4c  RESUME with the stick still pushed                   gap       moving again after 0.42 s without returning the stick to neutral
+T5   only operator's connection closes while driving      works     speed 1.92 -> at rest after 1.00 s, 0.18 m; hold='link'; events ['Control room link lost · TATWEER ROVER R-01 hold']
+T5b  a new operator connects with the stick already pushed gap       moving after 0.40 s; hold='' (released by itself)
+T6   typed request to the assistant: 'Go to the storage vessel' gap       robot moved 8.18 m in 7 s; mode MANUAL; events ['Robot sent to Storage vessel T-101']; reply ['{"t": "assistant", "id": 5, "role": "user", "text": "Go to the storage vessel", "audio": null, "ms": 0, "ui": [], "from"']
+T6b  typed 'stop' to the assistant while the robot drives itself gap       at rest after 1.91 s; paused=False hold='' mode=MANUAL

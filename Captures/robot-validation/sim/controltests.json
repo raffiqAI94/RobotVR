@@ -1,0 +1,86 @@
+[
+ {
+  "test": "T1",
+  "what": "commands stop arriving, socket open",
+  "measured": "speed 1.91 m/s -> at rest after 2.20 s, 1.94 m travelled; hold='' status='Manual control \u00b7 drive to checkpoint 1 \u00b7 Environme'",
+  "verdict": "works, slow",
+  "real_robot_needs": "dead-man on the robot itself, on the command's own timestamp, stopping well inside the 0.5 m zone budget"
+ },
+ {
+  "test": "T1b",
+  "what": "is the silent link shown as a link problem?",
+  "measured": "hold='' (empty = no reason given to the operator)",
+  "verdict": "gap",
+  "real_robot_needs": "a visible 'no operator command' hold reason"
+ },
+ {
+  "test": "T2",
+  "what": "viewer page sends drive for 2 s",
+  "measured": "role viewer \u00b7 moved 0.000 m, turned 0.0\u00b0",
+  "verdict": "works",
+  "real_robot_needs": "viewer role without command rights"
+ },
+ {
+  "test": "T3",
+  "what": "two operators at once: A forward, B turn",
+  "measured": "roles operator/operator \u00b7 moved 0.00 m and turned 98.0\u00b0 (the last message wins: B's turn replaced A's forward)",
+  "verdict": "gap",
+  "real_robot_needs": "one driver at a time (control lease), others refused and told who drives"
+ },
+ {
+  "test": "T3b",
+  "what": "second operator drives while the first is idle",
+  "measured": "moved 1.82 m with no hand-over",
+  "verdict": "gap",
+  "real_robot_needs": "explicit take-over, visible on both displays"
+ },
+ {
+  "test": "T4",
+  "what": "STOP while driving, stick still pushed",
+  "measured": "at rest after 0.98 s, 0.13 m; then 0.000 m / 0.0\u00b0 in 1.7 s with the stick pushed; hold='operator'",
+  "verdict": "works",
+  "real_robot_needs": "stop held on the robot"
+ },
+ {
+  "test": "T4b",
+  "what": "camera commands while stopped",
+  "measured": "pan -0.0 -> -0.0 (the simulator freezes the camera in a stop)",
+  "verdict": "note",
+  "real_robot_needs": "PTZ View needs the opposite: base held, camera free"
+ },
+ {
+  "test": "T4c",
+  "what": "RESUME with the stick still pushed",
+  "measured": "moving again after 0.42 s without returning the stick to neutral",
+  "verdict": "gap",
+  "real_robot_needs": "neutral stick + deliberate re-enable before motion"
+ },
+ {
+  "test": "T5",
+  "what": "only operator's connection closes while driving",
+  "measured": "speed 1.92 -> at rest after 1.00 s, 0.18 m; hold='link'; events ['Control room link lost \u00b7 TATWEER ROVER R-01 hold']",
+  "verdict": "works",
+  "real_robot_needs": "the same on the robot, without the gateway's help"
+ },
+ {
+  "test": "T5b",
+  "what": "a new operator connects with the stick already pushed",
+  "measured": "moving after 0.40 s; hold='' (released by itself)",
+  "verdict": "gap",
+  "real_robot_needs": "neutral stick + deliberate re-enable after any link loss"
+ },
+ {
+  "test": "T6",
+  "what": "typed request to the assistant: 'Go to the storage vessel'",
+  "measured": "robot moved 8.18 m in 7 s; mode MANUAL; events ['Robot sent to Storage vessel T-101']; reply ['{\"t\": \"assistant\", \"id\": 5, \"role\": \"user\", \"text\": \"Go to the storage vessel\", \"audio\": null, \"ms\": 0, \"ui\": [], \"from\"']",
+  "verdict": "gap",
+  "real_robot_needs": "assistant advisory only: no path from it to motion"
+ },
+ {
+  "test": "T6b",
+  "what": "typed 'stop' to the assistant while the robot drives itself",
+  "measured": "at rest after 1.91 s; paused=False hold='' mode=MANUAL",
+  "verdict": "gap",
+  "real_robot_needs": "'stop' must be a held stop, by a deterministic path"
+ }
+]

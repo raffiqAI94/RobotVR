@@ -1,0 +1,18 @@
+operator stop (STOP button path):
+  Q: Why did the robot stop?
+  A: The robot is stopped. Say resume to continue.
+     state: paused=True hold='operator' mode=MANUAL spd=0.00
+  Q: What is the hold state?
+  A: I did not understand that. You can say: go to the mast, start the patrol, or status.
+     state: paused=True hold='operator' mode=MANUAL spd=0.00
+no stop at all:
+  Q: Why did the robot stop?
+  A: The robot is under manual control and waits for your stick. Say start the patrol to let it drive itself.
+     state: paused=False hold='' mode=MANUAL spd=0.00
+spoken 'emergency stop':
+  Q: Emergency stop
+  A: Robot stopped. Say resume when you are ready.
+     state: paused=True hold='operator' mode=AUTO spd=0.00
+  Q: Why did the robot stop?
+  A: The robot is stopped. Say resume to continue.
+     state: paused=True hold='operator' mode=AUTO spd=0.00

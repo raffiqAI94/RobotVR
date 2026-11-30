@@ -1,0 +1,137 @@
+{
+ "steps": [
+  {
+   "step": "start",
+   "pose": [
+    -0.07510960102081299,
+    -34.806861877441406,
+    85.99998474121094
+   ],
+   "mode": "MANUAL",
+   "displays": {
+    "screen": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.74035529044463,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    },
+    "headset": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.970766848645454,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    }
+   }
+  },
+  {
+   "step": "drive 3 s",
+   "moved_m": 5.0,
+   "turned_deg": 15.7,
+   "displays": {
+    "screen": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.196761676683515,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    },
+    "headset": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.63644907581139,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    }
+   }
+  },
+  {
+   "step": "point -> select",
+   "tried": [
+    {
+     "pointed_at": "PUMP-P14",
+     "az": -94.1,
+     "el": -0.2,
+     "d": 35.1,
+     "selected": "RACK-P203"
+    }
+   ],
+   "card": null,
+   "displays": {
+    "screen": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 21.784829929733487,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    },
+    "headset": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 21.89782262009364,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    }
+   }
+  },
+  {
+   "step": "inspect",
+   "events": [
+    "Checkpoint 6/6 \u00b7 Transfer gallery P-203 \u00b7 Support vibration 5.6 mm/s \u00b7 out of band \u00b7 work order recommended"
+   ],
+   "card_log": [
+    "Earlier \u00b7 Support inspection entered in the exercise log.",
+    "10:30:24 \u00b7 Robot inspection \u00b7 5.6 mm/s \u00b7 outside 0\u20134.5 mm/s"
+   ],
+   "status": "Manual control \u00b7 drive to checkpoint 1 \u00b7 Environmental mast, or switch to autonomous"
+  },
+  {
+   "step": "evidence",
+   "count": 1,
+   "id": "E-001",
+   "caption": "Transfer gallery P-203 \u00b7 5.6 mm/s",
+   "url": "/snapshots/20261130-103027_E-001.jpg",
+   "keys": [
+    "alert",
+    "caption",
+    "id",
+    "t",
+    "ts",
+    "url",
+    "vision"
+   ],
+   "displays": {
+    "screen": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.773219201096186,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    },
+    "headset": {
+     "health": "ok",
+     "role": "operator",
+     "latency": 20.759735860001292,
+     "frame": "2880x1800",
+     "mode": "MANUAL"
+    }
+   }
+  },
+  {
+   "step": "report",
+   "html_bytes": 372695,
+   "pdf_bytes": 402035,
+   "pdf_pages": 6,
+   "names_evidence_id": true,
+   "names_selected_asset": false,
+   "names_site": true,
+   "marks_simulated": true,
+   "pdf_image_matching_evidence": [
+    "img-003.png",
+    1.0,
+    "1280x720"
+   ]
+  }
+ ]
+}

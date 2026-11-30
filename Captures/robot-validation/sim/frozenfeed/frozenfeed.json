@@ -1,0 +1,127 @@
+{
+ "cases": [
+  {
+   "case": "A video frozen 7.2 s, operator keeps the stick at half",
+   "before": {
+    "screen": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 1,
+     "delay_shown_ms": 20,
+     "state_age_ms": 10,
+     "speed_shown": 4.203895392974451e-45
+    },
+    "headset": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 3,
+     "delay_shown_ms": 20,
+     "state_age_ms": 12,
+     "speed_shown": 4.203895392974451e-45
+    }
+   },
+   "after_1s": {
+    "screen": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 1720,
+     "delay_shown_ms": 20,
+     "state_age_ms": 91,
+     "speed_shown": 0.9714974164962769
+    },
+    "headset": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 1721,
+     "delay_shown_ms": 20,
+     "state_age_ms": 92,
+     "speed_shown": 0.9714974164962769
+    }
+   },
+   "after_4s": {
+    "screen": {
+     "health": "stalled",
+     "text": "Video stalled \u00b7 reconnecting the stream",
+     "frame_age_ms": 5213,
+     "delay_shown_ms": 20,
+     "state_age_ms": 12,
+     "speed_shown": 0.9500065445899963
+    },
+    "headset": {
+     "health": "stalled",
+     "text": "Video stalled \u00b7 reconnecting the stream",
+     "frame_age_ms": 5214,
+     "delay_shown_ms": 20,
+     "state_age_ms": 14,
+     "speed_shown": 0.9500065445899963
+    }
+   },
+   "recovered": {
+    "screen": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 22,
+     "delay_shown_ms": 20,
+     "state_age_ms": 95,
+     "speed_shown": 8.838617771705914e-13
+    },
+    "headset": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 0,
+     "delay_shown_ms": 20,
+     "state_age_ms": 97,
+     "speed_shown": 8.838617771705914e-13
+    }
+   },
+   "robot_speed_while_blind": 0.9500065445899963,
+   "robot_travelled_while_video_frozen_m": 6.32,
+   "hold_during": [
+    ""
+   ]
+  },
+  {
+   "case": "B robot node frozen 7.5 s with the stick held",
+   "frozen_4s": {
+    "screen": {
+     "health": "stalled",
+     "text": "Video stalled \u00b7 reconnecting the stream",
+     "frame_age_ms": 4468,
+     "delay_shown_ms": 24,
+     "state_age_ms": 4512,
+     "speed_shown": 0.9435937404632568
+    },
+    "headset": {
+     "health": "stalled",
+     "text": "Video stalled \u00b7 reconnecting the stream",
+     "frame_age_ms": 4470,
+     "delay_shown_ms": 24,
+     "state_age_ms": 4514,
+     "speed_shown": 0.9435937404632568
+    }
+   },
+   "recovered": {
+    "screen": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 15,
+     "delay_shown_ms": 20,
+     "state_age_ms": 75,
+     "speed_shown": 1.9632499792532343e-10
+    },
+    "headset": {
+     "health": "ok",
+     "text": "",
+     "frame_age_ms": 16,
+     "delay_shown_ms": 21,
+     "state_age_ms": 78,
+     "speed_shown": 1.9632499792532343e-10
+    }
+   },
+   "first_speed_after_unfreeze": 0.48814019560813904,
+   "hold_after": [
+    ""
+   ]
+  }
+ ]
+}
