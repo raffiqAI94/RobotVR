@@ -5,6 +5,7 @@ Frame: the robot's body frame. x forward (nose), y left, metres.
 Zone: the footprint grown by margin_x ahead of the nose and behind the tail and by margin_y on each side (owner's
 figures: 0.5 m front and rear, 0.3 m sides). The corners are the full rectangle, so they are covered too.
 """
+import collections
 import math
 import time
 
@@ -136,7 +137,9 @@ class DriveGate:
         self.hold = "NOT_ENABLED"            # why the gate is not passing commands
         self.last_frame = None               # (time received, vx, wz)
         self.last_seq = -1
-        self.best_offset = None              # smallest (receive time - sender time) seen: the link's base delay
+        self.best_offset = None              # the link's base delay: smallest (receive time - sender time) of the last 3 s
+        self.offsets = collections.deque()   # (receive time, offset) of the last 3 s
+        self.recent = collections.deque()    # (receive time, accepted) of the last 2 s: how much of the stream arrives in time
         self.zero_until = 0.0                # zeros are published until then after a stop, then nothing
         self.events = []
 
@@ -170,14 +173,24 @@ class DriveGate:
             return "REPLAYED"
         self.last_seq = seq
         offset = now - sent
-        if self.best_offset is None or offset < self.best_offset:
-            self.best_offset = offset
-        if offset - self.best_offset > self.late:
-            if self.armed:
-                self._stop("LATE_FRAMES")
+        # The reference follows the link (clock drift, route changes): the smallest offset of the last 3 s, not of all time.
+        self.offsets.append((now, offset))
+        while self.offsets and now - self.offsets[0][0] > 3.0:
+            self.offsets.popleft()
+        self.best_offset = min(o for _, o in self.offsets)
+        late = offset - self.best_offset > self.late
+        self.recent.append((now, not late))
+        while self.recent and now - self.recent[0][0] > 2.0:
+            self.recent.popleft()
+        if late:
+            if self.armed and self.late_share() > 0.5:
+                self._stop("LINK_TOO_SLOW")              # most of the stick stream is arriving late: stop rather than act on old input
             return "LATE"
         self.last_frame = (now, max(-1.0, min(1.0, vx)), max(-1.0, min(1.0, wz)))
         return "OK"
+
+    def late_share(self):
+        return 0.0 if not self.recent else sum(1 for _, ok in self.recent if not ok) / len(self.recent)
 
     def neutral(self):
         now = self.clock()
@@ -194,6 +207,8 @@ class DriveGate:
             return False, "NOT_DRIVER"
         if other_source_active:
             return False, "ANOTHER_TELEOP_SOURCE_IS_ACTIVE"
+        if self.last_frame is None or self.clock() - self.last_frame[0] > self.deadman:
+            return False, "LINK_TOO_SLOW" if self.recent else "NO_STICK_INPUT"     # no stick reading arrived in time
         if not self.neutral():
             return False, "STICK_NOT_NEUTRAL"
         if robot_ok is not True:
@@ -248,6 +263,7 @@ class DriveGate:
 
     def state(self):
         return {"enabled_in_config": self.enabled_in_config, "commands_in_config": self.commands_in_config, "driver": self.driver, "armed": self.armed, "hold": self.hold,
+                "late_pct": round(100 * self.late_share()), "stick": None if self.last_frame is None else [round(self.last_frame[1], 2), round(self.last_frame[2], 2)],
                 "max_vx": self.max_vx, "max_wz": self.max_wz}
 
 

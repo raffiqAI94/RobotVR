@@ -20,6 +20,7 @@ read:
     left: /uss_driver/uss_left/range
     right: /uss_driver/uss_right/range
   odometry: /odom/current_pose
+  vendor_result: /gateway/teleop/cmd_result              # the vendor gateway's answer to the drive commands (shown to the operator)
 
 cameras:
   max_fps: 6
@@ -58,8 +59,8 @@ drive:
   topic: /robot/control/teleop_cmd
   max_vx: 0.50               # m/s forward and backward (owner's figure)
   max_wz: 0.50               # rad/s left and right turn
-  deadman_s: 0.30
-  late_s: 0.15
+  deadman_s: 0.50
+  late_s: 0.30               # a stick message more than this behind the link's recent best is dropped; most of them late = stop
   status_max_age_s: 0.5
 
 # ---- posture, lights and docking: off unless enabled here; only the names in `allow` are ever sent

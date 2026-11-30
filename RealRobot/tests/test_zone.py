@@ -191,8 +191,24 @@ class Gate(unittest.TestCase):
 
     def test_late_and_replayed_frames(self):
         g = self.gate(); self.arm(g); self.send(g, 1, 0)
-        self.assertEqual(self.send(g, 1, 0, late=0.4), "LATE"); self.assertEqual(g.hold, "LATE_FRAMES")
+        self.assertEqual(self.send(g, 1, 0, late=0.4), "LATE"); self.assertTrue(g.armed)          # one late frame: dropped, still driving
+        for _ in range(4): self.send(g, 1, 0, late=0.4)
+        self.assertEqual(g.hold, "LINK_TOO_SLOW"); self.assertFalse(g.armed)                     # most of the stream late: stop
         self.assertEqual(g.frame("A", 1, self.clock.t * 1000, 1, 0), "REPLAYED")
+
+    def test_slow_link_is_named_as_such(self):
+        g = self.gate(); g.acquire("A"); self.seq = 0
+        for _ in range(3): self.send(g, 0, 0); self.clock.t += 0.05
+        for _ in range(8): self.send(g, 0, 0, late=0.6); self.clock.t += 0.05
+        self.assertEqual(g.enable("A", True, report()), (False, "LINK_TOO_SLOW"))
+        g2 = self.gate(); g2.acquire("A")
+        self.assertEqual(g2.enable("A", True, report()), (False, "NO_STICK_INPUT"))
+
+    def test_reference_follows_the_link(self):
+        """A link whose delay rises for good is not 'late' for ever: after 3 s the new delay is the reference."""
+        g = self.gate(); self.arm(g)
+        for _ in range(70): self.clock.t += 0.05; self.send(g, 0, 0, late=0.5)
+        self.assertEqual(self.send(g, 0, 0, late=0.5), "OK")
 
     def test_robot_state_gates(self):
         self.assertTrue(robot_drivable(OK_STATUS, 0.1))

@@ -58,11 +58,15 @@ class Scene {
     g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(11,16,22,.94)'; g.beginPath(); g.roundRect(0, 0, W, H, 28); g.fill(); g.strokeStyle = '#243243'; g.lineWidth = 3; g.stroke();
     g.textBaseline = 'middle'; g.textAlign = 'left';
     g.fillStyle = '#8f9dad'; g.font = '700 20px system-ui'; g.fillText('AROUND THE ROBOT · NOSE UP', 28, 36);
-    this.api.drawTop(this.hud, 22, 60, 470, 560);
-    const row = (y, label, [text, cls]) => { g.fillStyle = '#8f9dad'; g.font = '700 19px system-ui'; g.fillText(label, 28, y); g.fillStyle = colour[cls || '']; g.font = '600 24px system-ui'; g.fillText(String(text).slice(0, 34), 150, y); };
-    row(654, 'ZONE', v.zoneText); row(694, 'BASE', v.base);
+    this.api.drawTop(this.hud, 22, 60, 470, 400);
+    g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText('STATUS LOG', 28, 484);
+    v.log.slice(0, 7).forEach((e, i) => { const y = 512 + i * 24; g.font = '500 16px ui-monospace, monospace'; g.fillStyle = '#5d6b7b'; g.fillText(e.age.padStart(6), 28, y);
+      g.font = '600 17px system-ui'; g.fillStyle = e.kind === 'zone' ? '#f5a623' : e.kind === 'robot' ? '#e9eef4' : '#8f9dad'; g.fillText((e.kind + ' · ' + e.text).slice(0, 44), 100, y); });
+    const row = (y, label, [text, cls]) => { g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText(label, 28, y); g.fillStyle = colour[cls || '']; g.font = '600 21px system-ui'; g.fillText(String(text).slice(0, 36), 140, y); };
+    row(694, 'ZONE', v.zoneText); row(722, 'BASE', v.base);
     const ages = v.cams.map((c, i) => (i ? 'rear ' : 'front ') + (!c.has ? 'no picture' : c.stale ? 'FROZEN ' + c.age.toFixed(1) + ' s' : c.age.toFixed(2) + ' s')).join(' · ');
-    row(734, 'PICTURES', [ages, v.cams.some((c) => c.stale) ? 'bad' : v.cams.some((c) => c.age > 0.7) ? 'warn' : 'ok']); row(772, 'LINK', v.link);
+    row(750, 'PICTURES', [ages, v.cams.some((c) => c.stale) ? 'bad' : v.cams.some((c) => c.age > 0.7) ? 'warn' : 'ok']);
+    row(778, 'LINK', [v.linkLine, !v.linkUp ? 'bad' : (v.rtt || 0) > 400 || (v.latePct || 0) > 20 ? 'warn' : 'ok']);
     // right side: state, the one-line message, the buttons
     const X = 520, RW = W - X - 26;
     g.fillStyle = '#ffc58a'; g.font = '800 22px system-ui'; g.fillText('PHYSICAL ROBOT', X, 36);
@@ -74,7 +78,10 @@ class Scene {
       const over = enabled && hot.includes(id);
       g.fillStyle = style === 'stop' ? (over ? '#ff5a63' : '#c2303a') : style === 'go' ? (over ? '#208a55' : '#17603c') : style === 'primary' ? (over ? '#45bdee' : '#1389bd') : style === 'confirm' ? '#8a5a12' : over ? '#243446' : '#172230';
       g.globalAlpha = enabled ? 1 : 0.38; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); g.strokeStyle = over ? '#e9eef4' : '#2c3d52'; g.lineWidth = over ? 3 : 2; g.stroke();
-      g.fillStyle = '#fff'; g.font = (style === 'stop' ? '800 34px' : '600 22px') + ' system-ui'; g.textAlign = 'center'; g.fillText(label, x + w / 2, y + h / 2 + 1); g.textAlign = 'left'; g.globalAlpha = 1;
+      g.fillStyle = '#fff'; g.textAlign = 'center';
+      let size = style === 'stop' ? 34 : 22; g.font = (style === 'stop' ? '800 ' : '600 ') + size + 'px system-ui';
+      while (size > 14 && g.measureText(label).width > w - 16) { size -= 1; g.font = '600 ' + size + 'px system-ui'; }     // long labels fit their button
+      g.fillText(label, x + w / 2, y + h / 2 + 1); g.textAlign = 'left'; g.globalAlpha = 1;
       this.buttons.push({ id, x, y, w, h, enabled });
     };
     button('switch', 'Switch to simulated robot', W - 26 - 330, 12, 330, 46, true, '');
@@ -94,9 +101,13 @@ class Scene {
     const half = (RW - 14) / 2;
     button('take', v.control.you ? 'Release control' : v.control.held ? 'Another screen has control' : 'Take control', X, 290, half, 70, (v.canDrive || v.canCmd) && v.linkUp && (v.control.you || !v.control.held), 'primary');
     button('enable', v.armed ? 'Drive enabled' : 'Enable drive (A)', X + half + 14, 290, half, 70, v.control.you && v.canDrive && !v.armed, 'go');
-    const cols = 3, cw = (RW - 14 * (cols - 1)) / cols, list = v.commands;
-    list.forEach((name, i) => { const c = i % cols, r = Math.floor(i / cols); button('cmd:' + name, (v.confirm === name ? 'Again: ' : '') + (this.api.LABEL[name] || name), X + c * (cw + 14), 378 + r * 74, cw, 62, v.control.you && v.canCmd, v.confirm === name ? 'confirm' : ''); });
-    g.fillStyle = '#8f9dad'; g.font = '500 19px system-ui'; g.fillText('Left stick drives · A enable · B or stick press STOP · speed ' + v.speed.toFixed(2) + ' m/s', X, 772);
+    const cols = 4, cw = (RW - 12 * (cols - 1)) / cols, list = v.commands;
+    list.forEach((name, i) => { const c = i % cols, r = Math.floor(i / cols); button('cmd:' + name, (v.confirm === name ? 'Again: ' : '') + (this.api.LABEL[name] || name), X + c * (cw + 12), 376 + r * 68, cw, 58, v.control.you && v.canCmd, v.confirm === name ? 'confirm' : ''); });
+    g.fillStyle = '#8f9dad'; g.font = '700 18px system-ui'; g.fillText('SPEED', X, 674);
+    button('speed:-1', '−', X + 90, 648, 90, 54, true, ''); button('speed:1', '+', X + 330, 648, 90, 54, true, '');
+    g.fillStyle = '#e9eef4'; g.font = '700 28px system-ui'; g.textAlign = 'center'; g.fillText(v.speed.toFixed(2) + ' m/s', X + 255, 676); g.textAlign = 'left';
+    g.fillStyle = '#8f9dad'; g.font = '500 18px system-ui'; g.fillText('max ' + v.cap.toFixed(2), X + 440, 676);
+    g.fillText('Left stick drives · A enable · B or stick press STOP', X, 740);
     // cursors
     for (const c of this.cursor) { g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 9, 0, 7); g.fill(); g.strokeStyle = '#0a1018'; g.lineWidth = 3; g.stroke(); }
     this.upload(v);
@@ -137,7 +148,7 @@ class Scene {
     const id = this.hover[i]; if (!id) return false;
     const a = this.api.actions;
     if (id === 'stop') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id.startsWith('cmd:')) a.command(id.slice(4));
-    else if (id.startsWith('pin:')) a.pin(id.slice(4)); else if (id === 'switch') a.switchRobot();
+    else if (id.startsWith('pin:')) a.pin(id.slice(4)); else if (id === 'switch') a.switchRobot(); else if (id.startsWith('speed:')) a.speed(Number(id.slice(6)));
     this.dirty = true; return true;
   }
 
@@ -214,6 +225,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
     });
     // The stick value is refreshed every frame; a controller that drops out means 'released' (the robot side also has its dead-man).
     api.actions.stick(stick ? stick[0] : 0, stick ? stick[1] : 0); lastStick = time;
+    api.sendFrame();                          // the drive stream follows the headset's own frames (20 Hz)
     scene.point(rays); scene.update(time);
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(passthrough ? 0 : 0.02, passthrough ? 0 : 0.03, passthrough ? 0 : 0.045, passthrough ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -239,7 +251,7 @@ export function startRealPreview(canvas, api) {
     let ray = null;
     if (mouse) { const inv = M.invert(M.mul(projection, view)), nx = mouse[0] / innerWidth * 2 - 1, ny = 1 - mouse[1] / innerHeight * 2, a = M.point4(inv, [nx, ny, -1]), b = M.point4(inv, [nx, ny, 1]);
       const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], len = Math.hypot(...d); ray = [a, [d[0] / len, d[1] / len, d[2] / len]]; }
-    scene.point([ray]); scene.update(time);
+    scene.point([ray]); scene.update(time); api.sendFrame();          // same drive stream as in the headset
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0.02, 0.03, 0.045, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     scene.draw([{ x: 0, y: 0, w, h, projection, view }], []);
   };

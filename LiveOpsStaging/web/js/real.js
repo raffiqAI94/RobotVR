@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const onHeadset = /OculusBrowser|Quest/i.test(navigator.userAgent);
 let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
-let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null;
+let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
 const cams = [{ rx: null, stamp: null, url: null, n: 0, bytes: 0 }, { rx: null, stamp: null, url: null, n: 0, bytes: 0 }];
 const browserNow = () => Date.now() / 1000;
@@ -30,7 +30,7 @@ function connect() {
     if (typeof e.data !== 'string') return onFrame(e.data);
     const d = JSON.parse(e.data);
     if (d.t === 'pong') { const now = browserNow(), rtt = now - d.t0; if (rtt <= bestRtt * 1.2) { bestRtt = Math.min(bestRtt, rtt); offBS = d.station_time - (d.t0 + rtt / 2); } }
-    else if (d.t === 'clock') { if (d.robot_minus_station != null) offSR = d.robot_minus_station; }
+    else if (d.t === 'clock') { if (d.robot_minus_station != null) offSR = d.robot_minus_station; if (d.rtt_ms != null) robotRtt = d.rtt_ms; }
     else if (d.t === 'link') link = d;
     else if (d.t === 'control') { control = d; if (!d.you) pressed.clear(); if (d.you) pinAsk = null; }
     else if (d.t === 'device_key') { try { localStorage.setItem('realDeviceKey', d.key); } catch (e) { /* private mode: the code is asked again next time */ } }
@@ -72,6 +72,9 @@ export function view() {
     say: !hello ? '' : !(canDrive || canCmd) ? 'Control is switched off on the robot (read-only bridge).' : lastReply || (control.you ? (armed ? 'Driving enabled. Release to stop.' : 'You have control. Centre the stick, then Enable drive.') : control.held ? 'Another screen has control.' : 'Take control to drive or send commands.'),
     speed: cap * $('speed').value / 100, confirm: confirm && confirm.until > performance.now() ? confirm.name : null,
     pin: pinAsk ? { reason: pinAsk, entered: pinBuf.length } : null,
+    rtt: robotRtt, latePct: d ? d.late_pct : null,
+    log: ((status && status.log) || []).slice(-8).reverse().map((e) => ({ age: fmt(Math.max(0, now - e.time)), kind: e.kind, text: e.text })),
+    linkLine: !link.up ? 'lost' : (robotRtt == null ? '—' : Math.round(robotRtt) + ' ms round trip') + (d && d.late_pct ? ' · ' + d.late_pct + ' % of stick input late' : ''),
     commands: canCmd ? hello.write.commands : [],
   };
 }
@@ -135,6 +138,8 @@ function tick() {
   document.querySelectorAll('.pad button').forEach((b) => { b.disabled = !v.armed; b.classList.toggle('held', pressed.has(b.dataset.d)); });
   document.querySelectorAll('#cmds button').forEach((b) => { b.disabled = !control.you || !v.canCmd; const c = v.confirm === b.dataset.name; b.classList.toggle('confirm', c); b.textContent = (c ? 'Press again: ' : '') + LABEL[b.dataset.name]; });
   $('speedv').textContent = v.speed.toFixed(2) + ' m/s';
+  $('linkline').textContent = v.linkLine;
+  $('slog').innerHTML = v.log.length ? v.log.map((e) => `<div><span class="mono dim">${e.age}</span> <b class="${e.kind === 'robot' ? '' : e.kind === 'zone' ? 'warn' : 'dim'}">${e.kind}</b> ${e.text.replace(/</g, '&lt;')}</div>`).join('') : '<div class="mute">nothing yet</div>';
   $('say').textContent = v.say + (v.detail && !v.armed && control.you ? ' · robot: ' + v.detail : '');
   const b = $('banner'), why = !link.up ? 'Link to the robot lost. Pictures and readings below are old.' : status && !v.live ? 'No status from the robot. Readings below are old.' : '';
   b.hidden = !why; b.textContent = why;
@@ -153,6 +158,9 @@ export const actions = {
     if (k === 'ok') { if (!pinBuf) return; const v = pinBuf; pinBuf = ''; pinAsk = null; $('pin').hidden = true; sessionStorage.setItem('realPin', v); acquire(v); return; }
     if (/^[0-9]$/.test(k) && pinBuf.length < 8) pinBuf += k;
   },
+  // driving speed cap, in steps of 0.05 m/s (the slider on the flat page; − and + on the headset console)
+  speed(step) { const cap = hello ? hello.limits.max_vx : 0.5, el = $('speed'), v = Math.round((cap * el.value / 100 + step * 0.05) / 0.05) * 0.05;
+    el.value = Math.round(100 * Math.max(0.05, Math.min(cap, v)) / cap); },
   // to the simulated robot; in the headset the next page offers (or, where the browser allows, starts) the same mode
   switchRobot() {
     if (inXR && xrMode) sessionStorage.setItem('xrResume', xrMode);
@@ -209,11 +217,16 @@ function stick() {
   const k = $('speed').value / 100;
   return [Math.max(-1, Math.min(1, vx)) * k, Math.max(-1, Math.min(1, wz)) * k];
 }
-// 20 Hz while this screen has control: the robot side needs a steady stream (also of zeros) for its dead-man and its neutral check
-setInterval(() => { if (!control.you || !hello || !hello.write.drive) return; const [vx, wz] = stick(); tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx, wz }); }, 50);
+// 20 Hz while this screen has control: the robot side needs a steady stream (also of zeros) for its dead-man and its neutral check.
+// In the headset the frame loop calls this (page timers may run slowly during a headset session); on the flat page a timer does.
+function sendFrame(now = performance.now()) {
+  if (!control.you || !hello || !hello.write.drive || now - lastFrameSent < 45) return;
+  lastFrameSent = now; const [vx, wz] = stick(); tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx, wz });
+}
+setInterval(() => { if (!inXR) sendFrame(); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1')], cams, LABEL, endSession: null };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1')], cams, LABEL, endSession: null, sendFrame };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
   if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset

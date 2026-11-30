@@ -37,6 +37,7 @@
   #say { min-height: 18px; color: var(--mute); font-size: 12.5px; }
   #top { width: 100%; height: auto; display: block; border-radius: 8px; }
   .legend { display: flex; gap: 12px; flex-wrap: wrap; color: var(--mute); font-size: 11.5px; } .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .slog div { padding: 4px 0; border-top: 1px solid var(--line-soft); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .slog div:first-child { border-top: 0; }
   #events div { padding: 6px 0; border-top: 1px solid var(--line-soft); font-size: 12.5px; } #events div:first-child { border-top: 0; }
   #pin input { font: 600 24px var(--mono); letter-spacing: .3em; text-align: center; width: 100%; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
   #xr { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 30; background: #05080c; }
@@ -82,6 +83,10 @@
         </div>
         <div class="speed"><span class="mute">Speed</span><input type="range" id="speed" min="10" max="100" value="40"><b class="mono" id="speedv">0.20 m/s</b></div>
         <div class="mute small">Keyboard: W A S D or arrows · Space = stop. In the headset: left stick drives, A enables, B stops.</div>
+      </article>
+      <article class="panel">
+        <div class="panel-head"><span class="eyebrow">Status log</span><span class="grow"></span><span class="mono mute small" id="linkline">—</span></div>
+        <div id="slog" class="slog"><div class="mute">nothing yet</div></div>
       </article>
     </section>
     <section class="rcol centre">

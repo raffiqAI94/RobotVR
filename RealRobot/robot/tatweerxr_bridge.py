@@ -58,6 +58,7 @@ class Latest:
         self.odom = None            # (vx, wz, rx time)
         self.frames = {}            # camera name -> (jpeg bytes, header stamp, rx time, seq)
         self.counts = {}
+        self.vendor = None          # the vendor gateway's last answer: (result, reason_code, detail, rx time)
         self.other_teleop = 0.0     # last time somebody else's non-zero command was seen on the teleop topic
         self.own_teleop = 0.0       # last time this bridge published there
 
@@ -142,6 +143,17 @@ def start_ros(cfg, latest, gate, commands, loop, report):
     if read.get("odometry"):
         node.create_subscription(Odometry, read["odometry"], on_odom, newest)
 
+    if read.get("vendor_result"):
+        try:                                   # the vendor message package: present on the robot, not on a test machine
+            from robot_gateway_interfaces.msg import CommandResult
+
+            def on_vendor(msg):
+                with latest.lock:
+                    latest.vendor = (int(msg.result), str(msg.reason_code)[:60], str(msg.detail)[:80], time.time()); count("vendor")
+            node.create_subscription(CommandResult, read["vendor_result"], on_vendor, newest)
+        except ImportError:
+            log.info("vendor result topic not readable here (no robot_gateway_interfaces)")
+
     def on_image(name):
         def cb(msg):
             stamp = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
@@ -221,6 +233,10 @@ class Bridge:
         self.send_command = None
         self.last_command = None
         self.busy, self.slow = 0.0, False      # camera frames waiting behind a slow link
+        self.journal = []                       # recent operator-facing events: the status log on every display
+        self.gate_was = None
+        self.vendor_was = None
+        self.sent_at = 0.0
         self.latest = Latest()
         self.clients = {}           # websocket -> {"id", "queue", "sent": {camera: seq}}
         self.zone = None
@@ -228,6 +244,11 @@ class Bridge:
         self.events = []
         self.event_id = 0
         self.publish = None
+
+    def note(self, kind, text):
+        """One line of the status log (also in the bridge's own log file)."""
+        self.journal = (self.journal + [{"time": time.time(), "kind": kind, "text": text}])[-30:]
+        log.info("%s: %s", kind, text)
 
     # ---------------- zone
     def sources(self):
@@ -261,6 +282,9 @@ class Bridge:
                       "robot_state": st.get("state"), "robot_stopped": st.get("stopped"), "advisory": not self.gate.armed}
                 self.events = (self.events + [ev])[-50:]
                 self.broadcast(json.dumps(ev))
+                if state != "clear" or self.was[s] == "occupied":
+                    self.note("zone", "%s %s%s" % (s.replace("_", " "), {"occupied": "obstacle in the zone", "unknown": "not observed", "clear": "clear again"}[state],
+                                                   " %.2f m" % sec["clearance"] if sec["clearance"] is not None and state == "occupied" else ""))
             self.was[s] = state
 
     def robot_ok(self):
@@ -382,7 +406,7 @@ class Bridge:
             self.gate.release(who, "RELEASED"); ok, why = True, "OK"
         else:
             ok, why = False, "UNKNOWN_OP"
-        log.info("drive %s by %s -> %s", op, who, why)
+        self.note("drive", "%s: %s" % (op, "ok" if ok else why.replace("_", " ").lower()))
         self.offer(client, json.dumps({"t": "drive", "op": op, "ok": ok, "result": why}))
 
     def on_command(self, client, name):
@@ -395,13 +419,13 @@ class Bridge:
                 self.gate.stop("COMMAND:" + name)                 # a posture or dock command always stops driving first
             result = self.send_command(name, kind) if self.send_command else "NO_COMMAND_PATH"
             ok = result in ("SENT", "CALLED")
-        log.info("command %s by %s -> %s", name, client["id"], result)
+        self.note("command", "%s: %s" % (name.replace("_", " "), result.replace("_", " ").lower()))
         self.last_command = {"name": name, "ok": ok, "result": result, "time": time.time(), "by": client["id"]}
         self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
 
     def command_answer(self, name, success, message):
         """The robot's answer to a dock service call."""
-        log.info("robot service %s -> %s %s", name, success, message)
+        self.note("robot", "%s: %s %s" % (name.replace("_", " "), "done" if success else "refused", message or ""))
         self.last_command = {"name": name, "ok": success, "result": "ROBOT: " + (message or ("ok" if success else "refused")), "time": time.time(), "by": "robot"}
         self.broadcast(json.dumps(dict(self.last_command, t="cmd")))
 
@@ -415,6 +439,19 @@ class Bridge:
                 out = self.gate.tick(self.robot_ok(), self.zone)
                 if out is not None and self.publish is not None:
                     self.publish(*out)
+                now = time.time()
+                state = "armed" if self.gate.armed else self.gate.hold
+                if state != self.gate_was:
+                    if self.gate_was is not None:
+                        self.note("drive", "enabled" if state == "armed" else "held: " + state.replace("_", " ").lower())
+                    self.gate_was = state
+                if self.gate.armed and out and now - self.sent_at > 2.0:          # while driving: what goes to the robot, every 2 s
+                    self.sent_at = now
+                    log.info("driving: sent %.2f m/s, %.2f rad/s · stick %s · late %d %%", out[0], out[1], self.gate.state()["stick"], self.gate.state()["late_pct"])
+                v = self.latest.vendor
+                if v and (v[0], v[1]) != self.vendor_was:
+                    self.vendor_was = (v[0], v[1])
+                    self.note("robot", "gateway: %s%s" % (v[1].replace("_", " ").lower() or ("ok" if v[0] == 0 else "result %d" % v[0]), (" · " + v[2]) if v[2] else ""))
             except Exception:
                 log.exception("control loop")
                 self.gate._stop("BRIDGE_ERROR")
@@ -444,6 +481,8 @@ class Bridge:
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
                                        "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
                                        "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
+                                       "log": self.journal[-12:],
+                                       "vendor": None if not self.latest.vendor else {"result": self.latest.vendor[0], "reason": self.latest.vendor[1], "age": round(now - self.latest.vendor[3], 2)},
                                        "frame_trip_s": max([c["trip"] for c in self.clients.values() if c["trip"] is not None] or [None], key=lambda v: v or 0),
                                        "points_cm": np.round(pts * 100).astype(int).ravel().tolist()}))
 
