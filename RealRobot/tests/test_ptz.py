@@ -64,5 +64,33 @@ class PtzTest(unittest.TestCase):
             f.write_text('{"username":"u","password":"p"}'); os.chmod(f, 0o644); p.step(); self.assertEqual(p.status, "login_file_not_private")
 
 
+class LadderTest(unittest.TestCase):
+    """Quality steps: down fast, up slowly, and a step the link cannot carry is not tried again and again."""
+    def run_link(self, seconds, carries, start=3, lad=None, t0=0):
+        from video import Ladder
+        l, moves = lad or Ladder(6, start), []
+        for t in range(t0, t0 + seconds):
+            bad = l.level < carries
+            if l.update(float(t), bad, 2.0 if bad else 0.05): moves.append((t, l.level))
+        return l, moves
+
+    def test_good_link_reaches_the_best_step_and_stays(self):
+        l, m = self.run_link(120, 0); self.assertEqual(l.level, 0); self.assertLess(m[-1][0], 45); self.assertEqual(len(m), 3)
+
+    def test_bad_link_goes_down_fast(self):
+        l, m = self.run_link(20, 5); self.assertEqual(l.level, 5); self.assertLess(next(t for t, lev in m if lev == 5), 8)
+
+    def test_a_step_that_fails_is_tried_less_and_less(self):
+        l, m = self.run_link(1800, 2); tries = [t for t, lev in m if lev == 1]; gaps = [b - a for a, b in zip(tries, tries[1:])]
+        self.assertTrue(len(tries) <= 6, tries); self.assertEqual(gaps, sorted(gaps)); self.assertGreaterEqual(gaps[-1], 400)
+
+    def test_slow_but_not_dropping_does_not_go_up(self):
+        from video import Ladder
+        l = Ladder(6, 3); [l.update(float(t), False, 0.6) for t in range(200)]; self.assertEqual(l.level, 3)
+
+    def test_recovers_when_the_link_gets_better(self):
+        l, _ = self.run_link(300, 4); l, _ = self.run_link(900, 0, lad=l, t0=300); self.assertEqual(l.level, 0)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

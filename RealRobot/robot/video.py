@@ -73,6 +73,29 @@ def decode_scaled(jpeg, width, height):
         return np.ascontiguousarray(np.asarray(im)[:, :, ::-1])
 
 
+class Ladder:
+    """Which quality step a camera is on. Down quickly while the link drops frames (two steps when it is far behind), up one
+    step after a quiet spell. A step that failed soon after it was tried is left alone for a while, longer each time, so a
+    link that cannot carry it does not stutter every half minute."""
+    def __init__(self, steps, level, up_after=12.0, down_after=2.5, trial=25.0):
+        self.steps, self.level, self.up_after, self.down_after, self.trial = int(steps), min(int(level), int(steps) - 1), up_after, down_after, trial
+        self.at, self.went_up, self.held, self.penalty = None, None, {}, {}
+
+    def update(self, now, dropped, trip):
+        """dropped: frames were dropped in the last few seconds; trip: seconds a frame takes to arrive (None = unknown).
+        Returns the change of level (positive = lower quality)."""
+        if self.at is None:
+            self.at = now; return 0
+        since, old = now - self.at, self.level
+        if dropped and self.level < self.steps - 1 and since >= self.down_after:
+            if self.went_up is not None and now - self.went_up < self.trial:
+                self.penalty[self.level] = min(600.0, self.penalty.get(self.level, 30.0) * 2); self.held[self.level] = now + self.penalty[self.level]
+            self.level = min(self.steps - 1, self.level + (2 if trip is not None and trip > 1.0 else 1)); self.at, self.went_up = now, None
+        elif not dropped and self.level > 0 and since >= self.up_after and (trip is None or trip < 0.35) and now >= self.held.get(self.level - 1, 0.0):
+            self.level -= 1; self.at = self.went_up = now
+        return self.level - old
+
+
 class CamEncoder:
     """One camera's encoder. feed() takes the robot's JPEG; on_unit(index, key, annexb, stamp, rx, number) is called from the
     reader thread for every encoded frame."""
@@ -83,7 +106,7 @@ class CamEncoder:
         self.proc, self.thread, self.headers, self.codec = None, None, b"", None
         self.fed = {}                    # input number -> (stamp, rx)
         self.count = 0
-        self.lock = threading.Lock()
+        self.lock, self.writing = threading.Lock(), threading.Lock()
         self.started = 0.0
 
     def describe(self):
@@ -93,7 +116,7 @@ class CamEncoder:
         R = self.fps
         cmd = ["nice", "-n", str(self.nice), "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-probesize", "32", "-analyzeduration", "0",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "%dx%d" % (self.width, self.height), "-framerate", str(R), "-i", "-",
-               "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-threads", "1",
+               "-c:v", "libx264", "-preset", "superfast", "-tune", "zerolatency", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-threads", "1",
                "-x264-params", "keyint=%d:min-keyint=%d:scenecut=0:repeat-headers=1" % (2 * R, 2 * R),
                "-b:v", "%dk" % self.kbps, "-maxrate", "%dk" % self.kbps, "-bufsize", "%dk" % max(8, self.kbps // 2),
                "-flush_packets", "1", "-f", "flv", "-flvflags", "no_duration_filesize", "-"]
@@ -120,6 +143,14 @@ class CamEncoder:
         proc = self.proc
         if proc is None or proc.poll() is not None:
             return False
+        if not self.writing.acquire(blocking=False):      # the previous picture is still going in: two large ones must never mix
+            return False
+        try:
+            return self._feed(proc, jpeg, stamp, rx)
+        finally:
+            self.writing.release()
+
+    def _feed(self, proc, jpeg, stamp, rx):
         img = decode_scaled(jpeg, self.width, self.height)
         if img is None:
             return False

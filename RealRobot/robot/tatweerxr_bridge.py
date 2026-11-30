@@ -45,7 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ptz import PtzCamera  # noqa: E402
 from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, dock_phase, range_source, robot_drivable, zone_report  # noqa: E402
-from video import CamEncoder  # noqa: E402
+from video import Ladder, CamEncoder  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
 VERSION = "0.2"
@@ -257,11 +257,10 @@ class Bridge:
         self.cams = list(cfg["read"]["cameras"]) + (["ptz"] if self.ptz.use else [])
         v = cfg.get("video") or {}
         self.ladder = v.get("ladder") or {}
-        self.level = {i: int(v.get("start_level", 1)) for i in range(len(self.cams))}
+        self.quality = {i: Ladder(len(self.steps(i)), int(v.get("start_level", 1))) for i in range(len(self.cams))}
         self.window = int(v.get("window_frames", 8))
         self.enc = {}                           # camera index -> CamEncoder, while some client wants video
         self.drops = {i: collections.deque() for i in range(len(self.cams))}
-        self.level_at = {i: 0.0 for i in range(len(self.cams))}
         self.fed_seq = {}
         self.log_sent, self.snap_at = None, 0.0
         self.fed_at = {}
@@ -530,14 +529,11 @@ class Bridge:
             st["need_key"] = False; st["flight"].append((number, now))
             c["video"].append(packet); c["wake"].set()
 
-    def video_level(self, index):
-        names = self.cams
-        ladder = self.ladder.get(names[index]) or [[640, 360, 10, 150]]
-        return ladder[max(0, min(len(ladder) - 1, self.level[index]))], len(ladder)
+    def steps(self, index):
+        return self.ladder.get(self.cams[index]) or [[640, 360, 10, 150]]
 
     def manage_video(self):
-        """Encoders run while some client wants video. Quality follows the link: a step down when frames had to be
-        dropped in the last 8 s, a step up after 30 s without drops."""
+        """Encoders run while some client wants video. Quality follows the link (Ladder, video.py)."""
         wanted = any(c["codec"] == "h264" for c in self.clients.values())
         now = time.time()
         for index in range(len(self.cams)):
@@ -547,19 +543,13 @@ class Bridge:
                     enc.stop(); del self.enc[index]
                 continue
             d = self.drops[index]
-            while d and now - d[0] > 8.0:
+            while d and now - d[0] > 4.0:
                 d.popleft()
-            (w, h, fps, kbps), steps = self.video_level(index)
-            if enc is None and not self.level_at[index]:
-                self.level_at[index] = now                  # the first start counts as a change: 30 s without drops before going up
-            change = 0
-            if d and self.level[index] < steps - 1 and now - self.level_at[index] > 8.0:
-                change = 1
-            elif not d and self.level[index] > 0 and now - self.level_at[index] > 30.0:
-                change = -1
+            trips = [c["trip"] for c in self.clients.values() if c["codec"] == "h264" and c["trip"] is not None]
+            change = self.quality[index].update(now, bool(d), max(trips) if trips else None)
+            w, h, fps, kbps = self.steps(index)[self.quality[index].level]
             if change:
-                self.level[index] += change; self.level_at[index] = now; d.clear()
-                (w, h, fps, kbps), _ = self.video_level(index)
+                d.clear()
                 self.note("video", "%s camera %s: %dx%d, %d fps" % (self.cams[index], "lower" if change > 0 else "higher", w, h, fps))
             if enc is None or change or enc.proc is None or enc.proc.poll() is not None:
                 if enc:
@@ -568,7 +558,6 @@ class Bridge:
                 for c in self.clients.values():
                     if index in c["v"]:
                         c["v"][index]["need_key"] = True; c["v"][index]["flight"].clear()
-                self.level_at[index] = self.level_at[index] or now
 
     def on_command(self, client, name):
         with self.latest.lock:
@@ -685,7 +674,7 @@ class Bridge:
 
     async def camera_loop(self, name, index):
         cam = self.cfg["cameras"]
-        period, loop = 1.0 / max(cam["max_fps"], 15), asyncio.get_event_loop()
+        period, loop, jpeg_at = 1.0 / 60, asyncio.get_event_loop(), 0.0      # look often: a coarse step loses pictures and adds delay
         while True:
             await asyncio.sleep(period)
             if not self.clients:
@@ -705,8 +694,9 @@ class Bridge:
                 loop.run_in_executor(None, enc.feed, jpeg, stamp, rx)
             fresh = [c for c in self.clients.values() if c["codec"] == "jpeg" and c["sent"].get(name) != seq]
             want = [c for c in fresh if index not in c["frames"] and index not in c["flight"]]     # the previous picture has arrived
-            if not want:
+            if not want or now - jpeg_at < 1.0 / cam["max_fps"]:
                 continue
+            jpeg_at = now
             # picture size follows how long a picture takes to arrive: a slow link gets small pictures often, not big ones late
             trip = max((c["trip"] or 0.0) for c in want)
             step = 2 if trip > 0.9 else 1 if trip > 0.35 else 0

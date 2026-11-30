@@ -12,6 +12,7 @@ Scene (repeats every 44 s):
   33-38 s  nothing near; the rear camera freezes
   38-44 s  nothing near
 """
+import os
 import io, json, math, time
 import numpy as np
 import rclpy
@@ -45,6 +46,9 @@ def background(front, seed):
     return np.stack([x, y, g.uniform(0.3, 1.5, n)], 1).astype(np.float32)
 
 
+NOISE = Image.fromarray(np.kron(np.random.default_rng(5).integers(0, 255, (68, 120, 3), dtype=np.uint8), np.ones((16, 16, 1), dtype=np.uint8))) if os.environ.get("MOCK_NOISE") else None
+
+
 class Mock(Node):
     def __init__(self):
         super().__init__("mock_robot_fixture")
@@ -64,7 +68,7 @@ class Mock(Node):
         self.create_subscription(String, "/robot/posture/command", self.on_posture, 10)
         for name, state in (("start", "docking"), ("exit", "undocking"), ("stop", "idle")):
             self.create_service(Trigger, "/dock/" + name, lambda req, res, state=state: self.on_dock(res, state))
-        self.create_timer(0.05, self.fast); self.create_timer(0.167, self.clouds); self.create_timer(0.1, self.ranges); self.create_timer(0.15, self.images)
+        self.create_timer(0.05, self.fast); self.create_timer(0.167, self.clouds); self.create_timer(0.1, self.ranges); self.create_timer(0.1 if os.environ.get("MOCK_NOISE") else 0.15, self.images)
 
     def on_cmd(self, m):
         self.heard = (time.time(), m.linear.x, m.angular.z)
@@ -116,6 +120,7 @@ class Mock(Node):
         for name, colour in (("front", (40, 70, 110)), ("rear", (90, 60, 40))):
             if name == "rear" and 33 <= t < 38: continue          # frozen rear camera
             im = Image.new("RGB", (1280, 720), colour); d = ImageDraw.Draw(im)
+            if NOISE is not None: k = (self.frame_no * 37) % 600; im.paste(NOISE.crop((k, k // 2, k + 1280, k // 2 + 720)))      # a busy scene: costs real bits
             x = int(640 + 500 * math.sin(time.time() * 1.5)); d.rectangle([x - 40, 300, x + 40, 420], fill=(240, 200, 40))
             d.text((40, 40), "FIXTURE · %s camera · frame %d · scene %.1f s" % (name.upper(), self.frame_no, t), fill=(255, 255, 255))
             d.text((40, 70), "ARROW POINTS TO THE ROBOT'S LEFT  <----", fill=(255, 255, 255))

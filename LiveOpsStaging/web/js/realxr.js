@@ -11,15 +11,15 @@ import * as R from './realpanels.js';
 
 export const xrSupport = headsetSupport;
 const RAD = Math.PI / 180, FRONT_HFOV = 96;          // how wide the body cameras look (degrees); their makers' figure is not known, set by eye
-const MAIN = { x: 0, y: 0, w: 1280, h: 720 }, MON = { x: 1280, y: 0, w: 640, h: 360 };
+const MAIN = { x: 0, y: 0, w: 1920, h: 1080 }, MON = { x: 1920, y: 0, w: 1280, h: 720 }, AW = 3200, AH = 1080;
 const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
 
 class RealDeck extends Deck {
   constructor(gl, api, passthrough) {
     super(gl, passthrough); this.api = api; this.main = 0; this.stamp = ''; this.aim = null; this.zoomWish = null;
-    const a = this.atlas = Object.assign(document.createElement('canvas'), { width: 1920, height: 720 }); a.displayWidth = 1920; a.displayHeight = 720;
+    const a = this.atlas = Object.assign(document.createElement('canvas'), { width: AW, height: AH }); a.displayWidth = AW; a.displayHeight = AH;
     const v = FRONT_HFOV / 2, half = Math.atan(Math.tan(v * RAD) * 9 / 16) / RAD;
-    store.video = { w: 1920, h: 720, layout: { pano: { ...MAIN, az: [-v, v], el: [half, -half] }, ptz: MON } };
+    store.video = { w: AW, h: AH, layout: { pano: { ...MAIN, az: [-v, v], el: [half, -half] }, ptz: MON } };
     store.state = { hdg: 0, assets: [] }; store.frame = null;
   }
   get names() { return { map: 'Map', mission: 'Control', monitor: 'Camera', context: 'Status', assistant: 'Guidance' }; }
@@ -37,7 +37,7 @@ class RealDeck extends Deck {
   // A flat camera picture seen from its own lens: straight lines stay straight, and it sits where it really looks.
   buildPano() {
     if (this.pano) return;
-    const t = MAIN, n = 40, th = Math.tan(FRONT_HFOV / 2 * RAD), tv = th * 9 / 16, verts = [], idx = [], U = (k) => (t.x + 1 + k * (t.w - 2)) / 1920, W = (k) => (t.y + 1 + k * (t.h - 2)) / 720;
+    const t = MAIN, n = 40, th = Math.tan(FRONT_HFOV / 2 * RAD), tv = th * 9 / 16, verts = [], idx = [], U = (k) => (t.x + 1 + k * (t.w - 2)) / AW, W = (k) => (t.y + 1 + k * (t.h - 2)) / AH;
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
       const x = (2 * i / n - 1) * th, y = (1 - 2 * j / n) * tv, l = Math.hypot(x, y, 1); verts.push(x / l, y / l, -1 / l, U(i / n), W(j / n));
       if (i < n && j < n) { const k = j * (n + 1) + i; idx.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); }
@@ -46,17 +46,17 @@ class RealDeck extends Deck {
   }
   monitorCam() { return this.source === 'rear' ? 1 : this.source === 'front' ? 0 : 2; }
   refresh(now) {
-    const v = this.api.view(), mon = this.monitorCam(), key = [this.main, this.source, ...this.api.cams.map((c) => c.shown), ...v.cams.map((c) => c.stale)].join();
+    const v = this.api.view(), mon = this.monitorCam(), seen = [this.main, mon], key = [this.main, this.source, ...seen.map((i) => this.api.cams[i].shown), ...seen.map((i) => v.cams[i].stale)].join();
     store.connected = v.linkUp; store.robot = v.live; store.frameAt = v.cams[this.main].stale ? 0 : performance.now();
     if (key !== this.stamp) {
-      this.stamp = key; const g = this.atlas.getContext('2d'); g.fillStyle = '#070b10'; g.fillRect(0, 0, 1920, 720);
+      this.stamp = key; const g = this.atlas.getContext('2d'); g.fillStyle = '#070b10'; g.fillRect(0, 0, AW, AH);
       const put = (i, t, size) => {
         const img = this.api.images[i], c = v.cams[i]; if (!c.has || img.width <= 16) return;
         const k = Math.min(t.w / img.width, t.h / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h);
         if (c.stale) { g.fillStyle = 'rgba(5,8,12,.62)'; g.fillRect(t.x, t.y, t.w, t.h); g.fillStyle = '#ff7079'; g.font = '800 ' + size + 'px system-ui'; g.textAlign = 'center'; g.fillText('FROZEN PICTURE', t.x + t.w / 2, t.y + t.h / 2); }
       };
-      put(this.main, MAIN, 64); put(mon, MON, 40);
-      if (this.main === 1) { g.fillStyle = 'rgba(5,9,13,.8)'; g.fillRect(540, 20, 200, 52); g.fillStyle = '#ffc58a'; g.font = '800 30px system-ui'; g.textAlign = 'center'; g.fillText('REAR VIEW', 640, 57); }
+      put(this.main, MAIN, 96); put(mon, MON, 72);
+      if (this.main === 1) { g.fillStyle = 'rgba(5,9,13,.8)'; g.fillRect(810, 30, 300, 78); g.fillStyle = '#ffc58a'; g.font = '800 45px system-ui'; g.textAlign = 'center'; g.fillText('REAR VIEW', 960, 86); }
       store.frame = this.atlas; store.frameSeq++;
     }
     if (v.pin && !this.isOpen('mission')) this.slots.mission.open = true;       // the code keypad must be in view
