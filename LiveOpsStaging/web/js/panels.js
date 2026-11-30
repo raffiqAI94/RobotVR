@@ -434,7 +434,7 @@ export function drawMenu(c, w, h, S, ui, deck) {
   eyebrow(c, 'Panels · point and hold the right grip to move one', pad, 860);
   const names = [['map', 'Map'], ['mission', 'Mission'], ['monitor', 'Monitor'], ['context', 'Asset'], ['assistant', 'Assistant'], ['reset', 'Reset layout']], pw = (w - pad * 2 - 5 * 12) / 6;
   names.forEach(([id, name], i) => button(c, hits, ui, id === 'reset' ? 'reset' : 'panel:' + id, name, pad + i * (pw + 12), 880, pw, 84, undefined, { size: 23, on: id !== 'reset' && deck.isOpen(id) }));
-  row('Headset', 1008, [['recentre', 'Recentre view'], ['exit', 'Exit headset view', { kind: 'danger' }]]);
+  row('Headset', 1008, [['recentre', 'Recentre view'], ['real', 'Real robot', { kind: 'primary' }], ['exit', 'Exit headset view', { kind: 'danger' }]]);
   return hits;
 }
 

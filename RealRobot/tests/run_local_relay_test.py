@@ -76,6 +76,32 @@ async def main():
         check("headset scene: Sit from the console reaches the robot", hov == "cmd:sit" and "LYING" in await xr.evaluate("() => window.realPreview.scene.api.view().robot[0]"))
         await xr.evaluate("() => window.realPreview.look(0, -0.75)"); await asyncio.sleep(0.6); await xr.screenshot(path=str(out / "headset_console.png"))
         check("headset scene runs without script errors", not errors, "; ".join(errors)[:160])
+        await xr.close(); await asyncio.sleep(1.0)            # its control is released when the screen goes
+        # ---- the headset scene THROUGH THE GATEWAY (as on the Quest): control code on the console keypad, then remembered
+        q = await b.new_page(viewport={"width": 1500, "height": 950}); qerr = []; q.on("pageerror", lambda e: qerr.append(str(e)))
+        await q.goto("http://127.0.0.1:8725/real.html?simxr=1"); await asyncio.sleep(6)
+        await q.evaluate("() => { try { localStorage.removeItem('realDeviceKey'); sessionStorage.clear(); } catch (e) {} }")
+        V = lambda expr: q.evaluate("() => { const v = window.realPreview.scene.api.view(); return " + expr + "; }")
+        h = await q.evaluate(point, "take"); await asyncio.sleep(0.9)
+        check("headset via gateway: Take control shows the keypad on the console (not a hidden web dialog)", h == "take" and await V("v.pin && v.pin.reason") == "PIN_REQUIRED" and not await q.is_visible("#pin"))
+        wrong = "000000" if pin != "000000" else "111111"
+        for k in list(wrong) + ["ok"]:
+            await q.evaluate(point, "pin:" + k); await asyncio.sleep(0.25)
+        await asyncio.sleep(0.8)
+        check("keypad: a wrong code says so", await V("v.pin && v.pin.reason") == "PIN_WRONG")
+        for k in pin: await q.evaluate(point, "pin:" + k); await asyncio.sleep(0.25)
+        await q.evaluate(point, "pin:ok"); await asyncio.sleep(1.0)
+        key = await q.evaluate("() => localStorage.getItem('realDeviceKey')")
+        check("keypad: the right code gives control and the headset is remembered", await V("v.control.you") is True and bool(key) and await V("v.pin") is None)
+        await q.evaluate(point, "take"); await asyncio.sleep(0.6)
+        await q.reload(); await asyncio.sleep(6); await q.evaluate("() => sessionStorage.clear()")
+        await q.evaluate(point, "take"); await asyncio.sleep(0.9)
+        check("remembered headset: next time Take control works without the code", await V("v.control.you") is True and await V("v.pin") is None)
+        await q.evaluate(point, "take"); await asyncio.sleep(0.5)
+        await q.evaluate(point, "switch"); await asyncio.sleep(2.5)
+        # (the entry dialog itself needs a headset browser; this test browser has none, so the address is what is checked)
+        check("'Switch to simulated robot' on the console opens the simulator's headset entry", "/real.html" not in q.url and q.url.endswith("/?xr=1"), q.url)
+        check("no script errors in the headset flow", not qerr, "; ".join(qerr)[:160])
         await b.close()
 try: asyncio.run(main())
 finally:

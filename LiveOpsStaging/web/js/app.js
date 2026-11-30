@@ -695,6 +695,14 @@ async function setupHeadset() {
   $('enterAR').hidden = !support.ar; $('enterVR').hidden = !support.vr;
   $('enterAR').onclick = () => enter('immersive-ar');
   $('enterVR').onclick = () => enter('immersive-vr');
+  // coming back from the physical robot's headset view: offer the same mode first (or enter it where the browser grants it)
+  const resume = sessionStorage.getItem('xrResume');
+  if (resume) {
+    sessionStorage.removeItem('xrResume');
+    const b = $(resume === 'immersive-ar' ? 'enterAR' : 'enterVR'); if (b) setTimeout(() => b.focus(), 50);
+    set($('entryText'), 'Press ' + (resume === 'immersive-ar' ? 'Mixed reality window' : 'Enter the site (VR)') + ' to go back into the headset view.');
+    if (navigator.xr && 'onsessiongranted' in navigator.xr) navigator.xr.addEventListener('sessiongranted', () => enter(resume), { once: true });
+  }
   if (query.has('xr') || onHeadset) $('entry').hidden = false;
 }
 

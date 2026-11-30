@@ -20,6 +20,7 @@ from aiohttp import WSMsgType, web
 log = logging.getLogger("realrobot_station")
 WEB = Path(__file__).resolve().parents[2] / "LiveOpsStaging" / "web"      # the Live Ops web app: real.html and its scripts
 PIN_FILE = Path("~/.config/tatweerxr/control_pin").expanduser()
+KEYS_FILE = Path("~/.config/tatweerxr/device_keys").expanduser()     # devices that have given the right code once
 
 
 class Station:
@@ -43,6 +44,7 @@ class Station:
             PIN_FILE.parent.mkdir(parents=True, exist_ok=True); PIN_FILE.write_text("%06d\n" % secrets.randbelow(1000000)); PIN_FILE.chmod(0o600)
         self.pin = PIN_FILE.read_text().strip()
         self.pin_fails, self.pin_locked_until = 0, 0.0
+        self.device_keys = set(KEYS_FILE.read_text().split()) if KEYS_FILE.exists() else set()
 
     def tell(self, item):
         for ws in list(self.browsers):
@@ -142,23 +144,28 @@ class Station:
         for b in list(self.browsers):
             asyncio.ensure_future(self.safe_send(b, json.dumps({"t": "control", "you": b is ws, "held": ws is not None})))
 
-    def check_pin(self, ws, given):
-        """None when this screen may take control; otherwise the refusal."""
+    def check_pin(self, ws, given, key=None):
+        """(refusal or None, new device key or None). A relayed screen needs the control code once; it then gets a device
+        key it keeps, and later takes control with that key alone. Deleting ~/.config/tatweerxr/device_keys forgets them all."""
         if not getattr(ws, "proxied", False):
-            return None
+            return None, None
+        if key and any(hmac.compare_digest(str(key).encode(), k.encode()) for k in self.device_keys):
+            return None, None
         now = time.time()
         if now < self.pin_locked_until:
-            return "PIN_LOCKED"
+            return "PIN_LOCKED", None
         if not given:
-            return "PIN_REQUIRED"
+            return "PIN_REQUIRED", None
         if hmac.compare_digest(str(given).strip().encode(), self.pin.encode()):
             self.pin_fails = 0
-            return None
+            new = secrets.token_urlsafe(24); self.device_keys.add(new)
+            KEYS_FILE.write_text("\n".join(sorted(self.device_keys)) + "\n"); KEYS_FILE.chmod(0o600)
+            return None, new
         self.pin_fails += 1
         if self.pin_fails >= 5:
             self.pin_fails, self.pin_locked_until = 0, now + 60
             log.warning("five wrong control codes: locked for one minute")
-        return "PIN_WRONG"
+        return "PIN_WRONG", None
 
     async def to_robot(self, message):
         if self.robot_ws is not None:
@@ -173,7 +180,10 @@ class Station:
         if t == "drive" and op == "stop":                       # every screen may stop
             await self.to_robot({"t": "drive", "op": "stop"})
         elif t == "drive" and op == "acquire":
-            refuse = self.check_pin(ws, d.get("pin"))
+            refuse, key = self.check_pin(ws, d.get("pin"), d.get("key"))
+            log.info("take control from %s screen: %s", "a relayed" if getattr(ws, "proxied", False) else "this workstation's", refuse or "allowed")
+            if key:
+                await ws.send_str(json.dumps({"t": "device_key", "key": key}))     # remembered: no code on this device next time
             if refuse:
                 await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": refuse}))
             elif self.controller in (None, ws):

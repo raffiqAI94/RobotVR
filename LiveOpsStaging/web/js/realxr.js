@@ -66,10 +66,10 @@ class Scene {
     // right side: state, the one-line message, the buttons
     const X = 520, RW = W - X - 26;
     g.fillStyle = '#ffc58a'; g.font = '800 22px system-ui'; g.fillText('PHYSICAL ROBOT', X, 36);
+    this.buttons = []; const hot = this.hover.filter(Boolean);
     g.fillStyle = colour[v.robot[1] || '']; g.font = '600 24px system-ui'; g.fillText(String(v.robot[0]).slice(0, 46), X, 76);
     g.fillStyle = colour[v.drive[1] || '']; g.font = '700 26px system-ui'; g.fillText('DRIVE · ' + String(v.drive[0]).toUpperCase().slice(0, 40), X, 116);
     g.fillStyle = '#8f9dad'; g.font = '500 21px system-ui'; g.fillText(String(v.say + (v.notDrivable && !v.armed ? ' · ' + v.notDrivable : '')).slice(0, 62), X, 152);
-    this.buttons = []; let hot = this.hover.filter(Boolean);
     const button = (id, label, x, y, w, h, enabled, style) => {
       const over = enabled && hot.includes(id);
       g.fillStyle = style === 'stop' ? (over ? '#ff5a63' : '#c2303a') : style === 'go' ? (over ? '#208a55' : '#17603c') : style === 'primary' ? (over ? '#45bdee' : '#1389bd') : style === 'confirm' ? '#8a5a12' : over ? '#243446' : '#172230';
@@ -77,7 +77,20 @@ class Scene {
       g.fillStyle = '#fff'; g.font = (style === 'stop' ? '800 34px' : '600 22px') + ' system-ui'; g.textAlign = 'center'; g.fillText(label, x + w / 2, y + h / 2 + 1); g.textAlign = 'left'; g.globalAlpha = 1;
       this.buttons.push({ id, x, y, w, h, enabled });
     };
+    button('switch', 'Switch to simulated robot', W - 26 - 330, 12, 330, 46, true, '');
     button('stop', 'STOP', X, 178, RW, 96, true, 'stop');
+    if (v.pin) {
+      // control-code keypad in place of the controls
+      g.fillStyle = '#e9eef4'; g.font = '700 26px system-ui'; g.fillText('Control code', X, 306);
+      g.fillStyle = v.pin.reason === 'PIN_WRONG' ? '#ff7079' : v.pin.reason === 'PIN_LOCKED' ? '#f5a623' : '#8f9dad'; g.font = '500 20px system-ui';
+      g.fillText(v.pin.reason === 'PIN_WRONG' ? 'Not right. Try again.' : v.pin.reason === 'PIN_LOCKED' ? 'Too many tries. Wait a minute.' : 'From the workstation. Asked once per headset.', X, 338);
+      g.fillStyle = '#e9eef4'; g.font = '700 40px system-ui'; g.fillText(('●'.repeat(v.pin.entered) + '○'.repeat(Math.max(0, 6 - v.pin.entered))).split('').join(' '), X + 380, 318);
+      const kw = (RW - 2 * 14) / 3, kh = 60, keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
+      keys.forEach((k, i) => { const c = i % 3, r = Math.floor(i / 3); button('pin:' + k, k === 'del' ? 'Delete' : k === 'ok' ? 'OK' : k, X + c * (kw + 14), 362 + r * (kh + 12), kw, kh, true, k === 'ok' ? 'go' : ''); });
+      button('pin:cancel', 'Cancel', X, 362 + 4 * (kh + 12), RW, 50, true, '');
+      for (const c of this.cursor) { g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 9, 0, 7); g.fill(); g.strokeStyle = '#0a1018'; g.lineWidth = 3; g.stroke(); }
+      this.upload(v); return;
+    }
     const half = (RW - 14) / 2;
     button('take', v.control.you ? 'Release control' : v.control.held ? 'Another screen has control' : 'Take control', X, 290, half, 70, (v.canDrive || v.canCmd) && v.linkUp && (v.control.you || !v.control.held), 'primary');
     button('enable', v.armed ? 'Drive enabled' : 'Enable drive (A)', X + half + 14, 290, half, 70, v.control.you && v.canDrive && !v.armed, 'go');
@@ -86,6 +99,10 @@ class Scene {
     g.fillStyle = '#8f9dad'; g.font = '500 19px system-ui'; g.fillText('Left stick drives · A enable · B or stick press STOP · speed ' + v.speed.toFixed(2) + ' m/s', X, 772);
     // cursors
     for (const c of this.cursor) { g.fillStyle = '#fff'; g.beginPath(); g.arc(c[0], c[1], 9, 0, 7); g.fill(); g.strokeStyle = '#0a1018'; g.lineWidth = 3; g.stroke(); }
+    this.upload(v);
+  }
+
+  upload(v) {
     const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.hudTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.hud);
     // the little tags on the two pictures: which camera, and how old the picture is
@@ -120,6 +137,7 @@ class Scene {
     const id = this.hover[i]; if (!id) return false;
     const a = this.api.actions;
     if (id === 'stop') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id.startsWith('cmd:')) a.command(id.slice(4));
+    else if (id.startsWith('pin:')) a.pin(id.slice(4)); else if (id === 'switch') a.switchRobot();
     this.dirty = true; return true;
   }
 
@@ -175,6 +193,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
   let ended = false, lastStick = 0;
   session.addEventListener('select', (e) => { const i = [...session.inputSources].indexOf(e.inputSource); if (i >= 0) scene.press(i); });
   session.addEventListener('end', () => { ended = true; api.actions.stick(null); onEnd && onEnd(); });
+  api.endSession = () => session.end();
   const frame = (time, f) => {
     if (ended) return;
     session.requestAnimationFrame(frame);

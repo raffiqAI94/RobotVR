@@ -405,6 +405,7 @@ class Deck {
     else if (id === 'recentre') { hooks.recentre(); this.menu = false; }
     else if (id === 'help') { this.menu = false; this.welcome = true; this.dirty.welcome = true; }
     else if (id === 'exit') hooks.exit();
+    else if (id === 'real') { if (hooks.real) hooks.real(); }
     else if (id.startsWith('ask:')) ask(id.slice(4));
     else { act(id); if (id.startsWith('site:') || id.startsWith('mission:') || id.startsWith('pano:')) this.menu = false; }   // closed, so the result is in view
     for (const name of ['menu', 'bar', 'context', 'mission', 'assistant', 'tags', 'float', 'monitor', 'status']) this.dirty[name] = true;
@@ -580,7 +581,9 @@ export async function startHeadset(canvas, mode, onEnd) {
     return { source, hand: source.handedness, origin: [m[12], m[13], m[14]], direction: [-m[8], -m[9], -m[10]] };
   };
   const pulse = (source, strength, ms) => { const a = source.gamepad && source.gamepad.hapticActuators && source.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); };
-  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => session.end() };
+  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => session.end(),
+    // to the physical robot: the next page offers (or, where the browser allows, starts) the same headset mode
+    real: () => { sessionStorage.setItem('xrResume', mode); session.end(); setTimeout(() => { location.href = 'real.html?xr=1'; }, 200); } };
 
   session.addEventListener('select', (event) => {
     const ray = deck.rays.find((r) => r.source === event.inputSource);
@@ -696,7 +699,8 @@ export function startSimulation(canvas, kind) {
   deck.recentre(M.trs(0, 1.5, 0));
   window.liveopsDeck = deck;                                   // handy when inspecting the preview from the console
   window.liveopsTurn = (a, e) => { az = a; el = e; };          // degrees: right and up positive
-  const hooks = { recentre: () => { az = 0; el = 0; deck.realign(); }, exit: () => { location.search = ''; } };
+  const hooks = { recentre: () => { az = 0; el = 0; deck.realign(); }, exit: () => { location.search = ''; }, real: () => { location.href = 'real.html?simxr=1'; } };
+  window.liveopsHooks = hooks;                                 // the preview's menu actions, for tests
   const resize = () => { const k = Math.min(2, devicePixelRatio || 1); canvas.width = Math.round(innerWidth * k); canvas.height = Math.round(innerHeight * k); };
   addEventListener('resize', resize); resize();
   canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, moved: 0 }; });

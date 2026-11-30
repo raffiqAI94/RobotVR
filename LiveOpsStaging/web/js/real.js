@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const onHeadset = /OculusBrowser|Quest/i.test(navigator.userAgent);
 let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
-let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, wantPin = false;
+let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null;
 const pressed = new Set();
 const cams = [{ rx: null, stamp: null, url: null, n: 0, bytes: 0 }, { rx: null, stamp: null, url: null, n: 0, bytes: 0 }];
 const browserNow = () => Date.now() / 1000;
@@ -32,7 +32,8 @@ function connect() {
     if (d.t === 'pong') { const now = browserNow(), rtt = now - d.t0; if (rtt <= bestRtt * 1.2) { bestRtt = Math.min(bestRtt, rtt); offBS = d.station_time - (d.t0 + rtt / 2); } }
     else if (d.t === 'clock') { if (d.robot_minus_station != null) offSR = d.robot_minus_station; }
     else if (d.t === 'link') link = d;
-    else if (d.t === 'control') { control = d; if (!d.you) pressed.clear(); }
+    else if (d.t === 'control') { control = d; if (!d.you) pressed.clear(); if (d.you) pinAsk = null; }
+    else if (d.t === 'device_key') { try { localStorage.setItem('realDeviceKey', d.key); } catch (e) { /* private mode: the code is asked again next time */ } }
     else if (d.t === 'drive' && d.op !== 'frame') {
       if (d.op === 'acquire' && !d.ok && /^PIN/.test(d.result)) { askPin(d.result); return; }
       lastReply = `${d.op}: ${d.ok ? 'ok' : words(d.result)}`;
@@ -70,6 +71,7 @@ export function view() {
     notDrivable: live && status.not_drivable_reason ? words(status.not_drivable_reason) : '',
     say: !hello ? '' : !(canDrive || canCmd) ? 'Control is switched off on the robot (read-only bridge).' : lastReply || (control.you ? (armed ? 'Driving enabled. Release to stop.' : 'You have control. Centre the stick, then Enable drive.') : control.held ? 'Another screen has control.' : 'Take control to drive or send commands.'),
     speed: cap * $('speed').value / 100, confirm: confirm && confirm.until > performance.now() ? confirm.name : null,
+    pin: pinAsk ? { reason: pinAsk, entered: pinBuf.length } : null,
     commands: canCmd ? hello.write.commands : [],
   };
 }
@@ -143,7 +145,20 @@ function tick() {
 // ---- actions (the dashboard buttons and the headset use the same ones)
 export const actions = {
   stop() { pressed.clear(); xrStick = null; tx({ t: 'drive', op: 'stop' }); lastReply = 'stop sent'; },
-  take() { if (control.you) tx({ t: 'drive', op: 'release' }); else tx({ t: 'drive', op: 'acquire', pin: sessionStorage.getItem('realPin') || undefined }); },
+  take() { if (control.you) tx({ t: 'drive', op: 'release' }); else acquire(sessionStorage.getItem('realPin')); },
+  // the control-code keypad (flat dialog or the headset console): digits, 'del', 'ok', 'cancel'
+  pin(k) {
+    if (k === 'cancel') { pinAsk = null; pinBuf = ''; $('pin').hidden = true; return; }
+    if (k === 'del') { pinBuf = pinBuf.slice(0, -1); return; }
+    if (k === 'ok') { if (!pinBuf) return; const v = pinBuf; pinBuf = ''; pinAsk = null; $('pin').hidden = true; sessionStorage.setItem('realPin', v); acquire(v); return; }
+    if (/^[0-9]$/.test(k) && pinBuf.length < 8) pinBuf += k;
+  },
+  // to the simulated robot; in the headset the next page offers (or, where the browser allows, starts) the same mode
+  switchRobot() {
+    if (inXR && xrMode) sessionStorage.setItem('xrResume', xrMode);
+    if (api.endSession) { try { api.endSession(); } catch (e) { /* already ended */ } }
+    setTimeout(() => { location.href = inXR || xrMode ? './?xr=1' : './'; }, 200);
+  },
   enable() { tx({ t: 'drive', op: 'enable' }); },
   command(name) {
     if (CONFIRM.includes(name) && !(confirm && confirm.name === name && confirm.until > performance.now())) { confirm = { name, until: performance.now() + 3000 }; return 'confirm'; }
@@ -151,8 +166,15 @@ export const actions = {
   },
   stick(vx, wz) { xrStick = vx == null ? null : [vx, wz]; },
 };
+function acquire(pin) {
+  let key = null; try { key = localStorage.getItem('realDeviceKey'); } catch (e) { /* none */ }
+  tx({ t: 'drive', op: 'acquire', pin: pin || undefined, key: key || undefined });
+}
 function askPin(result) {
-  wantPin = true; $('pinText').textContent = result === 'PIN_WRONG' ? 'That code is not right. The control code is kept on the site workstation.' : result === 'PIN_LOCKED' ? 'Too many wrong codes. Wait a minute and try again.' : 'Driving the physical robot from the network needs the control code kept on the site workstation.';
+  if (result === 'PIN_WRONG') sessionStorage.removeItem('realPin');
+  pinAsk = result; pinBuf = '';
+  if (inXR) return;                                   // the headset console shows its own keypad
+  $('pinText').textContent = result === 'PIN_WRONG' ? 'That code is not right. The control code is kept on the site workstation.' : result === 'PIN_LOCKED' ? 'Too many wrong codes. Wait a minute and try again.' : 'Driving the physical robot from the network needs the control code kept on the site workstation. This device is remembered afterwards.';
   $('pinValue').value = ''; $('pin').hidden = false; $('pinValue').focus();
 }
 function buildCommands() {
@@ -166,8 +188,8 @@ function buildCommands() {
 $('stop').onclick = $('stop2').onclick = () => actions.stop();
 $('take').onclick = () => actions.take();
 $('enable').onclick = () => actions.enable();
-$('pinCancel').onclick = () => { $('pin').hidden = true; };
-$('pinOk').onclick = () => { const v = $('pinValue').value.trim(); if (!v) return; sessionStorage.setItem('realPin', v); $('pin').hidden = true; tx({ t: 'drive', op: 'acquire', pin: v }); };
+$('pinCancel').onclick = () => actions.pin('cancel');
+$('pinOk').onclick = () => { const v = $('pinValue').value.trim(); if (!v) return; pinBuf = v.replace(/\D/g, '').slice(0, 8); actions.pin('ok'); };
 $('pinValue').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('pinOk').onclick(); });
 document.querySelectorAll('.pad button').forEach((b) => {
   const down = (e) => { e.preventDefault(); if (!b.disabled) pressed.add(b.dataset.d); }, up = () => pressed.delete(b.dataset.d);
@@ -191,20 +213,34 @@ function stick() {
 setInterval(() => { if (!control.you || !hello || !hello.write.drive) return; const [vx, wz] = stick(); tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx, wz }); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1')], cams, LABEL };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1')], cams, LABEL, endSession: null };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
-  if (query.has('simxr')) { $('xr').hidden = false; startRealPreview($('xr'), api); return; }
+  if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset
   const support = await xrSupport();
   if (!support.ar && !support.vr) return;
   const enter = async (mode) => {
     $('entry').hidden = true;
-    try { $('xr').hidden = false; await startRealXR($('xr'), mode, api, () => { $('xr').hidden = true; actions.stick(null); }); }
-    catch (error) { $('xr').hidden = true; $('entryText').textContent = 'The headset session could not start (' + error.message + '). Try the other mode.'; $('entry').hidden = false; }
+    try {
+      $('xr').hidden = false; inXR = true; xrMode = mode;
+      if (pinAsk) $('pin').hidden = true;
+      await startRealXR($('xr'), mode, api, () => { $('xr').hidden = true; inXR = false; api.endSession = null; actions.stick(null); if (pinAsk) askPin(pinAsk); });
+    } catch (error) { inXR = false; $('xr').hidden = true; $('entryText').textContent = 'The headset session could not start (' + error.message + '). Try the other mode.'; $('entry').hidden = false; }
   };
   $('headset').hidden = false; $('headset').onclick = () => { $('entry').hidden = false; };
   $('enterAR').hidden = !support.ar; $('enterVR').hidden = !support.vr;
   $('enterAR').onclick = () => enter('immersive-ar'); $('enterVR').onclick = () => enter('immersive-vr');
+  resumeXR(enter);
   if (query.has('xr') || onHeadset) $('entry').hidden = false;
+}
+// Coming from the other robot's headset view: offer the same mode first, and enter it at once where the browser grants
+// the session across the page change (WebXR navigation); otherwise one press on the highlighted button.
+export function resumeXR(enter) {
+  const mode = sessionStorage.getItem('xrResume'); if (!mode) return;
+  sessionStorage.removeItem('xrResume');
+  const button = $(mode === 'immersive-ar' ? 'enterAR' : 'enterVR');
+  if (button) { button.classList.add('primary'); setTimeout(() => button.focus(), 50); }
+  $('entryText').textContent = 'Press ' + (mode === 'immersive-ar' ? 'Mixed reality' : 'Enter VR') + ' to go back into the headset view.';
+  if (navigator.xr && 'onsessiongranted' in navigator.xr) navigator.xr.addEventListener('sessiongranted', () => enter(mode), { once: true });
 }
 connect(); setInterval(tick, 200); setupHeadset();
