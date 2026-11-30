@@ -24,6 +24,8 @@ Messages to clients
   bin   b"TXR1" + <BBHddI> + JPEG                camera frames: kind=1, camera index, 0, header stamp, receive time, sequence
 Messages from clients
   {"t":"ping","t0":...}                          -> {"t":"pong","t0":...,"robot_time":...}
+  {"t":"ack","cam":i,"seq":n}                    a camera frame has arrived: the next one of that camera may be sent.
+                                                 This paces the pictures to what the link really carries (no backlog).
   {"t":"drive", "op":"acquire|enable|release|stop"}   acquire/release also serve commands; stop is open to every client
   {"t":"drive", "op":"frame","seq":n,"ms":client clock ms,"vx":-1..1,"wz":-1..1}
   {"t":"cmd", "name":"stand|sit|crawl|lock|unlock|front_light_on|...|dock|undock|dock_stop"}   lease holder only
@@ -288,7 +290,14 @@ class Bridge:
 
     async def handler(self, ws):
         peer = ws.remote_address[0] if ws.remote_address else "?"
-        client = {"id": "%s#%d" % (peer, id(ws) % 10000), "queue": asyncio.Queue(maxsize=20), "frames": {}, "wake": asyncio.Event(), "sent": {}}
+        client = {"id": "%s#%d" % (peer, id(ws) % 10000), "queue": asyncio.Queue(maxsize=20), "frames": {}, "wake": asyncio.Event(), "sent": {},
+                  "flight": {}, "trip": None}      # camera index -> (seq, time sent) of the frame not yet acknowledged; smoothed frame trip time
+        try:                                        # a small send buffer: what is not on its way yet stays here, where it can be replaced
+            import socket
+            sock = ws.transport.get_extra_info("socket")
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 32768); sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        except Exception:
+            pass
         self.clients[ws] = client
         log.info("client %s connected (%d online)", client["id"], len(self.clients))
         z = self.cfg["zone"]
@@ -310,7 +319,9 @@ class Bridge:
                     if not client["frames"]:
                         break
                     cams = sorted(client["frames"]); turn += 1
-                    await ws.send(client["frames"].pop(cams[turn % len(cams)]))     # one picture, cameras in turn
+                    cam = cams[turn % len(cams)]; packet = client["frames"].pop(cam)
+                    client["flight"][cam] = (struct.unpack_from("<I", packet, 24)[0], time.time())
+                    await ws.send(packet)                             # one picture, cameras in turn
         task = asyncio.ensure_future(writer())
         try:
             async for raw in ws:
@@ -320,7 +331,13 @@ class Bridge:
                     m = json.loads(raw)
                 except ValueError:
                     continue
-                if m.get("t") == "ping":
+                if m.get("t") == "ack":
+                    cam, sent = m.get("cam"), client["flight"].get(m.get("cam"))
+                    if sent and sent[0] == m.get("seq"):
+                        trip = time.time() - sent[1]
+                        client["trip"] = trip if client["trip"] is None else 0.7 * client["trip"] + 0.3 * trip
+                        del client["flight"][cam]
+                elif m.get("t") == "ping":
                     self.offer(client, json.dumps({"t": "pong", "t0": m.get("t0"), "robot_time": time.time()}))
                 elif m.get("t") == "drive":
                     self.on_drive(client, m)
@@ -411,6 +428,7 @@ class Bridge:
                                        "odom": None if odom is None else {"vx": round(odom[0], 3), "wz": round(odom[1], 3), "age": round(now - odom[2], 3)},
                                        "ultrasonics": ranges, "cameras": cams, "zone": self.zone, "drive": self.gate.state(), "last_command": self.last_command,
                                        "other_teleop_active": now - self.latest.other_teleop < 1.0, "slow_link": self.slow,
+                                       "frame_trip_s": max([c["trip"] for c in self.clients.values() if c["trip"] is not None] or [None], key=lambda v: v or 0),
                                        "points_cm": np.round(pts * 100).astype(int).ravel().tolist()}))
 
     async def camera_loop(self, name, index):
@@ -425,14 +443,19 @@ class Bridge:
             if frame is None:
                 continue
             jpeg, stamp, rx, seq = frame
+            now = time.time()
+            for c in self.clients.values():                               # an acknowledgement that never came frees the camera after 4 s
+                if index in c["flight"] and now - c["flight"][index][1] > 4.0:
+                    del c["flight"][index]; c["trip"] = max(c["trip"] or 0, 4.0)
             fresh = [c for c in self.clients.values() if c["sent"].get(name) != seq]
-            want = [c for c in fresh if index not in c["frames"]]        # the previous picture of this camera has left
-            # a link that cannot carry the pictures gets smaller ones (and gets the full size back when it can)
-            self.busy = 0.9 * self.busy + 0.1 * (1.0 if fresh and len(want) < len(fresh) else 0.0)
-            self.slow = self.busy > 0.5 if not self.slow else self.busy > 0.15
+            want = [c for c in fresh if index not in c["frames"] and index not in c["flight"]]     # the previous picture has arrived
             if not want:
                 continue
-            width, quality = (cam["slow_width"], cam["slow_quality"]) if self.slow else (cam["width"], cam["quality"])
+            # picture size follows how long a picture takes to arrive: a slow link gets small pictures often, not big ones late
+            trip = max((c["trip"] or 0.0) for c in want)
+            step = 2 if trip > 0.9 else 1 if trip > 0.35 else 0
+            self.slow = step > 0
+            width, quality = ((cam["width"], cam["quality"]), (cam["slow_width"], cam["slow_quality"]), (cam["tiny_width"], cam["tiny_quality"]))[step]
             small = await loop.run_in_executor(None, shrink, jpeg, width, quality)
             packet = MAGIC + struct.pack("<BBHddI", 1, index, 0, stamp, rx, seq & 0xFFFFFFFF) + small
             for c in want:

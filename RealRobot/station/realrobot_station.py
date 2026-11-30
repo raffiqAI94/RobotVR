@@ -64,6 +64,9 @@ class Station:
                     pinger = asyncio.ensure_future(self.ping(ws))
                     try:
                         async for m in ws:
+                            if isinstance(m, (bytes, bytearray)) and m[:4] == b"TXR1" and len(m) > 28:
+                                # tell the robot this picture has arrived: it sends the next one of that camera only then
+                                await ws.send(json.dumps({"t": "ack", "cam": m[5], "seq": struct.unpack_from("<I", m, 24)[0]}))
                             self.on_robot(m)
                     finally:
                         pinger.cancel()

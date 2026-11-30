@@ -28,6 +28,8 @@ cameras:
   quality: 72
   slow_width: 640            # used automatically while the link cannot carry the full pictures
   slow_quality: 55
+  tiny_width: 384            # when a picture takes about a second or more to arrive
+  tiny_quality: 45
 
 zone:
   half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)
