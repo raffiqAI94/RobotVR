@@ -1,0 +1,728 @@
+DOMAIN=24 RMW=rmw_zenoh_cpp DISTRO=humble
+=== NODES
+/arc_lvio_node
+/arc_state_machine_node
+/aritag_location_pipline
+/b2_dock_bridge
+/b2_gps_websocket
+/b2_nav/behavior_server
+/b2_nav/bt_navigator
+/b2_nav/bt_navigator_navigate_through_poses_rclcpp_node
+/b2_nav/bt_navigator_navigate_to_pose_rclcpp_node
+/b2_nav/collision_monitor
+/b2_nav/controller_server
+/b2_nav/global_costmap/global_costmap
+/b2_nav/lifecycle_manager_core
+/b2_nav/lifecycle_manager_navigation
+/b2_nav/local_costmap/local_costmap
+/b2_nav/map_server
+/b2_nav/planner_server
+/b2_nav/smoother_server
+/b2_nav/transform_listener_impl_563607388c20
+/b2_nav/transform_listener_impl_592cf5229600
+/b2_nav/transform_listener_impl_5ec2b74c2920
+/b2_nav/transform_listener_impl_617a0d331800
+/b2_nav/transform_listener_impl_79613006c200
+/b2_nav/velocity_smoother
+/b2_nav/waypoint_follower
+/b2_operator_web
+/b2_operator_web_camera_feed
+/b2_operator_web_costmap_fetch
+/b2_surround_cam
+/b2_surround_geometry
+/base_to_gps_2
+/base_to_imu_sensor_frame
+/base_to_uss_left
+/base_to_uss_right
+/base_to_velodyne
+/behavior_server
+/bridge_image_topics_24
+/bt_navigator
+/bt_navigator_navigate_through_poses_rclcpp_node
+/bt_navigator_navigate_to_pose_rclcpp_node
+/charging_alignment_server
+/cm_front_filter
+/cm_rear_filter
+/collision_monitor
+/compass_serial_node
+/console_imu_throttle
+/controller_server
+/corridor_manager
+/dual_lidar_robodog
+/error_aggregator
+/faces_plates_8081_drive
+/fastlio_mapping
+/fixed_height_filter
+/global_costmap/global_costmap
+/global_initializer
+/gps_rtk_correction/ntrip_client
+/gps_time_feed
+/imu_driver
+/imu_relay
+/kanon_rust_charge
+/kanon_rust_loc
+/kanon_rust_nav
+/kanon_rust_slam
+/launch_ros_2863
+/lifecycle_manager_navigation
+/local_costmap_controller/local_costmap_controller
+/local_costmap/local_costmap
+/map_matcher
+/map_server
+/MEB
+/nav2_container
+/nx_readonly_client
+/nx_thermal_publisher
+/planner_server
+/px4_heading_node
+/remoix_rust_interface
+/rk_sdk_gateway
+/robot_tf
+/ros2_alg_interface
+/rslidar_sdk/param_handle
+/rslidar_sdk/rslidar_points_destination_0
+/rslidar_sdk/rslidar_points_destination_1
+/rust_debug_node
+/safety_controller
+/site_map_builder
+/sixents_gps_driver
+/status_led
+/ublox_gps_node
+/uss_driver
+/uss_normalizer
+/uwb_driver
+/velocity_optimizer
+/waypoint_follower
+/yield_manager
+/yield_rear_filter
+=== TOPICS
+/align/armed [std_msgs/msg/Bool]
+/align/geofence_ok [std_msgs/msg/Bool]
+/align/status [std_msgs/msg/String]
+/arc/arc_change_flag [robots_dog_msgs/msg/ArcChangeFlag]
+/arc/arc_change_flag_test [robots_dog_msgs/msg/ArcChangeFlag]
+/arc/arc_module_states_debug_info [std_msgs/msg/String]
+/arc/arc_state_debug_info [std_msgs/msg/String]
+/arc/arc_state [robots_dog_msgs/msg/ArcState]
+/arc/calibration_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/dock_pose [robots_dog_msgs/msg/DockPoseStamped]
+/arc/dock_state [robots_dog_msgs/msg/DockState]
+/arc_mapping_state [robots_dog_msgs/msg/SlamState]
+/arc/mc_mode_cmd [robots_dog_msgs/msg/McModeCmd]
+/arc/mc_state [robots_dog_msgs/msg/McState]
+/arc/nav_alignment/cmd_vel_raw [geometry_msgs/msg/Twist]
+/arc/nav_alignment/debug_info [std_msgs/msg/String]
+/arc/nav_alignment/error_vector [geometry_msgs/msg/PointStamped]
+/arc/nav_coarse_alignment_mode_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/nav_coarse_alignment_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/nav_contact_alignment_mode_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/nav_contact_alignment_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/nav_fine_alignment_mode_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/nav_fine_alignment_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/perception_calibration_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/perception_dock_pose [robots_dog_msgs/msg/DockPoseStamped]
+/arc/perception_mode_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/perception_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/pile_ele_cmd [std_msgs/msg/Int8]
+/arc/pile_ele_result [std_msgs/msg/Int8]
+/arc/slam_dock_pose [robots_dog_msgs/msg/DockPoseStamped]
+/arc/slam_mode_cmd [robots_dog_msgs/msg/ArcModuleCmd]
+/arc/slam_state [robots_dog_msgs/msg/ArcModuleState]
+/arc/start_arc [robots_dog_msgs/msg/StartArc]
+/b2_cloud_filter/max_z_override [std_msgs/msg/Float32]
+/b2/monitor/alarm/active [std_msgs/msg/Bool]
+/b2/monitor/alarm/error_code [std_msgs/msg/UInt32]
+/b2/monitor/alarm/gait_type [std_msgs/msg/UInt32]
+/b2/monitor/alarm/sport_mode [std_msgs/msg/UInt32]
+/b2/monitor/comm/ok [std_msgs/msg/Bool]
+/b2/monitor/motors/temperature_c [std_msgs/msg/Float32MultiArray]
+/b2/monitor/motors/temperature_max_c [std_msgs/msg/Float32]
+/b2_nav/behavior_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/behavior_tree_log [nav2_msgs/msg/BehaviorTreeLog]
+/b2_nav/bond [bond/msg/Status]
+/b2_nav/bt_navigator/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/cmd_vel_cm [geometry_msgs/msg/Twist]
+/b2_nav/cmd_vel [geometry_msgs/msg/Twist]
+/b2_nav/cmd_vel_safe [geometry_msgs/msg/Twist]
+/b2_nav/collision_monitor/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/controller_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/corridor_force [std_msgs/msg/Bool]
+/b2_nav/corridor_mode [std_msgs/msg/Bool]
+/b2_nav/cost_cloud [sensor_msgs/msg/PointCloud2]
+/b2_nav/evaluation [dwb_msgs/msg/LocalPlanEvaluation]
+/b2_nav/global_costmap/costmap [nav_msgs/msg/OccupancyGrid]
+/b2_nav/global_costmap/costmap_raw [nav2_msgs/msg/Costmap]
+/b2_nav/global_costmap/costmap_updates [map_msgs/msg/OccupancyGridUpdate]
+/b2_nav/global_costmap/footprint [geometry_msgs/msg/Polygon]
+/b2_nav/global_costmap/global_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/global_costmap/published_footprint [geometry_msgs/msg/PolygonStamped]
+/b2_nav/goal_pose [geometry_msgs/msg/PoseStamped]
+/b2_nav/local_costmap/costmap [nav_msgs/msg/OccupancyGrid]
+/b2_nav/local_costmap/costmap_raw [nav2_msgs/msg/Costmap]
+/b2_nav/local_costmap/costmap_updates [map_msgs/msg/OccupancyGridUpdate]
+/b2_nav/local_costmap/footprint [geometry_msgs/msg/Polygon]
+/b2_nav/local_costmap/local_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/local_costmap/published_footprint [geometry_msgs/msg/PolygonStamped]
+/b2_nav/local_plan [nav_msgs/msg/Path]
+/b2_nav/lookahead_collision_arc [nav_msgs/msg/Path]
+/b2_nav/lookahead_point [geometry_msgs/msg/PointStamped]
+/b2_nav/map_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/marker [visualization_msgs/msg/MarkerArray]
+/b2_nav/narrow_zones [std_msgs/msg/String]
+/b2_nav/plan [nav_msgs/msg/Path]
+/b2_nav/planner_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/plan_smoothed [nav_msgs/msg/Path]
+/b2_nav/polygon_stop_front [geometry_msgs/msg/PolygonStamped]
+/b2_nav/polygon_stop_front_narrow [geometry_msgs/msg/PolygonStamped]
+/b2_nav/polygon_stop [geometry_msgs/msg/PolygonStamped]
+/b2_nav/polygon_stop_narrow [geometry_msgs/msg/PolygonStamped]
+/b2_nav/received_global_plan [nav_msgs/msg/Path]
+/b2_nav/smoother_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/speed_limit [nav2_msgs/msg/SpeedLimit]
+/b2_nav/taught_route [nav_msgs/msg/Path]
+/b2_nav/transformed_global_plan [nav_msgs/msg/Path]
+/b2_nav/velocity_smoother/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/waypoint_follower/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/b2_nav/zone_profile [std_msgs/msg/String]
+/b2/teleop/cmd [std_msgs/msg/String]
+/battery_controller/battery_all [sensor_msgs/msg/BatteryState]
+/cloud_effected_1 [sensor_msgs/msg/PointCloud2]
+/cloud_registered_1 [sensor_msgs/msg/PointCloud2]
+/cloud_registered_body_1 [sensor_msgs/msg/PointCloud2]
+/cmd_pos [geometry_msgs/msg/Pose]
+/cmd_vel [geometry_msgs/msg/Twist]
+/cmd_vel_nav [geometry_msgs/msg/Twist]
+/cmd_vel_smoothed [geometry_msgs/msg/Twist]
+/cmd_vel_with_mc_trajectory [robots_dog_msgs/msg/CmdVelWithTrajectory]
+/cm/front_obstacles [sensor_msgs/msg/PointCloud2]
+/cm/rear_obstacles [sensor_msgs/msg/PointCloud2]
+/compass/connected [std_msgs/msg/Bool]
+/compass/heading_uncompensated_deg [std_msgs/msg/Float32]
+/compass/imu_10hz [sensor_msgs/msg/Imu]
+/compass/imu [sensor_msgs/msg/Imu]
+/compass/mag [geometry_msgs/msg/Vector3Stamped]
+/compass/mag_raw [geometry_msgs/msg/Vector3Stamped]
+/corridor/state [std_msgs/msg/String]
+/diagnostics [diagnostic_msgs/msg/DiagnosticArray]
+/diagnostics/nav_error_report [robots_dog_msgs/msg/NavigationErrorReport]
+/diagnostics_toplevel_state [diagnostic_msgs/msg/DiagnosticStatus]
+/dock/status [std_msgs/msg/String]
+/dog/imu [sensor_msgs/msg/Imu]
+/electronic_fence [robots_dog_msgs/msg/ElectronicMap]
+/electronic_map [robots_dog_msgs/msg/ElectronicMap]
+/estop_controller/sw_estop/state [std_msgs/msg/Bool]
+/fisheye/left/hd/image_compressed [sensor_msgs/msg/CompressedImage]
+/fisheye/left/image_compressed [sensor_msgs/msg/CompressedImage]
+/fisheye/right/hd/image_compressed [sensor_msgs/msg/CompressedImage]
+/fisheye/right/image_compressed [sensor_msgs/msg/CompressedImage]
+/follow_me/command [std_msgs/msg/String]
+/follow_me/controller_status [std_msgs/msg/String]
+/follow_me/detector_status [std_msgs/msg/String]
+/follow_me/heartbeat [std_msgs/msg/Bool]
+/follow_me/image [sensor_msgs/msg/CompressedImage]
+/follow_me/status [std_msgs/msg/String]
+/front_camera/image_compressed [sensor_msgs/msg/CompressedImage]
+/front_lidar/imu [sensor_msgs/msg/Imu]
+/front_lidar [sensor_msgs/msg/PointCloud2]
+/gateway/link/clock_status [robot_gateway_interfaces/msg/ClockStatus]
+/gateway/link/heartbeat_nx [robot_gateway_interfaces/msg/LinkHeartbeat]
+/gateway/link/heartbeat [robot_gateway_interfaces/msg/LinkHeartbeat]
+/gateway/ownership/event [robot_gateway_interfaces/msg/OwnershipEvent]
+/gateway/ownership/state [robot_gateway_interfaces/msg/OwnershipState]
+/gateway/physical_remote/status [robot_gateway_interfaces/msg/PhysicalRemoteStatus]
+/gateway/safety/hw_estop [robot_gateway_interfaces/msg/EstopState]
+/gateway/safety/sw_estop [robot_gateway_interfaces/msg/EstopState]
+/gateway/sdk/capability [std_msgs/msg/String]
+/gateway/sdk/connection [robot_gateway_interfaces/msg/SdkConnectionStatus]
+/gateway/sdk/faults [robot_gateway_interfaces/msg/SdkFaultEvent]
+/gateway/sdk/imu [sensor_msgs/msg/Imu]
+/gateway/sdk/lux [std_msgs/msg/Float32]
+/gateway/sdk/speed [geometry_msgs/msg/TwistStamped]
+/gateway/telemetry/battery [robot_gateway_interfaces/msg/GatewayBattery]
+/gateway/telemetry/diagnostics_toplevel [diagnostic_msgs/msg/DiagnosticStatus]
+/gateway/telemetry/imu_central [sensor_msgs/msg/Imu]
+/gateway/telemetry/joint_sensor [robot_gateway_interfaces/msg/GatewayJointSensor]
+/gateway/telemetry/joint_states [robot_gateway_interfaces/msg/GatewayJointStates]
+/gateway/telemetry/odom_current_pose [nav_msgs/msg/Odometry]
+/gateway/telemetry/odom_mc [nav_msgs/msg/Odometry]
+/gateway/telemetry/rk_thermal [robot_gateway_interfaces/msg/GatewayJointSensor]
+/gateway/telemetry/robot_status [robot_gateway_interfaces/msg/GatewayRobotStatus]
+/gateway/teleop/cmd_result [robot_gateway_interfaces/msg/CommandResult]
+/gateway/teleop/cmd_vel [robot_gateway_interfaces/msg/TeleopTwistCmd]
+/global_datum/fix [sensor_msgs/msg/NavSatFix]
+/global_initializer/fused_pose [geometry_msgs/msg/PoseWithCovarianceStamped]
+/global_initializer/initialized [std_msgs/msg/Bool]
+/global_initializer/map_match_status [std_msgs/msg/String]
+/global_initializer/mode [std_msgs/msg/String]
+/global_initializer/status [std_msgs/msg/String]
+/goal [geometry_msgs/msg/PoseStamped]
+/gps_2/fix [sensor_msgs/msg/NavSatFix]
+/gps_2/fix_velocity [geometry_msgs/msg/TwistWithCovarianceStamped]
+/gps_2/monhw [ublox_msgs/msg/MonHW]
+/gps_2/navpvt [ublox_msgs/msg/NavPVT]
+/gps_2/navstatus [ublox_msgs/msg/NavSTATUS]
+/gps_2/receiver_info [std_msgs/msg/String]
+/gps_2/rtcm_corrections [std_msgs/msg/UInt8MultiArray]
+/gps_2/rxmrtcm [ublox_msgs/msg/RxmRTCM]
+/gps_rtk_correction/status [std_msgs/msg/String]
+/handle_vel [geometry_msgs/msg/Twist]
+/heading/attitude_ned [geometry_msgs/msg/QuaternionStamped]
+/heading/calibration_loaded [std_msgs/msg/Bool]
+/heading/gyro_bias [geometry_msgs/msg/Vector3Stamped]
+/heading/gyro_z_corrected [std_msgs/msg/Float32]
+/heading/gyro_z_raw [std_msgs/msg/Float32]
+/heading/heading_deg [std_msgs/msg/Float32]
+/heading/imu [sensor_msgs/msg/Imu]
+/heading/is_stationary [std_msgs/msg/Bool]
+/heading/mag_body_calibrated [geometry_msgs/msg/Vector3Stamped]
+/heading/mag_fused [std_msgs/msg/Bool]
+/heading/mag_heading_deg [std_msgs/msg/Float32]
+/heading/mag_healthy [std_msgs/msg/Bool]
+/heading/mag_innovation_deg [std_msgs/msg/Float32]
+/heading/mag_strength_ratio [std_msgs/msg/Float32]
+/heading/mag_test_ratio [std_msgs/msg/Float32]
+/heading/ready [std_msgs/msg/Bool]
+/heading/status [std_msgs/msg/String]
+/heading/yaw_ned_rad [std_msgs/msg/Float32]
+/imu_driver/imu_central [sensor_msgs/msg/Imu]
+/imu_shm_publisher/imu_central [sensor_msgs/msg/Imu]
+/initialpose [geometry_msgs/msg/PoseWithCovarianceStamped]
+/joint_shm_controller/joint_sensor [robot_common_interface/msg/JointSensor]
+/joint_shm_controller/joint_states [sensor_msgs/msg/JointState]
+/Laser_map_1 [sensor_msgs/msg/PointCloud2]
+/laser_scan [sensor_msgs/msg/LaserScan]
+/led_controller/auto_work_state [std_msgs/msg/Bool]
+/led_controller/auto_work [std_msgs/msg/Bool]
+/led_controller/led_cmd [robot_common_interface/msg/LedCommand]
+/localization/doorway_clearance [d1max_localization_interfaces/msg/DoorwayClearance]
+/localization/fence_margin [d1max_localization_interfaces/msg/FenceMargin]
+/localization/global_alignment [d1max_localization_interfaces/msg/GlobalAlignment]
+/localization/gps_check [std_msgs/msg/Float32MultiArray]
+/localization_info [robots_dog_msgs/msg/Localization]
+/localization/map_match [d1max_localization_interfaces/msg/MapMatch]
+/localization/relocalization_check [d1max_localization_interfaces/msg/RelocalizationCheck]
+/localization/relocalization_proposal [d1max_localization_interfaces/msg/RelocalizationProposal]
+/localization_state [robots_dog_msgs/msg/LocalizationState]
+/map_localizer/status [std_msgs/msg/String]
+/meb_brake [std_msgs/msg/Bool]
+/meb/collision_debug [visualization_msgs/msg/Marker]
+/meb/pred_path [nav_msgs/msg/Path]
+/meb/safety_corridor [visualization_msgs/msg/MarkerArray]
+/meb_status [std_msgs/msg/UInt8]
+/meb_switch [std_msgs/msg/Bool]
+/mission_supervisor/state [std_msgs/msg/String]
+/navclock [ublox_msgs/msg/NavCLOCK]
+/navheading [sensor_msgs/msg/Imu]
+/navigation_cmd [robots_dog_msgs/msg/NavigationCmd]
+/navigation_state [robots_dog_msgs/msg/NavigationState]
+/navigo/bn/cmn/dbg/behavior_tree_log [nav2_msgs/msg/BehaviorTreeLog]
+/navigo/bn/cmn/vis/candidate_local_paths [robots_dog_msgs/msg/TrajectoryArray]
+/navigo/bn/cmn/vis/evaluated_goal [geometry_msgs/msg/PoseStamped]
+/navigo/bn/cmn/vis/global_path [nav_msgs/msg/Path]
+/navigo/bn/cmn/vis/goal [geometry_msgs/msg/PoseStamped]
+/navigo/bn/cmn/vis/goals [geometry_msgs/msg/PoseArray]
+/navigo/bn/cmn/vis/local_path [nav_msgs/msg/Path]
+/navigo/bn/cmn/vis/predicted_goal [geometry_msgs/msg/PoseStamped]
+/navigo/bn/cmn/vis/predicted_goal_path [robots_dog_msgs/msg/Trajectory]
+/navigo/bn/cmn/vis/relocalization_goal [visualization_msgs/msg/MarkerArray]
+/navigo/cm/cmn/vis/polygon_stop [geometry_msgs/msg/PolygonStamped]
+/navigo/cm/cmn/vis/selective_stop [visualization_msgs/msg/MarkerArray]
+/navigo/cs/cmn/intf/cmd_vel_raw [geometry_msgs/msg/Twist]
+/navigo/cs/cmn/intf/cmd_vel_valid [geometry_msgs/msg/Twist]
+/navigo/cs/lpc/vis/base_candidate_plan [nav_msgs/msg/Path]
+/navigo/cs/lpc/vis/best_local_plan [nav_msgs/msg/Path]
+/navigo/cs/lpc/vis/footprint_collision [visualization_msgs/msg/Marker]
+/navigo/cs/lpc/vis/footprint_samples [visualization_msgs/msg/Marker]
+/navigo/cs/lpc/vis/free_paths [sensor_msgs/msg/PointCloud2]
+/navigo/cs/lpc/vis/laser_point_cloud [sensor_msgs/msg/PointCloud2]
+/navigo/cs/lpc/vis/local_planner_goal [geometry_msgs/msg/PoseStamped]
+/navigo/cs/lpc/vis/lookahead_point [visualization_msgs/msg/Marker]
+/navigo/cs/lpc/vis/received_global_plan [nav_msgs/msg/Path]
+/navigo/cs/ppc/vis/curvature_lookahead_point [geometry_msgs/msg/PointStamped]
+/navigo/cs/ppc/vis/lookahead_collision_arc [nav_msgs/msg/Path]
+/navigo/cs/ppc/vis/lookahead_point [geometry_msgs/msg/PointStamped]
+/navigo/cs/ppc/vis/predicted_points [visualization_msgs/msg/MarkerArray]
+/navigo/cs/ppc/vis/received_global_plan [nav_msgs/msg/Path]
+/navigo/ea/cmn/intf/nav_error_clear [robots_dog_msgs/msg/NavigationError]
+/navigo/ea/cmn/intf/nav_error_primary [robots_dog_msgs/msg/NavigationError]
+/navigo/ea/cmn/intf/nav_error_report [robots_dog_msgs/msg/NavigationErrorReport]
+/navigo/ea/cmn/intf/nav_error [robots_dog_msgs/msg/NavigationError]
+/navigo/ea/cmn/intf/nav_errors [robots_dog_msgs/msg/NavigationErrorSet]
+/navigo/ea/cmn/intf/nav_lifecycle/behavior_server/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/bt_navigator/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/collision_monitor/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/controller_server/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/global_costmap/global_costmap/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/local_costmap_controller/local_costmap_controller/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/local_costmap/local_costmap/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/map_server/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/planner_server/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/velocity_optimizer/state [lifecycle_msgs/msg/State]
+/navigo/ea/cmn/intf/nav_lifecycle/waypoint_follower/state [lifecycle_msgs/msg/State]
+/navigo/gc/cmn/intf/footprint [geometry_msgs/msg/Polygon]
+/navigo/gc/cmn/vis/costmap [nav_msgs/msg/OccupancyGrid]
+/navigo/gc/cmn/vis/costmap_raw [nav2_msgs/msg/Costmap]
+/navigo/gc/cmn/vis/costmap_updates [map_msgs/msg/OccupancyGridUpdate]
+/navigo/gc/cmn/vis/published_footprint [geometry_msgs/msg/PolygonStamped]
+/navigo/gc/ftr/vis/grouped_frontiers_map [nav_msgs/msg/OccupancyGrid]
+/navigo/gc/ftr/vis/include_frontiers_map [nav_msgs/msg/OccupancyGrid]
+/navigo/gc/ftr/vis/processed_map [nav_msgs/msg/OccupancyGrid]
+/navigo/lcc/cmn/intf/footprint [geometry_msgs/msg/Polygon]
+/navigo/lcc/cmn/vis/costmap [nav_msgs/msg/OccupancyGrid]
+/navigo/lcc/cmn/vis/costmap_raw [nav2_msgs/msg/Costmap]
+/navigo/lcc/cmn/vis/costmap_updates [map_msgs/msg/OccupancyGridUpdate]
+/navigo/lcc/cmn/vis/published_footprint [geometry_msgs/msg/PolygonStamped]
+/navigo/lc/cmn/intf/footprint [geometry_msgs/msg/Polygon]
+/navigo/lc/cmn/vis/costmap [nav_msgs/msg/OccupancyGrid]
+/navigo/lc/cmn/vis/costmap_raw [nav2_msgs/msg/Costmap]
+/navigo/lc/cmn/vis/costmap_updates [map_msgs/msg/OccupancyGridUpdate]
+/navigo/lc/cmn/vis/published_footprint [geometry_msgs/msg/PolygonStamped]
+/navigo/lcc/obs/vis/published_goal_safe_area [geometry_msgs/msg/PolygonStamped]
+/navigo/lc/obs/vis/published_goal_safe_area [geometry_msgs/msg/PolygonStamped]
+/navigo/lm/cmn/dbg/behavior_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/bt_navigator/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/collision_monitor/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/controller_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/global_costmap/global_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/local_costmap_controller/local_costmap_controller/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/local_costmap/local_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/map_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/planner_server/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/velocity_optimizer/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/dbg/waypoint_follower/transition_event [lifecycle_msgs/msg/TransitionEvent]
+/navigo/lm/cmn/intf/bond [bond/msg/Status]
+/navigo/ms/cmn/intf/map [nav_msgs/msg/OccupancyGrid]
+/navigo/ps/cmn/intf/clean_obstacles_around_goal [geometry_msgs/msg/PoseStamped]
+/navigo/ps/cmn/vis/get_optimized_path_all_paths_visualization [visualization_msgs/msg/MarkerArray]
+/navigo/ps/cmn/vis/get_optimized_path_corridor_visualization [visualization_msgs/msg/MarkerArray]
+/navigo/ps/cmn/vis/get_optimized_path_matched_points_markers [visualization_msgs/msg/MarkerArray]
+/navigo/ps/cmn/vis/global_esdf_pos_distance [nav_msgs/msg/OccupancyGrid]
+/navigo/ps/cmn/vis/local_esdf_pos_distance [nav_msgs/msg/OccupancyGrid]
+/navigo/ps/cmn/vis/planned_path [nav_msgs/msg/Path]
+/navigo/ps/cmn/vis/planned_trajectories [robots_dog_msgs/msg/Trajectory]
+/navigo/ps/cmn/vis/quadtree_topo_graph [visualization_msgs/msg/MarkerArray]
+/navigo/ps/slp/vis/start_end_visualization [geometry_msgs/msg/PoseArray]
+/navigo/ps/stp/dbg/planner_debug_info [robots_dog_msgs/msg/PlannerDebugInfo]
+/navigo/ps/stp/vis/corridor_clearance_visualization [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/front_end_exploration_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/front_end_goal_connection_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/front_end_middle_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/front_end_shot_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/front_end_start_connection_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/front_end_traj_visualization [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/guidance_path [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_exploration_points [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/candidate_inputs [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/cost_indicators [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/direction_arrows [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/explored_nodes [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/robot_footprint [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/selected_input [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_search/shot_path [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/hybrid_astar_start_end_sampling_points [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/quadtree_dijkstra_progress [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/quadtree_multi_inflation_results [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/quadtree_path_visualization [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/quadtree_start_goal_grids [visualization_msgs/msg/MarkerArray]
+/navigo/ps/stp/vis/safe_drive_corridor [robots_dog_msgs/msg/RectangleArray]
+/navigo/ps/stp/vis/start_end_visualization [geometry_msgs/msg/PoseArray]
+/navigo/ps/stp/vis/tracking_searcher_each_expansion_step_planner_goal [geometry_msgs/msg/PoseStamped]
+/navigo/ps/tpg/vis/centerline_points [visualization_msgs/msg/MarkerArray]
+/navigo/ps/tpg/vis/esdf_cloud [sensor_msgs/msg/PointCloud2]
+/navigo/ps/tpg/vis/esdf_slice [nav_msgs/msg/OccupancyGrid]
+/navigo/ps/tpg/vis/pcd_overlay [sensor_msgs/msg/PointCloud2]
+/navigo/ps/tpg/vis/three_dim_search_path [visualization_msgs/msg/MarkerArray]
+/navigo/ps/tpg/vis/three_dim_topo_edges [visualization_msgs/msg/MarkerArray]
+/navigo/ps/tpg/vis/three_dim_topo_nodes [visualization_msgs/msg/MarkerArray]
+/navigo/ps/tpg/vis/virtual_walls [visualization_msgs/msg/MarkerArray]
+/navigo/wf/cmn/intf/update_tracking_goal [geometry_msgs/msg/PoseStamped]
+/navigo/wf/cmn/vis/original_reference_path [nav_msgs/msg/Path]
+/navposecef [ublox_msgs/msg/NavPOSECEF]
+/navrelposned [ublox_msgs/msg/NavRELPOSNED9]
+/navstate [ublox_msgs/msg/NavSAT]
+/navsvin [ublox_msgs/msg/NavSVIN]
+/odom/current_pose/history [nav_msgs/msg/Path]
+/odom/current_pose [nav_msgs/msg/Odometry]
+/Odometry_loc [nav_msgs/msg/Odometry]
+/odom/gazebo_odom [nav_msgs/msg/Odometry]
+/odom/localization_odom [nav_msgs/msg/Odometry]
+/odom/mc_odom [nav_msgs/msg/Odometry]
+/odom/mujoco_odom [nav_msgs/msg/Odometry]
+/odom/slam_odom [nav_msgs/msg/Odometry]
+/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/path_1 [nav_msgs/msg/Path]
+/perception/detection3d [vision_msgs/msg/Detection3DArray]
+/pers/state [robots_dog_msgs/msg/PerceptionState]
+/planning_map [nav_msgs/msg/OccupancyGrid]
+/planning_map_updates [map_msgs/msg/OccupancyGridUpdate]
+/predicted_paths [robots_dog_msgs/msg/PredictedPathArray]
+/pub_slam_state [robots_dog_msgs/msg/SlamState]
+/rear_camera/image_compressed [sensor_msgs/msg/CompressedImage]
+/rear_lidar/imu [sensor_msgs/msg/Imu]
+/rear_lidar [sensor_msgs/msg/PointCloud2]
+/robot/control/enable_autonomous [std_msgs/msg/Bool]
+/robot/control/manual_takeover [std_msgs/msg/Bool]
+/robot_control_server/current_requester_info [robot_common_interface/msg/ControlServerCurrentRequesterInfo]
+/robot/control/teleop_cmd [geometry_msgs/msg/Twist]
+/robot_manager/robot_status [robot_common_interface/msg/RobotStatus]
+/robot_monitor/power_on_status [robot_common_interface/msg/PowerOnStatus]
+/robot/posture/command [std_msgs/msg/String]
+/robot/posture/state [std_msgs/msg/String]
+/robot_remote/heartbeat [std_msgs/msg/UInt64]
+/robot_remote/locked_state [std_msgs/msg/Bool]
+/robot_roamerx/heartbeat [std_msgs/msg/UInt64]
+/robot/safety/active [std_msgs/msg/Bool]
+/robot/safety/autonomous_enabled [std_msgs/msg/Bool]
+/robot/safety/battery_percent [std_msgs/msg/Float32]
+/robot/safety/command [std_msgs/msg/String]
+/robot/safety/comm_fault [std_msgs/msg/Bool]
+/robot/safety/diagnostics [std_msgs/msg/String]
+/robot/safety/estop_active [std_msgs/msg/Bool]
+/robot/safety/gps_code [std_msgs/msg/UInt8]
+/robot/safety/gps_fault [std_msgs/msg/Bool]
+/robot/safety/gps_lost [std_msgs/msg/Bool]
+/robot/safety/gps_reason [std_msgs/msg/String]
+/robot/safety/heartbeat [std_msgs/msg/Empty]
+/robot/safety/manual_active [std_msgs/msg/Bool]
+/robot/safety/motor_overtemp [std_msgs/msg/Bool]
+/robot/safety/motor_temp_max_c [std_msgs/msg/Float32]
+/robot/safety/operator_estop [std_msgs/msg/Bool]
+/robot/safety/owner [std_msgs/msg/String]
+/robot/safety/reason [std_msgs/msg/String]
+/robot/safety/reset_flag [std_msgs/msg/Bool]
+/robot/safety/reset [std_msgs/msg/Empty]
+/robot/safety/state [std_msgs/msg/String]
+/robot/safety/status [std_msgs/msg/String]
+/robot/safety/stopped [std_msgs/msg/Bool]
+/robot/safety/takeover_active [std_msgs/msg/Bool]
+/robot/safety/teleops_owned [std_msgs/msg/Bool]
+/robot/safety/walking [std_msgs/msg/Bool]
+/robot/status_led/state [std_msgs/msg/String]
+/rosout [rcl_interfaces/msg/Log]
+/rtk/correction_status [d1max_localization_interfaces/msg/RtkCorrectionStatus]
+/rtk/manager_detail [std_msgs/msg/String]
+/rtk_pvh [robots_dog_msgs/msg/UniRtkPvh]
+/set_desired_angular_vel_z [std_msgs/msg/Float32]
+/set_desired_linear_vel_x [std_msgs/msg/Float32]
+/set_desired_linear_vel_y [std_msgs/msg/Float32]
+/set_lookahead_distance [std_msgs/msg/Float32]
+/set_speed_limit [nav2_msgs/msg/SpeedLimit]
+/site_map_builder/status [std_msgs/msg/String]
+/site_map/walls_grid [nav_msgs/msg/OccupancyGrid]
+/srv/event [robots_dog_msgs/msg/SrvEvent]
+/start_navigation [robots_dog_msgs/msg/StartNavigation]
+/surround/front/hd/image_compressed [sensor_msgs/msg/CompressedImage]
+/surround/front/image_compressed [sensor_msgs/msg/CompressedImage]
+/surround/obstacle_contour [std_msgs/msg/Float32MultiArray]
+/surround/rear/hd/image_compressed [sensor_msgs/msg/CompressedImage]
+/surround/rear/image_compressed [sensor_msgs/msg/CompressedImage]
+/switch_controller/hw_estop/state [std_msgs/msg/Bool]
+/system/nx/thermal [std_msgs/msg/String]
+/tf_manager/odom_type [std_msgs/msg/Header]
+/tf_static [tf2_msgs/msg/TFMessage]
+/tf [tf2_msgs/msg/TFMessage]
+/uni_best_nav [robots_dog_msgs/msg/UniBestNav]
+/uni_heading [robots_dog_msgs/msg/UniHeading]
+/uss_driver/uss_left/range [sensor_msgs/msg/Range]
+/uss_driver/uss_right/range [sensor_msgs/msg/Range]
+/uss/left/range [sensor_msgs/msg/Range]
+/uss/right/range [sensor_msgs/msg/Range]
+/uwb_point [geometry_msgs/msg/PointStamped]
+/uwb [uwb_driver/msg/Uwb]
+/velodyne_points_clearing [sensor_msgs/msg/PointCloud2]
+/velodyne_points_obstacles [sensor_msgs/msg/PointCloud2]
+/velodyne_points [sensor_msgs/msg/PointCloud2]
+/yield/rear_obstacles [sensor_msgs/msg/PointCloud2]
+/yield/state [std_msgs/msg/String]
+/yield/unstick_block [sensor_msgs/msg/PointCloud2]
+/yield/virtual_clear [sensor_msgs/msg/PointCloud2]
+/yield/virtual_lane [sensor_msgs/msg/PointCloud2]
+=== SERVICES
+/arc_mapping_service
+/b2_nav/behavior_server/change_state
+/b2_nav/behavior_server/get_available_states
+/b2_nav/behavior_server/get_available_transitions
+/b2_nav/behavior_server/get_state
+/b2_nav/behavior_server/get_transition_graph
+/b2_nav/bt_navigator/change_state
+/b2_nav/bt_navigator/get_available_states
+/b2_nav/bt_navigator/get_available_transitions
+/b2_nav/bt_navigator/get_state
+/b2_nav/bt_navigator/get_transition_graph
+/b2_nav/collision_monitor/change_state
+/b2_nav/collision_monitor/get_available_states
+/b2_nav/collision_monitor/get_available_transitions
+/b2_nav/collision_monitor/get_state
+/b2_nav/collision_monitor/get_transition_graph
+/b2_nav/controller_server/change_state
+/b2_nav/controller_server/get_available_states
+/b2_nav/controller_server/get_available_transitions
+/b2_nav/controller_server/get_state
+/b2_nav/controller_server/get_transition_graph
+/b2_nav/global_costmap/clear_around_global_costmap
+/b2_nav/global_costmap/clear_entirely_global_costmap
+/b2_nav/global_costmap/clear_except_global_costmap
+/b2_nav/global_costmap/get_costmap
+/b2_nav/global_costmap/global_costmap/change_state
+/b2_nav/global_costmap/global_costmap/get_available_states
+/b2_nav/global_costmap/global_costmap/get_available_transitions
+/b2_nav/global_costmap/global_costmap/get_state
+/b2_nav/global_costmap/global_costmap/get_transition_graph
+/b2_nav/is_path_valid
+/b2_nav/lifecycle_manager_core/is_active
+/b2_nav/lifecycle_manager_core/manage_nodes
+/b2_nav/lifecycle_manager_navigation/is_active
+/b2_nav/lifecycle_manager_navigation/manage_nodes
+/b2_nav/local_costmap/clear_around_local_costmap
+/b2_nav/local_costmap/clear_entirely_local_costmap
+/b2_nav/local_costmap/clear_except_local_costmap
+/b2_nav/local_costmap/get_costmap
+/b2_nav/local_costmap/local_costmap/change_state
+/b2_nav/local_costmap/local_costmap/get_available_states
+/b2_nav/local_costmap/local_costmap/get_available_transitions
+/b2_nav/local_costmap/local_costmap/get_state
+/b2_nav/local_costmap/local_costmap/get_transition_graph
+/b2_nav/map_server/change_state
+/b2_nav/map_server/get_available_states
+/b2_nav/map_server/get_available_transitions
+/b2_nav/map_server/get_state
+/b2_nav/map_server/get_transition_graph
+/b2_nav/map_server/load_map
+/b2_nav/map_server/map
+/b2_nav/planner_server/change_state
+/b2_nav/planner_server/get_available_states
+/b2_nav/planner_server/get_available_transitions
+/b2_nav/planner_server/get_state
+/b2_nav/planner_server/get_transition_graph
+/b2_nav/smoother_server/change_state
+/b2_nav/smoother_server/get_available_states
+/b2_nav/smoother_server/get_available_transitions
+/b2_nav/smoother_server/get_state
+/b2_nav/smoother_server/get_transition_graph
+/b2_nav/velocity_smoother/change_state
+/b2_nav/velocity_smoother/get_available_states
+/b2_nav/velocity_smoother/get_available_transitions
+/b2_nav/velocity_smoother/get_state
+/b2_nav/velocity_smoother/get_transition_graph
+/b2_nav/waypoint_follower/change_state
+/b2_nav/waypoint_follower/get_available_states
+/b2_nav/waypoint_follower/get_available_transitions
+/b2_nav/waypoint_follower/get_state
+/b2_nav/waypoint_follower/get_transition_graph
+/b2_teleop_velocity_bridge/enable
+/b2_velocity_bridge/enable
+/behavior_server/change_state
+/behavior_server/get_available_states
+/behavior_server/get_available_transitions
+/behavior_server/get_state
+/behavior_server/get_transition_graph
+/bt_navigator/change_state
+/bt_navigator/get_available_states
+/bt_navigator/get_available_transitions
+/bt_navigator/get_state
+/bt_navigator/get_transition_graph
+/collision_monitor/change_state
+/collision_monitor/get_available_states
+/collision_monitor/get_available_transitions
+/collision_monitor/get_state
+/collision_monitor/get_transition_graph
+/compass_calibration/reset
+/compass_calibration/save
+/compass_calibration/solve
+/compass_calibration/start
+/controller_server/change_state
+/controller_server/get_available_states
+/controller_server/get_available_transitions
+/controller_server/get_state
+/controller_server/get_transition_graph
+/dock/exit
+/dock/start
+/dock/stop
+/g1_cmd_vel_bridge_node/enable
+/gateway/safety/arm
+/gateway/safety/soft_stop_request
+/get_local_esdf_map
+/get_optimized_path
+/global_costmap/clear_around_global_costmap
+/global_costmap/clear_entirely_global_costmap
+/global_costmap/clear_except_global_costmap
+/global_costmap/get_costmap
+/global_costmap/get_frontier_centroids
+/global_costmap/global_costmap/change_state
+/global_costmap/global_costmap/get_available_states
+/global_costmap/global_costmap/get_available_transitions
+/global_costmap/global_costmap/get_state
+/global_costmap/global_costmap/get_transition_graph
+/global_esdf/clear_map
+/global_esdf/load_map
+/global_initializer/enable_correction
+/global_initializer/load_datum
+/global_initializer/new_datum
+/global_initializer/reinitialize
+/global_initializer/save_transform
+/global_initializer/use_auto_source
+/global_initializer/use_gps_source
+/global_initializer/use_map_source
+/heading/reset
+/is_exploration_goals_valid
+/is_exploration_goal_valid
+/is_path_valid
+/is_target_in_fov
+/lifecycle_manager_navigation/is_active
+/lifecycle_manager_navigation/manage_nodes
+/load_map_service
+/local_costmap/clear_around_local_costmap
+/local_costmap/clear_entirely_local_costmap
+/local_costmap/clear_except_local_costmap
+/local_costmap_controller/clear_around_local_costmap_controller
+/local_costmap_controller/clear_entirely_local_costmap_controller
+/local_costmap_controller/clear_except_local_costmap_controller
+/local_costmap_controller/get_costmap
+/local_costmap_controller/local_costmap_controller/change_state
+/local_costmap_controller/local_costmap_controller/get_available_states
+/local_costmap_controller/local_costmap_controller/get_available_transitions
+/local_costmap_controller/local_costmap_controller/get_state
+/local_costmap_controller/local_costmap_controller/get_transition_graph
+/local_costmap/get_costmap
+/local_costmap/local_costmap/change_state
+/local_costmap/local_costmap/get_available_states
+/local_costmap/local_costmap/get_available_transitions
+/local_costmap/local_costmap/get_state
+/local_costmap/local_costmap/get_transition_graph
+/map_localizer/load_map
+/map_localizer/relocalize
+/map_save
+/map_server/change_state
+/map_server/get_available_states
+/map_server/get_available_transitions
+/map_server/get_state
+/map_server/get_transition_graph
+/map_server/load_map
+/map_server/map
+/planner_server/build_quadtree
+/planner_server/build_three_dim_topo_map
+/planner_server/change_state
+/planner_server/clear_quadtree
+/planner_server/clear_three_dim_topo_map
+/planner_server/get_available_states
+/planner_server/get_available_transitions
+/planner_server/get_state
+/planner_server/get_transition_graph
+/robot/control/manual_takeover
+/robot/safety/enable_autonomous
+/robot/safety/reset
+/set_localization_type
+/site_map_builder/cancel
+/site_map_builder/save
+/site_map_builder/start
+/slam_state_service
+/velocity_optimizer/change_state
+/velocity_optimizer/get_available_states
+/velocity_optimizer/get_available_transitions
+/velocity_optimizer/get_state
+/velocity_optimizer/get_transition_graph
+/waypoint_follower/change_state
+/waypoint_follower/get_available_states
+/waypoint_follower/get_available_transitions
+/waypoint_follower/get_state
+/waypoint_follower/get_transition_graph

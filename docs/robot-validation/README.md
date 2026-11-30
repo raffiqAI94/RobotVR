@@ -1,17 +1,17 @@
 # TatweerXR vs the physical robot dog: validation report
 
-**Status: interim, 2026-11-30 11:00.** The simulator stage is complete. The robot stages (discovery, stationary tests, low-speed test) have not run yet: the robot's control stack was off and this workstation has no login on the robot computer.
+**Status: 2026-11-30 12:00.** The simulator stage and the read-only robot discovery are complete. The physical tests with a target and with motion have not run (section 9).
 
 Requirements: `TatweerXR_Robot_Validation_Prompt.md`. Evidence paths are relative to `/data/Raffiq/TatweerXR_Remaster/`. Private addresses, coordinates and credentials are left out on purpose.
 
-## 1. Readiness decisions (interim)
+## 1. Readiness decisions
 
-| Question | Decision today | Why |
+| Question | Decision | Why |
 |---|---|---|
-| Can I use stationary live inspection through TatweerXR? | **No, not yet** | TatweerXR has no Real Robot Mode: no live camera on the Quest or operator screen, no PTZ control, no stop telemetry. The robot's own interfaces are not verified yet (stack off). |
-| Can I start supervised low-speed VR driving? | **No** | No Real Robot Mode. The simulator's control chain has four gaps that would be unsafe on hardware (section 4). An onboard 0.5 m stop is not yet shown to exist. Who may command the robot over the network is not yet verified. |
+| Can I use stationary live inspection? | **Not through TatweerXR yet. With the robot's own operator console: yes, with the base held.** | TatweerXR has no Real Robot Mode (no live camera, PTZ or stop telemetry on the Quest or operator screen). The robot itself provides front and rear cameras at 6–7 Hz and a structured safety state at 20 Hz. The PTZ camera exists but is switched off. Hold the base with the e-stop or lie the robot down: in its current mode (manual takeover) nothing on the robot stops it for an obstacle. |
+| Can I start supervised low-speed VR driving? | **No** | (1) Remote teleop on the robot bypasses the collision monitor and the obstacle guard. (2) No stop zone gives 0.5 m around the footprint; rear and corners have 0 to 0.17 m. (3) The robot's ROS transport is open to any device on the tailnet, without authentication. (4) TatweerXR has no Real Robot Mode, and its own control chain has the gaps in section 4. |
 
-Both decisions will be restated after the robot stages.
+Details for the robot are in [robot-findings.md](robot-findings.md).
 
 ## 2. What runs today
 
@@ -91,25 +91,17 @@ Evidence: `Captures/robot-validation/sim/controltests.json` and `.log` (two runs
 | — | Regression test of the link hold (`tests/stoptest.py link`) | It sends a message the gateway discards; the robot never held; the script exits 0 | **Test defect** (in every earlier regression run) | Replace with T5 |
 | — | Always-visible mode, robot and drive state | Mode and site on both displays; robot name on the screen only; no "drive enabled" indicator anywhere | **Gap** | One status strip on both displays |
 
-## 5. The robot: what is known so far
+## 5. The robot
 
-Environment: **physical robot, passive observation only** (listening and reading published pages; nothing sent).
+Full findings, with the interface table and the requirement-by-requirement results: [robot-findings.md](robot-findings.md). Summary:
 
-| Interface | Finding | State |
-|---|---|---|
-| Robot computer | On the tailnet and on the same local network as this workstation | reachable |
-| SSH | Open, key login only | no login for this workstation yet |
-| Operator console (two ports) | Answers only to devices on the robot's own network | not reachable from here, by design |
-| "TATWEER Command Center" web app | Violations and patrol product; its API is not the motion interface | running |
-| Telemetry socket of that app | Pushes to anyone who connects. Only GPS arrived (11 Hz) | control stack **off** |
-| Command path, from the app's client code | rosbridge-style messages: velocity on `/b2/teleop/cmd_vel`; enable, ready and last-command topics under `/b2/teleop/`; e-stop, state, reason and reset under `/robot/safety/`; manual take-over under `/robot/control/` | **unverified on the robot** |
-| Front and rear cameras | Expected behind the app at `/front/` and `/rear/` | not serving (stack off) |
-| PTZ, front/rear LiDAR, left/right ultrasonics, transforms, odometry, collision monitor | No trace in anything published | **unknown** |
-| Robot model | Hostname and an old starter kit say AgiBot D1 Max; the bridge uses Unitree B2 topic names | **to resolve** |
-
-**Safety finding to resolve first:** the app's client opens the telemetry and control socket without any login, and the same socket accepts publish and service-call messages. Whether a device on the tailnet could publish a velocity command is not verified. It will be checked by reading the bridge's code and configuration on the robot, never by sending.
-
-Every requirement in sections 2 and 3 of the request that needs the robot (feeds on both displays, PTZ view, 0.5 m zone, stop measurements) is **untested**. For the Quest and operator screen they are also **not implemented** in TatweerXR.
+- **Robot:** AgiBot D1 Max; ROS 2 Humble with Nav2 1.1.20 on the onboard computer; the vendor SDK is reached only through the vendor's gateway node.
+- **Present and publishing:** front and rear LiDAR, left and right ultrasonics, front and rear cameras, odometry, a structured safety state.
+- **Present but off:** the PTZ camera (bi-spectrum dome, driven by the robot's operator console).
+- **Missing:** transforms for LiDARs and cameras, so a camera pixel cannot be tied to a range or position; a stop event with cause, sensor, time and clearance.
+- **Motion path:** the collision monitor guards autonomous navigation only. Remote teleop ("manual takeover") goes to the vendor gateway with no obstacle check, up to 2.0 m/s. A guarded "hold to override" path exists but only during autonomy.
+- **0.5 m zone:** not met by configuration on any path (front 0.50 m, rear and corners 0 to 0.17 m; ultrasonics stop nothing; obstacles below 0.30 m are not seen by the collision monitor).
+- **Network:** the telemetry socket seen earlier is read-only (concern closed). The ROS transport itself is open: no authentication, no access control, firewall off, reachable over the tailnet.
 
 ## 6. AI
 
@@ -160,12 +152,14 @@ ss -Htnp | grep -E "pid=($(cat /data/Raffiq/TatweerXR_LiveOps/run/gateway.pid)|$
 
 ## 9. What is needed next, in order
 
-1. Add this workstation's public key to the robot user's `authorized_keys` and give the username (the robot accepts key logins only).
-2. Power the robot's control stack with the robot **standing still and drive disabled**.
-3. Read-only discovery over SSH: model, SDK, command gateway and who may command it, cameras, PTZ, LiDAR, ultrasonics, transforms, odometry, stop telemetry, collision monitor, direct SDK callers.
-4. Stationary tests with the operator at the robot: feed identity and delay, PTZ limits, the 0.5 m zone at eight positions, the rear-zone case with the PTZ facing forward, fault behaviour.
-5. Only if an onboard monitor is shown to stop the base locally: the supervised low-speed test, driven by the operator with the robot's own controller.
-6. One Quest session on the simulator.
+1. **Robot owner, before any further remote work:** close the open ROS transport (section 5 of robot-findings.md) and decide whether the Teleops dashboard should keep its live backend.
+2. **Stationary detection test** (no motion, about 30 minutes): robot on open floor, base held by the e-stop. The operator places a soft target just inside and just outside each zone boundary at front, rear, both sides and four corners; detection is read from the obstacle clouds. This measures real coverage and blind areas.
+3. **Camera identity test:** the operator moves a marker in front of and behind the robot; frames are grabbed from both cameras.
+4. **PTZ:** enable it in the robot's operator console, then test pan range, tilt limits, zoom and stop-on-release.
+5. **Robot-side changes** in robot-findings.md section 9, then the stale-sensor, transform and heartbeat tests.
+6. **TatweerXR changes** in section 7 here (lease, neutral and re-enable, visibility hold, advisory assistant, Real Robot Mode adapter).
+7. Only then: supervised low-speed motion test with time and distance to standstill.
+8. One Quest session on the simulator.
 
 ## 10. Operator improvements (preliminary ranking, from what was observed)
 

@@ -1,0 +1,23 @@
+/front_lidar                               6.0 Hz pubs=1 PointCloud2 rslidar_head age p50 0.154 max 1.212 s {"data": "<2246400 bytes>", "width": 96, "height": 900}
+/rear_lidar                                5.5 Hz pubs=1 PointCloud2 rslidar_tail age p50 0.159 max 1.048 s {"data": "<2246400 bytes>", "width": 96, "height": 900}
+/velodyne_points                           4.0 Hz pubs=1 PointCloud2 velodyne age p50 0.943 max 1.197 s {"data": "<2562624 bytes>", "width": 106776, "height": 1}
+/velodyne_points_obstacles                 4.0 Hz pubs=1 PointCloud2 velodyne age p50 0.945 max 1.198 s {"data": "<44224 bytes>", "width": 2764, "height": 1}
+/cm/front_obstacles                        6.0 Hz pubs=1 PointCloud2 body age p50 0.001 max 0.005 s {"data": "<24192 bytes>", "width": 1512, "height": 1}
+/cm/rear_obstacles                         5.4 Hz pubs=1 PointCloud2 body age p50 0.003 max 0.027 s {"data": "<4544 bytes>", "width": 284, "height": 1}
+/uss/left/range                            9.6 Hz pubs=1 Range uss_left_link age p50 0.008 max 0.631 s {"range": 0.9909999966621399, "min_range": 0.20000000298023224, "max_range": 2.0, "field_of_view": 0.6000000238418579}
+/uss/right/range                           9.5 Hz pubs=1 Range uss_right_link age p50 0.009 max 0.594 s {"range": 1.1790000200271606, "min_range": 0.20000000298023224, "max_range": 2.0, "field_of_view": 0.6000000238418579}
+/uss_driver/uss_left/range                 9.6 Hz pubs=1 Range uss_left_link age p50 0.008 max 0.630 s {"range": 0.9909999966621399, "min_range": 0.0, "max_range": 0.0, "field_of_view": 0.0}
+/uss_driver/uss_right/range                9.5 Hz pubs=1 Range uss_right_link age p50 0.008 max 0.592 s {"range": 1.1790000200271606, "min_range": 0.0, "max_range": 0.0, "field_of_view": 0.0}
+/front_camera/image_compressed             7.2 Hz pubs=1 CompressedImage camera_front age p50 0.016 max 3.072 s {"data": "<378980 bytes>", "format": "jpeg"}
+/rear_camera/image_compressed              5.7 Hz pubs=1 CompressedImage camera_back age p50 0.013 max 2.184 s {"data": "<248249 bytes>", "format": "jpeg"}
+/surround/front/image_compressed          12.5 Hz pubs=1 CompressedImage camera_front age p50 0.000 max 0.004 s {"data": "<14555 bytes>", "format": "jpeg"}
+/surround/rear/image_compressed           12.4 Hz pubs=1 CompressedImage camera_back age p50 0.000 max 0.007 s {"data": "<15107 bytes>", "format": "jpeg"}
+/surround/front/hd/image_compressed       12.5 Hz pubs=1 CompressedImage camera_front age p50 0.000 max 0.004 s {"data": "<62626 bytes>", "format": "jpeg"}
+/fisheye/left/image_compressed             0.0 Hz pubs=1 CompressedImage   
+/fisheye/right/image_compressed            0.0 Hz pubs=1 CompressedImage   
+/Odometry_loc                              4.0 Hz pubs=1 Odometry camera_init age p50 0.843 max 2.878 s {"v": "0.007 0.018 0.000"}
+/odom/current_pose                        35.3 Hz pubs=1 Odometry odom age p50 0.015 max 0.972 s {"v": "0.000 0.000 0.000"}
+/gateway/telemetry/odom_mc                33.2 Hz pubs=1 Odometry odom age p50 0.016 max 3.397 s {"v": "0.000 0.000 0.000"}
+/tf                                       59.3 Hz pubs=5 TFMessage   {"tf": 1}
+/tf_static                                35.2 Hz pubs=7 TFMessage   {"tf": 1}
+[31m[ERROR] [1796022023.577914161] [rmw_zenoh_cpp]: SubscriberCallback triggered over 24/velodyne_points/sensor_msgs::msg::dds_::PointCloud2_/TypeHashNotSupported.[0m
