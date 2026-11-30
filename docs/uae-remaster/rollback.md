@@ -185,3 +185,15 @@ Quest, driving on the new bridge, a real PTZ picture. Verified on production thr
 served files = RC, page live, front 7 / rear 7.5 fps, 0.16 / 0.23 s old, simulator up, no gateway errors.
 Back to the 16:12 version (real4; the updated bridge and station were seen working with it):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_174540-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_174540-code.tar.zst`
+
+## Production release, 2026-11-30 19:36 — Real robot: full-HD video (approved: "sharper video", "switch it")
+
+`Staging/rc-20261130-real8`: same player ab9a242; code 027fdd6 (16 files; page change: `web/js/realxr.js`). With it the robot
+bridge (19:35, drive and commands on, PTZ picture on, PTZ movement off); the station was not restarted. Both after a check that
+nobody had control, was docking or was in a headset. Checks: unit 47, read-only 18, drive 37, page 15, link 7, quality 7, relay +
+headset 35 (mocks), rehearsal passed (rollback 8 s). Not repeated: staging integration and the P6 mission regression.
+Not tested: the Quest, driving on this bridge. Measured on production, watch only, 150 s: front 1920x1080 10.0/s 0.10 s old,
+rear 1280x720 10.0/s 0.09 s, PTZ 1280x720 5.0/s 0.09 s, live 100 %, nothing frozen, round trip 5 ms, 844 kB/s over the robot's
+Wi-Fi, 0 Wi-Fi crashes (on TASOM 5220), encoders about 22 % of one of the robot's 16 cores, bridge 38 % of one.
+Back to the 17:45 version (real7; only the page needs it):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_193605-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_193605-code.tar.zst`
