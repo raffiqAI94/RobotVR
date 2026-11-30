@@ -468,9 +468,6 @@ class Bridge:
             ok, why = self.gate.acquire(who)
         elif op == "stop":
             self.gate.stop("OPERATOR_STOP"); ok, why = True, "OK"
-            if self.dock_phase() in ("docking", "undocking") and self.send_command and "dock_stop" in self.commands.allow:
-                # STOP also stops the robot's own docking (its dock bridge decides: mid-undock it lets the robot finish backing off)
-                self.note("command", "dock stop (from STOP): " + self.send_command("dock_stop", "service").replace("_", " ").lower())
         elif op == "enable":
             ok, why = self.gate.enable(who, self.robot_ok(), self.zone or {"unknown": list(SECTORS)},
                                        other_source_active=time.time() - self.latest.other_teleop < 1.0)

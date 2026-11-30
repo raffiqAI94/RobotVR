@@ -84,13 +84,16 @@ async def main():
     a.stick = (0.0, 0.0); await asyncio.sleep(0.3); r2 = await a.op("enable"); check("drive cannot be enabled while the robot sits", r2.get("ok") is False and "POSTURE" in str(r2.get("result")), r2.get("result"))
     await asyncio.sleep(0.8); r = await a.cmd("reboot"); check("a command outside the allow-list is refused", r and r[-1]["result"] == "COMMAND_NOT_ALLOWED", r[-1]["result"] if r else "")
     await asyncio.sleep(1.1); r = await a.cmd("dock", wait=1.2); check("dock: service called and the robot's answer relayed", len(r) == 2 and r[0]["result"] == "CALLED" and r[1]["ok"] and "fixture docking" in r[1]["result"], str([x["result"] for x in r]))
-    # the owner's dock exception: while the robot docks itself, no zone stops and no stick; STOP stops the docking too
+    # the owner's dock exception: while the robot docks itself, no zone stops and no stick; only Stop docking ends it
     await asyncio.sleep(0.6); d = a.st.get("dock") or {}
     check("docking: dock status relayed, stop zone paused", d.get("phase") == "docking" and a.st["zone"].get("paused") == "docking", "phase %s, paused %s" % (d.get("phase"), a.st["zone"].get("paused")))
     await asyncio.sleep(1.1); r = await a.cmd("stand"); check("stand", r and r[-1]["ok"] and a.posture == "WALKING", a.posture)
     a.stick = (0.0, 0.0); await asyncio.sleep(0.3); r2 = await a.op("enable"); check("while docking, drive cannot be enabled", r2.get("ok") is False and r2.get("result") == "DOCK_DOCKING", r2.get("result"))
-    r2 = await a.op("stop"); await asyncio.sleep(1.0); d = a.st.get("dock") or {}
-    check("STOP while docking also stops the docking", d.get("phase") is None and d.get("last_command") == "idle" and not a.st["zone"].get("paused"), "phase %s, last %s" % (d.get("phase"), d.get("last_command")))
+    await a.op("stop"); await asyncio.sleep(1.0); d = a.st.get("dock") or {}
+    check("STOP stops TatweerXR driving only: it never calls the robot's dock stop", d.get("phase") == "docking", "phase %s, last %s" % (d.get("phase"), d.get("last_command")))
+    r = await b.cmd("dock_stop"); check("Stop docking from a screen without control is refused", r and r[-1]["result"] == "NOT_IN_CONTROL" and a.st["dock"]["phase"] == "docking", r[-1]["result"] if r else "no reply")
+    await a.cmd("dock_stop", wait=1.2); d = a.st.get("dock") or {}
+    check("Stop docking (own button) ends it, zone active again", d.get("phase") is None and d.get("last_command") == "idle" and not a.st["zone"].get("paused"), "phase %s, last %s" % (d.get("phase"), d.get("last_command")))
     r2 = await a.op("enable"); check("docking stopped: neutral + enable re-arms", r2.get("ok"), r2.get("result"))
     # start the next part on a clear scene (the mock's scene repeats every 44 s)
     a.stick = (0.0, 0.0); await until(2.0); await asyncio.sleep(0.3); await a.op("enable")

@@ -133,7 +133,7 @@ function nextStep(live, r, d, armed, canDrive) {
   if (!live || !r) return ['Waiting for the robot', 'warn'];
   if (r.estop || r.operator_estop) return ['E-stop is on · release it at the robot', 'bad'];
   const dock = status.dock && status.dock.phase;
-  if (dock === 'docking') return ['Docking · the robot drives itself · STOP aborts', 'info'];
+  if (dock === 'docking') return ['Docking by itself · to end it press Stop docking', 'info'];
   if (dock === 'undocking') return ['Undocking · the robot backs off itself · wait', 'info'];
   if (pinAsk) return ['Enter the control code', 'info'];
   if (!control.you) return control.held ? ['Another screen has control', 'warn'] : ['Take control to operate the robot', 'info'];
