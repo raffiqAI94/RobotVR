@@ -1,0 +1,36 @@
+site police · COMPLETE after 187 s · phase COMPLETE · 6/6 checkpoints
+report: {"site": "Police Traffic District", "mission": "Incident Perimeter Patrol", "robot": "TATWEER ROVER R-03", "incident": "Incident vehicle A01 \u00b7 engine-bay heat and fuel leak", "duration": 186.0, "distance": 109.0, "responseSec": 5.0, "resolveSec": 33.0, "battery": 92.5, "checkpoints": 6, "normal": 3, "anomalies": 3, "evidence": 2}
+worst per-frame yaw 30.0 °/s · linear accel 1.60 m/s² · lowest render rate 58 fps
+stuck episodes (no progress for 15 s while driving): [(16, 'TRANSIT', 0, 'route corner 1/3 · 4.3 m left · speed plan 0.00 (limit 1.90)')]
+     -0 info     Autonomous patrol engaged
+      0 mission  Mission started · Incident Perimeter Patrol · 6 checkpoints · 7 assets monitored
+     35 ok       Checkpoint 1/6 · Mobile incident office · Radio link margin 17.9 dB · normal
+     48 ok       Checkpoint 2/6 · Response vehicle P-12 · Auxiliary charge 72.1 % · normal
+     66 ok       Checkpoint 3/6 · Roadside lighting mast · Battery charge 81.3 % · normal
+     84 warn     Checkpoint 4/6 · Mobility charging point · Connector temperature 59.1 °C · out of band · work order recommended
+    112 alert    ALERT · Incident vehicle A01 · engine-bay heat and fuel leak · 124 °C (limit 60 °C)
+    117 ack      Alert auto-acknowledged · response time 5.0 s
+    122 dispatch Patrol P-12 with recovery unit dispatched · ETA 14 s
+    136 dispatch Patrol P-12 with recovery unit on scene · Battery isolated and leak contained. Vehicle cleared for recovery.
+    145 ok       Incident closed · Incident vehicle A01 verified at 38 °C · patrol resumes
+    164 warn     Checkpoint 6/6 · North cordon B-02 · Beacon charge 26.0 % · out of band · work order recommended
+    166 info     All checkpoints visited · returning to dock
+    186 mission  Mission complete · 6 checkpoints · 3 findings · 109 m travelled
+incident asset VEHICLE-A01: band 15.0–60.0 · left the band at 77 s · alert at 112 s · 34 s out of band before the alert
+in band: starts 44.5 (66 % of the way to the edge) · rise 12.17 per minute · smallest rise in any 60 s window 11.90 · noise (std) 0.17 · 4x noise 0.69 · 4 % of band 1.80
+reading every 5 s: 1 s 44.5 °C · 6 s 45.2 °C · 11 s 46.2 °C · 16 s 47.3 °C · 21 s 48.5 °C · 26 s 49.7 °C · 31 s 51.0 °C · 36 s 51.8 °C · 41 s 52.8 °C · 46 s 53.7 °C · 51 s 54.7 °C · 56 s 55.6 °C · 61 s 56.7 °C · 66 s 57.6 °C · 71 s 58.6 °C · 76 s 59.8 °C · 81 s 61.0 °C (out) · 86 s 61.9 °C (out) · 91 s 62.6 °C (out) · 97 s 63.1 °C (out) · 102 s 63.4 °C (out) · 107 s 63.8 °C (out) · 112 s 124 °C (ALERT) · 117 s 124.1 °C (ALERT) · 122 s 123.7 °C (ALERT) · 127 s 123.7 °C (ALERT) · 132 s 123.7 °C (ALERT) · 137 s 120.9 °C (ALERT) · 142 s 59.9 °C (ALERT) · 147 s 38.0 °C · 152 s 38.1 °C · 157 s 38.0 °C · 162 s 38.2 °C · 167 s 37.9 °C · 172 s 37.8 °C · 177 s 37.8 °C · 182 s 38.0 °C · 187 s 37.7 °C
+detector kinds seen (best each):
+   asset    CHARGE-E3            Mobility charging point              conf 0.98 box [0.47, 0.29, 0.57, 0.63] value '59.0 °C'
+   hotspot  HOTSPOT-VEHICLE-A01  Hot spot · Incident vehicle A01      conf 0.96 box [0.42, 0.37, 0.59, 0.62] value '101.4 °C'
+   person   PERSON-2             Traffic officer                      conf 0.94 box [0.55, 0.4, 0.59, 0.54] value ''
+   vapour   VAPOUR-VEHICLE-A01   Vapour plume                         conf 0.82 box [0.21, 0.19, 0.37, 0.48] value ''
+   vehicle  VEHICLE-2            Car                                  conf 0.96 box [0.14, 0.42, 0.35, 0.54] value ''
+detections during the alert: [{"id": "VEHICLE-A01", "kind": "asset", "label": "Incident vehicle A01", "value": "124 \u00b0C", "conf": 0.9200000166893005, "box": [0.17299999296665192, 0.4000000059604645, 0.9819999933242798, 1.0]}, {"id": "HOTSPOT-VEHICLE-A01", "kind": "hotspot", "label": "Hot spot \u00b7 Incident vehicle A01", "value": "124 \u00b0C", "conf": 0.9100000262260437, "box": [0.41999998688697815, 0.4020000100135803, 0.5870000123977661, 0.6520000100135803]}, {"id": "VAPOUR-VEHICLE-A01", "kind": "vapour", "label": "Vapour plume", "value": "", "conf": 0.6800000071525574, "box": [0.28700000047683716, 0.0, 0.7630000114440918, 0.6489999890327454]}, {"id": "VEHICLE-1", "kind": "vehicle", "label": "Car", "value": "", "conf": 0.6399999856948853, "box": [0.6520000100135803, 0.4000000059604645, 1.0, 0.9879999756813049]}]
+assistant lines during the mission (from 13:22:24):
+   + 35 s  assistant (guide): Mobile incident office: 17.9 dB, within band.
+   + 48 s  assistant (guide): Response vehicle P-12: 72.1 %, within band.
+   + 61 s  assistant (guide): Incident vehicle A01 is rising 12.3 °C a minute; out of band in about 15 seconds. Shall I inspect it?
+   + 70 s  assistant (guide): Roadside lighting mast: 81.3 %, within band.
+   + 84 s  assistant (guide): Mobility charging point is out of band at 59.1 °C. Shall I open a work order?
+   +111 s  assistant (guide): Critical alert: engine-bay heat and fuel leak at Incident vehicle A01. Do you acknowledge? Say yes, or press A.
+   +164 s  assistant (guide): North cordon B-02 is out of band at 26.0 %. Shall I open a work order?

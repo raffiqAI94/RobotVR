@@ -1,0 +1,917 @@
+
+====================================================================================================
+1. Speech normaliser and input normaliser
+====================================================================================================
+    Critical alert: Transfer pump P-14, bearing temperature 96 °C. Press A or say acknowledge. → Critical alert: Transfer pump P fourteen, bearing temperature ninety six degrees Celsius. Press Eigh or say acknowledge.
+    Valve manifold V-107: 4.2 bar, within band (3.8–4.6 bar).  → Valve manifold V one oh seven: four point two bar, within band three point eight to four point six bar.
+    Rover charging dock at 25.2 V                              → Rover charging dock at twenty five point two volts
+    Heat exchanger E-08: 49.0 °C                               → Heat exchanger E oh eight: forty nine degrees Celsius
+    Storage vessel T-101 at 67.8 %                             → Storage vessel T one oh one at sixty seven point eight percent
+    Transfer gallery P-203 reads 5.6 mm/s                      → Transfer gallery P two oh three reads five point six millimetres per second
+    HC gas 5.4 % LEL, H2S 1.6 ppm                              → Hydrocarbon gas five point four percent LEL, H two S one point six parts per million
+    WO-001 opened · Incident vehicle A01                       → Work order one opened, Incident vehicle Eigh oh one
+    Checkpoint 4/6 · TATWEER ROVER R-01 at ADNOC               → Checkpoint four of six, Tatweer Rover R oh one at Adnoc
+    Maintenance crew M-2 arrives in 14 s, 1 metre away         → Maintenance crew M two arrives in fourteen seconds, one metre away
+    152 metres in 2 minutes 33 seconds, battery 92 %           → One hundred and fifty two metres in two minutes thirty three seconds, battery ninety two percent
+    14 input normalisations checked
+
+====================================================================================================
+2. Recorded mission: questions at each stage, and the guidance heard along the way  (speech off: durations estimated)
+====================================================================================================
+       0.0 s  guide (p1,  4.6 s, no audio)  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+       5.5 s  guide (p1,  4.9 s, no audio)  The robot is patrolling on its own. Say take control to drive it yourself.
+
+--- autonomous patrol, heading to checkpoint 2 (mission time 9 s) ---
+    Q: status                                       [status]
+       Autonomous patrol, heading to checkpoint 2 of 6, Valve manifold V-107. 1 inspected, 3 assets out of band, battery 96 %.
+    Q: what's happening                             [status]
+       Autonomous patrol, heading to checkpoint 2 of 6, Valve manifold V-107. 1 inspected, 3 assets out of band, battery 96 %.
+    Q: anything need attention                      [attention]
+       3 assets are out of band: Transfer pump P-14 at 81.9 °C, Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+    Q: which assets are out of band                 [attention]
+       3 assets are out of band: Transfer pump P-14 at 81.9 °C, Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+    Q: battery                                      [battery]
+       Robot battery is at 96 %, after 5 metres travelled.
+    Q: where are we                                 [where]
+       On the digital twin of ADNOC Refinery. The robot is 5 metres from checkpoint 2, Valve manifold V-107, near Environmental mast.
+    Q: how far to the next checkpoint               [distance]
+       Checkpoint 2, Valve manifold V-107, is 5 metres ahead.
+    Q: what's next                                  [next]
+       Next is checkpoint 2 of 6, Valve manifold V-107, 5 metres ahead. 5 checkpoints remain.
+    Q: how many checkpoints are left                [next]
+       5 checkpoints remain, starting with Valve manifold V-107.
+    Q: what is the reading on the pump              [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: tell me about V-107                          [asset]
+       Valve manifold V-107: indicated pressure 4.2 bar, within band. The robot is on its way to it.
+    Q: is the exchanger ok                          [asset]
+       Yes. Heat exchanger E-08 outlet temperature is 48.8 °C, within band.
+    Q: what's the pressure                          [asset]
+       Valve manifold V-107: indicated pressure 4.2 bar, within band.
+    Q: what is the vibration                        [asset]
+       Transfer gallery P-203: support vibration 5.6 mm/s, out of band. A work order is recommended.
+    Q: P 14                                         [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: pump fourteen                                [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: the transfer pump                            [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: pump                                         [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: how is P-14 doing                            [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: bearing temperature                          [asset]
+       Transfer pump P-14: bearing temperature 81.9 °C, out of band. A work order is recommended.
+    Q: tell me about v one oh seven                 [asset]
+       Valve manifold V-107: indicated pressure 4.2 bar, within band. The robot is on its way to it.
+    Q: what about the tank                          [asset]
+       Storage vessel T-101: level indication 68.2 %, within band. It is 30 metres from the robot and not yet inspected on this patrol.
+    Q: status of the valve and the tank             [asset+asset]
+       Valve manifold V-107: indicated pressure 4.2 bar, within band. The robot is on its way to it. Storage vessel T-101: level indication 68.2 %, within band.
+    Q: show me the tank                             [select]
+       Selected. Level indication 68.2 %, within band.   → [{"cmd": "select", "s": "TANK-T101"}]
+    Q: show me the tank on thermal                  [select]
+       Selected. Level indication 68.2 %, within band. On the thermal view.   → [{"cmd": "select", "s": "TANK-T101"}]   ui [{"ui": "view", "s": "thermal"}]
+    Q: select the heat exchanger                    [select]
+       Selected. Outlet temperature 48.8 °C, within band.   → [{"cmd": "select", "s": "HX-E08"}]
+    Q: where is the gallery                         [locate]
+       Transfer gallery P-203 is 10 metres from the robot, to your right. It is now selected.   → [{"cmd": "select", "s": "RACK-P203"}]
+    Q: go to the pump                               [goto]
+       On it. Leaving the patrol: 28 metres away. The scan starts on arrival; then say continue the patrol.   → [{"cmd": "select", "s": "PUMP-P14"}, {"cmd": "goto"}]
+    Q: drive to checkpoint three                    [goto]
+       Okay, sending the robot. Leaving the patrol: Heat exchanger E-08, 12 metres away. The scan starts on arrival; then say continue the patrol.   → [{"cmd": "select", "s": "HX-E08"}, {"cmd": "goto"}]
+    Q: go to the next checkpoint                    [goto]
+       Heading there now. Leaving the patrol: Valve manifold V-107, 5 metres away. The scan starts on arrival; then say continue the patrol.   → [{"cmd": "select", "s": "VALVE-V107"}, {"cmd": "goto"}]
+    Q: start the patrol                             [auto]
+       The patrol is already running: the robot is heading to checkpoint 2 of 6, Valve manifold V-107.
+    Q: stop                                         [stop]
+       Robot stopped. You have manual control; say continue the patrol to resume.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}]
+    Q: hold                                         [stop]
+       Robot stopped. You have manual control; say continue the patrol to resume.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}]
+    Q: take manual control                          [manual]
+       You have manual control. The left stick drives. Next is checkpoint 2, Valve manifold V-107, 5 metres ahead.   → [{"cmd": "mode", "s": "manual"}]
+    Q: return to dock                               [dock]
+       On it. Back to the dock, with 5 checkpoints not inspected. The report follows when it docks.   → [{"cmd": "mission", "s": "dock"}]
+    Q: go home                                      [dock]
+       Okay. Back to the dock, with 5 checkpoints not inspected. The report follows when it docks.   → [{"cmd": "mission", "s": "dock"}]
+    Q: restart the mission                          [restart]
+       Restarting Process Unit Integrity Patrol. The robot is back at the dock; the patrol starts from checkpoint 1.   → [{"cmd": "mission", "s": "restart"}]
+    Q: pause the mission                            [pause]
+       Mission paused. Say resume to continue.   → [{"cmd": "mission", "s": "pause"}]
+    Q: inspect the valve                            [inspect]
+       Scanning now; the reading follows in a few seconds.   → [{"cmd": "select", "s": "VALVE-V107"}, {"cmd": "inspect"}]
+    Q: inspect the pump                             [inspect]
+       On it. It is 28 metres away; driving there, and the scan starts on arrival.   → [{"cmd": "select", "s": "PUMP-P14"}, {"cmd": "goto"}]
+    Q: inspect it                                   [inspect]
+       Which asset should the robot inspect? Select one, or name it.
+    Q: take a photo                                 [photo]
+       Done, photo E-001 saved.   → [{"cmd": "snapshot"}]
+    Q: capture evidence                             [photo]
+       Done, photo E-001 saved.   → [{"cmd": "snapshot"}]
+    Q: flag the pump                                [flag]
+       Flagged for follow-up; it will be in the report.   → [{"cmd": "select", "s": "PUMP-P14"}, {"cmd": "flag"}]
+    Q: open a work order                            [workorder]
+       Which asset? Out of band: Transfer pump P-14, Transfer gallery P-203 and Rover charging dock.
+    Q: open a work order for P-203                  [workorder]
+       Done. Work order opened. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+    Q: verify the repair                            [verify]
+       No repair is waiting for verification. A work order is serviced first, then verified by the robot.
+    Q: acknowledge                                  [ack]
+       There is no active alert to acknowledge.
+    Q: dispatch the crew                            [dispatch]
+       There is no active alert, so no crew is needed. Transfer pump P-14 is out of band: say open a work order.
+    Q: what happened                                [what_happened]
+       No incident on this mission so far. Latest event: checkpoint 1 of 6, Environmental mast, supply voltage 12.1 V, normal.
+    Q: what should I do                             [advise]
+       Nothing is needed: the robot is heading to checkpoint 2, Valve manifold V-107.
+    Q: thermal                                      [view]
+       Thermal view.   ui [{"ui": "view", "s": "thermal"}]
+    Q: normal camera                                [view]
+       Inspection camera.   ui [{"ui": "view", "s": "ptz"}]
+    Q: drone view                                   [view]
+       Overview from the drone.   ui [{"ui": "view", "s": "uav"}]
+    Q: overview                                     [view]
+       Overview from the drone.   ui [{"ui": "view", "s": "uav"}]
+    Q: show the map                                 [map]
+       Site map.   ui [{"ui": "map"}]
+    Q: zoom in                                      [zoom]
+       Zooming in.   → [{"cmd": "ptz", "a": 0, "b": 0, "c": 0.5}]
+    Q: zoom out                                     [zoom]
+       Zooming out.   → [{"cmd": "ptz", "a": 0, "b": 0, "c": -0.5}]
+    Q: switch to civil defence                      [site]
+       Switching to Civil Defence Station. The robot there will be online in a few seconds.   → [{"cmd": "site", "s": "civildefence"}]
+    Q: switch to police                             [site]
+       Switching to Police Traffic District. The robot there will be online in a few seconds.   → [{"cmd": "site", "s": "police"}]
+    Q: switch to the refinery                       [site]
+       ADNOC Refinery is already on screen.
+    Q: generate the report                          [report]
+       So far: 1 of 6 checkpoints inspected, 1 normal, no findings, 5 metres travelled in 9 seconds. The full report is issued when the robot docks.   ui [{"ui": "report"}]
+    Q: help                                         [help]
+       I report status, readings and alerts, send the robot to assets, run inspections and work orders, switch camera views and summarise the mission. Try: status, tell me about the manifold, or take manual control.
+    Q: what can you do                              [help]
+       I report status, readings and alerts, send the robot to assets, run inspections and work orders, switch camera views and summarise the mission. Try: status, tell me about the manifold, or take manual control.
+    Q: how do I drive                               [controls]
+       Push the left stick forward or back to move, and left or right to turn the robot. You can look around freely with your head while you drive.
+    Q: how do I talk to you                         [controls]
+       Hold the left grip while you speak, then release it. I answer by voice and on the panel.
+    Q: who are you                                  [identity]
+       I am the Live Ops assistant, the operations copilot of this control room. I report live readings and alerts and carry out your commands.
+    Q: what is this                                 [about]
+       This is Tatweer Live Ops: remote robotic inspection with a live surround view, AI monitoring of asset readings, guided incident response, maintenance work orders and automatic reporting. It is shown here on a digital twin of the site, with a simulated robot.
+    Q: what does this system do                     [about]
+       This is Tatweer Live Ops: remote robotic inspection with a live surround view, AI monitoring of asset readings, guided incident response, maintenance work orders and automatic reporting. It is shown here on a digital twin of the site, with a simulated robot.
+    Q: is this a real refinery                      [reality]
+       This is a digital twin of ADNOC Refinery, driven by a simulated robot, and every reading is simulated. The control room, the video link and the workflow are what an operator would use.
+    Q: is this deployed at ADNOC                    [commercial]
+       I can only speak about the live situation in this demonstration. For deployments and commercial questions, please ask the team at the stand.
+    Q: tell me a joke                               [unknown]
+       I did not understand that. You can say: status, tell me about the manifold, or take manual control.
+    Q: will it rain tomorrow                        [unknown]
+       I did not understand that. You can say: status, tell me about the manifold, or take manual control.
+    Q: I like it                                    [unknown]
+       I did not understand that. You can say: status, tell me about the manifold, or take manual control.
+    Q:                                              [empty]
+       Please ask a question or give an instruction.
+      11.4 s  guide (p1,  2.9 s, no audio)  Environmental mast: 12.1 V, within band.
+      17.3 s  guide (p1,  4.3 s, no audio)  Valve manifold V-107: 4.2 bar, within band.
+      26.9 s  guide (p1,  4.6 s, no audio)  Heat exchanger E-08: 49.1 °C, within band.
+      51.5 s  guide (p3,  5.9 s, no audio)  Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+
+--- alert raised at the pump (mission time 52 s) ---
+    Q: status                                       [status]
+       Critical alert at Transfer pump P-14: bearing temperature 96 °C against a 75 °C limit, awaiting acknowledgement. 4 of 6 checkpoints inspected.
+    Q: what happened                                [what_happened]
+       Bearing over-temperature at Transfer pump P-14: thermal camera reads 96 °C on the drive-end bearing against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: anything need attention                      [attention]
+       Critical alert at Transfer pump P-14, awaiting acknowledgement. Also out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V.
+    Q: is the pump ok                               [asset]
+       No. Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: what is the reading on this one              [asset]
+       Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: tell me about it                             [asset]
+       Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: what is this one                             [asset]
+       Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: is it ok                                     [asset]
+       No. Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+    Q: will it rain tomorrow                        [unknown]
+       I did not understand that. You can say: acknowledge, what happened, or thermal view.
+    Q: go to the tank                               [goto]
+       The robot is holding on the active alert and cannot leave until the incident is closed.
+    Q: inspect it                                   [inspect]
+       Handle the active alert first. The robot will inspect again once the incident is closed.
+    Q: start the patrol                             [auto]
+       The robot is holding on the alert and resumes when the incident is closed. Acknowledge it, then dispatch Maintenance crew M-2. Do you acknowledge?
+    Q: return to dock                               [dock]
+       The alert at Transfer pump P-14 is still open, and recalling the robot would close the incident. Finish the response first, or say return to dock anyway.
+    Q: stop                                         [stop]
+       The robot is already holding position on the alert.
+    Q: take a photo                                 [photo]
+       Done, photo E-002 saved. It is filed with the incident.   → [{"cmd": "snapshot"}]
+    Q: is the crew on the way                       [crew]
+       Not yet. Maintenance crew M-2 has not been dispatched. Shall I send them?
+    Q: dispatch the crew                            [dispatch]
+       Acknowledged, and Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+    Q: acknowledge and dispatch                     [ack+dispatch]
+       Alert acknowledged. Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "ack"}, {"cmd": "dispatch"}]
+    Q: what should I do                             [advise]
+       An alert is open at Transfer pump P-14. Acknowledge it, then dispatch Maintenance crew M-2. Do you acknowledge?
+    Q: yes                                          [ack]
+       Alert acknowledged. Shall I dispatch Maintenance crew M-2?   → [{"cmd": "ack"}]
+    Q: acknowledge                                  [ack]
+       Alert acknowledged. Shall I dispatch Maintenance crew M-2?   → [{"cmd": "ack"}]
+    Q: a knowledge the alert                        [ack]
+       Alert acknowledged. Shall I dispatch Maintenance crew M-2?   → [{"cmd": "ack"}]
+
+--- alert acknowledged (mission time 56 s) ---
+    Q: acknowledge                                  [ack]
+       The alert is already acknowledged. Shall I dispatch Maintenance crew M-2?
+    Q: what should I do                             [advise]
+       Next, dispatch Maintenance crew M-2 to Transfer pump P-14. Shall I dispatch them?
+    Q: send the maintenance crew                    [dispatch]
+       Done. Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+    Q: status                                       [status]
+       Alert at Transfer pump P-14 is acknowledged: bearing temperature 96.1 °C, limit 75 °C. Maintenance crew M-2 has not been dispatched yet.
+      59.1 s  guide (p2,  3.9 s, no audio)  Acknowledged in 5 seconds. Shall I dispatch Maintenance crew M-2?
+      64.4 s  guide (p2,  3.3 s, no audio)  Maintenance crew M-2 dispatched, arriving in 14 seconds.
+
+--- crew dispatched (mission time 65 s) ---
+    Q: dispatch                                     [dispatch]
+       Maintenance crew M-2 is already on the way, arriving in 10 seconds.
+    Q: when will the crew arrive                    [distance]
+       Maintenance crew M-2 arrives in 10 seconds.
+    Q: status                                       [status]
+       Maintenance crew M-2 is on the way to Transfer pump P-14, arriving in 10 seconds. Bearing temperature is 95.9 °C against a 75 °C limit.
+    Q: what should I do                             [advise]
+       Maintenance crew M-2 arrives in 10 seconds. Keep the camera on Transfer pump P-14; a photo now adds evidence to the report.
+      75.5 s  guide (p2,  4.9 s, no audio)  Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+
+--- crew on scene (mission time 76 s) ---
+    Q: status                                       [status]
+       Maintenance crew M-2 is on scene at Transfer pump P-14. Bearing temperature is now 95.9 °C against a 75 °C limit, and the robot is verifying.
+    Q: what is the reading on the pump              [asset]
+       Transfer pump P-14: bearing temperature 95.9 °C, critical, against a 75 °C limit. Maintenance crew M-2 is on scene.
+      84.6 s  guide (p2,  4.3 s, no audio)  Incident closed: Transfer pump P-14 verified at 54 °C.
+
+--- incident closed, patrol resumed (mission time 88 s) ---
+    Q: what happened                                [what_happened]
+       Bearing over-temperature at Transfer pump P-14. Acknowledged in 5 seconds; pump isolated and standby pump P-15 online, and the reading is back to 54 °C.
+    Q: is the pump ok                               [asset]
+       Yes. Transfer pump P-14 bearing temperature is 53.9 °C, within band. It was restored and verified on this mission, work order closed.
+    Q: what did the robot find                      [findings]
+       1 finding so far: Transfer pump P-14, resolved and verified at 54 °C. 3 checkpoints within band.
+    Q: anything need attention                      [attention]
+       2 assets are out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+     122.6 s  guide (p1,  4.6 s, no audio)  Storage vessel T-101: 67.8 %, within band.
+     147.7 s  guide (p2,  7.9 s, no audio)  Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?
+
+--- checkpoint 6 read out of band (mission time 148 s) ---
+
+--- … (mission time 148 s) ---
+
+--- … (mission time 149 s) ---
+
+--- … (mission time 149 s) ---
+    Q: what should I do                             [advise]
+       Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?
+    Q: open a work order                            [workorder]
+       Done. Work order opened on Transfer gallery P-203. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+    Q: flag it                                      [flag]
+       Flagged Transfer gallery P-203 for follow-up; it will be in the report.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "flag"}]
+    Q: yes                                          [workorder]
+       All set. Work order opened on Transfer gallery P-203. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+
+--- mission complete, robot docked (mission time 154 s) ---
+     156.8 s  guide (p2,  6.9 s, no audio)  Mission complete: 6 checkpoints, 2 findings, 152 metres. The report is ready. Shall I open it?
+    Q: generate the report                          [report]
+       Mission complete in 2 minutes 33 seconds, 152 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 5 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s. The report is on screen.   ui [{"ui": "report"}]
+    Q: summarise the mission                        [report]
+       Mission complete in 2 minutes 33 seconds, 152 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 5 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s. The report is on screen.   ui [{"ui": "report"}]
+    Q: status                                       [status]
+       Mission complete in 2 minutes 33 seconds, 152 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 5 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s.
+    Q: what's next                                  [next]
+       Nothing is left: the mission is complete and the report is ready.
+    Q: start the patrol                             [auto]
+       Starting a new autonomous patrol: 6 checkpoints.   → [{"cmd": "mission", "s": "restart"}]
+    Q: return to dock                               [dock]
+       The robot is already at the dock.
+    Q: how long did the mission take                [elapsed]
+       The mission took 2 minutes 33 seconds and the robot travelled 152 metres.
+
+    observe() + guide() cost: 30 microseconds a message (318 messages)
+
+--- guidance heard during the mission ---
+    brief → brief → result → result → result → alert → acked → dispatched → onscene → closed → result → outofband → complete
+
+====================================================================================================
+3. Manual control, idle prompt, maintenance work order, robot offline (states derived from the recording)
+====================================================================================================
+
+--- manual control, robot standing still ---
+    Q: status                                       [status]
+       Manual control. Next is checkpoint 2 of 6, Valve manifold V-107, 5 metres away. 1 inspected, 3 assets out of band, battery 96 %.
+    Q: take manual control                          [manual]
+       You already have manual control. The left stick drives. Next is checkpoint 2, Valve manifold V-107, 5 metres ahead.
+    Q: start the patrol                             [auto]
+       Autonomous patrol engaged. The robot is heading to checkpoint 2 of 6, Valve manifold V-107.   → [{"cmd": "mode", "s": "auto"}]
+    Q: continue patrol                              [auto]
+       Autonomous patrol engaged. The robot is heading to checkpoint 2 of 6, Valve manifold V-107.   → [{"cmd": "mode", "s": "auto"}]
+    Q: stop                                         [stop]
+       The robot is standing still, under your manual control.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}]
+    Q: what should I do                             [advise]
+       Drive to checkpoint 2, Valve manifold V-107, 5 metres ahead, or shall I start the patrol?
+    Q: go to the valve                              [goto]
+       On it. 5 metres away. The scan starts on arrival.   → [{"cmd": "select", "s": "VALVE-V107"}, {"cmd": "goto"}]
+     20.5 s idle  guide  Next is checkpoint 2, Valve manifold V-107, 5 metres ahead. Shall I take the robot there?
+     65.5 s idle  guide  Next is checkpoint 2, Valve manifold V-107, 5 metres ahead. Shall I take the robot there?
+    Q: yes                                          [goto]
+       Okay, sending the robot. Valve manifold V-107, 5 metres away. The scan starts on arrival.   → [{"cmd": "select", "s": "VALVE-V107"}, {"cmd": "goto"}]
+    Q: go to it                                     [goto]
+       Heading there now. Valve manifold V-107, 5 metres away. The scan starts on arrival.   → [{"cmd": "select", "s": "VALVE-V107"}, {"cmd": "goto"}]
+
+--- manual arrival at a checkpoint ---
+    guide  Checkpoint 2, Valve manifold V-107. Scanning, hold still.
+    guide  Valve manifold V-107: 4.2 bar, within band.
+
+--- robot sent to an asset: stop must release it ---
+    Q: stop                                         [stop]
+       Robot stopped. You have manual control; say continue the patrol to resume.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}, {"cmd": "drive", "a": 0, "b": 0.25}]
+    Q: status                                       [status]
+       The robot is driving itself to Storage vessel T-101. 1 inspected, 3 assets out of band, battery 96 %.
+
+--- voice agent: emergency stop, resume, product questions, offers that wait for an answer ---
+    Q: emergency stop                               [estop]
+       Robot stopped. Say resume when you are ready.   → [{"cmd": "mission", "s": "pause"}, {"cmd": "drive", "a": 0, "b": 0}]   ui [{"ui": "stop"}]
+    Q: resume                                       [resume]
+       Resuming, under manual control.   → [{"cmd": "mission", "s": "resume"}]
+    Q: what should I do                             [advise]
+       The robot is stopped. Shall I resume the mission?
+    Q: yes                                          [resume]
+       Resuming, under manual control.   → [{"cmd": "mission", "s": "resume"}]
+    Q: what does this do for a civil defence station [sector]
+       For a civil defence station it keeps watch over readiness and fire risk. Water points, appliances and generators are checked on patrol; smoke or heat raises an alert, and the response is dispatched and verified from the control room.
+    Q: how would the police use it                  [sector]
+       For a police district it gives eyes on a scene before anyone walks in. The robot approaches an incident vehicle and reads heat and gas, and the control room dispatches patrol and recovery with the evidence attached.
+    Q: where does the AI run                        [where_ai]
+       I run on the site workstation itself: speech recognition, answers and my voice. Nothing is sent to a cloud service; only the encrypted site link carries video and commands to this control room.
+    Q: can it connect to a real robot               [integration]
+       The control room talks to the robot through one message link, so it is designed to connect to a physical inspection robot in place of this digital twin, and to hand work orders and reports to a maintenance system. For specific robots and systems, please ask the team at the stand.
+    Q: quiet                                        [hush]
+          ui [{"ui": "hush"}]
+
+--- maintenance work order on the out-of-band gallery ---
+    Q: is it ok                                     [asset]
+       No. Transfer gallery P-203 support vibration is 5.6 mm/s, outside its 0–4.5 mm/s band. A work order is recommended.
+    Q: what's the band                              [asset]
+       Transfer gallery P-203: the band is 0–4.5 mm/s. It reads 5.6 mm/s, out of band.
+    Q: open a work order                            [workorder]
+       Done. Work order opened on Transfer gallery P-203. Shall I start the service?   → [{"cmd": "wo", "s": "diagnose"}]
+    order step 1  guide  WO-002 opened on Transfer gallery P-203. Shall I start the service?
+    Q: open a work order                            [workorder]
+       WO-002 is already open on Transfer gallery P-203. Shall I start the service?
+    Q: what should I do                             [advise]
+       A work order is open on Transfer gallery P-203. Shall I start the service?
+    Q: start the service                            [service]
+       On it. Service started on Transfer gallery P-203, about 10 seconds. I will tell you when it is ready to verify.   → [{"cmd": "wo", "s": "service"}]
+    Q: verify the repair                            [verify]
+       There is nothing to verify on Transfer gallery P-203 yet. Shall I start the service?
+    order step 2  guide  Service started on Transfer gallery P-203, about 10 seconds.
+    Q: verify the repair                            [verify]
+       Service is still in progress on Transfer gallery P-203. Verify when it completes.
+    Q: what is the status of the work order         [wo_status]
+       Transfer pump P-14 is verified and closed; Transfer gallery P-203 (WO-002) is in service.
+    order step 3  guide  Service complete on Transfer gallery P-203. Shall I send the robot to verify it?
+    Q: what should I do                             [advise]
+       Service is complete on Transfer gallery P-203, 30 metres away. Shall I send the robot to verify it?
+    Q: verify the repair                            [verify]
+       On it. It is 30 metres away; I will verify as soon as the robot is within 12 metres.   → [{"cmd": "goto"}]
+    Q: verify the repair                            [verify]
+       Verifying Transfer gallery P-203 now.   → [{"cmd": "wo", "s": "validate"}]
+    order step 4  guide  Transfer gallery P-203 verified at 2.3 mm/s. Work order closed.
+    Q: verify the repair                            [verify]
+       Transfer gallery P-203 is already verified and its work order is closed.
+    Q: return to dock                               [dock]
+       Okay. Back to the dock. The report follows when it docks.   → [{"cmd": "mission", "s": "dock"}]
+
+--- headset joins mid-mission; guidance switched off; robot offline ---
+    guide  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+    guide  Drive to checkpoint 2, Valve manifold V-107, with the left stick, or shall I start the patrol?
+    Q: stop talking                                 [hush]
+          ui [{"ui": "hush"}]
+    Q: guidance off                                 [quiet]
+       Guidance is off. I will still answer when you ask.   ui [{"ui": "guide", "on": false}]
+    Q: status                                       [status]
+       The robot is not connected, so I have no live data yet.
+    Q: go to the pump                               [goto]
+       The robot is not connected, so I have no live data yet.
+    Q: what is this                                 [about]
+       This is Tatweer Live Ops: remote robotic inspection with a live surround view, AI monitoring of asset readings, guided incident response, maintenance work orders and automatic reporting. It is shown here on a digital twin of the site, with a simulated robot.
+    Q: thermal                                      [view]
+       Thermal view.   ui [{"ui": "view", "s": "thermal"}]
+
+====================================================================================================
+4. The other two sites: asset names as people say them (states built from the site catalogues)
+====================================================================================================
+    Q: tell me about the generator                  [asset]
+       Standby generator G-02: enclosure temperature 118 °C, critical, against a 70 °C limit. The alert is waiting for acknowledgement.
+    Q: G 02                                         [asset]
+       Standby generator G-02: enclosure temperature 118 °C, critical, against a 70 °C limit. The alert is waiting for acknowledgement.
+    Q: generator g zero two                         [asset]
+       Standby generator G-02: enclosure temperature 118 °C, critical, against a 70 °C limit. The alert is waiting for acknowledgement.
+    Q: what is the reading on the hydrant           [asset]
+       Water point H-3: reads 6.2 bar, within band.
+    Q: is the fire truck ok                         [asset]
+       No. Aerial rescue appliance R-01 reads 23.4 V, out of band. A work order is recommended.
+    Q: the breathing apparatus                      [asset]
+       Breathing apparatus rack: reads 83.0 %, out of band. A work order is recommended.
+    Q: how is the hose trolley                      [asset]
+       Hose service trolley: reads 98.0 %, within band.
+    Q: what about the training tower                [asset]
+       Training tower: reads 24.4 V, within band. It is 4 metres from the robot and not yet inspected on this patrol.
+    Q: this one                                     [asset]
+       Standby generator G-02: enclosure temperature 118 °C, critical, against a 70 °C limit. The alert is waiting for acknowledgement.
+    Q: show me the hydrant                          [select]
+       Selected. Reading 6.2 bar, within band.   → [{"cmd": "select", "s": "HYDRANT-H3"}]
+    Q: what happened                                [what_happened]
+       Smoke and over-temperature at Standby generator G-02: thermal camera reads 118 °C on the housing against a 70 °C limit. The alert is waiting for acknowledgement.
+    Q: what should I do                             [advise]
+       An alert is open at Standby generator G-02. Acknowledge it, then dispatch Fire crew Alpha. Do you acknowledge?
+    Q: dispatch the fire crew                       [dispatch]
+       Acknowledged, and Fire crew Alpha is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+    Q: is this real                                 [reality]
+       This is a digital twin of Civil Defence Station, driven by a simulated robot, and every reading is simulated. The control room, the video link and the workflow are what an operator would use.
+    Q: switch to the refinery                       [site]
+       Switching to ADNOC Refinery. The robot there will be online in a few seconds.   → [{"cmd": "site", "s": "adnoc"}]
+    Q: switch to civil defence                      [site]
+       Civil Defence Station is already on screen.
+    Q: tell me about the vehicle                    [asset]
+       Incident vehicle A01: engine-bay temperature 124 °C, critical, against a 60 °C limit. The alert is waiting for acknowledgement.
+    Q: the incident vehicle                         [asset]
+       Incident vehicle A01: engine-bay temperature 124 °C, critical, against a 60 °C limit. The alert is waiting for acknowledgement.
+    Q: A 01                                         [asset]
+       Incident vehicle A01: engine-bay temperature 124 °C, critical, against a 60 °C limit. The alert is waiting for acknowledgement.
+    Q: the police car                               [asset]
+       Response vehicle P-12: reads 72.0 %, within band.
+    Q: P twelve                                     [asset]
+       Response vehicle P-12: reads 72.0 %, within band.
+    Q: how is the van                               [asset]
+       Mobile incident office: reads 18.0 dB, within band.
+    Q: the barrier                                  [asset]
+       North cordon B-02: reads 26.0 %, out of band. A work order is recommended.
+    Q: what is the reading on the charging point    [asset]
+       Mobility charging point: reads 59.0 °C, out of band. A work order is recommended.
+    Q: the lighting mast                            [asset]
+       Roadside lighting mast: reads 81.0 %, within band.
+    Q: send the patrol                              [dispatch]
+       Acknowledged, and Patrol P-12 with recovery unit is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+    Q: status                                       [status]
+       Critical alert at Incident vehicle A01: engine-bay temperature 124 °C against a 60 °C limit, awaiting acknowledgement. 4 of 6 checkpoints inspected.
+    Q: acknowledge                                  [ack]
+       Alert acknowledged. Shall I dispatch Patrol P-12 with recovery unit?   → [{"cmd": "ack"}]
+
+====================================================================================================
+7. Voice agent: follow-ups, explanations, trends, offers, tasks, interruptions (recording + stand-in robot)
+====================================================================================================
+
+--- answers from what was observed (recording replay) ---
+       0.0 s  guide (p1,  4.6 s, no audio)  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+       5.5 s  guide (p1,  4.9 s, no audio)  The robot is patrolling on its own. Say take control to drive it yourself.
+      11.4 s  guide (p1,  2.9 s, no audio)  Environmental mast: 12.1 V, within band.
+      17.3 s  guide (p1,  4.3 s, no audio)  Valve manifold V-107: 4.2 bar, within band.
+      26.9 s  guide (p1,  4.6 s, no audio)  Heat exchanger E-08: 49.1 °C, within band.
+
+--- heading to the pump (mission time 28 s) ---
+    Q: brief me                                     [briefing]
+       This is the Process Unit Integrity Patrol on a digital twin of ADNOC Refinery: Tatweer Rover R-01 inspects 6 checkpoints and monitors 7 assets. 3 of 6 are inspected; out of band: Transfer pump P-14 and Transfer gallery P-203. The robot is patrolling on its own, heading to checkpoint 4, Transfer pump P-14.
+    Q: is the exchanger getting hotter?             [trend]
+       No, steady at about 49.1 °C over the last 25 seconds, within band.
+    Q: is it stable?                                [trend]
+       Yes, steady at about 49.1 °C over the last 25 seconds, within band.
+    Q: what is the worst reading?                   [compare]
+       The worst is Transfer pump P-14 at 82.4 °C, out of band. Next is Transfer gallery P-203 at 5.6 mm/s, out of band.
+    Q: which is the hottest?                        [compare]
+       Transfer pump P-14, at 82.4 °C, out of band.
+    Q: compare the pump and the exchanger           [compare]
+       Transfer pump P-14 at 82.4 °C, out of band; Heat exchanger E-08 at 49.1 °C, within band.
+    Q: how long until the mission is done?          [eta_mission]
+       3 of 6 done after 28 seconds. About 1 minute 20 seconds to go: 3 checkpoints and the drive back to the dock.
+    Q: tell me about the pump                       [asset]
+       Transfer pump P-14: bearing temperature 82.4 °C, out of band. A work order is recommended.
+    Q: why?                                         [explain]
+       Because it reads 82.4 °C, outside the band set for it. I learn the exact band when the robot inspects it or you select it. The recommended check: review the bearing temperature trend.
+    Q: what does that mean?                         [explain]
+       Out of band means the reading is outside the normal range set for this asset. It is not an emergency, but maintenance should look at it, which is what a work order does. Shall I open one?
+    Q: what would you do?                           [advise]
+       I would open a work order on Transfer pump P-14, so maintenance can review the bearing temperature trend. Shall I open one?
+    Q: and the dock?                                [asset]
+       Rover charging dock: reads 23.2 V, out of band. A work order is recommended.
+    Q: what about its trend?                        [trend]
+       Steady at about 23.2 V over the last 25 seconds, outside its band.
+    Q: go there                                     [goto]
+       On it. Leaving the patrol: Rover charging dock, 12 metres away. The scan starts on arrival; then say continue the patrol.   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "goto"}]
+    Q: flag the gallery                             [flag]
+       Flagged for follow-up; it will be in the report.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "flag"}]
+    Q: do the same for the dock                     [flag]
+       Flagged for follow-up; it will be in the report.   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "flag"}]
+    Q: what did you just say?                       [repeat]
+       Flagged for follow-up; it will be in the report.
+      51.5 s  guide (p3,  5.9 s, no audio)  Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+
+--- alert raised (mission time 52 s) ---
+    Q: is the pump getting hotter?                  [trend]
+       Yes: rising, from 82 to 96 °C in the last 30 seconds, still above the 75 °C limit.
+    Q: why?                                         [explain]
+       Because its bearing temperature is 96 °C, above the 75 °C limit. Vapour visible at the seal.
+    Q: what is the worst reading?                   [compare]
+       The worst is Transfer pump P-14 at 96 °C, 21 °C above the limit. Next is Transfer gallery P-203 at 5.6 mm/s, out of band.
+    Q: how much longer?                             [eta_mission]
+       4 of 6 done after 51 seconds. Once the incident is closed, about 1 minute more: 2 checkpoints and the drive back to the dock.
+      59.1 s  guide (p2,  3.9 s, no audio)  Acknowledged in 5 seconds. Shall I dispatch Maintenance crew M-2?
+      64.4 s  guide (p2,  3.3 s, no audio)  Maintenance crew M-2 dispatched, arriving in 14 seconds.
+      75.5 s  guide (p2,  4.9 s, no audio)  Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+
+--- crew on scene, reading falling (mission time 79 s) ---
+    Q: is the pump cooling down?                    [trend]
+       Yes: falling, from 81.6 to 78.8 °C in the last 30 seconds, still above the 75 °C limit.
+      84.6 s  guide (p2,  4.3 s, no audio)  Incident closed: Transfer pump P-14 verified at 54 °C.
+     122.6 s  guide (p1,  4.6 s, no audio)  Storage vessel T-101: 67.8 %, within band.
+     147.7 s  guide (p2,  7.9 s, no audio)  Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?
+
+--- mission complete (mission time 154 s) ---
+     156.8 s  guide (p2,  6.9 s, no audio)  Mission complete: 6 checkpoints, 2 findings, 152 metres. The report is ready. Shall I open it?
+    Q: summarise the mission                        [report]
+       Mission complete in 2 minutes 33 seconds, 152 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 5 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s. The report is on screen.   ui [{"ui": "report"}]
+    Q: brief me                                     [briefing]
+       This is the Process Unit Integrity Patrol on a digital twin of ADNOC Refinery: Tatweer Rover R-01 inspects 6 checkpoints and monitors 7 assets. The mission is complete, with 2 findings. The robot is at its dock.
+    Q: what's the worst reading?                    [compare]
+       The worst is Transfer gallery P-203 at 5.6 mm/s, 1.1 mm/s above the band. Next is Rover charging dock at 23.2 V, out of band.
+
+--- confirmations are short and vary; hands-free input that is not for the assistant is left alone ---
+    Q: open a work order on the gallery             [workorder]
+       Done. Work order opened. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+    Q: open a work order on the gallery             [workorder]
+       All set. Work order opened. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+    Q: open a work order on the gallery             [workorder]
+       Done. Work order opened. Shall I start the service?   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "wo", "s": "diagnose"}]
+    Q: the conference starts at ten in hall three   [ignored]
+       
+    Q: thank you for watching                       [thanks]
+       You're welcome.
+    Q: uh                                           [ignored]
+       
+    Q: what is the status                           [status]
+       Autonomous patrol, heading to checkpoint 6 of 6, Transfer gallery P-203. 5 inspected, 2 assets out of band, battery 93 %.
+    Q: what does out of band mean?                  [explain]
+       Out of band means a reading is outside the normal range set for that asset. It is not an emergency, but maintenance should look at it, which is what a work order does.
+    Q: hold steady                                  [stop]
+       Robot stopped. You have manual control; say continue the patrol to resume.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}]
+    Q: is the robot stable?                         [robot]
+       Tatweer Rover R-01 is in autonomous mode, moving at 0.5 metres per second, battery 93 %. En route to checkpoint 6/6, Transfer gallery P-203.
+    Q: inspect the gallery and the dock             [task_sweep]
+       On it. Inspecting the gallery and the dock in turn. Say stop to cancel.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "goto"}]
+    Q: check everything                             [attention]
+       2 assets are out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+    Q: walk me through the incident                 [task_walk]
+       Bearing over-temperature at Transfer pump P-14. Acknowledged in 5 seconds; pump isolated and standby pump P-15 online, and the reading is back to 54 °C.
+
+--- a hands-free conversation through the incident and the follow-up work ---
+       51.5 s  assistant Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.   [waits for an answer]
+       51.5 s  operator  "is it getting hotter?"   (hands-free)
+    Q: is it getting hotter?                        [trend]
+       Yes: rising, from 82 to 96 °C in the last 30 seconds, still above the 75 °C limit.
+       51.5 s  assistant Yes: rising, from 82 to 96 °C in the last 30 seconds, still above the 75 °C limit.
+       59.0 s  operator  "yes, acknowledge"
+    Q: yes, acknowledge                             [ack]
+       Alert acknowledged. Shall I dispatch Maintenance crew M-2?   → [{"cmd": "ack"}]
+       59.0 s  assistant Alert acknowledged. Shall I dispatch Maintenance crew M-2?   [waits for an answer]   → [{"cmd": "ack"}]
+       62.0 s  operator  "yes"   (hands-free)
+    Q: yes                                          [dispatch]
+       Done. Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+       62.0 s  assistant Done. Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "dispatch"}]
+       67.0 s  operator  "take a photo"
+    Q: take a photo                                 [photo]
+       Done, photo E-002 saved. It is filed with the incident.   → [{"cmd": "snapshot"}]
+       67.0 s  assistant Done, photo E-002 saved. It is filed with the incident.   → [{"cmd": "snapshot"}]
+       76.0 s  assistant Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+       85.0 s  assistant Incident closed: Transfer pump P-14 verified at 54 °C.
+       85.0 s  operator  "anything else need attention?"
+    Q: anything else need attention?                [attention]
+       2 assets are out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+       85.0 s  assistant 2 assets are out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V. No active alert.
+       95.5 s  operator  "inspect everything that is out of band"
+    Q: inspect everything that is out of band       [task_sweep]
+       On it. Re-inspecting 2 assets, nearest first: the dock and the gallery. Say stop to cancel.   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "goto"}]
+       95.5 s  assistant On it. Re-inspecting 2 assets, nearest first: the dock and the gallery. Say stop to cancel.   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "goto"}]
+      121.5 s  assistant Rover charging dock: still out of band at 23.2 V. Next, Transfer gallery P-203, 7 metres away.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "goto"}]
+      131.0 s  assistant Transfer gallery P-203: still out of band at 5.6 mm/s. Sweep done; both are still out of band. Shall I open a work order for Rover charging dock?   [waits for an answer]
+      131.0 s  operator  "yes"   (hands-free)
+    Q: yes                                          [workorder]
+       All set. Work order opened on Rover charging dock. Shall I start the service?   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "wo", "s": "diagnose"}]
+      131.0 s  assistant All set. Work order opened on Rover charging dock. Shall I start the service?   [waits for an answer]   → [{"cmd": "select", "s": "DOCK-D01"}, {"cmd": "wo", "s": "diagnose"}]
+      135.5 s  operator  "yes"   (hands-free)
+    Q: yes                                          [service]
+       Okay. Service started on Rover charging dock, about 10 seconds. I will tell you when it is ready to verify.   → [{"cmd": "wo", "s": "service"}]
+      135.5 s  assistant Okay. Service started on Rover charging dock, about 10 seconds. I will tell you when it is ready to verify.   → [{"cmd": "wo", "s": "service"}]
+      144.5 s  assistant Service complete on Rover charging dock. Shall I verify the repair?   [waits for an answer]
+      144.5 s  operator  "yes"   (hands-free)
+    Q: yes                                          [verify]
+       Verifying Rover charging dock now.   → [{"cmd": "wo", "s": "validate"}]
+      144.5 s  assistant Verifying Rover charging dock now.   → [{"cmd": "wo", "s": "validate"}]
+      150.0 s  assistant Rover charging dock verified at 25.2 V. Work order closed.
+      150.0 s  operator  "and the gallery?"
+    Q: and the gallery?                             [asset]
+       Transfer gallery P-203: support vibration 5.6 mm/s, out of band. A work order is recommended.
+      150.0 s  assistant Transfer gallery P-203: support vibration 5.6 mm/s, out of band. A work order is recommended.
+      157.5 s  operator  "what would you do?"
+    Q: what would you do?                           [advise]
+       I would open a work order on Transfer gallery P-203. Shall I open one?
+      157.5 s  assistant I would open a work order on Transfer gallery P-203. Shall I open one?   [waits for an answer]
+      163.0 s  operator  "not now"   (hands-free)
+    Q: not now                                      [decline]
+       Understood. Nothing changed.
+      163.0 s  assistant Understood. Nothing changed.
+      164.0 s  operator  "how long until the mission is done?"
+    Q: how long until the mission is done?          [eta_mission]
+       5 of 6 done after 2 minutes 44 seconds. On autopilot it would be about 1 minute more for 1 checkpoint and the drive back to the dock; under manual control it depends on your driving.
+      164.0 s  assistant 5 of 6 done after 2 minutes 44 seconds. On autopilot it would be about 1 minute more for 1 checkpoint and the drive back to the dock; under manual control it depends on your driving.
+      176.5 s  operator  "continue the patrol and tell me when you find something"
+    Q: continue the patrol and tell me when you find something [task_watch]
+       Right away. Patrolling; I will only speak up when I find something.   → [{"cmd": "mode", "s": "auto"}]
+      176.5 s  assistant Right away. Patrolling; I will only speak up when I find something.   → [{"cmd": "mode", "s": "auto"}]
+      204.0 s  assistant Patrol complete, and nothing new is out of band.
+      204.0 s  operator  "stop talking"
+    Q: stop talking                                 [hush]
+          ui [{"ui": "hush"}]
+      204.0 s  assistant (no speech)   ui [{"ui": "hush"}]
+      205.0 s  operator  "emergency stop"
+    Q: emergency stop                               [estop]
+       Robot stopped. Say resume when you are ready.   → [{"cmd": "mission", "s": "pause"}, {"cmd": "drive", "a": 0, "b": 0}]   ui [{"ui": "stop"}]
+      205.0 s  assistant Robot stopped. Say resume when you are ready.   ui [{"ui": "stop"}]   → [{"cmd": "mission", "s": "pause"}, {"cmd": "drive", "a": 0, "b": 0}]
+      207.5 s  operator  "resume"
+    Q: resume                                       [resume]
+       Resuming, under autonomous patrol.   → [{"cmd": "mission", "s": "resume"}]
+      207.5 s  assistant Resuming, under autonomous patrol.   → [{"cmd": "mission", "s": "resume"}]
+      228.5 s  assistant Mission complete: 6 checkpoints, 2 findings, 177 metres. The report is ready. Shall I open it?   [waits for an answer]
+      228.5 s  operator  "yes"   (hands-free)
+    Q: yes                                          [report]
+       Mission complete in 3 minutes 49 seconds, 177 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 8 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s. The report is on screen.   ui [{"ui": "report"}]
+      228.5 s  assistant Mission complete in 3 minutes 49 seconds, 177 metres travelled. Of 6 checkpoints, 4 were normal, with 2 findings: Transfer pump P-14, a critical alert acknowledged in 8 seconds and closed in 33 seconds; and Transfer gallery P-203, out of band at 5.6 mm/s. The report is on screen.   ui [{"ui": "report"}]
+      249.5 s  operator  "the conference starts at ten in hall three"   (hands-free)
+    Q: the conference starts at ten in hall three   [ignored]
+       
+      249.5 s  assistant (nothing: not addressed to the assistant)
+
+--- walkthrough of the open incident, then cancelling tasks ---
+       51.5 s  operator  "take me through the incident"
+    Q: take me through the incident                 [task_walk]
+       Step 1, the facts: bearing over-temperature at Transfer pump P-14, 96 °C against a 75 °C limit. Shall I put it on thermal?
+       51.5 s  assistant Step 1, the facts: bearing over-temperature at Transfer pump P-14, 96 °C against a 75 °C limit. Shall I put it on thermal?   [waits for an answer]
+       61.0 s  operator  "yes"   (hands-free)
+    Q: yes                                          [view]
+       Thermal view. Step 2: acknowledge it, so this control room owns the response. Do you acknowledge?   ui [{"ui": "view", "s": "thermal"}]
+       61.0 s  assistant Thermal view. Step 2: acknowledge it, so this control room owns the response. Do you acknowledge?   [waits for an answer]   ui [{"ui": "view", "s": "thermal"}]
+       66.5 s  operator  "yes"   (hands-free)
+    Q: yes                                          [ack]
+       Alert acknowledged. Step 3: dispatch Maintenance crew M-2. Shall I send them?   → [{"cmd": "ack"}]
+       66.5 s  assistant Alert acknowledged. Step 3: dispatch Maintenance crew M-2. Shall I send them?   [waits for an answer]   → [{"cmd": "ack"}]
+       71.5 s  operator  "yes"   (hands-free)
+    Q: yes                                          [dispatch]
+       Maintenance crew M-2 is on the way. Step 4: capture evidence for the report. Shall I take a photo?   → [{"cmd": "dispatch"}]
+       71.5 s  assistant Maintenance crew M-2 is on the way. Step 4: capture evidence for the report. Shall I take a photo?   [waits for an answer]   → [{"cmd": "dispatch"}]
+       78.0 s  operator  "no"   (hands-free)
+    Q: no                                           [decline]
+       Skipped. Last step: wait for the crew; the robot verifies the reading when they finish. I will tell you when it closes.
+       78.0 s  assistant Skipped. Last step: wait for the crew; the robot verifies the reading when they finish. I will tell you when it closes.
+       86.0 s  assistant Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+       94.5 s  assistant Incident closed: Transfer pump P-14 verified at 54 °C.
+
+    cancel a sweep with 'stop', and with 'emergency stop'
+       94.5 s  operator  "inspect all the out of band assets"
+    Q: inspect all the out of band assets           [task_sweep]
+       On it. Re-inspecting 2 assets, nearest first: the gallery and the dock. Say stop to cancel.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "goto"}]
+       94.5 s  assistant On it. Re-inspecting 2 assets, nearest first: the gallery and the dock. Say stop to cancel.   → [{"cmd": "select", "s": "RACK-P203"}, {"cmd": "goto"}]
+      102.0 s  operator  "stop"
+    Q: stop                                         [cancel_task]
+       Sweep stopped. The robot is holding; you have manual control.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}, {"cmd": "drive", "a": 0, "b": 0.25}]
+      102.0 s  assistant Sweep stopped. The robot is holding; you have manual control.   → [{"cmd": "mode", "s": "manual"}, {"cmd": "drive", "a": 0, "b": 0}, {"cmd": "drive", "a": 0, "b": 0.25}]
+      115.5 s  operator  "inspect all the out of band assets"
+    Q: inspect all the out of band assets           [task_sweep]
+       Okay. Re-inspecting 2 assets, nearest first: the gallery and the dock. Say stop to cancel.   → [{"cmd": "goto"}]
+      115.5 s  assistant Okay. Re-inspecting 2 assets, nearest first: the gallery and the dock. Say stop to cancel.   → [{"cmd": "goto"}]
+      122.5 s  operator  "emergency stop"
+    Q: emergency stop                               [estop]
+       Robot stopped. Say resume when you are ready.   → [{"cmd": "mission", "s": "pause"}, {"cmd": "drive", "a": 0, "b": 0}]   ui [{"ui": "stop"}]
+      122.5 s  assistant Robot stopped. Say resume when you are ready.   ui [{"ui": "stop"}]   → [{"cmd": "mission", "s": "pause"}, {"cmd": "drive", "a": 0, "b": 0}]
+
+--- turn-taking without audio models: silence and steady noise never start a turn ---
+
+====================================================================================================
+8. Insights: risk, forecasts, predictive warning, vision, changes since the last patrol, honesty, surround view
+====================================================================================================
+    382.0 s  guide  Transfer pump P-14 is rising 1.6 °C a minute; out of band in about 3 minutes. Shall I inspect it?   [waits for an answer: True]
+    Q: how sure are you?                            [confidence]
+       Confidence 97 %. The trend is fitted on 6 minutes of readings and stands well clear of the noise; if the rate changes, the time changes with it.
+    Q: which asset is most at risk?                 [risk]
+       Transfer pump P-14 is most at risk: health 35 of 100, rising 1.6 °C a minute; at this rate it reaches its 75 °C limit in about 3 minutes. Next is Transfer gallery P-203, out of band at 5.6 mm/s.
+    Q: when will the pump hit its limit?            [predict]
+       At 1.6 °C a minute, Transfer pump P-14 reaches its 75 °C limit in about 3 minutes. Confidence 97 %.
+    Q: yes                                          [inspect]
+       On it. Transfer pump P-14 is 28 metres away; driving there, and the scan starts on arrival.   → [{"cmd": "select", "s": "PUMP-P14"}, {"cmd": "goto"}]
+    warned at 382 s (value 70.5 °C); the reading leaves its band at about 562 s, 180 s later
+
+--- questions on the evolving site (pump rising 1.6 °C a minute, now 72.9 °C) ---
+    Q: how healthy is the site?                     [health]
+       Site health 38 of 100: Transfer pump P-14 is the main risk, rising 1.6 °C a minute, out of band in about 80 seconds, and 2 more need attention.
+    Q: how healthy is the pump?                     [health]
+       Transfer pump P-14: health 27 of 100, high risk, rising 1.6 °C a minute; at this rate it reaches its 75 °C limit in about 80 seconds. Inspect it now; it is heading out of band.
+    Q: predict                                      [predict]
+       Transfer pump P-14 is rising 1.6 °C a minute and reaches its 75 °C limit in about 80 seconds, confidence 97 %. Everything else is steady or moving away from its limits.
+    Q: is the pump getting hotter?                  [trend]
+       Yes: rising 1.6 °C a minute over the last 8 minutes, within band. At this rate it reaches its 75 °C limit in about 80 seconds.
+    Q: what has changed since the last patrol?      [changes]
+       Since the patrol at 09:00: Transfer pump P-14 up 20.9 °C, now 72.9 °C. The other 2 are about the same.
+    Q: what do you see?                             [vision]
+       In the inspection camera: Transfer pump P-14, 93 % sure, reading 72.9 °C; a hot spot, 78 % sure, reading 77 °C; a person, 55 % sure.
+    Q: how sure are you?                            [confidence]
+       The detector rates Transfer pump P-14 at 93 %. Scores drop when an object is far, small or partly hidden. In this twin the detections are simulated.
+    Q: what is in front of the camera?              [vision]
+       In the inspection camera: Transfer pump P-14, 93 % sure, reading 72.9 °C; a hot spot, 78 % sure, reading 77 °C; a person, 55 % sure.
+    Q: is this real AI?                             [ai_real]
+       The analytics are real: trends, forecasts, health and anomaly scores are computed here on the live readings, but those readings come from a digital twin, and the vision detections are simulated in the twin.
+    Q: how does the AI work?                        [ai_how]
+       For each reading I fit a robust trend, test whether it stands out from the normal noise, and only then project it to the edge of its band. Anomaly scores compare recent readings with the asset's own history and with previous missions. It all runs on the site workstation, on the live readings of the digital twin.
+    Q: full 360 view                                [pano]
+       Full 360 view.   → [{"cmd": "pano", "s": "full"}]
+    Q: show me all around                           [pano]
+       Full 360 view.   → [{"cmd": "pano", "s": "full"}]
+    Q: front view                                   [pano]
+       The surround view already shows the front.
+    Q: normal camera                                [view]
+       Inspection camera.   ui [{"ui": "view", "s": "ptz"}]
+
+--- the same site with the surround in full 360 ---
+    Q: normal view                                  [pano]
+       Front view.   → [{"cmd": "pano", "s": "front"}]
+    Q: current view                                 [pano]
+       Front view.   → [{"cmd": "pano", "s": "front"}]
+
+--- an explanation cites the trend ---
+    Q: tell me about the pump                       [asset]
+       Transfer pump P-14: bearing temperature 64.1 °C, within band (30–75 °C). It is 28 metres from the robot and not yet inspected on this patrol.
+    Q: why?                                         [explain]
+       It is inside its band of 30–75 °C for now, at 64.1 °C, but rising 1.2 °C a minute; at this rate it reaches its 75 °C limit in about 9 minutes.
+    Q: is the valve getting worse?                  [trend]
+       No, steady at about 4.2 bar over the last 30 seconds, within band.
+
+--- no warning with guidance off, or while an alert is open; none on a flat site ---
+    Q: predict                                      [predict]
+       No asset is heading for a band edge at its current rate, so there is nothing to forecast.
+    Q: what do you see?                             [vision]
+       AI vision is not reporting from the robot at the moment.
+
+====================================================================================================
+5. Speech: engines, timings, round trip (text → voice file → text)
+====================================================================================================
+    engine: kokoro, voice af_heart at speed 1.06
+    TTS cold (model load + first line, 15 words): 1.73 s for 6.3 s of audio
+    TTS warm (new 15-word line):                  0.85 s for 6.7 s of audio
+    TTS cached (same line again):                 0.0002 s
+    file: 64c23bd845c99501e632.mp3, mp3 24000 Hz, 1 channel, 6.36 s (reported 6303 ms)
+    speaking rate: 152 words a minute
+    STT model: faster-whisper small (int8, CPU)
+    STT cold (model load + 6.4 s clip): 3.38 s
+    STT warm (6.4 s clip):              1.04 s
+    said : Alert acknowledged and Maintenance crew M two dispatched. The robot holds position and tracks the source.
+    heard: Alert acknowledged and maintenance crew M2 dispatched. The robot holds position and tracks the source.
+
+--- every kind of line the assistant says, through the same round trip ---
+    1.00   5.4 s  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+                  heard: Process unit integrity patrol on a digital twin of ADNOC refinery. Six checkpoints.
+    1.00   4.5 s  The robot is patrolling on its own. Say take control to drive it yourself.
+                  heard: The robot is patrolling on its own. Say take control to drive it yourself.
+    0.93   3.6 s  Environmental mast: 12.1 V, within band.
+                  heard: Environmental Mast 12.1 volts within band.
+    0.93   4.2 s  Valve manifold V-107: 4.2 bar, within band.
+                  heard: Valve manifold V107, 4.2 bar within band.
+    0.95   4.9 s  Heat exchanger E-08: 49.1 °C, within band.
+                  heard: Heat exchanger E08, 49.1 degrees Celsius within band.
+    1.00   7.4 s  Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+                  heard: Critical alert. Bearing over temperature at transfer pump P14. Do you acknowledge? Say yes or press A.
+    1.00   4.2 s  Acknowledged in 5 seconds. Shall I dispatch Maintenance crew M-2?
+                  heard: Acknowledged in five seconds. Shall I dispatch maintenance crew M2?
+    1.00   4.0 s  Maintenance crew M-2 dispatched, arriving in 14 seconds.
+                  heard: Maintenance crew M2 dispatched. Arriving in 14 seconds.
+    1.00   5.7 s  Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+                  heard: Maintenance crew M2 on scene. Pump isolated and stand by Pump P-15 online.
+    1.00   5.4 s  Incident closed: Transfer pump P-14 verified at 54 °C.
+                  heard: Incident closed. Transfer pump P14. Verified at 54 degrees Celsius.
+    0.94   5.0 s  Storage vessel T-101: 67.8 %, within band.
+                  heard: Storage vessel T101. 67.8% within band.
+    0.90   7.2 s  Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?
+                  heard: Transfer Gallery P203 is out of band at 5.6 mm per second. Shall I open a work order?
+    1.00   7.9 s  Mission complete: 6 checkpoints, 2 findings, 152 metres. The report is ready. Shall I open it?
+                  heard: Mission complete. Six checkpoints, two findings, 152 meters. The report is ready. Shall I open it?
+    0.95   5.1 s  Checkpoint 1 of 6, Environmental mast: 12.1 V, within band.
+                  heard: Checkpoint 1 of 6. Environmental Mast 12.1 volts within band.
+    0.98   5.2 s  WO-002 opened on Transfer gallery P-203. Say start the service.
+                  heard: Work order two. Open on Transfer Gallery P203. Say start the service.
+    0.95   6.1 s  Rover charging dock: reads 25.2 V, within band (24–27 V).
+                  heard: Rover charging dock reads 25.2 volts within band 24 to 27 volts.
+    0.94  12.6 s  Around the robot: HC gas 0.4 % LEL, H2S 0.2 ppm and Ambient 34.5 °C. All below warning levels.
+                  heard: Around the robot, hydrocarbon gas 0.4% LEL, H2 S0.2 parts per million, and ambient 34.5 degrees Celsius. All below warning levels.
+    1.00   8.8 s  Critical alert: Incident vehicle A01, engine-bay temperature 124 °C. Press A or say acknowledge.
+                  heard: Critical alert. Incident vehicle A01. Engine bay temperature 124 degrees Celsius. Press A or say acknowledge.
+    0.96   8.8 s  Critical alert: Standby generator G-02, enclosure temperature 118 °C. Press A or say acknowledge.
+                  heard: Critical alert. Stand by Generator G02 and close your temperature 118 degrees Celsius. Press A or say acknowledge.
+    1.00   7.3 s  Next is checkpoint 2, Valve manifold V-107, 12 metres to your left. Drive there, or say go to it.
+                  heard: Next is checkpoint two. Valve manifold V107, 12 meters to your left. Drive there or say go to it.
+    1.00  14.6 s  Look around freely with your head; the left stick drives and the right stick zooms the inspection camera. Point and pull the trigger to select equipment or press a button, press A to acknowledge, dispatch or take a photo, and hold the left grip to talk to me.
+                  heard: Look around freely with your head. The left stick drives and the right stick zooms the inspection camera. Point and pull the trigger to select equipment or press a button. Press A to acknowledge, dispatch or take a photo and hold the left grip to talk to me.
+    0.99  16.3 s  This is Tatweer Live Ops: remote robotic inspection with a live surround view, AI monitoring of asset readings, guided incident response, maintenance work orders and automatic reporting. It is shown here on a digital twin of the site, with a simulated robot.
+                  heard: This is TATWIR LiveOps. Remote robotic inspection with a live surround view, AI monitoring of asset readings, guided incident response, maintenance work orders, and automatic reporting. It is shown here on a digital twin of the site with a simulated robot.
+    1.00   8.3 s  I am the Live Ops assistant, the operations copilot of this control room. I report live readings and alerts and carry out your commands.
+                  heard: I am the live ops assistant, the operations co-pilot of this control room. I report live readings and alerts and carry out your commands.
+    lowest round-trip score: 0.90
+
+--- an operator's voice (other voices, 24 kHz in) → transcribe → ask ---
+       0.0 s  guide (p1,  4.6 s, no audio)  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+       5.5 s  guide (p1,  4.9 s, no audio)  The robot is patrolling on its own. Say take control to drive it yourself.
+      11.4 s  guide (p1,  2.9 s, no audio)  Environmental mast: 12.1 V, within band.
+      17.3 s  guide (p1,  4.3 s, no audio)  Valve manifold V-107: 4.2 bar, within band.
+      26.9 s  guide (p1,  4.6 s, no audio)  Heat exchanger E-08: 49.1 °C, within band.
+      51.5 s  guide (p3,  5.9 s, no audio)  Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+
+--- alert raised (for the voice commands) (mission time 52 s) ---
+    Q: What is the reading on pump P-14?            [asset]
+       Transfer pump P-14: bearing temperature 96 °C, critical, against a 75 °C limit. The alert is waiting for acknowledgement.
+       spoken by am_michael (2.5 s clip, transcribed in 1.17 s): What is the reading on pump P-14?
+    Q: Tell me about Valve manifold V-107.          [asset]
+       Valve manifold V-107: indicated pressure 4.2 bar, within band (3.8–4.6 bar). The robot inspected it on this patrol at 4.2 bar.
+       spoken by bm_george (3.8 s clip, transcribed in 0.83 s): Tell me about valve manifold V-107.
+    Q: Acknowledge the alert and dispatch the crew. [ack+dispatch]
+       Alert acknowledged. Maintenance crew M-2 is on the way; the robot stays on the source.   → [{"cmd": "ack"}, {"cmd": "dispatch"}]
+       spoken by bf_emma (2.3 s clip, transcribed in 0.89 s): Acknowledge the alert and dispatch the crew.
+    Q: Go to the Heat exchanger.                    [goto]
+       The robot is holding on the active alert and cannot leave until the incident is closed.
+       spoken by am_fenrir (1.4 s clip, transcribed in 0.81 s): Go to the heat exchanger.
+    Q: Which assets are out of band?                [attention]
+       Critical alert at Transfer pump P-14, awaiting acknowledgement. Also out of band: Transfer gallery P-203 at 5.6 mm/s and Rover charging dock at 23.2 V.
+       spoken by bm_lewis (2.0 s clip, transcribed in 0.79 s): Which assets are out of band?
+    Q: Show me the storage vessel on thermal.       [select]
+       Selected. Level indication 68.3 %, within band. On the thermal view.   → [{"cmd": "select", "s": "TANK-T101"}]   ui [{"ui": "view", "s": "thermal"}]
+       spoken by am_puck (2.0 s clip, transcribed in 0.81 s): Show me the storage vessel on thermal.
+    Q: How far to the next checkpoint?              [distance]
+       Checkpoint 5, Storage vessel T-101, is 20 metres to your left.
+       spoken by af_bella (1.6 s clip, transcribed in 0.81 s): How far to the next checkpoint?
+    Q: Switch to Civil Defence.                     [site]
+       Switching to Civil Defence Station. The robot there will be online in a few seconds.   → [{"cmd": "site", "s": "civildefence"}]
+       spoken by bm_daniel (1.8 s clip, transcribed in 0.78 s): Switch to civil defence.
+    Q: Generate the report.                         [report]
+       So far: 4 of 6 checkpoints inspected, 3 normal, 1 finding, 54 metres travelled in 51 seconds. An incident is open at Transfer pump P-14. The full report is issued when the robot docks.   ui [{"ui": "report"}]
+       spoken by am_eric (1.5 s clip, transcribed in 0.76 s): Generate the report.
+    STT warm, mean over 9 commands of 2.1 s: 0.85 s (slowest 1.17 s)
+    STT warm, one 4.0 s clip (3.5 s of speech): 0.89 s  → What is the reading on the heat exchanger E-08?
+    event loop while the models work: longest stall 1 ms with models loaded (while loading: voice 501 ms, recogniser 224 ms; load() at start-up avoids these)
+
+--- hands-free turn-taking in exhibition noise (operator at -20 dBFS, crowd of three voices, 120 ms chunks) ---
+    crowd 20 dB below the operator, first turn  false starts  0/15   replies missed  0/12, ended late 0/12   end of turn 0.47 s after the last word
+    crowd 20 dB below the operator, hall known  false starts  0/15   replies missed  0/12, ended late 0/12   end of turn 0.47 s after the last word
+    crowd 15 dB below the operator, first turn  false starts  0/15   replies missed  2/12, ended late 0/12   end of turn 0.58 s after the last word
+    crowd 15 dB below the operator, hall known  false starts  0/15   replies missed  0/12, ended late 0/12   end of turn 0.58 s after the last word
+    crowd 10 dB below the operator, first turn  false starts  0/15   replies missed  6/12, ended late 0/12   end of turn 0.43 s after the last word
+    crowd 10 dB below the operator, hall known  false starts  0/15   replies missed  2/12, ended late 0/12   end of turn 0.45 s after the last word
+    feed() cost per 120 ms chunk: median 0.60 ms, p99 1.10 ms, max 1.91 ms over 9015 chunks
+
+--- time to first audio: a three-sentence answer, cold cache (voice model already loaded) ---
+    first part ready after 0.73 s (3.4 s of audio): The alert at Transfer pump P-14 is acknowledged:
+    speak_parts: first audio 0.73 s, all 4 parts 2.10 s;  speak (one file): 1.93 s
+    2 s of noise → ''
+
+--- prewarm: all fixed lines in the background ---
+    89 fixed lines cached in 55.4 s (0.62 s a line); a second prewarm takes 0.005 s
+    ask('how do I drive') → /voice/e0e64c85087e5604d0e5.mp3, 7351 ms
+
+====================================================================================================
+2b. The same mission again with the voice on: every guidance line carries audio and real durations
+====================================================================================================
+  replay 1
+       0.0 s  guide (p1,  5.4 s)  Process Unit Integrity Patrol on a digital twin of ADNOC Refinery, 6 checkpoints.
+       6.0 s  guide (p1,  4.5 s)  The robot is patrolling on its own. Say take control to drive it yourself.
+      11.4 s  guide (p1,  3.6 s)  Environmental mast: 12.1 V, within band.
+      17.3 s  guide (p1,  4.2 s)  Valve manifold V-107: 4.2 bar, within band.
+      26.9 s  guide (p1,  4.9 s)  Heat exchanger E-08: 49.1 °C, within band.
+      51.5 s  guide (p3,  7.4 s)  Critical alert: bearing over-temperature at Transfer pump P-14. Do you acknowledge? Say yes, or press A.
+      60.1 s  guide (p2,  4.2 s)  Acknowledged in 5 seconds. Shall I dispatch Maintenance crew M-2?
+      66.0 s  guide (p2,  4.0 s)  Maintenance crew M-2 dispatched, arriving in 14 seconds.
+      75.5 s  guide (p2,  5.7 s)  Maintenance crew M-2 on scene. Pump isolated and standby pump P-15 online.
+      84.6 s  guide (p2,  5.4 s)  Incident closed: Transfer pump P-14 verified at 54 °C.
+     122.6 s  guide (p1,  5.0 s)  Storage vessel T-101: 67.8 %, within band.
+     147.7 s  guide (p2,  7.2 s)  Transfer gallery P-203 is out of band at 5.6 mm/s. Shall I open a work order?
+     156.3 s  guide (p2,  7.9 s)  Mission complete: 6 checkpoints, 2 findings, 152 metres. The report is ready. Shall I open it?
+    brief → brief → result → result → result → alert → acked → dispatched → onscene → closed → result → outofband → complete
+    13 lines, 69 s of speech in a 154 s mission (45 % of the time)
+
+====================================================================================================
+RESULT
+====================================================================================================
+1391 checks, 0 failed, 150 s

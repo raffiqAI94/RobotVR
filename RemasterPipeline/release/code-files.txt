@@ -10,3 +10,9 @@ web/js/panels.js
 web/js/surround.js
 web/js/app.js
 docs/protocol.md
+gateway/realrobot.py
+web/index.html
+web/app.css
+web/real.html
+web/js/real.js
+web/js/realxr.js

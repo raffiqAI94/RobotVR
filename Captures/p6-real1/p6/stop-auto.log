@@ -1,0 +1,16 @@
+patrolling                         TRANSIT  AUTO    cp 0 done 0 | spd 0.00 | hold ''       paused False | pan    0.0 | Pre-departure checks at the dock · drive, sensors and link · patrol le
+  STOP: at rest after -0.05 s, 0.00 m after the command
+stopped                            TRANSIT  AUTO    cp 0 done 0 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room
+  moved during 4 s stopped: 0.000 m
+still stopped after 4 s            TRANSIT  AUTO    cp 0 done 0 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room
+4 s after resume                   TRANSIT  AUTO    cp 0 done 0 | spd 0.79 | hold ''       paused False | pan    0.0 | En route to checkpoint 1/6 · Environmental mast
+  moved after resume: 0.43 m, same checkpoint: True
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT warn Robot stopped by the control room
+  EVENT info Robot released by the control room
+  EVENT warn Control room link lost · TATWEER ROVER R-01 holding position
+  EVENT info Autonomous patrol engaged
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Control room link restored · robot released
+  EVENT warn Robot stopped by the control room · patrol to checkpoint 1/6 on hold
+  EVENT info Robot released by the control room · patrol to checkpoint 1/6 continues

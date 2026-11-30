@@ -1,0 +1,14 @@
+rest (rule 4)                                  phase TRANSIT  ptzOn ''           pan     0.0 tilt   -4.0 fov  50.1
+aim 60/10 held 1 s (rule 3)                    phase TRANSIT  ptzOn ''           pan    60.0 tilt   10.0 fov  50.0
+zoom-in step while aiming                      phase TRANSIT  ptzOn ''           pan    60.0 tilt   10.0 fov  25.3
+aim -40/-5 held 1 s                            phase TRANSIT  ptzOn ''           pan   -40.0 tilt   -5.0 fov  24.9
+4 s after the last aim (rule 4)                phase TRANSIT  ptzOn ''           pan   -30.4 tilt   -4.7 fov  28.0
+ptz nudge +25/+5 (rule 3, held 6 s)            phase TRANSIT  ptzOn ''           pan    -1.8 tilt    0.4 fov  36.3
+  3.5 s later (still held)                     phase TRANSIT  ptzOn ''           pan    -1.8 tilt    0.4 fov  36.6
+  8.5 s later (rule 4)                         phase TRANSIT  ptzOn ''           pan    -0.0 tilt   -4.0 fov  50.0
+selected ROVER-P2, bearing 148.9/-64.1 (rule 1) phase TRANSIT  ptzOn 'ROVER-P2'   pan   148.9 tilt  -55.4 fov  60.0
+aim 0/0 while selected (ignored)               phase TRANSIT  ptzOn 'ROVER-P2'   pan   148.9 tilt  -55.4 fov  60.0
+ptz nudge + zoom-in while tracking (60.0 before) phase TRANSIT  ptzOn 'ROVER-P2'   pan   148.9 tilt  -55.4 fov  36.5
+  7 s later (zoom holds)                       phase TRANSIT  ptzOn 'ROVER-P2'   pan   148.9 tilt  -55.4 fov  36.4
+body turned right, bearing now 112.2           phase TRANSIT  ptzOn 'ROVER-P2'   pan   112.2 tilt  -60.0 fov  36.4
+deselected (rule 4)                            phase TRANSIT  ptzOn ''           pan     0.1 tilt   -4.0 fov  50.0

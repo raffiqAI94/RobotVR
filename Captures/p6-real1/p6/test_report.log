@@ -1,0 +1,106 @@
+gateway/insights.py found: 71 assessments kept; early warnings [('alarm', 8.4, 'risk')]
+544 checks passed
+
+render times
+  first PDF, Chrome started                             1853 ms
+  HTML, cold (template compiled, pictures scaled)        141 ms
+  HTML, warm (pictures already scaled)                     6 ms
+  HTML, unchanged mission (cache)                          1 ms
+  PDF, cold (Chrome start, HTML and print)               718 ms
+  PDF, unchanged mission (cache)                           2 ms
+  PDF, warm (Chrome running, HTML cached)                277 ms
+  PDF, changed mission (HTML and print)                  262 ms
+  interim HTML, mean over 45 moments                       5 ms
+  interim HTML, slowest moment                            46 ms
+
+plain
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-p-6.png
+
+plain, AI computed from the record
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-plain-derived-p-6.png
+
+noprevious
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-6.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-7.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-164747-noprevious-p-8.png
+
+final
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-6.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-7.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-p-8.png
+
+interim
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-6.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-7.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-interim-p-8.png
+
+nofindings
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-nofindings-p-5.png
+
+operator
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-6.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-7.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-operator-p-8.png
+
+aborted
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-aborted.html
+
+insights.py live in the recorder
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy.html
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy.pdf
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-1.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-2.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-3.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-4.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-5.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-6.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-7.png
+  /tmp/claude-1003/-data-Raffiq/8ee82a0d-199b-42fb-a5a9-58debeb86cbd/scratchpad/report_test/ADNOC-20261127-184747-insightspy-p-8.png

@@ -1,0 +1,29 @@
+alert raised                       ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold ''       paused False | pan    0.0 | ALERT · holding position · awaiting control room | alert ACTIVE eta 0.0
+dispatched                         ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold ''       paused False | pan    0.0 | Maintenance crew M-2 en route · ETA 14 s | alert DISPATCHED eta 14.0
+  STOP: at rest after 0.01 s, 0.00 m after the command
+stopped during the response        ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 en route · ETA 11 s | alert DISPATCHED eta 11.0
+  stopped +5 s                     ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 en route · ETA 8 s | alert DISPATCHED eta 8.0
+  stopped +8 s                     ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 en route · ETA 6 s | alert DISPATCHED eta 6.0
+  stopped +10 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 en route · ETA 3 s | alert DISPATCHED eta 3.0
+  stopped +12 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 en route · ETA 1 s | alert DISPATCHED eta 1.0
+  stopped +15 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 on scene · robot ve | alert ON SCENE eta 0.0
+  stopped +18 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 on scene · robot ve | alert ON SCENE eta 0.0
+  stopped +20 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Maintenance crew M-2 on scene · robot ve | alert ON SCENE eta 0.0
+  stopped +22 s                    ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Incident closed · resuming patrol | alert RESOLVED eta 0.0
+resolved, still stopped            ALERT    AUTO    cp 3 done 4 | spd 0.00 | hold 'operator' paused True  | pan    0.0 | Stopped by the control room · Incident closed · resuming patrol | alert RESOLVED eta 0.0
+6 s after resume                   TRANSIT  AUTO    cp 4 done 4 | spd 1.08 | hold ''       paused False | pan    0.0 | En route to checkpoint 5/6 · Storage vessel T-101 | alert RESOLVED eta 0.0
+  EVENT mission Mission started · Process Unit Integrity Patrol · 6 checkpoints · 7 assets monitored
+  EVENT info Robot sent to Storage vessel T-101
+  EVENT warn Robot stopped by the control room · drive to Storage vessel T-101 on hold
+  EVENT info Robot released by the control room · drive to Storage vessel T-101 continues
+  EVENT warn Control room link lost · TATWEER ROVER R-01 holding position
+  EVENT info Autonomous patrol engaged
+  EVENT info Presenter: jump to the incident checkpoint
+  EVENT info Control room link restored · robot released
+  EVENT alert ALERT · Transfer pump P-14 · bearing over-temperature · 96 °C (limit 75 °C)
+  EVENT ack Alert acknowledged by control room · response time 0.3 s
+  EVENT dispatch Maintenance crew M-2 dispatched · ETA 14 s
+  EVENT warn Robot stopped by the control room · drive to Storage vessel T-101 on hold
+  EVENT dispatch Maintenance crew M-2 on scene · Pump isolated and standby pump P-15 online. Bearing cooling to normal.
+  EVENT ok Incident closed · Transfer pump P-14 verified at 54 °C · patrol resumes
+  EVENT info Robot released by the control room · drive to Storage vessel T-101 continues

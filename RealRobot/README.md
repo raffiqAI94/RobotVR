@@ -5,7 +5,8 @@ Separate from the simulator (`Assets/`, `LiveOpsStaging/`) and from everything o
 | Part | Where it runs | What it is |
 |---|---|---|
 | `robot/` | the robot, in its own folder `~/tatweerxr_ws` | the bridge: one ROS node, port 8790 on the Tailscale address, token + address allow-list. Reads 8 topics. Writes nothing while `drive.enabled: false` |
-| `station/` | this workstation, loopback 8720 | connects to the bridge, serves the Real Robot view (front and rear camera with frame age, top-down zone view, status strip, zone events) and saves an evidence bundle per intrusion |
+| `station/` | this workstation, loopback 8720 | connects to the bridge; serves the Real Robot page to this workstation directly, and to every other screen through the Live Ops gateway (`/real/ws`, same port as the simulator, so the Quest uses its usual address); asks relayed screens for the control code (`~/.config/tatweerxr/control_pin`) before they may take control; saves an evidence bundle per zone intrusion |
+| `../LiveOpsStaging/web/real.html`, `js/real.js`, `js/realxr.js`, `gateway/realrobot.py` | Live Ops | the Real Robot dashboard (same theme, adaptive layout), the headset scene (VR and mixed reality), and the gateway relay. The simulator page links to it ("Real robot"); the headset entry offers Simulated robot / Real robot |
 | `tests/` | this workstation | unit tests of the zone and drive gate; a mock robot; end-to-end tests on an isolated ROS domain |
 
 ```
@@ -33,3 +34,16 @@ command checks, 12 page-control checks. None of the write path has run on the re
 
 The bridge needs the robot's own stack running (safety controller, LiDAR filters, ultrasonics): without
 `/robot/safety/status` nothing is drivable, and without the obstacle clouds every sector is 'not observed'.
+
+## In the headset
+
+Open the usual Live Ops address on the Quest, choose **Real robot** in the entry dialog (or the "Real robot" button on
+the dashboard), then **Enter VR**, **Mixed reality**, or stay on the flat dashboard.
+
+- Ahead: the front camera, 2.6 m wide. Above it, like a mirror: the rear camera. Each shows its picture age; a stale
+  picture turns grey and says FROZEN.
+- Below, at hand height: the console with the top-down zone view, the robot's state, STOP, Take control, Enable drive and
+  every command. Point with either controller, pull the trigger to press.
+- Left stick: forward/back and turn (speed slider on the dashboard sets the cap, at most 0.5 m/s). Right A: Enable drive.
+  Right B or pressing the left stick: STOP.
+- Taking control from the headset asks once for the control code (`cat ~/.config/tatweerxr/control_pin` on the workstation).

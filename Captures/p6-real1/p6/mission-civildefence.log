@@ -1,0 +1,36 @@
+site civildefence · COMPLETE after 191 s · phase COMPLETE · 6/6 checkpoints
+report: {"site": "Civil Defence Station", "mission": "Station Readiness & Fire Watch", "robot": "TATWEER ROVER R-02", "incident": "Standby generator G-02 \u00b7 smoke and over-temperature", "duration": 190.0, "distance": 124.0, "responseSec": 5.0, "resolveSec": 33.0, "battery": 92.1, "checkpoints": 6, "normal": 3, "anomalies": 3, "evidence": 2}
+worst per-frame yaw 30.0 °/s · linear accel 4.02 m/s² · lowest render rate 58 fps
+stuck episodes (no progress for 15 s while driving): [(16, 'TRANSIT', 0, 'route corner 1/2 · 8.0 m left · speed plan 0.00 (limit 1.90)')]
+     -0 info     Autonomous patrol engaged
+      0 mission  Mission started · Station Readiness & Fire Watch · 6 checkpoints · 7 assets monitored
+     33 ok       Checkpoint 1/6 · Water point H-3 · Monitored pressure 6.2 bar · normal
+     51 warn     Checkpoint 2/6 · Aerial rescue appliance R-01 · Auxiliary battery 23.4 V · out of band · work order recommended
+     68 ok       Checkpoint 3/6 · Hose service trolley · Reel travel 98.0 % · normal
+     89 warn     Checkpoint 4/6 · Breathing apparatus rack · Inventory coverage 83.0 % · out of band · work order recommended
+    110 alert    ALERT · Standby generator G-02 · smoke and over-temperature · 118 °C (limit 70 °C)
+    115 ack      Alert auto-acknowledged · response time 5.0 s
+    120 dispatch Fire crew Alpha dispatched · ETA 14 s
+    134 dispatch Fire crew Alpha on scene · Generator shut down and cooled. Area ventilated and declared safe.
+    143 ok       Incident closed · Standby generator G-02 verified at 41 °C · patrol resumes
+    163 ok       Checkpoint 6/6 · Training tower · Beacon voltage 24.4 V · normal
+    164 info     All checkpoints visited · returning to dock
+    190 mission  Mission complete · 6 checkpoints · 3 findings · 124 m travelled
+incident asset GEN-G02: band 20.0–70.0 · left the band at 78 s · alert at 110 s · 32 s out of band before the alert
+in band: starts 52.8 (66 % of the way to the edge) · rise 13.35 per minute · smallest rise in any 60 s window 12.80 · noise (std) 0.16 · 4x noise 0.65 · 4 % of band 2.00
+reading every 5 s: 1 s 52.8 °C · 6 s 54.2 °C · 11 s 55.4 °C · 16 s 56.2 °C · 21 s 57.4 °C · 26 s 58.4 °C · 31 s 59.3 °C · 36 s 60.7 °C · 41 s 61.9 °C · 46 s 62.9 °C · 51 s 64.0 °C · 56 s 65.0 °C · 61 s 66.0 °C · 66 s 67.5 °C · 71 s 68.7 °C · 76 s 69.7 °C · 81 s 70.8 °C (out) · 86 s 71.7 °C (out) · 91 s 72.5 °C (out) · 96 s 73.1 °C (out) · 101 s 73.8 °C (out) · 106 s 74.2 °C (out) · 111 s 118.2 °C (ALERT) · 116 s 117.7 °C (ALERT) · 121 s 118.6 °C (ALERT) · 126 s 118.6 °C (ALERT) · 131 s 118.6 °C (ALERT) · 136 s 107.2 °C (ALERT) · 141 s 50 °C (ALERT) · 146 s 41.0 °C · 152 s 40.7 °C · 157 s 40.8 °C · 162 s 40.6 °C · 167 s 40.6 °C · 172 s 40.5 °C · 177 s 40.7 °C · 182 s 40.8 °C · 187 s 40.7 °C
+detector kinds seen (best each):
+   asset    HYDRANT-H3           Water point H-3                      conf 0.98 box [0.39, 0.18, 0.59, 0.78] value '6.2 bar'
+   hotspot  HOTSPOT-GEN-G02      Hot spot · Standby generator G-02    conf 0.96 box [0.4, 0.2, 0.6, 0.56] value '118.6 °C'
+   person   PERSON-2             Rescue specialist                    conf 0.94 box [0.55, 0.4, 0.59, 0.53] value ''
+   smoke    SMOKE-GEN-G02        Smoke plume                          conf 0.86 box [0.29, 0.23, 0.42, 0.45] value ''
+   vehicle  VEHICLE-1            Fire engine                          conf 0.95 box [0.35, 0.19, 0.76, 0.61] value ''
+detections during the alert: [{"id": "GEN-G02", "kind": "asset", "label": "Standby generator G-02", "value": "118 \u00b0C", "conf": 0.949999988079071, "box": [0.28999999165534973, 0.0, 0.7620000243186951, 0.8569999933242798]}, {"id": "HOTSPOT-GEN-G02", "kind": "hotspot", "label": "Hot spot \u00b7 Standby generator G-02", "value": "118 \u00b0C", "conf": 0.9200000166893005, "box": [0.39899998903274536, 0.1420000046491623, 0.6029999852180481, 0.5099999904632568]}, {"id": "TOWER-T2", "kind": "asset", "label": "Training tower", "value": "24.4 V", "conf": 0.5799999833106995, "box": [0.0, 0.0, 0.23399999737739563, 0.3799999952316284]}, {"id": "SMOKE-GEN-G02", "kind": "smoke", "label": "Smoke plume", "value": "", "conf": 0.5299999713897705, "box": [0.0, 0.0, 1.0, 0.4819999933242798]}]
+assistant lines during the mission (from 13:18:02):
+   + 33 s  assistant (guide): Water point H-3: 6.2 bar, within band.
+   + 52 s  assistant (guide): Aerial rescue appliance R-01 is out of band at 23.4 V. Shall I open a work order?
+   + 62 s  assistant (guide): Standby generator G-02 is rising 13 °C a minute; out of band in about 15 seconds. Shall I inspect it?
+   + 71 s  assistant (guide): Hose service trolley: 98.0 %, within band.
+   + 89 s  assistant (guide): Breathing apparatus rack is out of band at 83.0 %. Shall I open a work order?
+   +111 s  assistant (guide): Critical alert: smoke and over-temperature at Standby generator G-02. Do you acknowledge? Say yes, or press A.
+   +163 s  assistant (guide): Training tower: 24.4 V, within band.
