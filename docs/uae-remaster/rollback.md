@@ -131,3 +131,14 @@ regression `Captures/p6-vr4` (all pass; test_insights timing check re-run 44/0 x
 2880x1800 @ 60 std, UAE Oil Refinery, code = CODESUMS, pairing 0 stale / 1 not returned (the encoder's first frame) / 0 unpaired,
 no new errors. Back to the 16:36 version (vr3):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_232723-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261129_232723-code.tar.zst`
+
+## Production release, 2026-11-30 13:36 — Real robot inside Live Ops (approved by the user: "switch it")
+
+`Staging/rc-20261130-real1`: same player ab9a242; code e571592-era files (15): the vr4 set plus `gateway/realrobot.py`
+(relay `/real/ws` to the Real Robot station on 127.0.0.1:8720), `web/real.html`, `web/js/real.js`, `web/js/realxr.js`
+(new), `web/index.html`, `web/app.css` (Real robot button, headset entry choice, header fit). Checks: regression
+`Captures/p6-real1` all pass, staging integration 10/10, relay + headset scene 16/16 (mock robot), rehearsal passed
+(rollback 8 s, added files removed). Verified: simulator NVENC 60 fps std, code = CODESUMS, no gateway errors; Real Robot
+page through https://<tailnet>:8643/real.html live with the physical robot. The workstation station was restarted with it.
+Back to the 2026-11-29 23:27 version (vr4):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_133633-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_133633-code.tar.zst`
