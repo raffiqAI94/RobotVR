@@ -142,3 +142,13 @@ no new errors. Back to the 16:36 version (vr3):
 page through https://<tailnet>:8643/real.html live with the physical robot. The workstation station was restarted with it.
 Back to the 2026-11-29 23:27 version (vr4):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_133633-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_133633-code.tar.zst`
+
+## Production release, 2026-11-30 13:57 — Real robot in the headset: keypad, remembered headset, switch robots (approved: "switch it")
+
+`Staging/rc-20261130-real2`: same player ab9a242; code from 9d22b4d (15 files). Fixes the field report "can't take control in
+VR" (the control-code question was a flat dialog, invisible in the headset): keypad on the headset console, device
+remembered after one right code, "Switch to simulated robot" on the Real console and "Real robot" in the simulator's
+headset menu. Checks: relay + headset 22/22, staging 11/11, page 12/12, rehearsal passed. Verified: simulator 60 fps,
+code = CODESUMS, no gateway errors, headset scene through https://<tailnet>:8643 live. Station restarted with it.
+Back to the 13:36 version (real1):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_135732-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_135732-code.tar.zst`
