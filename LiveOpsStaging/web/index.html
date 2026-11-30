@@ -14,6 +14,7 @@
     <div class="brand"><img src="assets/tatweer-mark.png" alt=""><b>TATWEER</b><span>Live Ops</span></div>
     <nav id="sites" aria-label="Sites"></nav>
     <div class="spacer"></div>
+    <a class="button toreal" href="real.html" id="toReal" title="Switch to the physical robot (same layout, its own cameras and controls)">Real robot</a>
     <span class="twin" title="The remote site is a digital twin running on the site workstation">Digital twin</span>
     <div class="link" id="link"><i></i><span id="linkText">Connecting</span></div>
     <button class="stop operator" id="stopBtn" title="Stop the robot at once (H)"><i></i><span>Stop robot</span></button>
@@ -176,6 +177,7 @@
   <div class="dialog center">
     <img class="lockup" src="assets/tatweer-logo-dark.png" alt="Tatweer">
     <h2>Remote Operations Center</h2>
+    <nav class="seg robotpick" style="width:100%"><a class="on" style="flex:1">Simulated robot</a><a href="real.html?xr=1" style="flex:1">Real robot</a></nav>
     <p id="entryText">Put the headset on and step into the site. Look around freely; the left stick drives the robot.</p>
     <div class="row"><button class="primary huge" id="enterVR">Enter the site (VR)</button><button class="huge" id="enterAR">Mixed reality window</button></div>
     <p class="mute small" id="entryMic">The assistant listens while you hold the left grip. Allow the microphone if the browser asks.</p>

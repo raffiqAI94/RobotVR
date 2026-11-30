@@ -11,14 +11,15 @@ view to browsers on this workstation (loopback only).
 To the robot it sends pings and, from the ONE screen that has taken control, the operator's drive and command messages.
 The bridge on the robot decides what is allowed: this relay adds no rights.
 """
-import argparse, asyncio, json, logging, struct, time
+import argparse, asyncio, hmac, json, logging, secrets, struct, time
 from collections import deque
 from pathlib import Path
 
 from aiohttp import WSMsgType, web
 
 log = logging.getLogger("realrobot_station")
-WEB = Path(__file__).resolve().parent / "web"
+WEB = Path(__file__).resolve().parents[2] / "LiveOpsStaging" / "web"      # the Live Ops web app: real.html and its scripts
+PIN_FILE = Path("~/.config/tatweerxr/control_pin").expanduser()
 
 
 class Station:
@@ -36,6 +37,12 @@ class Station:
         self.pending = []               # evidence bundles waiting for their 'after' frames
         self.robot_ws = None
         self.controller = None          # the one browser connection that may drive and send commands
+        # Screens that reach this station through the Live Ops gateway (the port the headset uses has no login) need
+        # the control code to take control. A browser on this workstation itself (loopback, direct) does not.
+        if not PIN_FILE.exists():
+            PIN_FILE.parent.mkdir(parents=True, exist_ok=True); PIN_FILE.write_text("%06d\n" % secrets.randbelow(1000000)); PIN_FILE.chmod(0o600)
+        self.pin = PIN_FILE.read_text().strip()
+        self.pin_fails, self.pin_locked_until = 0, 0.0
 
     def tell(self, item):
         for ws in list(self.browsers):
@@ -135,6 +142,24 @@ class Station:
         for b in list(self.browsers):
             asyncio.ensure_future(self.safe_send(b, json.dumps({"t": "control", "you": b is ws, "held": ws is not None})))
 
+    def check_pin(self, ws, given):
+        """None when this screen may take control; otherwise the refusal."""
+        if not getattr(ws, "proxied", False):
+            return None
+        now = time.time()
+        if now < self.pin_locked_until:
+            return "PIN_LOCKED"
+        if not given:
+            return "PIN_REQUIRED"
+        if hmac.compare_digest(str(given).strip().encode(), self.pin.encode()):
+            self.pin_fails = 0
+            return None
+        self.pin_fails += 1
+        if self.pin_fails >= 5:
+            self.pin_fails, self.pin_locked_until = 0, now + 60
+            log.warning("five wrong control codes: locked for one minute")
+        return "PIN_WRONG"
+
     async def to_robot(self, message):
         if self.robot_ws is not None:
             try:
@@ -148,7 +173,10 @@ class Station:
         if t == "drive" and op == "stop":                       # every screen may stop
             await self.to_robot({"t": "drive", "op": "stop"})
         elif t == "drive" and op == "acquire":
-            if self.controller in (None, ws):
+            refuse = self.check_pin(ws, d.get("pin"))
+            if refuse:
+                await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": refuse}))
+            elif self.controller in (None, ws):
                 if await self.to_robot({"t": "drive", "op": "acquire"}):
                     self.set_controller(ws)
             else:
@@ -167,6 +195,7 @@ class Station:
     async def ws_handler(self, request):
         ws = web.WebSocketResponse(heartbeat=10, max_msg_size=1 << 16)
         await ws.prepare(request)
+        ws.proxied = "X-Real-Proxied" in request.headers           # came through the Live Ops gateway
         self.browsers.add(ws)
         for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}),
                      json.dumps({"t": "control", "you": False, "held": self.controller is not None})):
@@ -191,7 +220,7 @@ class Station:
         return ws
 
     async def index(self, request):
-        return web.FileResponse(WEB / "index.html", headers={"Cache-Control": "no-store"})
+        return web.FileResponse(WEB / "real.html", headers={"Cache-Control": "no-store"})
 
 
 async def main():
@@ -202,7 +231,11 @@ async def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     st = Station(args)
     app = web.Application()
-    app.router.add_get("/", st.index); app.router.add_get("/ws", st.ws_handler)
+    app.router.add_get("/", st.index); app.router.add_get("/real.html", st.index)
+    app.router.add_get("/ws", st.ws_handler); app.router.add_get("/real/ws", st.ws_handler)
+    for part in ("js", "assets"):
+        app.router.add_static("/" + part + "/", WEB / part)
+    app.router.add_get("/app.css", lambda r: web.FileResponse(WEB / "app.css", headers={"Cache-Control": "no-store"}))
     runner = web.AppRunner(app); await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", args.port).start()      # loopback only
     log.info("Real Robot view: http://127.0.0.1:%d/", args.port)

@@ -929,6 +929,11 @@ async def main():
     hub.extras.routes(app)
     asyncio.ensure_future(hub.extras.run())
     app.router.add_static("/snapshots/", DATA / "snapshots")
+    try:                                   # Real Robot view on the same port (relay to the station on this workstation)
+        import realrobot
+        realrobot.attach(app)
+    except Exception:
+        log.exception("real robot relay not available")
     app.router.add_static("/", WEB)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
