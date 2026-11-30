@@ -172,3 +172,16 @@ Verified on production through https://<tailnet>:8643/real.html: served files = 
 front 7 fps 0.15 s old, rear 7.5 fps 0.24 s old, 50 ms round trip (one 2 s stall while the hotspot link dropped 60% of packets).
 Back to the 14:21 version (real3):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_161228-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_161228-code.tar.zst`
+
+## Production release, 2026-11-30 17:45 — Real robot in the simulator's own cockpit (approved: "switch it")
+
+`Staging/rc-20261130-real7`: same player ab9a242; code 9963f5e (16 files, new `web/js/realpanels.js`). The real robot's headset
+view runs the simulator's Deck: front camera main, rear optional, PTZ in the centre (not connected yet), dock exception shown.
+Supersedes real5 and real6, which were never released. First attempt 17:43 was refused by release.sh (a Mac page was open);
+released at 17:45 with nobody connected, no override used. With it: robot bridge updated 17:42 (PTZ off), station restarted
+17:43, both after a check that nobody was driving or docking. Checks: unit 42, drive 37, page 15, relay + headset 35 (mock
+robot and mock PTZ), staging 11, rehearsal passed (rollback 8 s). Not repeated: the P6 mission regression. Not tested: the
+Quest, driving on the new bridge, a real PTZ picture. Verified on production through https://<tailnet>:8643 (watch only):
+served files = RC, page live, front 7 / rear 7.5 fps, 0.16 / 0.23 s old, simulator up, no gateway errors.
+Back to the 16:12 version (real4; the updated bridge and station were seen working with it):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_174540-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_174540-code.tar.zst`
