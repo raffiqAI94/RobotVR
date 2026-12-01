@@ -252,3 +252,14 @@ UNCOMMITTED in the checkout: `RealRobot/station/realrobot_station.py` (pacer sta
 station restart from this checkout loads it, and the crash is still in it.
 Back to the 13:48 version (real11) also needs the old bridge (f892827: 0.5 m zone) and station (4bdeaf2):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_163701-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_163701-code.tar.zst`
+
+## Production release, 2026-12-01 17:55 — Outsiders' screen: mirror.html shows what the person in the headset sees (approved: "switch it")
+
+`Staging/rc-20261201-real14`: same player ab9a242; code 769cfc4 (22 files; new gateway/mirror.py, web/mirror.html, web/js/mirror.js).
+Nobody was connected, guard idle, no override. Robot bridge and station not touched (the known station fault of real13 is still
+there). Checks: outsiders' screen 32 (mock robot; with the gateway rule removed in a copy a screen could stop the mock robot),
+simulator on staging 12, headset relay 36, centring 37, path lines 25, page 15, rehearsal (rollback 7 s). Screen link 11 of 12: the
+failure is the station fault. Not tested: a Quest, a real TV, the headset's frame rate. Staging could reach the live station
+(17:29:57 to 17:30:17, watching only): closed in staging.sh.
+Back to the 16:37 version (real13; works with the same bridge and station):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_175447-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_175447-code.tar.zst`
