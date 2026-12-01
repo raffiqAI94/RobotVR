@@ -34,7 +34,7 @@ cameras:
 
 video:                       # cameras as H.264 for clients that ask for it (ffmpeg on this computer, one thread each, low priority)
   start_level: 4             # quality steps per camera: lower when frames had to be dropped, higher after 30 s without drops
-  window_frames: 8           # frames on their way to a client before it skips to the next key frame
+  window_frames: 12          # frames on their way to a client before it skips to the next key frame
   ladder:                    # [width, height, fps, kbit/s], best first
     front: [[1920, 1080, 12, 5000], [1920, 1080, 12, 3200], [1280, 720, 12, 2000], [1280, 720, 12, 1300], [960, 540, 12, 800], [640, 360, 12, 400], [480, 270, 12, 180], [320, 180, 8, 70]]      # the cameras publish about 10 a second
     rear: [[1280, 720, 12, 1800], [1280, 720, 12, 1200], [960, 540, 12, 700], [640, 360, 12, 350], [480, 270, 12, 160], [320, 180, 12, 80], [320, 180, 6, 45]]

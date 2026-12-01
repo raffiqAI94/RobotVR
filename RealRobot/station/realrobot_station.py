@@ -37,7 +37,8 @@ class Feed:
         self.came, self.peaks, self.budget, self.see = deque(), deque(maxlen=8), 1800.0, [0, 1, 2]      # arrivals; what it carried lately; kbit/s to ask for; cameras in view
         self.ceiling, self.ceiling_at, self.hold, self.pressed, self.met, self.was = None, 0.0, 25.0, False, False, 0.0      # where it last became too much, and how long not to try more
         self.asked, self.on_key = {}, None
-        self.bursts, self.link = deque(maxlen=15), 0.0                # (when, bytes/s) of large pictures: how fast the link really is, in kbit/s
+        self.acked, self.drain, self.speed = 0.0, deque(maxlen=200), 0.0
+        self.bursts, self.link = deque(maxlen=60), 0.0                # (when, bytes/s) of large pictures: how fast the link really is, in kbit/s
         self.task = asyncio.ensure_future(self.run())
 
     def room(self):
@@ -65,47 +66,56 @@ class Feed:
         return taken
 
     def got(self, cam, number):
-        now, delay = time.time(), None
+        now, delay, size_all = time.time(), None, 0
         while self.out:
-            c, n, size, at = self.out.popleft(); self.window_bytes += size; self.came.append((now, size))
+            c, n, size, at = self.out.popleft(); self.window_bytes += size; size_all += size; self.came.append((now, size))
             if (c, n) == (cam, number): delay = now - at; break
         if delay is not None:
             self.base = delay if self.base is None else min(delay, self.base * 1.001 + 1e-4)
-            self.late = 0.7 * self.late + 0.3 * (delay - self.base)
-            if size >= 12e3: self.bursts.append((now, size / max(delay, 0.004)))         # the time it took, waiting included: never more than the link can do
+            extra, gap = delay - self.base, now - self.acked
+            self.late = 0.7 * self.late + 0.3 * extra
+            if size_all >= 4e3: self.bursts.append((now, size_all / max(delay - 0.7 * self.base, 0.004)))        # the time it took, waiting included, most of the plain travel time taken off
+            if extra > 0.06 and at <= self.acked and gap < 0.25: self.drain.append((now, size_all, gap))        # it waited behind another one: how fast the queue empties IS the link's speed (after a pause: fast; a slow link: slow)
             if self.late > 0.35: self.limited = now                    # pictures are waiting on the way
+            self.acked = now
         if now - self.window_at > 1.0:
             self.rate = self.window_bytes / (now - self.window_at); self.window_at, self.window_bytes = now, 0
 
     def tick(self, driving=False):
-        """Once a second: what this link carries. The best of the last eight seconds, so one hiccup (a lost packet) does not
-        throw the quality away; asked for up slowly while everything arrives in time, and hardly at all while somebody drives:
-        then a steady picture matters more than a sharper one."""
+        """Once a second: what this link carries. A pause is not a slow link: after a pause the waiting pictures come through
+        at once, on a slow link they trickle. Asked for up slowly while everything arrives in time, hardly at all while
+        somebody drives, and never more than about the next step above what has been carried or measured."""
         now = time.time()
         while self.came and now - self.came[0][0] > 1.5: self.came.popleft()
-        self.peaks.append(sum(b for _, b in self.came) / 1.5); top = max(self.peaks)
         while self.bursts and now - self.bursts[0][0] > 12.0: self.bursts.popleft()
-        fast = sorted(v for _, v in self.bursts); self.link = fast[len(fast) // 2] * 8 / 1000 if len(fast) >= 3 else 0.0
-        if self.out and now - self.out[0][3] > (self.base or 0.1) + 0.6: self.limited = now          # a picture has been on the way for too long: do not wait until it arrives
-        if self.ceiling and now - self.ceiling_at < 10.0: self.ceiling = max(self.ceiling, min(self.was, top * 8 / 1000))        # measured in its first second, it carries more than that
+        while self.drain and now - self.drain[0][0] > 6.0: self.drain.popleft()
+        self.peaks.append(sum(b for _, b in self.came) / 1.5); top = max(self.peaks); carried = top * 8 / 1000
+        fast = sorted(v for _, v in self.bursts); self.link = fast[len(fast) * 3 // 4] * 8 / 1000 if len(fast) >= 4 else 0.0
+        waited = sum(n for _, n, _ in self.drain); speed = waited * 8 / 1000 / max(0.004, sum(g for *_, g in self.drain)) if len(self.drain) >= 3 and waited > 4e3 else 0.0
+        stuck = bool(self.out) and now - self.out[0][3] > (self.base or 0.1) + 0.6
+        if stuck: self.limited = now
+        pause = speed > 1.5 * self.budget or (stuck and not speed and now - self.acked < 1.5)          # fast when it moves, or nothing moves and it is too early to tell
+        if speed > 1.5 * self.budget and self.late < 0.2 and not stuck: self.pressed = False
+        room_for_more = max(speed * 0.8, 0.7 * self.link)
+        if self.ceiling and room_for_more > self.ceiling * 1.5 and not stuck and (speed == 0 or speed > self.ceiling * 1.5): self.ceiling, self.hold = None, 25.0        # it was not the link
+        if self.ceiling and now - self.ceiling_at < 10.0: self.ceiling = max(self.ceiling, min(self.was, carried))        # measured in its first second, it carries more than that
         # Where it last became too much is remembered: the budget stays a little below, and tries more only after a while, and
         # after a longer while each time it fails. Otherwise it would climb, stumble and drop every few seconds, for ever.
-        if now - self.limited < 2.0:
+        if now - self.limited < 2.0 and not pause:
             if not self.pressed:
                 if self.ceiling and self.budget > self.ceiling: self.hold = min(180.0, self.hold * 2)          # the try for more failed
-                self.met, self.was = True, self.budget; self.ceiling, self.ceiling_at, self.pressed = max(200.0, min(self.budget, max(top * 8 / 1000, 0.6 * self.link)) if top > 5e3 else self.budget * 0.7), now, True
-            elif self.limited - self.ceiling_at > 1.5 and self.ceiling > 200.0:               # more than a hiccup: believe only what came through just now
-                self.bursts.clear(); self.ceiling = max(200.0, min(self.ceiling, max(list(self.peaks)[-3:]) * 8 / 1000))
+                proof = 0.9 * speed if speed else max(carried, 0.6 * self.link)
+                self.met, self.was = True, self.budget; self.ceiling, self.ceiling_at, self.pressed = max(200.0, min(self.budget, proof) if proof > 40 else self.budget * 0.7), now, True
+            elif speed and now - self.ceiling_at > 1.5: self.ceiling = max(200.0, min(self.ceiling, 0.9 * speed))
             self.budget = max(150.0, min(self.budget, self.ceiling * 0.85) * 0.98)
-        else:
-            self.pressed = False
-            if self.late < 0.15 and now - self.limited > 4.0:
-                trying = not self.ceiling or now - self.ceiling_at > self.hold
-                # Never more than about the next step above what it has really carried: pictures arriving in time prove nothing
-                # about a rate that was never sent. (Without this it grew to four times a 2 Mbit/s link, and the sharper step then queued 3 s.)
-                self.budget = min(max(self.budget, 1800.0, top * 8 / 1000 * 2.1, 0.7 * self.link), 12000.0 if trying else max(self.budget, self.ceiling * 0.88), self.budget * (1.4 if not self.met and self.budget < 0.6 * self.link else 1.12 if not self.met else 1.1 if self.budget < 0.4 * self.link else 1.015 if driving else 1.04 if now - self.limited < 25.0 else 1.12))
-                if self.ceiling and self.budget > self.ceiling * 1.5: self.ceiling, self.hold = None, 25.0         # the link has become better
-        self.cap = max(60e3, min(900e3, max(top, min(self.budget * 100, max(top * 1.6, 150e3))) * ((self.base or 0.1) + 0.5)))
+        elif self.late < 0.15 and not stuck and (pause or now - self.limited > 4.0):
+            self.pressed = False; trying = not self.ceiling or now - self.ceiling_at > self.hold
+            rate = 1.4 if not self.met and self.budget < 0.6 * self.link else 1.12 if not self.met else 1.1 if self.budget < 0.4 * max(self.link, speed) else 1.015 if driving else 1.04 if now - self.limited < 25.0 else 1.12
+            self.budget = min(max(self.budget, 1800.0, carried * 2.1, room_for_more), 12000.0 if trying else max(self.budget, self.ceiling * 0.88), self.budget * rate)
+            if self.ceiling and self.budget > self.ceiling * 1.5: self.ceiling, self.hold = None, 25.0         # the link has become better
+        elif now - self.limited > 2.0: self.pressed = False
+        self.speed = speed
+        self.cap = max(60e3, min(900e3, max(top, min(self.budget * 100, max(top * 1.6, 150e3))) * ((self.base or 0.1) + (0.9 if pause and speed else 0.5))))
 
     async def run(self):
         try:
