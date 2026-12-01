@@ -209,3 +209,16 @@ production through https://<tailnet>:8643: served files = RC, 4 of 4 put-ons cen
 watch only), front 1920x1080 10/s 0.15 s old, rear 1280x720 10.5/s, PTZ 5.5/s, round trip 4 ms, simulator up, no errors.
 Back to the 2026-11-30 19:36 version (real8):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_103541-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_103541-code.tar.zst`
+
+## Production release, 2026-12-01 12:15 — Real robot: path lines, drive view, mirror, one button (approved: "switch it")
+
+`Staging/rc-20261201-real10`: same player ab9a242; code f892827 (18 files, new `web/js/guide.js`; changed real.html, real, realxr,
+realpanels, xr). Nobody was connected; no override used. Robot bridge 12:14 (camera_models in hello; zone.py unchanged; drive and
+commands on, PTZ picture on, PTZ movement off) after a check that nobody had control or was docking. Station not restarted.
+Checks: geometry 30, path and one-button 25, relay + headset 36, centring 38 (simulator with its real stream), rules 16, drive
+37, page 15, link 7, read-only 18, staging 11, zone 32 and PTZ/ladder 15 unit tests, rehearsal passed (rollback 8 s). Not
+repeated: P6 mission regression, quality. Not tested: a Quest, real driving, the lines on the live robot (it was lying: hidden
+as designed). Verified through https://<tailnet>:8643, watch only: served files = RC, both robots centred, camera models
+received, front 1920x1080 10/s 0.07 s old, rear 1280x720 10.5/s, PTZ 5/s, round trip 5 ms, simulator up, no gateway errors.
+Back to the 10:35 version (real9; works with the new bridge):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_121510-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_121510-code.tar.zst`
