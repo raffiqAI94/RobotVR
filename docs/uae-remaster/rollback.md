@@ -263,3 +263,11 @@ failure is the station fault. Not tested: a Quest, a real TV, the headset's fram
 (17:29:57 to 17:30:17, watching only): closed in staging.sh.
 Back to the 16:37 version (real13; works with the same bridge and station):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_175447-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_175447-code.tar.zst`
+
+## Production release, 2026-12-01 18:35 — Real robot: AI companion (approved: "switch it")
+
+`Staging/rc-20261201-real15`: same player; code 12ead1c (24 files; new gateway/companion.py, web/js/companion.js). Robot bridge and
+station not touched. Uses the shared Ollama (qwen3-vl:8b) and a private SearXNG (127.0.0.1:8891, ~/.local/share/tatweerxr/searxng,
+start.sh; not started after a reboot). Checks: rules 10, headset relay 36, outsiders' screen 32, page 15, path lines 24 of 25 (the test
+page has no /real/assist), companion 11 of 13 (cone unsure, plant "palm leaf"; before the last fix). Not tested: a Quest, the microphone.
+Back to real14: `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_183451-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_183451-code.tar.zst`
