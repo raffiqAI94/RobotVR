@@ -73,6 +73,36 @@ def decode_scaled(jpeg, width, height):
         return np.ascontiguousarray(np.asarray(im)[:, :, ::-1])
 
 
+def allocate(ladders, kbps, see, floor=True):
+    """Shares one link between the cameras: which step each camera gets. ladders: per camera the [w, h, fps, kbit/s] steps, best
+    first. see: the cameras in view, the most important first (the one being driven by). A camera nobody looks at gets its
+    lowest step (it stays ready, for the mirror); what the others leave over goes to the first."""
+    last = [len(s) - 1 for s in ladders]; level = list(last); seen = [i for i in see if 0 <= i < len(ladders)] or [0]
+    left = kbps - sum(s[-1][3] for i, s in enumerate(ladders) if i not in seen)
+    share = {1: [1.0], 2: [0.72, 0.28]}.get(len(seen), [0.6] + [0.4 / (len(seen) - 1)] * (len(seen) - 1) if len(seen) > 1 else [1.0])
+    best = lambda i, k: next((n for n, s in enumerate(ladders[i]) if s[3] <= k), last[i])
+    for i, q in list(zip(seen, share))[1:]: level[i] = best(i, left * q)
+    level[seen[0]] = best(seen[0], left - sum(ladders[i][level[i]][3] for i in seen[1:]))
+    return level
+
+
+class Steady:
+    """Changes step only for a reason that lasts: down after two seconds, up after eight (at once when a camera has just
+    come into view), never for a budget that only just crosses the line."""
+    def __init__(self, level):
+        self.level, self.since, self.way, self.at = level, None, 0, -1e9
+
+    def update(self, now, low, high, quick=False):
+        """low / high: the step for the budget as it is, and for a cautious 80 % of it."""
+        want = low if low > self.level else high if high < self.level else self.level
+        way = (want > self.level) - (want < self.level)
+        if way != self.way: self.way, self.since = way, now
+        if way and now - self.since >= (2.0 if way > 0 else 0.0 if quick else 8.0):
+            self.level, self.way, self.since, self.at = want, 0, None, now
+            return way
+        return 0
+
+
 class Ladder:
     """Which quality step a camera is on. Down quickly while the link drops frames (two steps when it is far behind), up one
     step after a quiet spell. A step that failed soon after it was tried is left alone for a while, longer each time, so a
@@ -116,7 +146,7 @@ class CamEncoder:
         R = self.fps
         cmd = ["nice", "-n", str(self.nice), "ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-probesize", "32", "-analyzeduration", "0",
                "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "%dx%d" % (self.width, self.height), "-framerate", str(R), "-i", "-",
-               "-c:v", "libx264", "-preset", "superfast", "-tune", "zerolatency", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-threads", "1",
+               "-c:v", "libx264", "-preset", "veryfast", "-tune", "zerolatency", "-profile:v", "baseline", "-pix_fmt", "yuv420p", "-threads", "1",
                "-x264-params", "keyint=%d:min-keyint=%d:scenecut=0:repeat-headers=1" % (2 * R, 2 * R),
                "-b:v", "%dk" % self.kbps, "-maxrate", "%dk" % self.kbps, "-bufsize", "%dk" % max(8, self.kbps // 2),
                "-flush_packets", "1", "-f", "flv", "-flvflags", "no_duration_filesize", "-"]

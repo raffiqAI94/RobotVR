@@ -57,6 +57,17 @@ class Geometry(unittest.TestCase):
                 self.assertEqual(name in r["occupied"], inside, "%s %s: %s" % (name, "inside" if inside else "outside", r["occupied"]))
                 self.assertAlmostEqual(r["sectors"][name]["clearance"], float(np.hypot(ox, oy)), delta=0.02)
 
+    def test_the_installed_zone_is_300_mm_all_round(self):
+        """The margins that go to the robot (bridge.yaml): 300 mm front, rear and sides, and the stop follows them."""
+        import yaml
+        z = yaml.safe_load((Path(__file__).resolve().parents[1] / "robot/bridge.yaml").read_text())["zone"]
+        self.assertEqual((z["margin_front_rear"], z["margin_side"]), (0.3, 0.3))
+        foot = Footprint(z["half_length"], z["half_width"], z["margin_front_rear"], z["margin_side"])
+        for name, sign in (("front", 1), ("rear", -1)):
+            for gap, stops in ((0.28, True), (0.32, False), (0.05, True), (0.45, False)):
+                r = zone_report(foot, {"lidar": {"xy": blob_at(sign * (foot.hl + gap), 0.0), "rx": 100.0, "covers": ALL}}, 100.0)
+                self.assertEqual(name in r["occupied"], stops, "%s at %.2f m" % (name, gap)); self.assertEqual(r["margin"], 0.3)
+
     def test_side_margin_is_300_mm(self):
         self.assertIn("left", report(front=blob_at(0.0, 0.34 + 0.28))["occupied"])
         self.assertNotIn("left", report(front=blob_at(0.0, 0.34 + 0.33))["occupied"])
@@ -134,6 +145,16 @@ class Gate(unittest.TestCase):
         g = self.gate(max_vx=0.5, max_wz=0.5); self.arm(g); self.stick = (1.0, -1.0)
         self.assertEqual(self.settle(g), (0.5, -0.5))                    # the owner's cap: 0.5 m/s
         self.stick = (-1.0, 0.0); self.assertEqual(self.settle(g), (-0.5, 0.0))
+
+    def test_full_stick_towards_an_obstacle_at_the_300_mm_edge(self):
+        """The real gate, full stick at the 0.5 m/s cap, forward and backward: slower towards the edge, stopped inside it."""
+        foot = Footprint(0.62, 0.34, 0.3, 0.3)
+        for sign in (1, -1):
+            for gap, speed in ((1.20, 0.5), (0.75, 0.30), (0.45, 0.10), (0.31, 0.007), (0.29, None), (0.10, None)):
+                z = zone_report(foot, {"lidar": {"xy": blob_at(sign * (0.62 + gap), 0.0), "rx": 1.0, "covers": ALL}}, 1.0)
+                g = self.gate(max_vx=0.5, max_wz=0.5); self.arm(g); self.stick = (float(sign), 0.0); out = self.settle(g, z)
+                if speed is None: self.assertFalse(g.armed); self.assertEqual(out[0] if out else 0.0, 0.0); self.assertTrue(g.hold.startswith("ZONE_STOP:"), g.hold)
+                else: self.assertAlmostEqual(out[0] * sign, speed, delta=0.01)
 
     def test_gentle_start_and_instant_stop(self):
         g = self.gate(max_vx=0.5); self.arm(g); self.stick = (1.0, 0.0)

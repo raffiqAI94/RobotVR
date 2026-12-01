@@ -103,7 +103,7 @@ async def main():
     await until(12.5); slow = a.vx
     await until(15.6)
     check("slows down as the target nears the zone", slow is not None and 0.0 < slow < 0.45 and a.vx == 0, "%.2f m/s 2 s before the zone" % slow)
-    check("target inside 0.5 m: stop and latched hold naming the sector", a.vx == 0 and not a.armed and a.hold == "ZONE_STOP:front", a.hold)
+    check("target inside 0.3 m: stop and latched hold naming the sector", a.vx == 0 and not a.armed and a.hold == "ZONE_STOP:front", a.hold)
     await until(17.0)                                # the front is clear again, the stick is still pushed
     await asyncio.sleep(1.0); check("obstacle gone, stick still pushed: the robot stays stopped", a.vx == 0 and not a.armed, a.hold)
     r = await a.op("enable"); check("re-enable needs a neutral stick first", r.get("ok") is False, r.get("result"))

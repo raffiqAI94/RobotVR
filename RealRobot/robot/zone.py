@@ -3,7 +3,7 @@ here is unit-tested on the workstation (RealRobot/tests/test_zone.py).
 
 Frame: the robot's body frame. x forward (nose), y left, metres.
 Zone: the footprint grown by margin_x ahead of the nose and behind the tail and by margin_y on each side (owner's
-figures: 0.5 m front and rear, 0.3 m sides). The corners are the full rectangle, so they are covered too.
+figures: 0.3 m on every side since 2026-12-01, 0.5 m front and rear before). The corners are the full rectangle, so they are covered too.
 """
 import collections
 import math

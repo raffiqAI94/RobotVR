@@ -7,7 +7,7 @@ anything of the robot's existing software. It is one extra ROS node (/tatweerxr_
   READS  (subscriptions, newest message only, best effort):  the topics listed under `read` in bridge.yaml
   WRITES nothing, unless enabled in bridge.yaml:
          drive.enabled     one publisher on the robot's existing remote-teleop input (/robot/control/teleop_cmd), behind the
-                           drive gate in zone.py: one operator, neutral + enable, dead-man, stop zone 0.5 m front and rear /
+                           drive gate in zone.py: one operator, neutral + enable, dead-man, stop zone 0.3 m front and rear /
                            0.3 m sides measured from the footprint, unknown area = stop, speed cap, latched holds
          commands.enabled  one publisher on /robot/posture/command (stand, sit, crawl, lock, unlock, lights: only the names
                            in commands.allow) and, if allowed, calls of the robot's own services: docking
@@ -45,7 +45,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ptz import PtzCamera  # noqa: E402
 from zone import SERVICE_COMMANDS, SECTORS, CommandGate, DriveGate, Footprint, dock_phase, range_source, robot_drivable, zone_report  # noqa: E402
-from video import Ladder, CamEncoder  # noqa: E402
+from video import CamEncoder, Ladder, Steady, allocate  # noqa: E402
 
 log = logging.getLogger("tatweerxr_bridge")
 VERSION = "0.2"
@@ -258,6 +258,8 @@ class Bridge:
         v = cfg.get("video") or {}
         self.ladder = v.get("ladder") or {}
         self.quality = {i: Ladder(len(self.steps(i)), int(v.get("start_level", 1))) for i in range(len(self.cams))}
+        self.steady = {i: Steady(self.quality[i].level) for i in range(len(self.cams))}
+        self.seen_was, self.quick_until, self.key_at = None, 0.0, {}
         self.window = int(v.get("window_frames", 8))
         self.enc = {}                           # camera index -> CamEncoder, while some client wants video
         self.drops = {i: collections.deque() for i in range(len(self.cams))}
@@ -435,6 +437,15 @@ class Bridge:
                 if m.get("t") == "video":
                     client["codec"] = m.get("codec") if m.get("codec") in ("h264", "off") else "jpeg"; client["v"] = {}; client["video"].clear(); client["frames"].clear()
                     log.info("client %s: cameras as %s", client["id"], client["codec"])
+                elif m.get("t") == "budget":
+                    k, see = m.get("kbps"), m.get("see")          # what the link to the screen carries, and which cameras it shows
+                    if isinstance(k, (int, float)) and not isinstance(k, bool) and 0 < k < 1e6 and isinstance(see, list) and len(see) <= 8 and all(type(i) is int for i in see):
+                        client["budget"] = (float(k), tuple(see), time.time())
+                        if tuple(see) != self.seen_was: self.seen_was, self.quick_until = tuple(see), time.time() + 1.5; self.manage_video()
+                elif m.get("t") == "key":                             # this screen needs a whole picture to go on from: start the camera's video afresh
+                    i = m.get("cam"); now = time.time()
+                    if type(i) is int and i in self.enc and now - self.key_at.get(i, 0) > 0.8:
+                        self.key_at[i] = now; self.retire(self.enc.pop(i)); self.manage_video()
                 elif m.get("t") == "snapshot":
                     self.snapshot(client)
                 elif m.get("t") == "ack" and m.get("kind") == 2:
@@ -532,28 +543,40 @@ class Bridge:
     def steps(self, index):
         return self.ladder.get(self.cams[index]) or [[640, 360, 10, 150]]
 
+    def retire(self, enc):
+        """Stops an encoder without holding up the control loop (waiting for ffmpeg to end can take a moment)."""
+        asyncio.get_event_loop().run_in_executor(None, enc.stop)
+
     def manage_video(self):
         """Encoders run while some client wants video. Quality follows the link (Ladder, video.py)."""
         wanted = any(c["codec"] == "h264" for c in self.clients.values())
         now = time.time()
+        given = [c["budget"] for c in self.clients.values() if c["codec"] == "h264" and c.get("budget") and now - c["budget"][2] < 5.0]
+        shared = None
+        if given:                                   # the screen's own link is known: one decision for all cameras together
+            kbps, see, _ = max(given, key=lambda b: b[2]); kbps *= 0.7 if sum(now - t < 6.0 for d in self.drops.values() for t in d) >= 6 else 1.0      # one pause is the screen's link, already counted there; many are this one
+            ladders = [self.steps(i) for i in range(len(self.cams))]; shared = (allocate(ladders, kbps, see), allocate(ladders, kbps * 0.8, see))
         for index in range(len(self.cams)):
             enc = self.enc.get(index)
             if not wanted:
                 if enc:
-                    enc.stop(); del self.enc[index]
+                    self.retire(enc); del self.enc[index]
                 continue
             d = self.drops[index]
-            while d and now - d[0] > 4.0:
+            while d and now - d[0] > 6.0:
                 d.popleft()
             trips = [c["trip"] for c in self.clients.values() if c["codec"] == "h264" and c["trip"] is not None]
-            change = self.quality[index].update(now, bool(d), max(trips) if trips else None)
+            if shared:
+                change = self.steady[index].update(now, shared[0][index], shared[1][index], quick=now < self.quick_until); self.quality[index].level = self.steady[index].level
+            else:
+                change = self.quality[index].update(now, bool(d), max(trips) if trips else None); self.steady[index].level = self.quality[index].level
             w, h, fps, kbps = self.steps(index)[self.quality[index].level]
             if change:
                 d.clear()
                 self.note("video", "%s camera %s: %dx%d, %d fps" % (self.cams[index], "lower" if change > 0 else "higher", w, h, fps))
             if enc is None or change or enc.proc is None or enc.proc.poll() is not None:
                 if enc:
-                    enc.stop()
+                    self.retire(enc)
                 enc = self.enc[index] = CamEncoder(index, w, h, fps, kbps, self.video_unit); enc.start()
                 for c in self.clients.values():
                     if index in c["v"]:

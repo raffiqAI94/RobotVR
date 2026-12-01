@@ -92,5 +92,47 @@ class LadderTest(unittest.TestCase):
         l, _ = self.run_link(300, 4); l, _ = self.run_link(900, 0, lad=l, t0=300); self.assertEqual(l.level, 0)
 
 
+class ShareTest(unittest.TestCase):
+    """One link shared between the cameras: the one being driven by comes first."""
+    def setUp(self):
+        import yaml
+        self.l = list(yaml.safe_load((Path(__file__).resolve().parents[1] / "robot/bridge.yaml").read_text())["video"]["ladder"].values())
+    def used(self, lev): return sum(s[n][3] for s, n in zip(self.l, lev))
+
+    def test_never_more_than_the_link_carries(self):
+        from video import allocate
+        for k in list(range(200, 12000, 50)):
+            for see in ([0], [0, 1], [0, 2], [0, 1, 2], [1, 2]): self.assertLessEqual(self.used(allocate(self.l, k, see)), max(k, sum(s[-1][3] for s in self.l)), (k, see))
+
+    def test_the_driving_camera_is_never_worse_than_the_others(self):
+        from video import allocate
+        for k in range(200, 12000, 50):
+            for see in ([0, 2], [0, 1], [0, 1, 2]):
+                lev = allocate(self.l, k, see)
+                for i in see[1:]: self.assertGreaterEqual(self.l[0][lev[0]][3], self.l[i][lev[i]][3], (k, see, lev))
+
+    def test_more_link_never_means_a_worse_front_picture(self):
+        from video import allocate
+        for see in ([0], [0, 2], [0, 1, 2]):
+            kb = [self.l[0][allocate(self.l, k, see)[0]][3] for k in range(300, 12000, 50)]
+            for a, b in zip(kb, kb[1:]): self.assertGreaterEqual(b, a * 0.6)
+
+    def test_the_field_report(self):                       # 2026-12-01: about 3 Mbit/s, inspection camera on the monitor
+        from video import allocate
+        lev = allocate(self.l, 2700, [0, 2]); self.assertGreaterEqual(self.l[0][lev[0]][0], 1280); self.assertEqual(lev[1], len(self.l[1]) - 1)
+
+    def test_unknown_or_empty_views(self):
+        from video import allocate
+        for see in ([], [7], [2]): self.assertEqual(len(allocate(self.l, 1000, see)), 3)
+
+    def test_steady(self):
+        from video import Steady
+        s = Steady(4); self.assertEqual([s.update(t / 2, 6 if t % 2 else 4, 4) for t in range(40)], [0] * 40)              # flickering: nothing
+        s = Steady(4); self.assertEqual(s.update(0, 6, 6), 0); self.assertEqual(s.update(2.1, 6, 6), 1); self.assertEqual(s.level, 6)
+        s = Steady(4); [s.update(t, 2, 2) for t in range(8)]; self.assertEqual(s.level, 4); s.update(8.1, 2, 2); self.assertEqual(s.level, 2)
+        s = Steady(4); s.update(0, 2, 4); s.update(9, 2, 4); self.assertEqual(s.level, 4)                                    # only just enough: stays
+        s = Steady(4); s.update(0, 2, 2, quick=True); self.assertEqual(s.level, 2)                                           # just come into view
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

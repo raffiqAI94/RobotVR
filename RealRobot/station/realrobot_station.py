@@ -33,7 +33,11 @@ class Feed:
         self.ws, self.text, self.video, self.newest = ws, deque(), deque(), {}
         self.wake, self.acks, self.out, self.need_key, self.drops = asyncio.Event(), False, deque(), {}, 0
         self.rate, self.limited, self.done, self.window_at, self.window_bytes = 0.0, 0.0, False, time.time(), 0
-        self.cap, self.base = 200e3, None                          # bytes allowed on the way; the shortest delay seen
+        self.cap, self.base, self.late = 200e3, None, 0.0           # bytes allowed on the way; the shortest delay seen; how much longer it is now
+        self.came, self.peaks, self.budget, self.see = deque(), deque(maxlen=8), 1800.0, [0, 1, 2]      # arrivals; what it carried lately; kbit/s to ask for; cameras in view
+        self.ceiling, self.ceiling_at, self.hold, self.pressed, self.met, self.was = None, 0.0, 25.0, False, False, 0.0      # where it last became too much, and how long not to try more
+        self.asked, self.on_key = {}, None
+        self.bursts, self.link = deque(maxlen=15), 0.0                # (when, bytes/s) of large pictures: how fast the link really is, in kbit/s
         self.task = asyncio.ensure_future(self.run())
 
     def room(self):
@@ -50,8 +54,10 @@ class Feed:
             cam, key = item[5], bool(item[6] & 1)
             busy = self.acks and self.room() > 0 and self.room() + len(item) > self.cap
             if busy or (self.need_key.get(cam) and not key):
-                self.need_key[cam] = True; self.drops += 1; taken = False
-                if busy: self.limited = time.time()
+                self.need_key[cam] = True; self.drops += 1; taken = False; now = time.time()
+                if busy: self.limited = now
+                elif self.on_key and self.room() < self.cap * 0.5 and now - self.asked.get(cam, 0) > 1.0:      # there is room again: ask for a whole picture now instead of waiting for the next one
+                    self.asked[cam] = now; self.on_key(cam)
             else: self.need_key[cam] = False; self.video.append(item)
         else:
             self.newest["bin%d.%d" % (item[4], item[5]) if item[:4] == b"TXR1" else "bin"] = item          # a picture or the obstacle points: only the newest
@@ -59,16 +65,47 @@ class Feed:
         return taken
 
     def got(self, cam, number):
-        now, before, delay = time.time(), self.room(), None
+        now, delay = time.time(), None
         while self.out:
-            c, n, size, at = self.out.popleft(); self.window_bytes += size
+            c, n, size, at = self.out.popleft(); self.window_bytes += size; self.came.append((now, size))
             if (c, n) == (cam, number): delay = now - at; break
-        if delay is not None:                                         # pictures wait on the way: allow fewer; they fly through: allow more
+        if delay is not None:
             self.base = delay if self.base is None else min(delay, self.base * 1.001 + 1e-4)
-            if delay - self.base > 0.25: self.cap = max(30e3, min(self.cap, before) * 0.8); self.limited = now
-            elif delay - self.base < 0.1: self.cap = min(900e3, self.cap * 1.02)
+            self.late = 0.7 * self.late + 0.3 * (delay - self.base)
+            if size >= 12e3: self.bursts.append((now, size / max(delay, 0.004)))         # the time it took, waiting included: never more than the link can do
+            if self.late > 0.35: self.limited = now                    # pictures are waiting on the way
         if now - self.window_at > 1.0:
             self.rate = self.window_bytes / (now - self.window_at); self.window_at, self.window_bytes = now, 0
+
+    def tick(self, driving=False):
+        """Once a second: what this link carries. The best of the last eight seconds, so one hiccup (a lost packet) does not
+        throw the quality away; asked for up slowly while everything arrives in time, and hardly at all while somebody drives:
+        then a steady picture matters more than a sharper one."""
+        now = time.time()
+        while self.came and now - self.came[0][0] > 1.5: self.came.popleft()
+        self.peaks.append(sum(b for _, b in self.came) / 1.5); top = max(self.peaks)
+        while self.bursts and now - self.bursts[0][0] > 12.0: self.bursts.popleft()
+        fast = sorted(v for _, v in self.bursts); self.link = fast[len(fast) // 2] * 8 / 1000 if len(fast) >= 3 else 0.0
+        if self.out and now - self.out[0][3] > (self.base or 0.1) + 0.6: self.limited = now          # a picture has been on the way for too long: do not wait until it arrives
+        if self.ceiling and now - self.ceiling_at < 10.0: self.ceiling = max(self.ceiling, min(self.was, top * 8 / 1000))        # measured in its first second, it carries more than that
+        # Where it last became too much is remembered: the budget stays a little below, and tries more only after a while, and
+        # after a longer while each time it fails. Otherwise it would climb, stumble and drop every few seconds, for ever.
+        if now - self.limited < 2.0:
+            if not self.pressed:
+                if self.ceiling and self.budget > self.ceiling: self.hold = min(180.0, self.hold * 2)          # the try for more failed
+                self.met, self.was = True, self.budget; self.ceiling, self.ceiling_at, self.pressed = max(200.0, min(self.budget, max(top * 8 / 1000, 0.6 * self.link)) if top > 5e3 else self.budget * 0.7), now, True
+            elif self.limited - self.ceiling_at > 1.5 and self.ceiling > 200.0:               # more than a hiccup: believe only what came through just now
+                self.bursts.clear(); self.ceiling = max(200.0, min(self.ceiling, max(list(self.peaks)[-3:]) * 8 / 1000))
+            self.budget = max(150.0, min(self.budget, self.ceiling * 0.85) * 0.98)
+        else:
+            self.pressed = False
+            if self.late < 0.15 and now - self.limited > 4.0:
+                trying = not self.ceiling or now - self.ceiling_at > self.hold
+                # Never more than about the next step above what it has really carried: pictures arriving in time prove nothing
+                # about a rate that was never sent. (Without this it grew to four times a 2 Mbit/s link, and the sharper step then queued 3 s.)
+                self.budget = min(max(self.budget, 1800.0, top * 8 / 1000 * 2.1, 0.7 * self.link), 12000.0 if trying else max(self.budget, self.ceiling * 0.88), self.budget * (1.4 if not self.met and self.budget < 0.6 * self.link else 1.12 if not self.met else 1.1 if self.budget < 0.4 * self.link else 1.015 if driving else 1.04 if now - self.limited < 25.0 else 1.12))
+                if self.ceiling and self.budget > self.ceiling * 1.5: self.ceiling, self.hold = None, 25.0         # the link has become better
+        self.cap = max(60e3, min(900e3, max(top, min(self.budget * 100, max(top * 1.6, 150e3))) * ((self.base or 0.1) + 0.5)))
 
     async def run(self):
         try:
@@ -256,9 +293,13 @@ class Station:
             self.tell(json.dumps({"t": "codec", "codec": want}))
 
     async def tell_feeds(self):
-        """Each browser learns how its own link is doing, every two seconds."""
+        """Once a second: how each browser's own link is doing (to the browser), and what the robot may send (to the robot)."""
         while True:
-            await asyncio.sleep(2.0)
+            await asyncio.sleep(1.0)
+            for f in self.feeds.values():
+                if f.acks: f.tick(bool(((self.last_status or {}).get("drive") or {}).get("armed")))
+            f = self.pacer()
+            if f: await self.to_robot({"t": "budget", "kbps": round(f.budget), "see": f.see})
             for ws, f in list(self.feeds.items()):
                 if f.acks: self.give(ws, json.dumps({"t": "feed", "kBps": round(f.rate / 1000), "limited": time.time() - f.limited < 4.0, "dropped": f.drops}))
 
@@ -344,7 +385,8 @@ class Station:
         ws = web.WebSocketResponse(heartbeat=10, max_msg_size=1 << 16)
         await ws.prepare(request)
         ws.proxied = "X-Real-Proxied" in request.headers           # came through the Live Ops gateway
-        self.feeds[ws] = Feed(ws); self.browsers.add(ws)
+        f = self.feeds[ws] = Feed(ws); self.browsers.add(ws)
+        f.on_key = lambda cam: asyncio.ensure_future(self.to_robot({"t": "key", "cam": cam})) if f is self.pacer() else None
         for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}), json.dumps({"t": "codec", "codec": self.codec}),
                      json.dumps({"t": "control", "you": False, "held": self.controller is not None})):
             if item:
@@ -363,6 +405,11 @@ class Station:
                         if f and isinstance(d.get("cam"), int) and isinstance(d.get("n"), int):
                             f.got(d["cam"], d["n"])
                             if f is self.pacer(): await self.to_robot({"t": "ack", "kind": 2, "cam": d["cam"], "seq": d["n"]})
+                    elif d.get("t") == "see":
+                        f, cams = self.feeds.get(ws), d.get("cams")
+                        if f and isinstance(cams, list) and len(cams) <= 8 and all(type(i) is int and 0 <= i < 8 for i in cams):
+                            f.see = cams or [0]
+                            if f is self.pacer(): await self.to_robot({"t": "budget", "kbps": round(f.budget), "see": f.see})
                     elif d.get("t") in ("drive", "cmd", "ptz", "photo"):
                         await self.on_browser(ws, d)
                     elif d.get("t") == "caps":

@@ -134,6 +134,7 @@ class RealDeck extends Deck {
     this.wasArmed = v.armed;
     if (this.idleAt && now - this.idleAt > 4000) { this.idleAt = 0; if (this.source === 'drive' && this.before) { this.source = this.before; this.dirty.monitor = this.dirty.bar = true; } this.before = null; }
     this.stale = v.cams[this.main].stale || !v.cams[this.main].has; this.buildPath(g);
+    const open = this.isOpen('monitor'), also = !open ? [] : this.source === 'drive' ? [0, 1] : [this.monitorCam()], seen = [...new Set([this.main, ...(this.mirrorOn || (g && v.armed && g.way === 'back') ? [1] : []), ...also])], key = seen.join(); if (key !== this.seenKey) { this.seenKey = key; A.see(seen); }
     if (this.source === 'drive') {
       [0, 1].forEach((i) => { const img = A.images[i], n = A.cams[i].shown; if (n && n !== this.floorSeen[i] && img.width > 16) { this.floorSeen[i] = n; gl.bindTexture(gl.TEXTURE_2D, this.floorTex[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { /* replaced while uploading */ } } });
       if (this.frameCount % (v.armed ? 4 : 12) === 0) this.dirty.monitor = true;

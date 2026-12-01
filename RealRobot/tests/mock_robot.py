@@ -5,8 +5,8 @@ to do with the real robot. Everything it shows is a FIXTURE and is labelled so i
 
 Scene (repeats every 44 s):
    0- 8 s  nothing near
-   8-16 s  a target approaches the nose from 1.6 m to 0.3 m
-  16-22 s  target 0.35 m behind the tail (front camera shows a clear view)
+   8-16 s  a target approaches the nose from 1.6 m to 0.06 m
+  16-22 s  target 0.25 m behind the tail (front camera shows a clear view)
   22-28 s  target at the front-left corner, 0.40 m; left ultrasonic reads 0.45 m
   28-33 s  the rear LiDAR stops publishing (its sectors must become 'unknown')
   33-38 s  nothing near; the rear camera freezes
@@ -113,9 +113,9 @@ class Mock(Node):
         if SCENE is not None:
             m = cloud(self, SCENE["pts"]); m.header.frame_id = "velodyne"; self.merged.publish(m); return
         t = self.t(); f, r = [background(True, 1)], [background(False, 2)]
-        if 8 <= t < 16: f.append(blob(HL + 1.6 - 1.3 * (t - 8) / 8, 0.0, seed=int(t * 6)))
-        if 16 <= t < 22: r.append(blob(-(HL + 0.35), 0.05, seed=int(t * 6)))
-        if 22 <= t < 28: f.append(blob(HL + 0.28, HW + 0.28, seed=int(t * 6)))
+        if 8 <= t < 16: f.append(blob(HL + 1.6 - 1.54 * (t - 8) / 8, 0.0, seed=int(t * 6)))
+        if 16 <= t < 22: r.append(blob(-(HL + 0.25), 0.05, seed=int(t * 6)))
+        if 22 <= t < 28: f.append(blob(HL + 0.20, HW + 0.28, seed=int(t * 6)))
         # one merged cloud, like the robot's LiDAR package; while the rear LiDAR is 'down' its half is simply missing
         m = cloud(self, np.concatenate(f + ([] if 28 <= t < 33 else r))); m.header.frame_id = "velodyne"; self.merged.publish(m)
 

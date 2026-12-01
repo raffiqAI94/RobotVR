@@ -17,5 +17,5 @@ workspaces, services or configuration. Removing this folder removes it completel
 python3 tatweerxr_bridge.py --selftest     # after sourcing the robot's ROS environment
 ```
 
-`zone.py` holds the stop-zone geometry (0.5 m outward from the footprint, corners included; unobserved = unknown) and
+`zone.py` holds the stop-zone geometry (0.3 m outward from the footprint, corners included; unobserved = unknown) and
 the drive gate. It is unit-tested on the TatweerXR workstation (`RealRobot/tests`).

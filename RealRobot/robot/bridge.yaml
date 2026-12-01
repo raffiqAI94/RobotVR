@@ -33,12 +33,12 @@ cameras:
   tiny_quality: 45
 
 video:                       # cameras as H.264 for clients that ask for it (ffmpeg on this computer, one thread each, low priority)
-  start_level: 3             # quality steps per camera: lower when frames had to be dropped, higher after 30 s without drops
+  start_level: 4             # quality steps per camera: lower when frames had to be dropped, higher after 30 s without drops
   window_frames: 8           # frames on their way to a client before it skips to the next key frame
   ladder:                    # [width, height, fps, kbit/s], best first
-    front: [[1920, 1080, 12, 4500], [1280, 720, 12, 2200], [960, 540, 12, 1100], [640, 360, 12, 400], [480, 270, 12, 150], [320, 180, 8, 70]]      # the cameras publish about 10 a second
-    rear: [[1280, 720, 12, 1800], [960, 540, 12, 900], [640, 360, 12, 400], [480, 270, 12, 160], [320, 180, 12, 80], [256, 144, 6, 35]]
-    ptz: [[1280, 720, 5, 1200], [960, 540, 5, 600], [640, 360, 5, 300], [480, 270, 5, 140], [320, 180, 3, 45]]
+    front: [[1920, 1080, 12, 5000], [1920, 1080, 12, 3200], [1280, 720, 12, 2000], [1280, 720, 12, 1300], [960, 540, 12, 800], [640, 360, 12, 400], [480, 270, 12, 180], [320, 180, 8, 70]]      # the cameras publish about 10 a second
+    rear: [[1280, 720, 12, 1800], [1280, 720, 12, 1200], [960, 540, 12, 700], [640, 360, 12, 350], [480, 270, 12, 160], [320, 180, 12, 80], [320, 180, 6, 45]]
+    ptz: [[1280, 720, 5, 1200], [1280, 720, 5, 750], [960, 540, 5, 450], [640, 360, 5, 220], [480, 270, 5, 110], [320, 180, 3, 45]]
 
 # ---- the inspection camera (HikMicro PTZ on the robot's own network), read over its picture interface. Off unless `use`.
 # Its login is a dedicated camera user in credentials_file (JSON username/password, chmod 600), never the console's.
@@ -55,7 +55,7 @@ ptz:
 zone:
   half_length: 0.62          # measured body, from the robot's own corridor configuration (also the sensors' blind box)
   half_width: 0.34
-  margin_front_rear: 0.5     # metres beyond the nose and beyond the tail (owner's figure: 500 mm)
+  margin_front_rear: 0.3     # metres beyond the nose and beyond the tail (owner's figure: 300 mm since 2026-12-01, 500 mm before)
   margin_side: 0.3           # metres beyond each side (owner's figure: 300 mm); corners are the full rectangle
   min_points: 3
   max_age_s: 0.4             # an obstacle cloud older than this makes its sectors 'unknown'

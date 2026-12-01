@@ -11,7 +11,7 @@ let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, 
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
 const cams = [0, 1, 2].map(() => ({ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }));      // front, rear, inspection camera (PTZ)
-let feed = null, blindSince = 0;
+let feed = null, blindSince = 0, seeing = null, seeSent = '';
 let models = null, near = [], stepId = '', stepAt = 0, standing = 0;
 let points = [], pointsAt = 0, logEntries = [], codec = null;
 const decoders = [null, null, null];
@@ -36,7 +36,7 @@ function connect() {
   let pinger = null;
   ws.onopen = () => {
     pinger = setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: browserNow() })), 1000);
-    ws.send(JSON.stringify({ t: 'caps', h264: 'VideoDecoder' in window, got: true }));     // video when this browser can decode it
+    ws.send(JSON.stringify({ t: 'caps', h264: 'VideoDecoder' in window, got: true })); seeSent = '';     // video when this browser can decode it
   };
   ws.onclose = () => { clearInterval(pinger); control = { you: false, held: false }; pressed.clear(); link = { up: false, since: link.up ? browserNow() + offBS : link.since, station: false }; setTimeout(connect, 1000); };
   ws.onmessage = (e) => {
@@ -164,6 +164,9 @@ function nextAction() {
 }
 // Nobody drives on an old picture: the front camera and the robot's status must be fresh on THIS screen.
 function sees() { const c = cams[0]; return !!(status && statusAge() < 1.0 && link.up && c.rx != null && robotNow() - c.rx < 1.2); }
+// Which cameras this screen shows, the most important first: the link is shared accordingly (seeing is set by the headset).
+function tellSee() { const s = JSON.stringify(inXR && seeing ? seeing : [0, 1, 2]); if (s !== seeSent && sock && sock.readyState === 1) { seeSent = s; tx({ t: 'see', cams: JSON.parse(s) }); } }
+setInterval(tellSee, 250);
 function nextOf() {
   const now = performance.now(), live = !!(status && statusAge() < 1.0 && link.up), r = status && status.robot, d = status && status.drive;
   if (!live || !r || !hello || r.estop || r.operator_estop || pinAsk || (status.dock && status.dock.phase)) return null;
@@ -392,7 +395,7 @@ function sendFrame(now = performance.now()) {
 setInterval(() => { if (!inXR) sendFrame(); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, guide, endSession: null, sendFrame, get models() { return models; } };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, guide, endSession: null, sendFrame, see(list) { seeing = list; tellSee(); }, get models() { return models; } };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
   if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset

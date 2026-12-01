@@ -54,7 +54,7 @@ async def main():
         seen = [x[0] for x in tones]; check("an obstacle comes closer: amber, and the distance is called out in front of the eyes", "warn" in seen and any(x[2] and "m to something ahead" in x[2] for x in tones), " ".join(sorted(set(map(str, seen)))))
         stopped = [x for x in tones if str(x[4]).startswith("ZONE_STOP")]; first = [x[2] for x in stopped if x[2]][:1]; check("the robot's own stop zone stops it, and the line says what is free", bool(first) and "ahead" in first[0] and "backward" in first[0] and "forward" not in first[0], str(first or tones[-1]))
         check("when the obstacle has gone, the line says that", "clear again" in (await V("v.prompt && v.prompt[0]") or ""), str(await V("v.prompt")))
-        check("the path never showed green inside the stop distance", not [x for x in tones if x[0] == "ok" and x[1] is not None and x[1] < 0.5])
+        check("the path never showed green inside the stop distance", not [x for x in tones if x[0] == "ok" and x[1] is not None and x[1] < 0.3])
         await stick(0, 0); await until(33.5, 34.5)
         # ---- finish
         n = len(sent); await J("() => rr.actions.finish()"); await asyncio.sleep(5.0); check("Finish: stops, sits down, gives control back", any('"sit"' in s for s in sent[n:]) and await V("!v.control.you && v.robot[0].includes('LYING')"), await V("v.robot[0]"))
