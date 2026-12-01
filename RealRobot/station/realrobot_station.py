@@ -23,6 +23,72 @@ PIN_FILE = Path("~/.config/tatweerxr/control_pin").expanduser()
 KEYS_FILE = Path("~/.config/tatweerxr/device_keys").expanduser()     # devices that have given the right code once
 
 
+class Feed:
+    """What goes to one browser. Answers and status always go before pictures, and only as many pictures are on their way as
+    this browser's own link delivers in about a quarter of a second: the browser confirms each one ('got'). A slow link gets
+    fewer or smaller pictures, never old ones, and its answers are never stuck behind them."""
+    NEWEST = ("status", "clock", "log", "feed")                 # only the newest of these matters
+
+    def __init__(self, ws):
+        self.ws, self.text, self.video, self.newest = ws, deque(), deque(), {}
+        self.wake, self.acks, self.out, self.need_key, self.drops = asyncio.Event(), False, deque(), {}, 0
+        self.rate, self.limited, self.done, self.window_at, self.window_bytes = 0.0, 0.0, False, time.time(), 0
+        self.cap, self.base = 200e3, None                          # bytes allowed on the way; the shortest delay seen
+        self.task = asyncio.ensure_future(self.run())
+
+    def room(self):
+        return sum(o[2] for o in self.out) + sum(len(v) for v in self.video)
+
+    def push(self, item):
+        """Returns False when a picture was left out for this browser."""
+        taken = True
+        if isinstance(item, str):
+            kind = item[7:item.find('"', 7)] if item.startswith('{"t": "') else ""
+            if kind in self.NEWEST: self.newest[kind] = item
+            else: self.text.append(item)
+        elif item[:4] == b"TXR1" and item[4] == 2:
+            cam, key = item[5], bool(item[6] & 1)
+            busy = self.acks and self.room() > 0 and self.room() + len(item) > self.cap
+            if busy or (self.need_key.get(cam) and not key):
+                self.need_key[cam] = True; self.drops += 1; taken = False
+                if busy: self.limited = time.time()
+            else: self.need_key[cam] = False; self.video.append(item)
+        else:
+            self.newest["bin%d.%d" % (item[4], item[5]) if item[:4] == b"TXR1" else "bin"] = item          # a picture or the obstacle points: only the newest
+        self.wake.set()
+        return taken
+
+    def got(self, cam, number):
+        now, before, delay = time.time(), self.room(), None
+        while self.out:
+            c, n, size, at = self.out.popleft(); self.window_bytes += size
+            if (c, n) == (cam, number): delay = now - at; break
+        if delay is not None:                                         # pictures wait on the way: allow fewer; they fly through: allow more
+            self.base = delay if self.base is None else min(delay, self.base * 1.001 + 1e-4)
+            if delay - self.base > 0.25: self.cap = max(30e3, min(self.cap, before) * 0.8); self.limited = now
+            elif delay - self.base < 0.1: self.cap = min(900e3, self.cap * 1.02)
+        if now - self.window_at > 1.0:
+            self.rate = self.window_bytes / (now - self.window_at); self.window_at, self.window_bytes = now, 0
+
+    async def run(self):
+        try:
+            while True:
+                await self.wake.wait(); self.wake.clear()
+                while self.text or self.newest or self.video:
+                    while self.out and time.time() - self.out[0][3] > 4.0: self.out.popleft()      # never confirmed: lost
+                    if self.text: await self.ws.send_str(self.text.popleft()); continue
+                    k = next((k for k in self.NEWEST if k in self.newest), None) or next(iter(self.newest), None)
+                    if k is not None:
+                        v = self.newest.pop(k); await (self.ws.send_str(v) if isinstance(v, str) else self.ws.send_bytes(v)); continue
+                    v = self.video.popleft()
+                    if self.acks: self.out.append((v[5], struct.unpack_from("<I", v, 24)[0], len(v), time.time()))
+                    await self.ws.send_bytes(v)
+        except Exception:
+            pass
+        finally:
+            self.done = True
+
+
 class Station:
     def __init__(self, args):
         self.args = args
@@ -36,6 +102,7 @@ class Station:
         self.frames = {0: deque(maxlen=14), 1: deque(maxlen=14)}     # camera index -> recent (stamp, rx, jpeg)
         self.save = Path(args.save) if args.save else None
         self.pending = []               # evidence bundles waiting for their 'after' frames
+        self.feeds = {}                 # browser -> Feed
         self.robot_ws = None
         self.controller = None          # the one browser connection that may drive and send commands
         self.caps = {}                  # browser -> can it decode H.264 video
@@ -52,13 +119,23 @@ class Station:
 
     def tell(self, item):
         for ws in list(self.browsers):
-            asyncio.ensure_future(self.safe_send(ws, item))
+            self.give(ws, item)
+
+    def give(self, ws, item):
+        f = self.feeds.get(ws)
+        if f is None or f.done:
+            self.browsers.discard(ws); return False
+        return f.push(bytes(item) if isinstance(item, (bytes, bytearray)) else item)
 
     async def safe_send(self, ws, item):
-        try:
-            await (ws.send_bytes(item) if isinstance(item, (bytes, bytearray)) else ws.send_str(item))
-        except Exception:
-            self.browsers.discard(ws)
+        self.give(ws, item)
+
+    def pacer(self):
+        """The browser whose link the robot's video quality follows: the one in control, else the best one watching."""
+        f = self.feeds.get(self.controller)
+        if f and f.acks: return f
+        able = [x for x in self.feeds.values() if x.acks and not x.done]
+        return max(able, key=lambda x: x.rate) if able else None
 
     def set_link(self, up):
         if self.link["up"] != up:
@@ -79,8 +156,10 @@ class Station:
                     try:
                         async for m in ws:
                             if isinstance(m, (bytes, bytearray)) and m[:4] == b"TXR1" and len(m) > 28 and m[4] in (1, 2) and not (m[6] & 2):
-                                # tell the robot this picture or video frame has arrived: it paces the camera on that
-                                await ws.send(json.dumps({"t": "ack", "kind": m[4], "cam": m[5], "seq": struct.unpack_from("<I", m, 24)[0]}))
+                                # Tell the robot this picture or video frame has arrived: it paces the camera on that. Video counts
+                                # as arrived when the screen it is for has confirmed it ('got'), so quality follows the whole way.
+                                if m[4] == 1 or self.pacer() is None:
+                                    await ws.send(json.dumps({"t": "ack", "kind": m[4], "cam": m[5], "seq": struct.unpack_from("<I", m, 24)[0]}))
                             self.on_robot(m)
                     finally:
                         pinger.cancel()
@@ -142,13 +221,13 @@ class Station:
     async def photo(self, ws):
         """Evidence photo asked for by the operator: full pictures of every camera, kept on this workstation."""
         if not self.save:
-            await ws.send_str(json.dumps({"t": "photo", "ok": False, "result": "NO_EVIDENCE_FOLDER"})); return
+            self.give(ws, json.dumps({"t": "photo", "ok": False, "result": "NO_EVIDENCE_FOLDER"})); return
         folder = self.save / (time.strftime("%Y%m%d-%H%M%S") + "_photo"); folder.mkdir(parents=True, exist_ok=True)
         (folder / "status.json").write_text(json.dumps(self.last_status, indent=1))
         self.ask_snapshot(folder, "photo")
         await asyncio.sleep(3.0)
         n = len(list(folder.glob("*.jpg")))
-        await ws.send_str(json.dumps({"t": "photo", "ok": n > 0, "result": "%d pictures saved · %s" % (n, folder.name) if n else "NO_PICTURE_ARRIVED"}))
+        self.give(ws, json.dumps({"t": "photo", "ok": n > 0, "result": "%d pictures saved · %s" % (n, folder.name) if n else "NO_PICTURE_ARRIVED"}))
 
     def ask_snapshot(self, folder, label):
         self.snaps = [k for k in self.snaps if time.time() - k[3] < 15.0]        # one that never came does not hold up the next
@@ -175,6 +254,13 @@ class Station:
         if want != self.codec and await self.to_robot({"t": "video", "codec": want}):
             self.codec = want; log.info("cameras from the robot as %s", want)
             self.tell(json.dumps({"t": "codec", "codec": want}))
+
+    async def tell_feeds(self):
+        """Each browser learns how its own link is doing, every two seconds."""
+        while True:
+            await asyncio.sleep(2.0)
+            for ws, f in list(self.feeds.items()):
+                if f.acks: self.give(ws, json.dumps({"t": "feed", "kBps": round(f.rate / 1000), "limited": time.time() - f.limited < 4.0, "dropped": f.drops}))
 
     def finish_bundles(self):
         now = time.time()
@@ -231,17 +317,17 @@ class Station:
             refuse, key = self.check_pin(ws, d.get("pin"), d.get("key"))
             log.info("take control from %s screen: %s", "a relayed" if getattr(ws, "proxied", False) else "this workstation's", refuse or "allowed")
             if key:
-                await ws.send_str(json.dumps({"t": "device_key", "key": key}))     # remembered: no code on this device next time
+                self.give(ws, json.dumps({"t": "device_key", "key": key}))     # remembered: no code on this device next time
             if refuse:
-                await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": refuse}))
+                self.give(ws, json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": refuse}))
             elif self.controller in (None, ws):
                 if await self.to_robot({"t": "drive", "op": "acquire"}):
                     self.set_controller(ws)
             else:
-                await ws.send_str(json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": "BUSY: another screen has control"}))
+                self.give(ws, json.dumps({"t": "drive", "op": "acquire", "ok": False, "result": "BUSY: another screen has control"}))
         elif ws is not self.controller:
             if t in ("drive", "cmd", "photo") and op != "frame":
-                await ws.send_str(json.dumps({"t": t, "op": op, "ok": False, "result": "NOT_IN_CONTROL"}))
+                self.give(ws, json.dumps({"t": t, "op": op, "ok": False, "result": "NOT_IN_CONTROL"}))
         elif t == "drive" and op == "release":
             await self.to_robot({"t": "drive", "op": "release"}); self.set_controller(None)
         elif t == "drive" and op in ("enable", "frame"):
@@ -258,11 +344,11 @@ class Station:
         ws = web.WebSocketResponse(heartbeat=10, max_msg_size=1 << 16)
         await ws.prepare(request)
         ws.proxied = "X-Real-Proxied" in request.headers           # came through the Live Ops gateway
-        self.browsers.add(ws)
+        self.feeds[ws] = Feed(ws); self.browsers.add(ws)
         for item in (self.hello, json.dumps(self.link), json.dumps({"t": "clock", "robot_minus_station": self.offset, "rtt_ms": None}), json.dumps({"t": "codec", "codec": self.codec}),
                      json.dumps({"t": "control", "you": False, "held": self.controller is not None})):
             if item:
-                await ws.send_str(item)
+                self.give(ws, item)
         try:
             async for msg in ws:
                 if msg.type == WSMsgType.TEXT:
@@ -271,13 +357,21 @@ class Station:
                     except ValueError:
                         continue
                     if d.get("t") == "ping":
-                        await ws.send_str(json.dumps({"t": "pong", "t0": d.get("t0"), "station_time": time.time()}))
+                        self.give(ws, json.dumps({"t": "pong", "t0": d.get("t0"), "station_time": time.time()}))
+                    elif d.get("t") == "got":
+                        f = self.feeds.get(ws)
+                        if f and isinstance(d.get("cam"), int) and isinstance(d.get("n"), int):
+                            f.got(d["cam"], d["n"])
+                            if f is self.pacer(): await self.to_robot({"t": "ack", "kind": 2, "cam": d["cam"], "seq": d["n"]})
                     elif d.get("t") in ("drive", "cmd", "ptz", "photo"):
                         await self.on_browser(ws, d)
                     elif d.get("t") == "caps":
+                        if ws in self.feeds: self.feeds[ws].acks = bool(d.get("got"))
                         self.caps[ws] = bool(d.get("h264")); await self.choose_codec()
         finally:
             self.browsers.discard(ws)
+            f = self.feeds.pop(ws, None)
+            if f: f.task.cancel()
             self.caps.pop(ws, None); asyncio.ensure_future(self.choose_codec())
             if ws is self.controller:                    # the controlling screen is gone: the robot must stop and hold
                 await self.to_robot({"t": "drive", "op": "release"})
@@ -304,6 +398,7 @@ async def main():
     runner = web.AppRunner(app); await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", args.port).start()      # loopback only
     log.info("Real Robot view: http://127.0.0.1:%d/", args.port)
+    asyncio.ensure_future(st.tell_feeds())
     await st.robot()
 
 if __name__ == "__main__":

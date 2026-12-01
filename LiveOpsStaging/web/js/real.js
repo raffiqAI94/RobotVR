@@ -11,11 +11,15 @@ let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, 
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
 const cams = [0, 1, 2].map(() => ({ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }));      // front, rear, inspection camera (PTZ)
+let feed = null, blindSince = 0;
 let models = null, near = [], stepId = '', stepAt = 0, standing = 0;
 let points = [], pointsAt = 0, logEntries = [], codec = null;
 const decoders = [null, null, null];
 const browserNow = () => Date.now() / 1000;
 const robotNow = () => browserNow() + offBS + (offSR || 0);          // the robot's clock, as seen from this page
+// How old the robot's status is: by when the robot sent it, not only by when it got here. On a slow link data can arrive
+// steadily and still be many seconds old. (Half a second is allowed for the two clocks not agreeing exactly.)
+const statusAge = () => (!status ? Infinity : Math.max(browserNow() - statusAt, offSR != null && status.now ? robotNow() - status.now - 0.5 : 0));
 const fmt = (s) => s == null ? '—' : s < 10 ? s.toFixed(2) + ' s' : Math.round(s) + ' s';
 const tx = (m) => { if (sock && sock.readyState === 1) sock.send(JSON.stringify(m)); };
 const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
@@ -32,7 +36,7 @@ function connect() {
   let pinger = null;
   ws.onopen = () => {
     pinger = setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: browserNow() })), 1000);
-    ws.send(JSON.stringify({ t: 'caps', h264: 'VideoDecoder' in window }));     // video when this browser can decode it
+    ws.send(JSON.stringify({ t: 'caps', h264: 'VideoDecoder' in window, got: true }));     // video when this browser can decode it
   };
   ws.onclose = () => { clearInterval(pinger); control = { you: false, held: false }; pressed.clear(); link = { up: false, since: link.up ? browserNow() + offBS : link.since, station: false }; setTimeout(connect, 1000); };
   ws.onmessage = (e) => {
@@ -53,6 +57,7 @@ function connect() {
     else if (d.t === 'status') { status = d; statusAt = browserNow(); }
     else if (d.t === 'log') logEntries = d.entries || [];
     else if (d.t === 'codec') codec = d.codec;
+    else if (d.t === 'feed') feed = d;
     else if (d.t === 'zone_event') { events.unshift(d); events = events.slice(0, 8); drawEvents(); }
   };
 }
@@ -62,6 +67,7 @@ function onFrame(buf) {
   const kind = v.getUint8(4);
   if (kind === 3) { const n = v.getUint16(6, true); points = new Int16Array(buf.slice(8, 8 + 4 * n)); pointsAt = browserNow(); near = []; for (let k = 0; k + 1 < points.length; k += 2) near.push([points[k] / 100, points[k + 1] / 100]); return; }   // obstacle points, cm
   const i = v.getUint8(5), c = cams[i]; if (!c || v.byteLength < 28) return;
+  if (kind === 2) tx({ t: 'got', cam: i, n: v.getUint32(24, true) });          // it has arrived: the next ones are sent on that
   const flags = v.getUint16(6, true), stamp = v.getFloat64(8, true), rx = v.getFloat64(16, true), number = v.getUint32(24, true);
   const shown = (when, bytes) => { c.stamp = when[0]; c.rx = when[1]; c.n++; c.bytes = bytes; c.shown = c.n; const t = performance.now(); c.rate.push(t); while (c.rate.length && t - c.rate[0] > 2000) c.rate.shift(); };
   const draw = (source, w, h) => { const cv = $('img' + i); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } cv.getContext('2d').drawImage(source, 0, 0, w, h); };
@@ -101,7 +107,7 @@ function findSps(b) {
 
 // ---- what every display (flat page and headset) shows: one place, so they never disagree
 export function view() {
-  const now = robotNow(), sAge = status ? browserNow() - statusAt : null, live = !!(status && sAge < 1.0 && link.up), r = status && status.robot, d = status && status.drive, z = status && status.zone;
+  const now = robotNow(), sAge = status ? statusAge() : null, live = !!(status && sAge < 1.0 && link.up), r = status && status.robot, d = status && status.drive, z = status && status.zone;
   const canDrive = !!(hello && hello.write.drive), canCmd = !!(hello && hello.write.commands && hello.write.commands.length), armed = !!(d && d.armed && control.you);
   const robotText = r && r.state ? `${words(r.state).toUpperCase()} · owner ${r.owner || '—'} · ${r.posture || '—'}` : '';
   const cap = hello ? hello.limits.max_vx : 0.5;
@@ -127,7 +133,7 @@ export function view() {
     codec, next: nextStep(live, r, d, armed, canDrive),
     guide: guideState(live, r, z, armed), step: nextAction(), prompt: prompt(live, armed, (d && d.hold) || '', z),
     speeds: d && d.armed && d.out ? 'sent ' + Math.abs(d.out[0]).toFixed(2) + ' · measured ' + (status.odom ? Math.abs(status.odom.vx).toFixed(2) : '—') + ' m/s' : '',
-    linkLine: !link.up ? 'lost' : (robotRtt == null ? '—' : Math.round(robotRtt) + ' ms round trip') + (d && d.late_pct ? ' · ' + d.late_pct + ' % of stick input late' : ''),
+    linkLine: !link.up ? 'lost' : (robotRtt == null ? '—' : Math.round(robotRtt) + ' ms round trip') + (feed && feed.limited ? ' · this screen’s link is slow (' + (feed.kBps * 8 / 1000).toFixed(1) + ' Mbit/s)' : '') + (d && d.late_pct ? ' · ' + d.late_pct + ' % of stick input late' : ''),
     commands: canCmd ? hello.write.commands : [],
   };
 }
@@ -156,8 +162,10 @@ function makeGuide(live, r, z, armed) {
 function nextAction() {
   const a = nextOf(), id = a ? a.id + (confirm && confirm.until > performance.now() ? '!' : '') : ''; if (id !== stepId) { stepId = id; stepAt = performance.now(); } return a;
 }
+// Nobody drives on an old picture: the front camera and the robot's status must be fresh on THIS screen.
+function sees() { const c = cams[0]; return !!(status && statusAge() < 1.0 && link.up && c.rx != null && robotNow() - c.rx < 1.2); }
 function nextOf() {
-  const now = performance.now(), live = !!(status && browserNow() - statusAt < 1.0 && link.up), r = status && status.robot, d = status && status.drive;
+  const now = performance.now(), live = !!(status && statusAge() < 1.0 && link.up), r = status && status.robot, d = status && status.drive;
   if (!live || !r || !hello || r.estop || r.operator_estop || pinAsk || (status.dock && status.dock.phase)) return null;
   if (!control.you) return control.held || !(hello.write.drive || hello.write.commands.length) ? null : { id: 'take', label: 'Take control' };
   const again = (name) => confirm && confirm.name === name && confirm.until > now;
@@ -165,12 +173,13 @@ function nextOf() {
   if (r.posture === 'LOCKED') return { id: 'cmd:unlock', label: 'Unlock the legs' };
   if (now < standing) return null;
   if (r.posture !== 'STANDING' && r.posture !== 'WALKING') return { id: 'cmd:stand', label: 'Stand up · keep people clear' };
-  return !hello.write.drive || (d && d.armed) ? null : { id: 'enable', label: 'Start driving' };
+  return !hello.write.drive || (d && d.armed) || !sees() ? null : { id: 'enable', label: 'Start driving' };
 }
 // The line in front of the eyes: what A does now, or what is in the way. [text, tone, button]
 function prompt(live, armed, hold, z) {
   const a = nextAction(), now = performance.now();
   if (!live || pinAsk) return null;
+  if (control.you && !sees()) return ['The picture is not live · wait', 'bad', ''];
   if (now < standing) return ['Standing up · wait', 'info', ''];
   if (armed) {
     const g = guideState(live, status.robot, z, true); if (!g || g.free == null) return null;
@@ -225,7 +234,7 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
   g.strokeStyle = '#141e2b'; g.lineWidth = 1;
   for (let m = -3; m <= 3; m++) { g.beginPath(); g.moveTo(cx + m * K, y0); g.lineTo(cx + m * K, y0 + H); g.stroke(); g.beginPath(); g.moveTo(x0, cy + m * K); g.lineTo(x0 + W, cy + m * K); g.stroke(); }
   const hl = hello ? hello.footprint.half_length : 0.62, hw = hello ? hello.footprint.half_width : 0.34, mg = hello ? hello.margin : 0.5, ms = hello && hello.margin_side != null ? hello.margin_side : mg;
-  const z = status && status.zone, fresh = status && browserNow() - statusAt < 1.0 && link.up;
+  const z = status && status.zone, fresh = status && statusAge() < 1.0 && link.up;
   const colour = (name) => !z || !fresh || z.unknown.includes(name) ? '#55606e' : z.paused ? '#24405e' : z.occupied.includes(name) ? '#c93636' : '#1d5e3c';
   const rect = (xa, ya, xb, yb, name) => { const [a, b] = P(xb, yb), [c, d] = P(xa, ya); g.fillStyle = colour(name); g.fillRect(a, b, c - a, d - b); };
   rect(hl, -hw, hl + mg, hw, 'front'); rect(-hl - mg, -hw, -hl, hw, 'rear'); rect(-hl, hw, hl, hw + ms, 'left'); rect(-hl, -hw - ms, hl, -hw, 'right');
@@ -308,7 +317,7 @@ export const actions = {
     if (api.endSession) { try { api.endSession(); } catch (e) { /* already ended */ } }
     setTimeout(() => { location.href = inXR || xrMode ? './?xr=1' : './'; }, 200);
   },
-  enable() { tx({ t: 'drive', op: 'enable' }); },
+  enable() { if (!sees()) { notice('The picture is not live · wait for it'); return; } tx({ t: 'drive', op: 'enable' }); },
   // do the next step (A, or the Next button)
   next() {
     const a = nextAction(); if (!a || performance.now() - stepAt < (stepId.endsWith('!') ? 350 : 800)) return false;
@@ -377,6 +386,7 @@ function stick() {
 // In the headset the frame loop calls this (page timers may run slowly during a headset session); on the flat page a timer does.
 function sendFrame(now = performance.now()) {
   if (!control.you || !hello || !hello.write.drive || now - lastFrameSent < 45) return;
+  if (status && status.drive && status.drive.armed && !sees()) { if (now - blindSince > 500) { blindSince = now; pressed.clear(); tx({ t: 'drive', op: 'stop' }); lastReply = 'stopped: the picture is not live'; notice('Stopped · the picture is not live'); } lastFrameSent = now; tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx: 0, wz: 0 }); return; }
   lastFrameSent = now; const [vx, wz] = stick(); tx({ t: 'drive', op: 'frame', seq: ++seq, ms: Date.now(), vx, wz });
 }
 setInterval(() => { if (!inXR) sendFrame(); }, 50);
