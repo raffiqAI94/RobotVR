@@ -20,3 +20,6 @@ web/js/realpanels.js
 web/js/centre.js
 web/js/guide.js
 scripts/controlroom-mac.sh
+gateway/mirror.py
+web/mirror.html
+web/js/mirror.js

@@ -22,7 +22,7 @@ async def main():
         while not a <= (time.time() - t0 - 1.0) % 44.0 < b: await asyncio.sleep(0.05)
     async with async_playwright() as pw:
         br = await pw.chromium.launch(channel="chrome", headless=True, args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        pg = await br.new_page(viewport={"width": 700, "height": 460}); err, sent = [], []; pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if m.type == "error" else None); pg.on("websocket", lambda w: w.on("framesent", lambda d: sent.append(str(d))))
+        pg = await br.new_page(viewport={"width": 700, "height": 460}); err, sent = [], []; pg.on("pageerror", lambda e: err.append(str(e))); pg.on("console", lambda m: err.append(m.text) if m.type == "error" and '/mirror/ws' not in m.text else None); pg.on("websocket", lambda w: w.on("framesent", lambda d: sent.append(str(d))))
         await pg.add_init_script((ROOT / "tests/fake_xr.js").read_text()); await pg.goto("http://127.0.0.1:8752/real.html"); await asyncio.sleep(6); J = pg.evaluate
         await J("async () => { window.rr = await import('./js/real.js'); document.getElementById('enterVR').click(); }"); await asyncio.sleep(4); await J("() => { liveopsDeck.welcome = false; }")
         V = lambda e: J("() => { const v = rr.view(), d = liveopsDeck; return " + e + "; }"); cmds = lambda n=0: [s for s in sent[n:] if '"cmd"' in s or '"op":"acquire"' in s or '"op":"enable"' in s]

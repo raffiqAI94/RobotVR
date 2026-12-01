@@ -362,7 +362,8 @@ class Hub:
     async def ws_handler(self, request):
         ws = web.WebSocketResponse(heartbeat=20, max_msg_size=1 << 20, compress=False)
         await ws.prepare(request)
-        role = "viewer" if request.query.get("view") else "operator"
+        muted = bool(request.query.get("mirror"))
+        role = "viewer" if request.query.get("view") or muted else "operator"
         client = Client(ws, role, request.remote)
         agent = request.headers.get("User-Agent", "")
         client.device = ("Quest headset" if ("OculusBrowser" in agent or "Quest" in agent) else "Mac" if "Macintosh" in agent
@@ -389,13 +390,15 @@ class Hub:
         self.tell_unity({"cmd": "clients", "a": self.operators()})
         try:
             async for msg in ws:
-                if msg.type == WSMsgType.BINARY and self.extras:
+                if msg.type == WSMsgType.BINARY and self.extras and not muted:
                     self.extras.on_binary(client, msg.data)     # microphone audio for the assistant
                 if msg.type != WSMsgType.TEXT:
                     continue
                 try:
                     data = json.loads(msg.data)
                 except ValueError:
+                    continue
+                if muted and data.get("t") not in ("ack", "ping", "hello"):      # the outsiders' screen: only what its own video needs
                     continue
                 if data.get("t") == "ack":
                     try:
@@ -934,6 +937,11 @@ async def main():
         realrobot.attach(app)
     except Exception:
         log.exception("real robot relay not available")
+    try:                                   # the outsiders' screen: what the person in the headset sees (view only)
+        import mirror
+        mirror.attach(app)
+    except Exception:
+        log.exception("outsiders' screen not available")
     app.router.add_static("/", WEB)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()

@@ -2,10 +2,11 @@
 // Everything shown comes from the robot (cameras, safety state, obstacle zone); everything sent goes through the bridge's
 // gates on the robot (one operator, neutral + enable, dead-man, stop zone, speed cap). This page adds no rights.
 import * as guide from './guide.js';
-import { xrSupport, startRealXR, startRealPreview } from './realxr.js';
+import { xrSupport, startRealXR, startRealPreview, startRealMirror } from './realxr.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
+const MIRROR = query.has('mirror');          // the outsiders' screen: never sends anything but ping and caps (the gateway drops the rest too)
 const onHeadset = /OculusBrowser|Quest/i.test(navigator.userAgent);
 let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, since: Date.now() / 1000 }, offBS = 0, offSR = null, bestRtt = Infinity, events = [];
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
@@ -21,7 +22,7 @@ const robotNow = () => browserNow() + offBS + (offSR || 0);          // the robo
 // steadily and still be many seconds old. (Half a second is allowed for the two clocks not agreeing exactly.)
 const statusAge = () => (!status ? Infinity : Math.max(browserNow() - statusAt, offSR != null && status.now ? robotNow() - status.now - 0.5 : 0));
 const fmt = (s) => s == null ? '—' : s < 10 ? s.toFixed(2) + ' s' : Math.round(s) + ' s';
-const tx = (m) => { if (sock && sock.readyState === 1) sock.send(JSON.stringify(m)); };
+const tx = (m) => { if (!MIRROR && sock && sock.readyState === 1) sock.send(JSON.stringify(m)); };
 const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
 
 let noticeText = '', noticeUntil = 0;
@@ -31,7 +32,7 @@ export const LABEL = { teleop_on: 'Teleop mode on', teleop_off: 'Teleop mode off
 const CONFIRM = ['dock', 'undock', 'lock', 'teleop_on'];
 
 function connect() {
-  const ws = sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/real/ws');
+  const ws = sock = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/real/ws' + (MIRROR ? '?mirror=1' : ''));
   ws.binaryType = 'arraybuffer';
   let pinger = null;
   ws.onopen = () => {
@@ -45,6 +46,7 @@ function connect() {
     if (d.t === 'pong') { const now = browserNow(), rtt = now - d.t0; if (rtt <= bestRtt * 1.2) { bestRtt = Math.min(bestRtt, rtt); offBS = d.station_time - (d.t0 + rtt / 2); } }
     else if (d.t === 'clock') { if (d.robot_minus_station != null) offSR = d.robot_minus_station; if (d.rtt_ms != null) robotRtt = d.rtt_ms; }
     else if (d.t === 'link') link = d;
+    else if (d.t === 'control' && MIRROR) { /* the headset says who has control */ }
     else if (d.t === 'control') { control = d; if (!d.you) pressed.clear(); if (d.you) pinAsk = null; }
     else if (d.t === 'device_key') { try { localStorage.setItem('realDeviceKey', d.key); } catch (e) { /* private mode: the code is asked again next time */ } }
     else if (d.t === 'drive' && d.op !== 'frame') {
@@ -395,9 +397,14 @@ function sendFrame(now = performance.now()) {
 setInterval(() => { if (!inXR) sendFrame(); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, guide, endSession: null, sendFrame, see(list) { seeing = list; tellSee(); }, get models() { return models; } };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, guide, endSession: null, sendFrame,
+  // for the outsiders' screen: what only this page knows. Never the code, not even how much of it has been entered.
+  mirrorOut() { const now = performance.now(); return { you: control.you, held: control.held, stick: xrStick, pace: Number($('speed').value), reply: lastReply, notice: now < noticeUntil ? noticeText : '', confirm: confirm && confirm.until > now ? confirm.name : null, pin: !!pinAsk }; },
+  mirrorIn(o) { const now = performance.now(); control = { you: !!o.you, held: !!o.held }; xrStick = Array.isArray(o.stick) ? o.stick : [0, 0]; if (o.pace) $('speed').value = o.pace; lastReply = String(o.reply || ''); noticeText = o.pin ? 'The operator is entering the control code' : String(o.notice || ''); noticeUntil = noticeText ? now + 1600 : 0; confirm = o.confirm ? { name: o.confirm, until: now + 1600 } : null; pinAsk = null; },
+  see(list) { seeing = list; tellSee(); }, get models() { return models; } };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
+  if (MIRROR) { $('xr').hidden = false; inXR = true; startRealMirror($('xr'), api); return; }
   if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset
   const support = await xrSupport();
   if (!support.ar && !support.vr) return;

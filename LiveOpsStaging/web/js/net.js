@@ -28,6 +28,7 @@ export function on(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 function emit(type, data) { for (const fn of listeners) { try { fn(type, data); } catch (e) { console.error(e); } } }
 
 const wallClock = () => performance.timeOrigin + performance.now();
+const MIRROR = new URLSearchParams(location.search).has('mirror');          // the outsiders' screen (mirror.js): never sends
 let socket = null, retry = 600, clockOffset = 0, bestRtt = Infinity, bestAge = 0;
 let decoder = null, needKey = true, decoded = 0, decodedAt = performance.now();
 const poses = new Map();
@@ -35,8 +36,8 @@ const poses = new Map();
 const open = () => socket && socket.readyState === 1;
 export function send(cmd, fields = {}) { if (open() && store.role === 'operator') socket.send(JSON.stringify({ cmd, ...fields })); }
 // Messages for the gateway itself (assistant, microphone, head pose), as opposed to commands for the robot.
-export function tell(message) { if (open()) socket.send(JSON.stringify(message)); }
-export function tellBinary(buffer) { if (open()) socket.send(buffer); }
+export function tell(message) { if (open() && (!MIRROR || message.t === 'hello' || message.t === 'ack')) socket.send(JSON.stringify(message)); }
+export function tellBinary(buffer) { if (open() && !MIRROR) socket.send(buffer); }
 
 // The part of the decoded frame that holds one camera. Old streams without a layout are all inspection camera.
 export function tile(name) {
@@ -154,7 +155,7 @@ function onMessage(msg) {
 
 function connect() {
   const viewer = new URLSearchParams(location.search).has('view');
-  socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' + (viewer ? '?view=1' : ''));
+  socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' + (viewer ? '?view=1' + (MIRROR ? '&mirror=1' : '') : ''));
   socket.binaryType = 'arraybuffer';
   socket.onopen = () => { store.connected = true; retry = 600; while (backlog.length) socket.send(backlog.shift()); emit('link'); ping(); };
   socket.onmessage = (e) => {

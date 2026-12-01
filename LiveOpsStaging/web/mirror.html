@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tatweer Live Ops · What the operator sees</title>
+<link rel="icon" type="image/png" href="assets/tatweer-mark.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #05080c; color: #e8eef4; font: 500 18px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  #wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vmin; text-align: center; background: #05080c; transition: opacity .4s; }
+  #wait[hidden] { display: flex; opacity: 0; pointer-events: none; }
+  #wait img { height: 9vmin; } #wait h1 { margin: 0; font-size: 4.2vmin; font-weight: 700; } #wait p { margin: 0; font-size: 2.3vmin; color: #93a4b5; max-width: 80vw; }
+  #badge { position: fixed; left: 50%; bottom: 1.6vmin; transform: translateX(-50%); display: flex; gap: 1vmin; align-items: center; padding: .8vmin 1.8vmin; border-radius: 99px; background: rgba(5, 9, 13, .72); font-size: 1.7vmin; font-weight: 600; white-space: nowrap; }
+  #badge i { width: 1.2vmin; height: 1.2vmin; border-radius: 50%; background: #f0454f; }
+</style>
+</head>
+<body>
+<div id="badge" hidden><i></i><span id="what"></span></div>
+<div id="wait"><img src="assets/tatweer-logo-dark.png" alt="Tatweer"><h1 id="say">Waiting for the headset</h1><p id="more">As soon as somebody puts the headset on and enters, this screen shows what they see.</p></div>
+<script type="module">
+const $ = (id) => document.getElementById(id); let frame = null, kind = null, on = false, at = -1e9, link = false;
+const PAGE = { sim: './?view=1&mirror=1', real: 'real.html?view=1&mirror=1' }, NAME = { sim: 'Live · what the operator sees · simulated site', real: 'Live · what the operator sees · physical robot' };
+const fov = new URLSearchParams(location.search).get('fov'), clear = new URLSearchParams(location.search).has('clean');
+function show(k) { if (k === kind && frame) return; kind = k; if (frame) frame.remove(); frame = null; if (!k) return; frame = document.createElement('iframe'); frame.src = PAGE[k] + (fov ? '&fov=' + encodeURIComponent(fov) : ''); document.body.prepend(frame); }
+function connect() {
+  const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/mirror/ws?as=viewer');
+  ws.onopen = () => { link = true; }; ws.onclose = () => { link = false; on = false; setTimeout(connect, 1000); };
+  ws.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.t === 'who') { on = d.on; if (d.on) show(d.k); } else if (d.t === 'p') at = performance.now(); };
+}
+connect();
+setInterval(() => {
+  const live = on && performance.now() - at < 2500, paused = on && !live, dec = window.isSecureContext && 'VideoDecoder' in window;
+  $('wait').hidden = live && dec; $('badge').hidden = !live || clear || !dec; if (kind) $('what').textContent = NAME[kind];
+  $('say').textContent = !dec ? 'This browser cannot show the video' : !link ? 'Connecting to the site' : paused ? 'The headset is off' : 'Waiting for the headset';
+  $('more').textContent = !dec ? 'Open this page with https:// (or http://localhost on the Mac) in a current Chrome, Edge or Safari.' : paused ? 'It shows again as soon as somebody puts it on.' : 'As soon as somebody puts the headset on and enters, this screen shows what they see.';
+  if (!on && performance.now() - at > 20000) show(null);          // nobody for a while: the video is closed
+}, 250);
+addEventListener('click', () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => { }); });
+const awake = () => { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => { }); }; awake(); document.addEventListener('visibilitychange', awake);
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { M } from './mat.js';
 import * as P from './panels.js';
 import { health } from './net.js';
 import { AutoCentre, Dwell } from './centre.js';
+import { share, follow } from './mirror.js';
 import { sound, talkDown, talkUp, stopTalking, stopSpeaking, ask, setGuide, caption } from './voice.js';
 
 const RAD = Math.PI / 180;
@@ -629,7 +630,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     return { source, hand: source.handedness, origin: [m[12], m[13], m[14]], direction: [-m[8], -m[9], -m[10]] };
   };
   const pulse = (source, strength, ms) => { const a = source.gamepad && source.gamepad.hapticActuators && source.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); };
-  window.liveopsDeck = deck;
+  window.liveopsDeck = deck; const outside = share('sim');
   let exiting = false;
   session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
   space.addEventListener('reset', () => deck.auto.begin());            // the headset's own recentre, or its guardian was redrawn
@@ -641,7 +642,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     const ray = deck.rays.find((r) => r.source === event.inputSource);
     if (ray && deck.worn && deck.press(ray, hooks)) { tally.presses++; pulse(event.inputSource, 0.5, 40); }
   });
-  session.addEventListener('end', () => { report('info', summary()); stopTalking(); stopSpeaking(); deck.endGrab(); send('drive', { a: 0, b: 0 }); tell({ t: 'head', on: false }); onEnd && onEnd(exiting); });
+  session.addEventListener('end', () => { report('info', summary()); stopTalking(); stopSpeaking(); deck.endGrab(); send('drive', { a: 0, b: 0 }); tell({ t: 'head', on: false }); outside.stop(); onEnd && onEnd(exiting); });
 
   const onFrame = (time, frame) => {
     session.requestAnimationFrame(onFrame);
@@ -732,7 +733,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     const alert = store.state && store.state.alert, alertState = alert && alert.active ? alert.state : '';
     if (alertState !== alertWas) { if (alertState === 'ACTIVE') for (const s of session.inputSources) pulse(s, 1, 350); alertWas = alertState; }
 
-    deck.refresh(performance.now());
+    deck.refresh(performance.now()); outside.frame(deck, deck.worn ? headMatrix : null, deck.rays);
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(passthrough ? 0 : 0.018, passthrough ? 0 : 0.026, passthrough ? 0 : 0.036, passthrough ? 0 : 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -751,6 +752,7 @@ export function startSimulation(canvas, kind) {
   const gl = makeContext(canvas), deck = cockpit = new Deck(gl, kind === 'ar');
   let az = Number(params.get('az')) || 0, el = Number(params.get('el')) || 0, drag = null, mouse = null, lastAim = 0, lastHead = 0;
   const fov = (Number(params.get('fov')) || 100) * RAD;
+  const outside = params.has('share') ? share('sim') : null;          // for tests: the preview acts as the headset
   if (params.get('welcome') === '0') deck.welcome = false;
   deck.recentre(M.trs(0, 1.5, 0));
   window.liveopsDeck = deck;                                   // handy when inspecting the preview from the console
@@ -784,10 +786,16 @@ export function startSimulation(canvas, kind) {
       const ray = deck.rays[0], st = store.state;
       if (time - lastAim > 100 && ray.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(ray.az, ray.el)) { lastAim = time; send('aim', { a: ray.az, b: ray.el }); }
     }
-    deck.refresh(performance.now());
+    deck.refresh(performance.now()); if (outside) outside.frame(deck, head, deck.rays);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.clearColor(kind === 'ar' ? 0.2 : 0.018, kind === 'ar' ? 0.21 : 0.026, kind === 'ar' ? 0.22 : 0.036, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     deck.draw([{ x: 0, y: 0, w, h, eye: 'left', projection, view }]);
   };
   requestAnimationFrame(frame);
+}
+
+// The outsiders' screen (mirror.html): the same cockpit, moved by the headset that is being worn.
+export function startMirror(canvas) {
+  const gl = makeContext(canvas), deck = cockpit = new Deck(gl, false); deck.save = () => { };
+  follow(canvas, gl, deck, 'sim');
 }

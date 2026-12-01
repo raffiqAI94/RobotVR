@@ -17,6 +17,7 @@ PORT=8700; CONTROL=9710; FRAMES=9711
 [ "$PORT" = 8600 ] && { echo "refusing: 8600 is production"; exit 2; }
 mkdir -p "$RUN" "$LOGS" "$STAGE/data" "$STAGE/tmp" "$STAGE/xdg"
 export TATWEER_LIVEOPS_DATA="$STAGE/data"
+export TATWEER_REAL_STATION="${TATWEER_REAL_STATION:-http://127.0.0.1:9}"      # never the live robot's station (8720): a closed port unless a test names a mock
 
 alive() { [ -f "$RUN/$1.pid" ] && kill -0 "$(cat "$RUN/$1.pid")" 2>/dev/null; }
 

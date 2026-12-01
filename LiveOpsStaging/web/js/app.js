@@ -3,7 +3,7 @@ import { store, on, send, tell, start, hello, report, act, tile, orderStep, heal
 import { sound, unlockAudio, prepareMic, talkDown, talkUp, stopTalking, ask, setGuide } from './voice.js';
 import { drawMap, mapPick } from './map.js';
 import { Surround } from './surround.js';
-import { startHeadset, startSimulation, headsetSupport } from './xr.js';
+import { startHeadset, startSimulation, startMirror, headsetSupport } from './xr.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -676,6 +676,7 @@ watchBuild(); setInterval(watchBuild, 15000);
 async function setupHeadset() {
   const support = await headsetSupport();
   hello('screen', { ar: support.ar, vr: support.vr });
+  if (query.has('mirror')) { document.body.classList.add('sim', 'headset'); startMirror($('xr')); return; }
   if (query.has('simxr')) { document.body.classList.add('sim', 'headset'); startSimulation($('xr'), query.get('simxr') || 'vr'); return; }
   if (!support.ar && !support.vr) return;
   const enter = async (mode) => {

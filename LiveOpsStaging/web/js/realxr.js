@@ -10,6 +10,7 @@ import { store } from './net.js';
 import { Deck, MOVABLE, AIM_FLOOR, makeContext, shape, clamp, wrap, headsetSupport } from './xr.js';
 import * as R from './realpanels.js';
 import { tone } from './voice.js';
+import { share, follow } from './mirror.js';
 
 export const xrSupport = headsetSupport;
 const FARTHEST = 39, RAD = Math.PI / 180, FRONT_HFOV = 96;          // how wide the body cameras look (degrees); their makers' figure is not known, set by eye
@@ -239,12 +240,12 @@ export async function startRealXR(canvas, mode, api, onEnd) {
   session.updateRenderState({ baseLayer: layer });
   let space; try { space = await session.requestReferenceSpace('local-floor'); deck.floorSpace = true; } catch (e) { space = await session.requestReferenceSpace('local'); deck.floorSpace = false; }
   const held = new Map(); let headMatrix = null, ended = false, moving = false, wasWorn = false;
-  let exiting = false; window.liveopsDeck = deck;
+  let exiting = false; window.liveopsDeck = deck; const outside = share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() }));
   session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
   space.addEventListener('reset', () => deck.auto.begin());
   const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => { exiting = true; session.end(); } };
   session.addEventListener('select', (e) => { if (!deck.worn) return; const ray = deck.rays.find((r) => r.source === e.inputSource); if (ray) deck.press(ray, hooks); });
-  session.addEventListener('end', () => { if (ended) return; ended = true; deck.endGrab(); api.actions.stick(null); onEnd && onEnd(exiting); });
+  session.addEventListener('end', () => { if (ended) return; ended = true; deck.endGrab(); outside.stop(); api.actions.stick(null); onEnd && onEnd(exiting); });
   api.endSession = () => { exiting = true; session.end(); };
   const frame = (time, f) => {
     if (ended) return;
@@ -290,7 +291,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
     } else if (deck.grab) deck.endGrab();
     deck.steerPtz(time, deck.worn ? right : null, zoom);
     deck.feel(api.view(), time, (strength, ms) => { for (const q of session.inputSources) { const a = q.gamepad && q.gamepad.hapticActuators && q.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); } });
-    deck.refresh(performance.now());
+    deck.refresh(performance.now()); outside.frame(deck, deck.worn ? headMatrix : null, deck.rays);
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(passthrough ? 0 : 0.018, passthrough ? 0 : 0.026, passthrough ? 0 : 0.036, passthrough ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     deck.draw(pose.views.map((view) => { const vp = layer.getViewport(view); return { x: vp.x, y: vp.y, w: vp.width, h: vp.height, eye: view.eye, projection: view.projectionMatrix, view: view.transform.inverse.matrix }; }));
@@ -317,6 +318,7 @@ export function startRealPreview(canvas, api) {
     const cv = deck.surfaces[name].canvas, p = M.point(M.mul(deck.rig, deck.models[name]), [(b.x + b.w / 2) / cv.width - 0.5, 0.5 - (b.y + b.h / 2) / cv.height, 0]), o = [0.15, 1.35, 0], d = p.map((v, i) => v - o[i]), n = Math.hypot(...d);
     deck.setRays([{ hand: 'right', origin: o, direction: d.map((v) => v / n), hidden: true }]); const hit = deck.rays[0].hit; deck.press(deck.rays[0], hooks); return hit ? hit.id : null;
   };
+  const outside = params.has('share') ? share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() })) : null;          // for tests: the preview acts as the headset
   window.realPreview = { deck, api, pressId, look: (a, e) => { az = a; el = e; } };
   const frame = (time) => {
     requestAnimationFrame(frame);
@@ -324,9 +326,17 @@ export function startRealPreview(canvas, api) {
     deck.track(head);
     if (mouse) { const nx = mouse[0] / innerWidth * 2 - 1, ny = 1 - mouse[1] / innerHeight * 2, inv = M.invert(M.mul(projection, view)), n = M.point4(inv, [nx, ny, -1]), q = M.point4(inv, [nx, ny, 1]), d = [q[0] - n[0], q[1] - n[1], q[2] - n[2]], l = Math.hypot(...d);
       deck.setRays([{ hand: 'right', origin: n, direction: d.map((k) => k / l), hidden: true }]); }
-    api.sendFrame(); deck.refresh(performance.now());
+    api.sendFrame(); deck.refresh(performance.now()); if (outside) outside.frame(deck, head, deck.rays);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0.018, 0.026, 0.036, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     deck.draw([{ x: 0, y: 0, w, h, eye: 'left', projection, view }]);
   };
   requestAnimationFrame(frame);
+}
+
+// The outsiders' screen (mirror.html): the same cockpit, moved by the headset that is being worn. It has its own pictures and
+// robot status; what only the headset knows (control, stick, messages) comes with the state. A code being entered is never shown.
+export function startRealMirror(canvas, api) {
+  const gl = makeContext(canvas), deck = new RealDeck(gl, api, false); deck.save = () => { }; deck.beeps = false;
+  window.realMirrorApi = api;                 // for tests
+  follow(canvas, gl, deck, 'real', (s) => { const o = s.own || {}; deck.main = o.main === 1 ? 1 : 0; deck.mirrorOn = o.mirror ? performance.now() : 0; api.mirrorIn(o); deck.wasArmed = api.view().armed; deck.idleAt = 0; });
 }
