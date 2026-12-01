@@ -271,3 +271,11 @@ station not touched. Uses the shared Ollama (qwen3-vl:8b) and a private SearXNG 
 start.sh; not started after a reboot). Checks: rules 10, headset relay 36, outsiders' screen 32, page 15, path lines 24 of 25 (the test
 page has no /real/assist), companion 11 of 13 (cone unsure, plant "palm leaf"; before the last fix). Not tested: a Quest, the microphone.
 Back to real14: `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_183451-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_183451-code.tar.zst`
+
+## Production release, 2026-12-01 19:10 — Real robot: 3D box and floating card; station fix (approved: "release above request with fine tune everything overall")
+
+`Staging/rc-20261201-real16`: same player; code bdc17b9. Station restarted from the same commit (fixes the tell_feeds crash, stays with one
+screen). Robot off, bridge untouched. Checks on final code: companion 19 of 20 (far cone: says not sure), relay 36, outsiders' screen 31
+of 32 (the mock had stopped, pictures 0.01 % apart); just before the last visual changes: drive 37, link 7, page 15, guide 25, screen link
+13, network change 12, share 12 (these now fail on any station error). Not tested: a Quest, the real robot.
+Back to real15 (works with this station): `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_190955-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_190955-code.tar.zst`
