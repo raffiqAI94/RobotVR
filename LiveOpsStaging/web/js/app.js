@@ -684,7 +684,7 @@ async function setupHeadset() {
     await Promise.race([prepareMic(), new Promise((done) => setTimeout(done, 8000))]);
     try {
       document.body.classList.add('headset'); hello('headset'); report('info', 'entering ' + mode);
-      await startHeadset($('xr'), mode, () => { document.body.classList.remove('headset'); hello('screen'); report('info', 'headset session ended'); syncAll(); watchBuild(); });
+      await startHeadset($('xr'), mode, (exited) => { if (!exited) { $('entry').hidden = false; $(mode === 'immersive-ar' ? 'enterAR' : 'enterVR').focus(); set($('entryText'), 'Pull the trigger on the blue button to go back into the headset view.'); } document.body.classList.remove('headset'); hello('screen'); report('info', 'headset session ended'); syncAll(); watchBuild(); });
     } catch (error) {
       document.body.classList.remove('headset'); hello('screen'); report('error', 'headset session failed: ' + error.message);
       set($('entryText'), 'The headset session could not start (' + error.message + '). Try the other mode.'); $('entry').hidden = false;

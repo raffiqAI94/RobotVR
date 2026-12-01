@@ -22,6 +22,8 @@ class RealDeck extends Deck {
     store.video = { w: AW, h: AH, layout: { pano: { ...MAIN, az: [-v, v], el: [half, -half] }, ptz: MON } };
     store.state = { hdg: 0, assets: [] }; store.frame = null;
   }
+  get reach() { return 45; }                 // one camera straight ahead: beyond its edge there is nothing, so the whole view comes along
+  get swings() { return false; }
   get names() { return { map: 'Map', mission: 'Control', monitor: 'Camera', context: 'Status', assistant: 'Guidance' }; }
   get why() { return this.api.PTZ_WORDS[this.api.view().ptz.status] || ''; }
   ownPainters(ui) {
@@ -125,20 +127,27 @@ export async function startRealXR(canvas, mode, api, onEnd) {
   if ('fixedFoveation' in layer) layer.fixedFoveation = 0.3;
   session.updateRenderState({ baseLayer: layer });
   let space; try { space = await session.requestReferenceSpace('local-floor'); deck.floorSpace = true; } catch (e) { space = await session.requestReferenceSpace('local'); deck.floorSpace = false; }
-  const held = new Map(); let headMatrix = null, ended = false;
-  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => session.end() };
-  session.addEventListener('select', (e) => { const ray = deck.rays.find((r) => r.source === e.inputSource); if (ray) deck.press(ray, hooks); });
-  session.addEventListener('end', () => { ended = true; deck.endGrab(); api.actions.stick(null); onEnd && onEnd(); });
-  api.endSession = () => session.end();
+  const held = new Map(); let headMatrix = null, ended = false, moving = false, wasWorn = false;
+  let exiting = false; window.liveopsDeck = deck;
+  session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
+  space.addEventListener('reset', () => deck.auto.begin());
+  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => { exiting = true; session.end(); } };
+  session.addEventListener('select', (e) => { if (!deck.worn) return; const ray = deck.rays.find((r) => r.source === e.inputSource); if (ray) deck.press(ray, hooks); });
+  session.addEventListener('end', () => { if (ended) return; ended = true; deck.endGrab(); api.actions.stick(null); onEnd && onEnd(exiting); });
+  api.endSession = () => { exiting = true; session.end(); };
   const frame = (time, f) => {
     if (ended) return;
     session.requestAnimationFrame(frame);
-    try { render(time, f); } catch (error) { console.error(error); ended = true; api.actions.stop(); session.end(); onEnd && onEnd(); }
+    try { render(time, f); } catch (error) { console.error(error); api.actions.stop(); session.end(); }
   };
   const render = (time, f) => {
-    const pose = f.getViewerPose(space);
+    const pose = f.getViewerPose(space), worn = deck.autoCentre(time, pose ? pose.transform.matrix : null, moving);
+    // Taken off, or lost and being lined up again, while drive is enabled: the robot stops, and it has to be enabled again
+    // (with the stick let go). A stick that is still pushed never starts it by itself.
+    if ((worn.off || (wasWorn && !deck.worn)) && api.view().armed) api.actions.stop();
+    wasWorn = deck.worn;
     if (!pose) { api.actions.stick(0, 0); api.sendFrame(); return; }        // the head is not tracked: the stick counts as released
-    headMatrix = pose.transform.matrix; if (!deck.centred) deck.realign(headMatrix); deck.track(headMatrix);
+    headMatrix = pose.transform.matrix; if (!deck.centred) deck.realign(headMatrix, true); deck.track(headMatrix);
     const rays = []; let stick = null, zoom = 0, grip = null;
     for (const source of session.inputSources) {
       const p = source.targetRaySpace && f.getPose(source.targetRaySpace, space);
@@ -150,7 +159,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
         if (edge(3)) api.actions.stop();
         if (edge(5)) deck.realign(headMatrix);
       } else {
-        if (edge(4)) api.actions.enable();
+        if (edge(4) && deck.worn) api.actions.enable();
         if (edge(5) || edge(3)) api.actions.stop();
         const y = pad.axes.length >= 4 ? pad.axes[3] : 0;
         grip = { down: edge(1), up: !now[1] && before[1], held: now[1], stick: Math.abs(y) > 0.2 ? y : 0 };
@@ -158,6 +167,8 @@ export async function startRealXR(canvas, mode, api, onEnd) {
       }
     }
     // A controller that drops out means 'released' (the robot side also has its dead-man). The drive stream follows the headset's frames.
+    if (!deck.worn) { stick = null; zoom = 0; }
+    moving = !!stick && !!(stick[0] || stick[1]);
     api.actions.stick(stick ? stick[0] : 0, stick ? stick[1] : 0); api.sendFrame();
     deck.setRays(rays);
     const right = rays.find((r) => r.hand === 'right');
@@ -165,7 +176,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
       if (grip.down && right.hit && MOVABLE.includes(right.hit.name)) deck.startGrab(right.hit.name, right); else if (deck.grab && grip.held) deck.dragTo(right, grip.stick);
       if (grip.up) deck.endGrab();
     } else if (deck.grab) deck.endGrab();
-    deck.steerPtz(time, right, zoom);
+    deck.steerPtz(time, deck.worn ? right : null, zoom);
     deck.refresh(performance.now());
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(passthrough ? 0 : 0.018, passthrough ? 0 : 0.026, passthrough ? 0 : 0.036, passthrough ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

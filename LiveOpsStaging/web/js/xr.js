@@ -8,6 +8,7 @@ import { store, on, send, tell, report, act, tile } from './net.js';
 import { M } from './mat.js';
 import * as P from './panels.js';
 import { health } from './net.js';
+import { AutoCentre, Dwell } from './centre.js';
 import { sound, talkDown, talkUp, stopTalking, stopSpeaking, ask, setGuide, caption } from './voice.js';
 
 const RAD = Math.PI / 180;
@@ -98,6 +99,7 @@ export class Deck {
     this.slots = {}; this.grab = null; this.toast = null; this.floatModel = null; this.handles = {};
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}'); } catch (e) { /* private mode */ }
     for (const name of MOVABLE) { const p = PANELS[name], k = saved[name] || {}; this.slots[name] = { az: k.az ?? p.az, el: k.el ?? p.el, scale: k.scale ?? 1, open: k.open ?? true }; }
+    this.auto = new AutoCentre(); this.swing = 0; this.base = { x: 0, z: 0, yaw: 0 }; this.dwell = { step: new Dwell(1000), height: new Dwell(1500), turn: new Dwell(1200), swing: new Dwell(1200), home: new Dwell(1200) }; this.followAt = 0;
     this.tags = []; this.videoSeq = -1; this.panoKey = ''; this.pano = null; this.lastAlert = '';
     this.tex = this.program(VERT, FRAG_TEX); this.color = this.program(VERT, FRAG_COLOR);
     this.panoProgram = this.program(VERT, FRAG_PANO); this.floor = this.program(VERT, FRAG_FLOOR); this.focusProgram = this.program(VERT_FOCUS, FRAG_FOCUS);
@@ -154,12 +156,14 @@ export class Deck {
   layout() {
     this.models = {}; this.handles = {};
     for (const name in PANELS) {
-      const p = PANELS[name], slot = this.slots[name], k = slot ? slot.scale : 1, az = slot ? slot.az : p.az, el = slot ? slot.el : p.el;
+      const p = PANELS[name], slot = this.slots[name], k = slot ? slot.scale : 1, az = (slot ? slot.az : p.az) + this.swing, el = slot ? slot.el : p.el;
       this.models[name] = this.place(az, el, p.dist, p.w * k, p.h * k);
       // the handle rides on the panel's top edge, in the panel's own plane
       if (slot) this.handles[name] = M.mul(this.place(az, el, p.dist, 1, 1), M.trs(0, p.h * k / 2 + HANDLE.h / 2 + 0.006, 0, 0, 0, HANDLE.w, HANDLE.h, 1));
     }
   }
+  // where a panel hangs now, for the cursor that lies on it
+  hung(name) { const p = this.slots[name] || PANELS[name]; return { az: p.az + this.swing, el: p.el }; }
   // Moving a panel: it follows the pointing hand around the operator; the stick makes it larger or smaller.
   startGrab(name, ray) { const slot = this.slots[name]; if (!slot) return false; this.grab = { name, az: slot.az - ray.az, el: slot.el - ray.el }; this.dirty.handles = true; return true; }
   dragTo(ray, stick) {
@@ -305,13 +309,13 @@ export class Deck {
   recentre(headMatrix) {
     const fx = -headMatrix[8], fz = -headMatrix[10], yaw = Math.atan2(-fx, -fz);
     this.height = this.floorSpace === false ? headMatrix[13] : clamp(headMatrix[13], 0.95, 1.9);
-    this.rig = M.trs(headMatrix[12], 0, headMatrix[14], yaw); this.rigInverse = M.invert(this.rig);
-    this.centred = true; this.layout();
+    this.base = { x: headMatrix[12], z: headMatrix[14], yaw }; this.swing = 0; for (const k in this.dwell) this.dwell[k].clear();
+    this.stand(); this.centred = true; this.layout();
   }
   // One action lines everything up on the robot's front, where the operator is looking: the view (the surround picture
   // is drawn in the same frame as the cockpit), every panel back in its home place, and the inspection camera pointing
   // straight ahead. Runs at the start of every headset session and on Recentre (left Y, or the menu).
-  realign(headMatrix) {
+  realign(headMatrix, quiet) {
     if (headMatrix) this.recentre(headMatrix);
     for (const name of MOVABLE) { const p = PANELS[name], slot = this.slots[name]; slot.az = p.az; slot.el = p.el; slot.scale = 1; }
     this.grab = null; this.menu = false; this.layout(); this.save();
@@ -320,9 +324,46 @@ export class Deck {
     if (st && (st.assets || []).some((a) => a.sel)) send('select', { s: '' });     // a tracked asset would hold the camera
     send('centre');
     const now = performance.now();
-    this.toast = { text: 'Recentred · view, panels and camera face the robot’s front', role: 'toast', from: now, until: now + 3200 };
+    if (!quiet) this.toast = { text: 'Recentred · view, panels and camera face the robot’s front', role: 'toast', from: now, until: now + 3200 };
     for (const name in this.surfaces) this.dirty[name] = true;
     this.dirty.handles = true;
+  }
+
+  stand() { this.rig = M.trs(this.base.x, 0, this.base.z, this.base.yaw); this.rigInverse = M.invert(this.rig); }
+
+  // ----- always centred on the person wearing the headset (centre.js). Called every frame, also without a head pose.
+  // How far to the side the picture reaches: beyond that there is nothing to look at, so the view comes along.
+  get reach() { return this.pano && !this.pano.full ? Math.max(-this.pano.az[0], this.pano.az[1]) + 12 : Infinity; }
+  get swings() { return true; }              // the panels may follow the eyes around the picture
+  autoCentre(time, headMatrix, driving) {
+    const e = this.auto.step(time, headMatrix);
+    if (e.off) this.endGrab();
+    if (e.align) this.recentre(headMatrix);
+    if (e.centred) this.realign(headMatrix, true);
+    if (headMatrix) { this.track(headMatrix); if (this.auto.state === 'locked') this.follow(time, headMatrix, driving); }
+    return e;
+  }
+  get worn() { return this.auto.state === 'locked'; }
+  // Somebody who steps, sits down, stands up or turns away takes the cockpit along, gently and only once it has lasted.
+  // Looking down at the panels never moves anything, and nothing turns while the robot is being driven.
+  follow(time, headMatrix, driving) {
+    const dt = Math.min(100, Math.max(0, time - this.followAt)); this.followAt = time;
+    const k = 1 - Math.exp(-dt / 160), b = this.base, g = this.gaze, d = this.dwell, busy = !!this.grab || driving, out = g.pitch > -14; let moved = false, placed = false;
+    const far = Math.hypot(this.head[0], this.head[2]), tall = clamp(headMatrix[13], 0.95, 1.9), rise = this.floorSpace === false ? headMatrix[13] - this.height : tall - this.height;
+    if (d.step.step(time, far > 0.45 && !this.grab, far < 0.04)) { b.x += (headMatrix[12] - b.x) * k; b.z += (headMatrix[14] - b.z) * k; moved = true; }
+    if (d.height.step(time, Math.abs(rise) > 0.15 && !this.grab, Math.abs(rise) < 0.02)) { this.height += rise * k; placed = true; }
+    if (driving) { d.turn.clear(); d.swing.clear(); if (Math.abs(this.swing) > 0.05) d.home.on = true; }      // driving: the panels go back to the robot's front at once
+    if (d.turn.step(time, Math.abs(g.yaw) > this.reach && out && !busy, Math.abs(g.yaw) < 2)) {
+      b.yaw -= g.yaw * RAD * k; b.x += (headMatrix[12] - b.x) * k; b.z += (headMatrix[14] - b.z) * k;
+      this.swing -= this.swing * k; this.aimHeld = true; this.aimRef = null; moved = placed = true;
+    } else if (this.swings) {
+      const rel = wrap(g.yaw - this.swing), home = driving || (Math.abs(g.yaw) < 25 && out && !busy);
+      if (d.swing.step(time, Math.abs(rel) > 45 && out && !busy && !this.menu && Math.abs(g.yaw) > 25, Math.abs(rel) < 3)) { this.swing = wrap(this.swing + rel * k); placed = true; }
+      else if (d.home.step(time, home && Math.abs(this.swing) > 0.05, Math.abs(this.swing) < 0.05)) { this.swing -= this.swing * k; placed = true; }
+      else if (Math.abs(this.swing) <= 0.05 && this.swing) { this.swing = 0; placed = true; }
+    }
+    if (moved) { this.stand(); this.track(headMatrix); }
+    if (placed) this.layout();
   }
 
   // Where the head is and where it looks, in the cockpit's own frame. Degrees, right and up positive.
@@ -353,7 +394,7 @@ export class Deck {
       if (!this.welcome && !this.menu) for (const name of MOVABLE) {
         if (!this.isOpen(name)) continue;
         const hit = this.pickQuad(this.handles[name], ray.origin, ray.direction);
-        if (hit) { ray.hit = { ...hit, surface: 'handle', id: (hit.u > 0.86 ? 'close:' : 'grab:') + name, name, panel: { az: this.slots[name].az, el: this.slots[name].el } }; break; }
+        if (hit) { ray.hit = { ...hit, surface: 'handle', id: (hit.u > 0.86 ? 'close:' : 'grab:') + name, name, panel: this.hung(name) }; break; }
       }
       if (ray.hit) { if (!hover) hover = { surface: 'handle', id: ray.hit.id }; const d0 = M.dir(this.rigInverse, ray.direction); ray.az = Math.atan2(d0[0], -d0[2]) / RAD; ray.el = Math.asin(clamp(d0[1], -1, 1)) / RAD; ray.free = false; continue; }
       for (const name of panels) {
@@ -361,11 +402,11 @@ export class Deck {
         if (!hit || (ray.hit && ray.hit.distance < hit.distance)) continue;
         const canvas = this.surfaces[name].canvas, px = hit.u * canvas.width, py = hit.v * canvas.height;
         const button = (this.hits[name] || []).find((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h);
-        ray.hit = { ...hit, surface: name, name, id: name === 'welcome' ? 'begin' : button ? button.id : null, panel: this.slots[name] || PANELS[name] };
+        ray.hit = { ...hit, surface: name, name, id: name === 'welcome' ? 'begin' : button ? button.id : null, panel: this.hung(name) };
       }
       if (!ray.hit && !this.welcome && !this.menu) {
         // the other panels stop the ray without being pressable, so nothing behind them gets picked through them
-        for (const name of ['map', 'monitor']) { if (!this.isOpen(name)) continue; const hit = this.pickQuad(this.models[name], ray.origin, ray.direction); if (hit) ray.hit = { ...hit, surface: name, name, id: null, panel: this.slots[name] }; }
+        for (const name of ['map', 'monitor']) { if (!this.isOpen(name)) continue; const hit = this.pickQuad(this.models[name], ray.origin, ray.direction); if (hit) ray.hit = { ...hit, surface: name, name, id: null, panel: this.hung(name) }; }
       }
       if (!ray.hit && !this.welcome && !this.menu && this.floatModel) {
         const hit = this.pickQuad(this.floatModel, ray.origin, ray.direction);
@@ -553,7 +594,7 @@ export async function startHeadset(canvas, mode, onEnd) {
   let lastSend = 0, lastAim = 0, lastHead = 0, lastMode = 0, headMatrix = null, frames = 0, failed = false, slow = 0, lastTime = 0;
   let lastStick = 0, lastDrive = null, stoppedAt = -1e9, dropped = false, driving = false, alertWas = '', aimSent = null;
   // what the session was like, for the site log
-  const tally = { started: performance.now(), lag: [Infinity, 0, 0, 0], decode: [Infinity, 0], presses: 0, driven: 0, stops: 0, blips: 0, dropouts: 0, talks: 0, zoomed: 0,
+  const tally = { started: performance.now(), lag: [Infinity, 0, 0, 0], decode: [Infinity, 0], presses: 0, driven: 0, stops: 0, blips: 0, dropouts: 0, talks: 0, zoomed: 0, worn: 0,
     held: [0, 0, 0, 0, 0, 0], unshown: 0, moves: 0, untagged: 0 };
   // How evenly the video reaches the eyes: how many headset refreshes each picture stayed up (30 fps on a 90 Hz headset:
   // 3 every time is perfectly even; a mix of 2 and 4 is the link's unevenness, seen as judder while things move).
@@ -576,7 +617,7 @@ export async function startHeadset(canvas, mode, onEnd) {
       + ' · slow frames ' + slow + '/' + frames + ' · pictures held 1/2/3/4/5+ refreshes ' + tally.held.slice(1).join('/') + ', never shown ' + tally.unshown
       + ' · focus window moves ' + tally.moves + (tally.untagged ? ', untagged frames ' + tally.untagged : '') + ' · video '+ (store.frame ? store.frame.displayWidth + 'x' + store.frame.displayHeight : 'not decoding') + ' decoding at ' + (tally.decode[0] === Infinity ? 'n/a' : tally.decode[0] + '–' + tally.decode[1]) + ' fps'
       + ' · driving ' + s(tally.driven) + ' · stick let go ' + tally.stops + '× (' + tally.blips + ' pushed again within 0.7 s) · controller dropouts ' + tally.dropouts
-      + ' · presses ' + tally.presses + ' · spoke to assistant ' + tally.talks + '× · zooming ' + s(tally.zoomed) + (store.build ? ' · build ' + store.build : '');
+      + ' · centred on a wearer ' + tally.worn + '× · presses ' + tally.presses + ' · spoke to assistant ' + tally.talks + '× · zooming ' + s(tally.zoomed) + (store.build ? ' · build ' + store.build : '');
   };
 
   const rayOf = (frame, source) => {
@@ -585,15 +626,19 @@ export async function startHeadset(canvas, mode, onEnd) {
     return { source, hand: source.handedness, origin: [m[12], m[13], m[14]], direction: [-m[8], -m[9], -m[10]] };
   };
   const pulse = (source, strength, ms) => { const a = source.gamepad && source.gamepad.hapticActuators && source.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); };
-  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => session.end(),
+  window.liveopsDeck = deck;
+  let exiting = false;
+  session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
+  space.addEventListener('reset', () => deck.auto.begin());            // the headset's own recentre, or its guardian was redrawn
+  const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => { exiting = true; session.end(); },
     // to the physical robot: the next page offers (or, where the browser allows, starts) the same headset mode
-    real: () => { sessionStorage.setItem('xrResume', mode); session.end(); setTimeout(() => { location.href = 'real.html?xr=1'; }, 200); } };
+    real: () => { exiting = true; sessionStorage.setItem('xrResume', mode); session.end(); setTimeout(() => { location.href = 'real.html?xr=1'; }, 200); } };
 
   session.addEventListener('select', (event) => {
     const ray = deck.rays.find((r) => r.source === event.inputSource);
-    if (ray && deck.press(ray, hooks)) { tally.presses++; pulse(event.inputSource, 0.5, 40); }
+    if (ray && deck.worn && deck.press(ray, hooks)) { tally.presses++; pulse(event.inputSource, 0.5, 40); }
   });
-  session.addEventListener('end', () => { report('info', summary()); stopTalking(); stopSpeaking(); deck.endGrab(); send('drive', { a: 0, b: 0 }); tell({ t: 'head', on: false }); onEnd && onEnd(); });
+  session.addEventListener('end', () => { report('info', summary()); stopTalking(); stopSpeaking(); deck.endGrab(); send('drive', { a: 0, b: 0 }); tell({ t: 'head', on: false }); onEnd && onEnd(exiting); });
 
   const onFrame = (time, frame) => {
     session.requestAnimationFrame(onFrame);
@@ -602,7 +647,10 @@ export async function startHeadset(canvas, mode, onEnd) {
     catch (error) { failed = true; report('error', 'headset frame: ' + error.message); session.end(); }
   };
   const render = (time, frame) => {
-    const pose = frame.getViewerPose(space); if (!pose) return;
+    const pose = frame.getViewerPose(space), worn = deck.autoCentre(time, pose ? pose.transform.matrix : null, driving);
+    if (worn.off && driving) { driving = false; lastDrive = null; send('drive', { a: 0, b: 0 }); }       // taken off while driving: the stick no longer counts
+    if (worn.centred) tally.worn++;
+    if (!pose) return;
     store.renderAt = performance.now();
     const step = lastTime ? Math.min(100, time - lastTime) : 0;
     if (lastTime && time - lastTime > 20) slow++;
@@ -648,6 +696,7 @@ export async function startHeadset(canvas, mode, onEnd) {
       if (grip.up) deck.endGrab();
     } else if (deck.grab) deck.endGrab();
 
+    if (!deck.worn) { drive = null; lastDrive = null; zoom = 0; }           // nobody is wearing it: sticks do not count
     // The left controller can miss a frame or two. Carry its last command across a short gap rather than braking
     // the robot; the robot itself stops if nothing arrives for 0.6 s.
     if (drive) { lastStick = time; lastDrive = drive; dropped = false; }
@@ -667,7 +716,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     if (time - lastAim > 100) {
       lastAim = time;
       const right = rays.find((r) => r.hand === 'right'), st = store.state;
-      if (right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)
+      if (deck.worn && right && right.free && !deck.menu && !deck.welcome && st && !(st.assets || []).some((a) => a.sel) && deck.covers(right.az, right.el)
         && right.el > AIM_FLOOR && deck.aimFree(right)) {
         // A raised hand trembles: the camera moves only for a real change of direction (1.5°); the same aim is repeated
         // twice a second so the robot keeps holding it.

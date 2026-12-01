@@ -326,7 +326,7 @@ async function setupHeadset() {
     try {
       $('xr').hidden = false; inXR = true; xrMode = mode;
       if (pinAsk) $('pin').hidden = true;
-      await startRealXR($('xr'), mode, api, () => { $('xr').hidden = true; inXR = false; api.endSession = null; actions.stick(null); if (pinAsk) askPin(pinAsk); });
+      await startRealXR($('xr'), mode, api, (exited) => { if (!exited) { $('entryText').textContent = 'Pull the trigger on the blue button to go back into the headset view.'; $('entry').hidden = false; $(mode === 'immersive-ar' ? 'enterAR' : 'enterVR').focus(); } $('xr').hidden = true; inXR = false; api.endSession = null; actions.stick(null); if (pinAsk) askPin(pinAsk); });
     } catch (error) { inXR = false; $('xr').hidden = true; $('entryText').textContent = 'The headset session could not start (' + error.message + '). Try the other mode.'; $('entry').hidden = false; }
   };
   $('headset').hidden = false; $('headset').onclick = () => { $('entry').hidden = false; };
