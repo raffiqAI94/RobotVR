@@ -97,12 +97,12 @@ class Feed:
         pause = speed > 1.5 * self.budget or (stuck and not speed and now - self.acked < 1.5)          # fast when it moves, or nothing moves and it is too early to tell
         if speed > 1.5 * self.budget and self.late < 0.2 and not stuck: self.pressed = False
         room_for_more = max(speed * 0.8, 0.7 * self.link)
-        if self.ceiling and room_for_more > self.ceiling * 1.5 and not stuck and (speed == 0 or speed > self.ceiling * 1.5): self.ceiling, self.hold = None, 25.0        # it was not the link
+        if self.ceiling and room_for_more > self.ceiling * 1.5 and not stuck and (speed == 0 or speed > self.ceiling * 1.5): self.ceiling, self.hold, self.pressed = None, 25.0, False        # it was not the link
         if self.ceiling and now - self.ceiling_at < 10.0: self.ceiling = max(self.ceiling, min(self.was, carried))        # measured in its first second, it carries more than that
         # Where it last became too much is remembered: the budget stays a little below, and tries more only after a while, and
         # after a longer while each time it fails. Otherwise it would climb, stumble and drop every few seconds, for ever.
         if now - self.limited < 2.0 and not pause:
-            if not self.pressed:
+            if not self.pressed or self.ceiling is None:
                 if self.ceiling and self.budget > self.ceiling: self.hold = min(180.0, self.hold * 2)          # the try for more failed
                 proof = 0.9 * speed if speed else max(carried, 0.6 * self.link)
                 self.met, self.was = True, self.budget; self.ceiling, self.ceiling_at, self.pressed = max(200.0, min(self.budget, proof) if proof > 40 else self.budget * 0.7), now, True
@@ -112,7 +112,7 @@ class Feed:
             self.pressed = False; trying = not self.ceiling or now - self.ceiling_at > self.hold
             rate = 1.4 if not self.met and self.budget < 0.6 * self.link else 1.12 if not self.met else 1.1 if self.budget < 0.4 * max(self.link, speed) else 1.015 if driving else 1.04 if now - self.limited < 25.0 else 1.12
             self.budget = min(max(self.budget, 1800.0, carried * 2.1, room_for_more), 12000.0 if trying else max(self.budget, self.ceiling * 0.88), self.budget * rate)
-            if self.ceiling and self.budget > self.ceiling * 1.5: self.ceiling, self.hold = None, 25.0         # the link has become better
+            if self.ceiling and self.budget > self.ceiling * 1.5: self.ceiling, self.hold, self.pressed = None, 25.0, False         # the link has become better
         elif now - self.limited > 2.0: self.pressed = False
         self.speed = speed
         self.cap = max(60e3, min(900e3, max(top, min(self.budget * 100, max(top * 1.6, 150e3))) * ((self.base or 0.1) + (0.9 if pause and speed else 0.5))))
@@ -180,9 +180,13 @@ class Station:
     def pacer(self):
         """The browser whose link the robot's video quality follows: the one in control, else the best one watching."""
         f = self.feeds.get(self.controller)
-        if f and f.acks: return f
+        if f and f.acks: self.paced = f; return f
         able = [x for x in self.feeds.values() if x.acks and not x.done]
-        return max(able, key=lambda x: x.rate) if able else None
+        if not able: self.paced = None; return None
+        # Nobody in control: stay with the same screen. Two open screens show different cameras; changing between them every
+        # few seconds restarted the rear video each time (seen live 2026-12-01 16:38).
+        if getattr(self, "paced", None) not in able: self.paced = max(able, key=lambda x: x.rate)
+        return self.paced
 
     def set_link(self, up):
         if self.link["up"] != up:
@@ -306,8 +310,10 @@ class Station:
         """Once a second: how each browser's own link is doing (to the browser), and what the robot may send (to the robot)."""
         while True:
             await asyncio.sleep(1.0)
-            for f in self.feeds.values():
-                if f.acks: f.tick(bool(((self.last_status or {}).get("drive") or {}).get("armed")))
+            for f in list(self.feeds.values()):
+                try:
+                    if f.acks: f.tick(bool(((self.last_status or {}).get("drive") or {}).get("armed")))
+                except Exception: log.exception("feed tick")               # one bad second must never end the quality control for good
             f = self.pacer()
             if f: await self.to_robot({"t": "budget", "kbps": round(f.budget), "see": f.see})
             for ws, f in list(self.feeds.items()):

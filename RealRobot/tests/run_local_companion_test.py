@@ -10,7 +10,7 @@ for p in (B, S, G):
 np.save(scene / "lm.npy", np.array([[3.0, y / 10, 0.3] for y in range(-20, 20)] + [[-3.0, y / 10, 0.3] for y in range(-20, 20)], np.float32))
 env = dict(os.environ, ROS_DOMAIN_ID="84", ROS_LOCALHOST_ONLY="1", PYTHONUNBUFFERED="1", MOCK_SCENE=str(scene), TATWEER_REAL_STATION="http://127.0.0.1:%d" % S); ros = "source /opt/ros/humble/setup.bash && "
 token = out / "test_token"; token.write_text("local-test-token-0123456789abcdef"); token.chmod(0o600); cfg = yaml.safe_load((ROOT / "robot/bridge.yaml").read_text()); cfg["allow"] = ["127.0.0.1"]; cfg["token_file"] = str(token); cfg["drive"]["enabled"] = cfg["commands"]["enabled"] = True; (out / "b.yaml").write_text(yaml.safe_dump(cfg))
-(out / "gw.py").write_text("import sys, logging\nlogging.basicConfig(level=20)\nsys.path.insert(0, %r)\nfrom types import SimpleNamespace as N\nfrom pathlib import Path\nfrom aiohttp import web\nimport realrobot, mirror, companion, assistant\na = assistant.Assistant(Path(%r))\na.load(tts=True, stt=False)\napp = web.Application(); realrobot.attach(app); mirror.attach(app); companion.attach(app, N(extras=N(assistant=a))); app.router.add_static('/', %r)\nweb.run_app(app, host='127.0.0.1', port=%d, print=None)\n" % (str(DEV / "LiveOpsStaging/gateway"), str(out), str(DEV / "LiveOpsStaging/web"), G))
+(out / "gw.py").write_text("import sys, logging\nlogging.basicConfig(level=20)\nsys.path.insert(0, %r)\nfrom types import SimpleNamespace as N\nfrom pathlib import Path\nfrom aiohttp import web\nimport realrobot, mirror, companion, assistant\na = assistant.Assistant(Path(%r))\na.load(tts=True, stt=False)\napp = web.Application(); realrobot.attach(app); mirror.attach(app); companion.attach(app, N(extras=N(assistant=a), keep_search=False)); app.router.add_static('/', %r)\nweb.run_app(app, host='127.0.0.1', port=%d, print=None)\n" % (str(DEV / "LiveOpsStaging/gateway"), str(out), str(DEV / "LiveOpsStaging/web"), G))
 def start(n, c): procs.append(subprocess.Popen(["bash", "-c", c], env=env, stdout=open(out / (n + ".log"), "w"), stderr=subprocess.STDOUT, preexec_fn=os.setsid))
 def check(n, ok, d=""): checks.append(bool(ok)); print("%-4s %-60s %s" % ("ok" if ok else "FAIL", n, d), flush=True)
 async def main():
@@ -27,14 +27,16 @@ async def main():
             for _ in range(60):
                 if await J("() => realPreview.api.images[0].width") >= 1280: break
                 await asyncio.sleep(0.5)
-            frames.clear(); t = time.time(); ok = await J(aim, [x / 1280, y / 720]); first = full = None
+            await J("() => { mateTest.mate.card = null; }"); await asyncio.sleep(0.4); frames.clear(); t = time.time(); ok = await J(aim, [x / 1280, y / 720]); first = full = None
             while time.time() - t < 25:
                 k = await card()
                 if k and first is None: first = time.time() - t
                 if k and k["stage"] == "done" and await J("() => mateTest.mate.state") == "idle": full = time.time() - t; break
                 await asyncio.sleep(0.1)
             k = await card() or {}; check("point at: " + want, ok and want in k.get("name", ""), "%s (%s) | named %.1f s, all %.1f s | %s %s" % (k.get("name"), k.get("sure"), first or -1, full or -1, (k.get("text") or "")[:230], k.get("sources") or ""))
-            if want == "air conditioner": await J("() => { realPreview.deck.resetLayout(); realPreview.look(38, -20); }"); await asyncio.sleep(1.5); await pg.screenshot(path=str(out / "card.png"))
+            bx = await J("() => [!!(mateTest.mate.card && mateTest.mate.card.box), !!realPreview.deck.boxKey, !!realPreview.deck.floatModel]"); check("   box and card" if want != "person" else "   a card, and no box on a person", bx == ([True] * 3 if want != "person" else [False, False, True]), str(bx))
+            await J("(a) => { realPreview.deck.resetLayout(); realPreview.look(a, -2); }", (x - 640) / 17 * 0.75); await asyncio.sleep(1.5); await pg.screenshot(path=str(out / ("card_%s.png" % want.split()[0])))
+        await J("() => { const d = realPreview.deck; d.travel = 400; d.foundAt = performance.now(); const o = d.api.view; d.api.view = () => Object.assign(o(), { odom: { vx: 0.3, wz: 0 } }); }"); await asyncio.sleep(1.5); check("the robot moves: box and card go away", await J("() => !realPreview.deck.boxKey && !realPreview.deck.floatModel"))
         check("nothing about driving was ever sent by it", not cmds, str(cmds[:2])); await J("() => mateTest.ask('stop the robot')"); await asyncio.sleep(1.5); check("voice STOP: the page sends stop", any('"stop"' in c for c in cmds)); cmds.clear()
         for q in ("drive forward", "what is it used for", "how is the battery"): frames.clear(); await J("(q) => mateTest.ask(q)", q); await asyncio.sleep(5); print("     %s -> %s" % (q, [f[f.find('"text"'):][:170] for f in frames if isinstance(f, str) and '"say"' in f]))
         check("asking for movement moves nothing", not cmds, str(cmds[:2])); check("no script errors", not err, str(err)[:150]); await b.close(); lg = (out / "gateway.log").read_text(); check("no gateway errors", "Traceback" not in lg)

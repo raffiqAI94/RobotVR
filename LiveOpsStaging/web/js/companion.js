@@ -3,7 +3,7 @@
 import { unlockAudio } from './voice.js';
 
 export const mate = { on: true, ready: false, state: 'idle', card: null, text: '', role: '', until: 0, listening: false, heard: '' };
-let api = null, ws = null, source = null, playing = null, queue = [], lines = new Map(), fact = 0, wish = null, said = '', saidAt = -1e9, wishAt = 0, dead = false, stream = null, node = null, buf = [], flushT = null, lookNow = null, queued = null;
+let api = null, ws = null, source = null, playing = null, queue = [], cut = null, lines = new Map(), fact = 0, wish = null, said = '', saidAt = -1e9, wishAt = 0, dead = false, stream = null, node = null, buf = [], flushT = null, lookNow = null, queued = null;
 const tx = (m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 
 export function start(a, look) {
@@ -12,7 +12,7 @@ export function start(a, look) {
     if (dead) return; ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/real/assist'); ws.onclose = () => { mate.ready = false; mate.state = 'idle'; setTimeout(open, 4000); };
     ws.onmessage = (e) => {
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
-      if (d.t === 'ready') mate.ready = true; else if (d.t === 'state') mate.state = d.state; else if (d.t === 'card') mate.card = { ...d, at: performance.now() }; else if (d.t === 'heard') mate.heard = d.text;
+      if (d.t === 'ready') mate.ready = true; else if (d.t === 'state') mate.state = d.state; else if (d.t === 'card') mate.card = { ...d, at: performance.now(), box: d.box && cut ? { cam: cut.cam, uv: [cut.u + (d.box[0] - 0.5) * cut.w, cut.v + (d.box[1] - 0.5) * cut.h, cut.u + (d.box[2] - 0.5) * cut.w, cut.v + (d.box[3] - 0.5) * cut.h] } : null, cam: cut ? cut.cam : -1, az: cut ? cut.az : 0, el: cut ? cut.el : 0 }; else if (d.t === 'heard') mate.heard = d.text;
       else if (d.t === 'look_now') { if (lookNow) lookNow(); }
       else if (d.t === 'act' && d.act === 'stop') { api.actions.stop(); hush(); } else if (d.t === 'act' && d.act === 'hush') hush();
       else if (d.t === 'say') play({ text: d.text, audio: d.audio, ms: d.ms, rank: d.urgent ? 2 : 1 });
@@ -53,11 +53,12 @@ export function guide(v, now) {
 }
 
 // A cut-out of the picture around (u, v), with a cross: that, and nothing else, goes to the workstation's vision model.
-export function look(image, u, v) {
+export function again() { const k = mate.card; if (k) tx({ t: 'ask', text: 'repeat that' }); }
+export function look(image, u, v, cam = -1, az = 0, el = 0) {
   if (!ws || ws.readyState !== 1 || image.width < 64) { show({ text: 'The assistant is not connected', rank: 1 }); return false; }
   const W = image.width, H = image.height, w = W * 0.375, h = w * 0.75, x = u * W, y = v * H, c = document.createElement('canvas'); c.width = 960; c.height = 720;
   const g = c.getContext('2d'), k = 960 / w; g.drawImage(image, (w / 2 - x) * k, (h / 2 - y) * k, W * k, H * k); g.strokeStyle = '#f00'; g.lineWidth = 12; g.beginPath(); for (const [a, b] of [[-44, 0], [44, 0], [0, -44], [0, 44]]) { g.moveTo(480 + a * 0.25, 360 + b * 0.25); g.lineTo(480 + a, 360 + b); } g.stroke();
-  hush(); mate.state = 'looking'; mate.card = null; show({ text: 'Looking', rank: 1 });
+  cut = { cam, u, v, az, el, w: w / W, h: h / H }; hush(); mate.state = 'looking'; mate.card = null; show({ text: 'Looking', rank: 1 });
   c.toBlob((b) => b && b.arrayBuffer().then((q) => { const o = new Uint8Array(q.byteLength + 1); o[0] = 1; o.set(new Uint8Array(q), 1); if (ws && ws.readyState === 1) ws.send(o); }), 'image/jpeg', 0.88); return true;
 }
 // Asked for on the flat page: a permission prompt cannot be answered inside the headset.
@@ -71,3 +72,4 @@ export async function prepare() {
 function flush() { if (!buf.length) return; const all = buf.flatMap((b) => Array.from(b)), r = unlockAudio().sampleRate / 16000, n = Math.floor(all.length / r), o = new Uint8Array(1 + n * 2), v = new DataView(o.buffer); buf = []; o[0] = 3; for (let i = 0; i < n; i++) v.setInt16(1 + i * 2, Math.max(-1, Math.min(1, all[Math.floor(i * r)])) * 32767, true); if (ws && ws.readyState === 1) ws.send(o); }
 export function mic(on) { if (on === mate.listening) return; if (on && !node) { show({ text: 'No microphone', rank: 1 }); return; } mate.listening = on; if (on) { hush(); buf = []; tx({ t: 'mic', on: true }); flushT = setInterval(flush, 150); } else { clearInterval(flushT); flush(); tx({ t: 'mic', on: false }); } }
 export const ask = (text) => tx({ t: 'ask', text });
+export const target = () => cut;

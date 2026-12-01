@@ -60,10 +60,10 @@ class RealDeck extends Deck {
       status: (c, w, h) => R.drawStatus(c, w, h, V()), map: (c, w, h) => R.drawMap(c, w, h, V(), this.api.drawTop),
       mission: (c, w, h) => R.drawControl(c, w, h, V(), ui('mission'), this.api.LABEL), monitor: (c, w, h) => { const v = V(); R.drawMonitor(c, w, h, v, this.source, this.why); if (this.source === 'drive') R.drawDrive(c, w, h, v, this.api.guide); },
       bar: (c, w, h) => R.drawBar(c, w, h, V(), ui('bar'), this.source), context: (c, w, h) => R.drawCondition(c, w, h, V(), words),
-      assistant: (c, w, h) => R.drawMate(c, w, h, V(), mate.mate), menu: (c, w, h) => R.drawMenu(c, w, h, V(), ui('menu'), this), float: () => [], welcome: (c, w, h) => R.drawWelcome(c, w, h),
+      assistant: (c, w, h) => R.drawMate(c, w, h, V(), mate.mate), menu: (c, w, h) => R.drawMenu(c, w, h, V(), ui('menu'), this), float: (c, w, h) => R.drawFound(c, w, h, mate.mate, ui('float')), welcome: (c, w, h) => R.drawWelcome(c, w, h),
       caption: (c, w, h, now) => {
         if (this.toast && now > this.toast.until) this.toast = null;
-        const m = mate.mate, v = V(), p = this.mate && m.listening ? ['Listening', 'info', ''] : this.mate && (now < m.until || m.state !== 'idle') ? [now < m.until ? m.text : m.state === 'searching' ? 'Looking it up' : 'One moment', m.role || 'info', ''] : v.notice ? [v.notice, 'info', ''] : v.prompt || (this.main === 1 ? ['Rear view · the stick still drives nose-forward', 'warn', ''] : this.toast ? [this.toast.text, 'info', ''] : null);
+        const m = mate.mate, v = V(), p = this.mate && m.listening ? ['Listening', 'info', ''] : this.mate && (now < m.until || m.state !== 'idle') && !(this.showCard && m.card && m.text === m.card.text && m.state === 'idle') ? [now < m.until ? m.text : m.state === 'searching' ? 'Looking it up' : 'One moment', m.role || 'info', ''] : v.notice ? [v.notice, 'info', ''] : v.prompt || (this.main === 1 ? ['Rear view · the stick still drives nose-forward', 'warn', ''] : this.toast ? [this.toast.text, 'info', ''] : null);
         this.captionOn = R.drawCaption(c, w, h, p && p[0], p ? p[1] : 'info', p ? p[2] : '');
       },
     };
@@ -110,6 +110,7 @@ class RealDeck extends Deck {
       for (const r of this.runs) { gl.uniform4fv(this.color.u.uColor, r.c); gl.drawArrays(gl.TRIANGLES, r.first, r.n); }
       for (const l of this.labels) { const k = 20, p = l.d.map((q) => q * k), yaw = Math.atan2(-l.d[0], -l.d[2]), w = l.size * k; textured(this.tex, this.meshes.quad, M.trs(this.head[0] + p[0], this.head[1] + p[1], this.head[2] + p[2], yaw, Math.asin(l.d[1]), w * 256 / 72, w, 1), this.markTex, [1, 1 / 5, 0, l.row / 5]); }
     }
+    if (this.boxKey && this.boxRuns.length) { gl.useProgram(this.color.p); gl.uniformMatrix4fv(this.color.u.uMVP, false, M.mul(vp, at(FARTHEST - 1))); gl.bindVertexArray(this.box); for (const r of this.boxRuns) { gl.uniform4fv(this.color.u.uColor, r.c); gl.drawArrays(gl.TRIANGLES, r.first, r.n); } }
     if (this.mirrorOn) textured(this.tex, this.meshes.quad, this.place(this.swing, MIRROR.el, MIRROR.dist, MIRROR.w, MIRROR.h), this.mirrorTex, [1, 1, 0, 0]);
   }
 
@@ -173,7 +174,7 @@ class RealDeck extends Deck {
       store.frame = this.atlas; store.frameSeq++;
     }
     if (v.pin && !this.isOpen('mission')) this.slots.mission.open = true;       // the code keypad must be in view
-    this.assist(v, now); if (this.mate) { mate.guide(v, now); const k = JSON.stringify([mate.mate.state, mate.mate.card, mate.mate.text, now < mate.mate.until, mate.mate.listening]); if (k !== this.mateKey) { this.mateKey = k; this.dirty.assistant = this.dirty.caption = true; } }
+    this.assist(v, now); this.found(v, now); if (this.mate) { if (!this.watching) mate.guide(v, now); const k = JSON.stringify([mate.mate.state, mate.mate.card, mate.mate.text, now < mate.mate.until, mate.mate.listening]); if (k !== this.mateKey) { this.mateKey = k; this.dirty.assistant = this.dirty.caption = this.dirty.float = true; } }
     super.refresh(now);
   }
   cycleSource(to) {
@@ -193,7 +194,7 @@ class RealDeck extends Deck {
     const hit = ray && ray.hit, a = this.api.actions; if (this.mate && hit && (hit.id === 'pick' || hit.surface === 'monitor')) return this.inspect(ray); if (!hit || !hit.id || hit.id === 'pick') return false;
     const id = hit.id;
     this.pressed = { surface: hit.surface, id }; this.pressedUntil = performance.now() + 180; setTimeout(() => { this.dirty[hit.surface] = true; }, 200);
-    if (id === 'begin') this.welcome = false; else if (id === 'halt') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id === 'next') a.next(); else if (id === 'finish') a.finish(); else if (id.startsWith('pace:')) a.speedTo(Number(id.slice(5))); else if (id === 'beeps') this.beeps = !this.beeps;
+    if (id === 'deselect') { mate.mate.card = null; mate.hush(); } else if (id === 'again') mate.again(); else if (id === 'more') mate.ask('what is it used for'); else if (id === 'begin') this.welcome = false; else if (id === 'halt') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id === 'next') a.next(); else if (id === 'finish') a.finish(); else if (id.startsWith('pace:')) a.speedTo(Number(id.slice(5))); else if (id === 'beeps') this.beeps = !this.beeps;
     else if (id.startsWith('cmd:')) a.command(id.slice(4)); else if (id.startsWith('pin:')) a.pin(id.slice(4)); else if (id.startsWith('speed:')) a.speed(Number(id.slice(6)));
     else if (id === 'snapshot') a.photo(); else if (id === 'source') this.cycleSource(); else if (id.startsWith('src:')) this.cycleSource(id.slice(4));
     else if (id.startsWith('main:')) { this.main = Number(id.slice(5)); if (this.source === 'rear' || this.source === 'front') this.source = this.main === 0 ? 'rear' : 'front'; this.menu = false; }
@@ -205,14 +206,57 @@ class RealDeck extends Deck {
     for (const name in this.surfaces) this.dirty[name] = true;
     return true;
   }
+  pick() { this.gone = false; this.travel = 0; return true; }
+  // The box around what was pointed at and the card beside it. Both go away as soon as the robot moves: they belong to the place
+  // it stood at, and nothing may cover the view while driving. The box's depth is drawn, not measured.
+  found(v, now) {
+    const k = mate.mate.card, o = v.odom; if (o) { this.travel = Math.abs(o.vx) + Math.abs(o.wz) > 0.03 ? (this.travel || 0) + (now - (this.foundAt || now)) : 0; if (this.travel > 350 && k) this.gone = true; } this.foundAt = now;
+    this.showCard = !!(this.mate && k && !this.gone && !this.menu && !this.welcome);
+    const look = this.mate && !this.gone && !k && mate.mate.state === 'looking' ? mate.target() : null, on = this.showCard && k.box && k.box.cam === this.main, models = this.api.models; this.boxRuns = [];
+    this.boxKey = models && on ? k.box.uv.join() : models && look && look.cam === this.main ? 'looking' : ''; if (!this.boxKey) return;
+    const gl = this.gl, cam = this.main === 1 ? models.rear : models.front, s = this.main === 1 ? -1 : 1, data = [], H = 9 / 16, ease = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+    const dir = (q) => { const r = cam.ray(clamp(q[0], 0.002, 0.998), clamp(q[1], 0.002, 0.998)); return [-s * r[1], r[2], -s * r[0]]; }, mid = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    const line = (p, q, wide, N = 8) => { for (let i = 0; i < N; i++) { const a = dir(mid(p, q, i / N)), c = dir(mid(p, q, (i + 1) / N)), t = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [a[1] * t[2] - a[2] * t[1], a[2] * t[0] - a[0] * t[2], a[0] * t[1] - a[1] * t[0]], l = (Math.hypot(...n) || 1) / (wide * 1.6), w = n.map((e) => e / l), P = (e, g) => e.map((r, m) => r + w[m] * g); data.push(...P(a, 1), ...P(a, -1), ...P(c, 1), ...P(c, 1), ...P(a, -1), ...P(c, -1)); } };
+    const quad = (A, B, C, D) => { const [p, q, r, t] = [A, B, C, D].map(dir); data.push(...p, ...q, ...r, ...p, ...r, ...t); }, run = (rgb, al, go) => { const first = data.length / 3; go(); this.boxRuns.push({ first, n: data.length / 3 - first, c: [...rgb.map((e) => e * al), al] }); };
+    const glow = (rgb, wide, al, go) => { for (const [w, m] of [[5.5, 0.07], [2.8, 0.16], [1, 1]]) run(rgb, al * m, () => go(wide * w)); };
+    const path = (pts, w) => { for (let i = 0; i + 1 < pts.length; i++) line(pts[i], pts[i + 1], w, 3); };
+    if (!on) {                                                        // looking: a target ring that turns and breathes
+      const r = 0.026 + 0.003 * Math.sin(now / 160), arc = (R, a0, a1) => Array.from({ length: 9 }, (_, i) => { const t = a0 + (a1 - a0) * i / 8; return [look.u + R * Math.cos(t) * H, look.v + R * Math.sin(t)]; });
+      glow([0.2, 0.8, 1], 0.0013, 0.95, (w) => { for (let i = 0; i < 3; i++) path(arc(r * 1.9, now / 380 + i * 2.094, now / 380 + i * 2.094 + 1.25), w); }); glow([1, 1, 1], 0.0009, 0.7, (w) => { for (let i = 0; i < 4; i++) path(arc(r * 1.2, -now / 300 + i * 1.571, -now / 300 + i * 1.571 + 0.7), w); });
+    } else {
+      const sure = k.sure === 'yes', main = sure ? [0.16, 0.76, 1] : [1, 0.7, 0.22], age = (now - (this.boxAt || (this.boxAt = now))) / 420, e = ease(age), grow = 1 + 0.35 * (1 - e), [x0, y0, x1, y1] = k.box.uv, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, w2 = (x1 - x0) / 2 * grow, h2 = (y1 - y0) / 2 * grow;
+      const f = [[cx - w2, cy - h2], [cx + w2, cy - h2], [cx + w2, cy + h2], [cx - w2, cy + h2]], z = 1 - 0.2 * e, dx = clamp((Math.abs(0.5 - cx) < 0.08 ? 0.08 : 0.5 - cx) * 0.36, -w2 * 0.6, w2 * 0.6) * e, dy = -h2 * 0.36 * e, b = f.map(([x, y]) => [cx + (x - cx) * z + dx, cy + (y - cy) * z + dy]), breathe = 0.86 + 0.14 * Math.sin(now / 520);
+      run(main, 0.055 * e, () => quad(...f)); run(main, 0.085 * e, () => { quad(f[0], f[1], b[1], b[0]); }); run(main, 0.05 * e, () => { const i = dx > 0 ? [1, 2] : [0, 3]; quad(f[i[0]], f[i[1]], b[i[1]], b[i[0]]); });
+      run(main, 0.5 * e, () => { for (let i = 0; i < 4; i++) { line(b[i], b[(i + 1) % 4], 0.0007); line(f[i], b[i], 0.0009); } }); run(main, 0.4 * e, () => { for (let i = 0; i < 4; i++) line(f[i], f[(i + 1) % 4], 0.0006); });
+      // rounded, glowing corners
+      const arm = clamp(Math.min(w2 / H, h2) * 0.5, 0.012, 0.06), rad = arm * 0.38; glow(main, 0.0021, breathe, (w) => { for (let i = 0; i < 4; i++) { const sx = i === 0 || i === 3 ? 1 : -1, sy = i < 2 ? 1 : -1, [X, Y] = f[i], pts = [[X, Y + sy * arm], [X, Y + sy * rad]]; for (let j = 1; j < 6; j++) { const t = j / 6 * Math.PI / 2; pts.push([X + sx * rad * H * (1 - Math.cos(t)), Y + sy * rad * (1 - Math.sin(t))]); } pts.push([X + sx * rad * H, Y], [X + sx * arm * H, Y]); path(pts, w); } });
+      run([1, 1, 1], 0.9 * e, () => { for (const q of b) { const d = 0.0022; quad([q[0] - d * H, q[1] - d], [q[0] + d * H, q[1] - d], [q[0] + d * H, q[1] + d], [q[0] - d * H, q[1] + d]); } });
+      // a scan passes over it while the web is asked, then rests
+      if (k.stage === 'web' || age < 4) { const t = (now % 1500) / 1500, y = cy - h2 + 2 * h2 * t, tail = Math.min(0.05, h2 * 0.5); glow(main, 0.0012, 0.85 * Math.sin(Math.PI * t), (w) => line([cx - w2, y], [cx + w2, y], w)); for (let i = 0; i < 4; i++) run(main, 0.1 * (1 - i / 4) * Math.sin(Math.PI * t), () => { const A = Math.max(cy - h2, y - tail * (i + 1) / 4), B = Math.max(cy - h2, y - tail * i / 4); quad([cx - w2, A], [cx + w2, A], [cx + w2, B], [cx - w2, B]); }); }
+      // joined to its card
+      if (this.cardSide) { const q = [cx + this.cardSide * w2, cy - h2 * 0.25], t = [q[0] + this.cardSide * 0.035 * e, q[1] - 0.01]; glow(main, 0.0009, 0.8 * e, (w) => line(q, t, w, 4)); run([1, 1, 1], 0.9 * e, () => { const d = 0.003; quad([q[0] - d * H, q[1] - d], [q[0] + d * H, q[1] - d], [q[0] + d * H, q[1] + d], [q[0] - d * H, q[1] + d]); }); }
+    }
+    if (!on || this.boxFor !== this.boxKey) { this.boxFor = this.boxKey; this.boxAt = now; }
+    if (!this.box) { this.box = gl.createVertexArray(); this.boxBuf = gl.createBuffer(); gl.bindVertexArray(this.box); gl.bindBuffer(gl.ARRAY_BUFFER, this.boxBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.bindVertexArray(null); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.boxBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+  }
+  placeTags() {
+    super.placeTags(); const k = mate.mate.card, was = !!this.floatModel; this.floatModel = null;
+    if (this.showCard) {
+      let az = k.az, el = k.el; const cam = this.api.models && (k.cam === 1 ? this.api.models.rear : this.api.models.front);
+      let half = 4; if (k.box && cam) { const s = k.cam === 1 ? -1 : 1, A = (u) => { const r = cam.ray(u, (k.box.uv[1] + k.box.uv[3]) / 2); return Math.atan2(-s * r[1], s * r[0]) / RAD; }, l = A(clamp(k.box.uv[0], 0.01, 0.99)), r = A(clamp(k.box.uv[2], 0.01, 0.99)); az = (l + r) / 2; half = Math.min(18, Math.abs(r - l) / 2); }
+      const side = this.cardSide = az > 18 ? -1 : 1, ca = az + side * (half + 12.5), ce = clamp(el + 5, 1, 20), q = 3.2, h = this.head; this.floatModel = M.trs(h[0] + q * Math.cos(ce * RAD) * Math.sin(ca * RAD), h[1] + q * Math.sin(ce * RAD), h[2] - q * Math.cos(ce * RAD) * Math.cos(ca * RAD), -ca * RAD, ce * RAD, 1.2, 0.8, 1);
+    }
+    if (was !== !!this.floatModel) this.dirty.float = true;
+  }
   // Point and trigger: which place of which picture the ray rests on, and off to the companion.
   inspect(ray) {
     const A = this.api, hit = ray.hit, cams = A.models, i = this.main; if (A.view().pin) return false;
-    if (hit.surface === 'monitor') { const n = this.monitorCam(); return n >= 0 && !A.view().cams[n].stale && mate.look(A.images[n], hit.u, hit.v); }
+    if (hit.surface === 'monitor') { const n = this.monitorCam(); return n >= 0 && !A.view().cams[n].stale && this.pick() && mate.look(A.images[n], hit.u, hit.v, -1, 0, 6); }
     if (A.view().cams[i].stale) { this.say('The picture is not live'); return false; }
     const az = ray.az * RAD, el = ray.el * RAD, d = [Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)], cam = cams && (i === 1 ? cams.rear : cams.front), s = i === 1 ? -1 : 1; let p;
     if (cam) p = cam.project([0, 1, 2].map((k) => cam.C[k] + 50 * [-d[2] * s, -d[0] * s, d[1]][k])); else { const t = Math.tan(FRONT_HFOV / 2 * RAD); p = [0.5 + d[0] / -d[2] / t / 2, 0.5 - d[1] / -d[2] / (t * 9 / 16) / 2]; }
-    return !!p && p[0] > 0 && p[0] < 1 && p[1] > 0 && p[1] < 1 && mate.look(A.images[i], p[0], p[1]);
+    return !!p && p[0] > 0 && p[0] < 1 && p[1] > 0 && p[1] < 1 && this.pick() && mate.look(A.images[i], p[0], p[1], i, ray.az, ray.el);
   }
   // STOP stays in reach over everything: with the menu or the welcome card open the bar can still be pressed.
   setRays(rays) {
@@ -250,7 +294,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
   session.updateRenderState({ baseLayer: layer });
   let space; try { space = await session.requestReferenceSpace('local-floor'); deck.floorSpace = true; } catch (e) { space = await session.requestReferenceSpace('local'); deck.floorSpace = false; }
   const held = new Map(); let headMatrix = null, ended = false, moving = false, wasWorn = false;
-  let exiting = false; window.liveopsDeck = deck; const outside = share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() }));
+  let exiting = false; window.liveopsDeck = deck; const outside = share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, mate: { ready: mate.mate.ready, state: mate.mate.state, card: mate.mate.card, text: performance.now() < mate.mate.until ? mate.mate.text : '', role: mate.mate.role, listening: mate.mate.listening, gone: !!k.gone }, ...api.mirrorOut() }));
   session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
   space.addEventListener('reset', () => deck.auto.begin());
   deck.mate = true; mate.start(api, () => { const r = deck.rays.find((q) => q.hand === 'right'); if (r && r.hit) deck.inspect(r); });
@@ -330,7 +374,7 @@ export function startRealPreview(canvas, api) {
     const cv = deck.surfaces[name].canvas, p = M.point(M.mul(deck.rig, deck.models[name]), [(b.x + b.w / 2) / cv.width - 0.5, 0.5 - (b.y + b.h / 2) / cv.height, 0]), o = [0.15, 1.35, 0], d = p.map((v, i) => v - o[i]), n = Math.hypot(...d);
     deck.setRays([{ hand: 'right', origin: o, direction: d.map((v) => v / n), hidden: true }]); const hit = deck.rays[0].hit; deck.press(deck.rays[0], hooks); return hit ? hit.id : null;
   };
-  const outside = params.has('share') ? share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() })) : null;          // for tests: the preview acts as the headset
+  const outside = params.has('share') ? share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, mate: { ready: mate.mate.ready, state: mate.mate.state, card: mate.mate.card, text: performance.now() < mate.mate.until ? mate.mate.text : '', role: mate.mate.role, listening: mate.mate.listening, gone: !!k.gone }, ...api.mirrorOut() })) : null;          // for tests: the preview acts as the headset
   if (params.has('mate')) { deck.mate = true; mate.start(api, () => { if (deck.rays[0] && deck.rays[0].hit) deck.inspect(deck.rays[0]); }); window.mateTest = mate; }
   window.realPreview = { deck, api, pressId, look: (a, e) => { az = a; el = e; } };
   const frame = (time) => {
@@ -349,7 +393,7 @@ export function startRealPreview(canvas, api) {
 // The outsiders' screen (mirror.html): the same cockpit, moved by the headset that is being worn. It has its own pictures and
 // robot status; what only the headset knows (control, stick, messages) comes with the state. A code being entered is never shown.
 export function startRealMirror(canvas, api) {
-  const gl = makeContext(canvas), deck = new RealDeck(gl, api, false); deck.save = () => { }; deck.beeps = false;
+  const gl = makeContext(canvas), deck = new RealDeck(gl, api, false); deck.mate = deck.watching = true; deck.save = () => { }; deck.beeps = false;
   window.realMirrorApi = api;                 // for tests
-  follow(canvas, gl, deck, 'real', (s) => { const o = s.own || {}; deck.main = o.main === 1 ? 1 : 0; deck.mirrorOn = o.mirror ? performance.now() : 0; api.mirrorIn(o); deck.wasArmed = api.view().armed; deck.idleAt = 0; });
+  follow(canvas, gl, deck, 'real', (s) => { const o = s.own || {}; deck.main = o.main === 1 ? 1 : 0; if (o.mate) { const m = o.mate; Object.assign(mate.mate, { ready: m.ready, state: m.state, card: m.card, text: m.text, role: m.role, listening: m.listening, until: m.text ? performance.now() + 1600 : 0 }); deck.gone = m.gone; deck.travel = 0; } deck.mirrorOn = o.mirror ? performance.now() : 0; api.mirrorIn(o); deck.wasArmed = api.view().armed; deck.idleAt = 0; });
 }

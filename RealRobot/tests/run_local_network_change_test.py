@@ -79,4 +79,5 @@ finally:
     for p in procs:
         try: os.killpg(p.pid, signal.SIGKILL)
         except ProcessLookupError: pass
+_bad = [l for f in out.rglob("*.log") for l in f.read_text(errors="replace").splitlines() if "Task exception" in l or "feed tick" in l]; checks.append(not _bad) if isinstance(checks[0], bool) else checks.append(("logs", not _bad)); print("%-4s no errors in the station and bridge logs   %s" % ("FAIL" if _bad else "ok", _bad[:1]))
 print("\n%d of %d checks passed" % (sum(checks), len(checks))); sys.exit(0 if checks and all(checks) else 1)

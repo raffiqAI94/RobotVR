@@ -98,6 +98,17 @@ export function drawCondition(c, w, h, v, words) {
   if (!v.events.length) text(c, 'None yet', pad, 616, { size: 26, color: T.mute });
 }
 
+// The card that floats beside what was pointed at, like the simulator's.
+export function drawFound(c, w, h, m, ui) {
+  c.clearRect(0, 0, w, h); const k = m.card, hits = [], pad = 30; if (!k) return hits; const sure = k.sure === 'yes', tone = sure ? T.accent : T.warn;
+  rr(c, 3, 3, w - 6, h - 6, 34); const bg = c.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, 'rgba(14,24,34,0.95)'); bg.addColorStop(1, 'rgba(5,9,14,0.93)'); c.fillStyle = bg; c.fill(); c.strokeStyle = tone; c.globalAlpha = 0.55; c.lineWidth = 2.5; c.stroke(); c.globalAlpha = 1; rr(c, pad, 3, w * 0.3, 6, 3); c.fillStyle = tone; c.fill();
+  eyebrow(c, 'AI vision', pad, 54, { size: 20 }); chip(c, sure ? 'IDENTIFIED' : k.sure === 'partly' ? 'PROBABLY' : 'NOT SURE', w - pad - 62, 26, tone, { align: 'right', size: 20 });
+  hits.push({ id: 'deselect', x: w - 74, y: 14, w: 60, h: 60 }); c.strokeStyle = ui && ui.hover === 'deselect' ? '#fff' : T.mute; c.lineWidth = 4; c.beginPath(); c.moveTo(w - 54, 34); c.lineTo(w - 34, 54); c.moveTo(w - 34, 34); c.lineTo(w - 54, 54); c.stroke();
+  text(c, k.name.charAt(0).toUpperCase() + k.name.slice(1), pad, 110, { size: 42, weight: 700, max: w - pad * 2 }); let y = 154; if (k.seen) { paragraph(c, k.seen, pad, y, w - pad * 2, { size: 22, color: T.mute, maxLines: 2 }); y += 66; }
+  paragraph(c, k.text || (k.stage === 'web' ? 'Looking it up' : k.note || ''), pad, y + 8, w - pad * 2, { size: 26, maxLines: 5 }); if (k.sources && k.sources.length) text(c, 'Web: ' + k.sources.join(', '), pad, h - 112, { size: 17, color: T.dim, max: w - pad * 2 });
+  const bw = (w - pad * 2 - 24) / 3; [['again', 'Say again'], ['more', 'What for?'], ['snapshot', 'Photo']].forEach(([id, l], i) => button(c, hits, ui, id, l, pad + i * (bw + 12), h - 98, bw, 74, undefined, { size: 24 })); return hits;
+}
+
 // The companion: what it is doing, what was pointed at, what it said. Without a connection: the guidance as before.
 export function drawMate(c, w, h, v, m) {
   if (!m.ready) return drawLog(c, w, h, v);
