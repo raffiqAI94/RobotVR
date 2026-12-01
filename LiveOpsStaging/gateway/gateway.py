@@ -940,6 +940,8 @@ async def main():
     try:                                   # the outsiders' screen: what the person in the headset sees (view only)
         import mirror
         mirror.attach(app)
+        import companion
+        companion.attach(app, hub)
     except Exception:
         log.exception("outsiders' screen not available")
     app.router.add_static("/", WEB)

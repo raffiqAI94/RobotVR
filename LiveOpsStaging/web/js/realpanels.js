@@ -98,6 +98,16 @@ export function drawCondition(c, w, h, v, words) {
   if (!v.events.length) text(c, 'None yet', pad, 616, { size: 26, color: T.mute });
 }
 
+// The companion: what it is doing, what was pointed at, what it said. Without a connection: the guidance as before.
+export function drawMate(c, w, h, v, m) {
+  if (!m.ready) return drawLog(c, w, h, v);
+  frame(c, w, h); const pad = 44, k = m.card; eyebrow(c, 'Assistant', pad, 70); chip(c, m.listening ? 'LISTENING' : m.state === 'idle' ? 'READY' : m.state.toUpperCase(), w - pad, 40, m.listening ? T.ok : m.state === 'idle' ? T.mute : T.accent, { align: 'right' });
+  c.fillStyle = T.accent; c.fillRect(pad, 106, 5, 84); paragraph(c, v.next[0], pad + 24, 138, w - pad * 2 - 24, { size: 30, weight: 600, maxLines: 2 });
+  if (k) { eyebrow(c, k.sure === 'yes' ? 'Identified' : k.sure === 'partly' ? 'Probably' : 'Not sure', pad, 254); text(c, k.name, pad, 306, { size: 42, weight: 700, max: w - pad * 2 }); let y = 352; if (k.seen) { paragraph(c, k.seen, pad, y, w - pad * 2, { size: 25, color: T.mute, maxLines: 2 }); y += 84; } paragraph(c, k.text || (k.stage === 'web' ? 'Looking it up' : k.note || ''), pad, y, w - pad * 2, { size: 27, maxLines: 7 }); if (k.sources && k.sources.length) text(c, 'Web: ' + k.sources.join(', '), pad, h - 100, { size: 20, color: T.dim, max: w - pad * 2 }); }
+  else { eyebrow(c, 'Ask me', pad, 254); ['Point at something and pull the trigger', 'Hold the left grip and talk', 'Say: what is this, what do I do, stop'].forEach((t, i) => text(c, t, pad, 310 + i * 52, { size: 28, max: w - pad * 2 })); }
+  text(c, 'AI can be wrong · it cannot drive the robot', pad, h - 50, { size: 22, color: T.mute, max: w - pad * 2 });
+}
+
 // Far right, where the simulator has the assistant. The AI assistant is not connected to the physical robot.
 export function drawLog(c, w, h, v) {
   frame(c, w, h); const pad = 44; eyebrow(c, 'Guidance', pad, 70); chip(c, 'ADVISORY', w - pad, 40, T.mute, { align: 'right' });

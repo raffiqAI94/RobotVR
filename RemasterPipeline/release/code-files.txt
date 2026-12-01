@@ -23,3 +23,5 @@ scripts/controlroom-mac.sh
 gateway/mirror.py
 web/mirror.html
 web/js/mirror.js
+gateway/companion.py
+web/js/companion.js

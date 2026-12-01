@@ -11,6 +11,7 @@ import { Deck, MOVABLE, AIM_FLOOR, makeContext, shape, clamp, wrap, headsetSuppo
 import * as R from './realpanels.js';
 import { tone } from './voice.js';
 import { share, follow } from './mirror.js';
+import * as mate from './companion.js';
 
 export const xrSupport = headsetSupport;
 const FARTHEST = 39, RAD = Math.PI / 180, FRONT_HFOV = 96;          // how wide the body cameras look (degrees); their makers' figure is not known, set by eye
@@ -59,10 +60,10 @@ class RealDeck extends Deck {
       status: (c, w, h) => R.drawStatus(c, w, h, V()), map: (c, w, h) => R.drawMap(c, w, h, V(), this.api.drawTop),
       mission: (c, w, h) => R.drawControl(c, w, h, V(), ui('mission'), this.api.LABEL), monitor: (c, w, h) => { const v = V(); R.drawMonitor(c, w, h, v, this.source, this.why); if (this.source === 'drive') R.drawDrive(c, w, h, v, this.api.guide); },
       bar: (c, w, h) => R.drawBar(c, w, h, V(), ui('bar'), this.source), context: (c, w, h) => R.drawCondition(c, w, h, V(), words),
-      assistant: (c, w, h) => R.drawLog(c, w, h, V()), menu: (c, w, h) => R.drawMenu(c, w, h, V(), ui('menu'), this), float: () => [], welcome: (c, w, h) => R.drawWelcome(c, w, h),
+      assistant: (c, w, h) => R.drawMate(c, w, h, V(), mate.mate), menu: (c, w, h) => R.drawMenu(c, w, h, V(), ui('menu'), this), float: () => [], welcome: (c, w, h) => R.drawWelcome(c, w, h),
       caption: (c, w, h, now) => {
         if (this.toast && now > this.toast.until) this.toast = null;
-        const v = V(), p = v.notice ? [v.notice, 'info', ''] : v.prompt || (this.main === 1 ? ['Rear view · the stick still drives nose-forward', 'warn', ''] : this.toast ? [this.toast.text, 'info', ''] : null);
+        const m = mate.mate, v = V(), p = this.mate && m.listening ? ['Listening', 'info', ''] : this.mate && (now < m.until || m.state !== 'idle') ? [now < m.until ? m.text : m.state === 'searching' ? 'Looking it up' : 'One moment', m.role || 'info', ''] : v.notice ? [v.notice, 'info', ''] : v.prompt || (this.main === 1 ? ['Rear view · the stick still drives nose-forward', 'warn', ''] : this.toast ? [this.toast.text, 'info', ''] : null);
         this.captionOn = R.drawCaption(c, w, h, p && p[0], p ? p[1] : 'info', p ? p[2] : '');
       },
     };
@@ -172,7 +173,7 @@ class RealDeck extends Deck {
       store.frame = this.atlas; store.frameSeq++;
     }
     if (v.pin && !this.isOpen('mission')) this.slots.mission.open = true;       // the code keypad must be in view
-    this.assist(v, now);
+    this.assist(v, now); if (this.mate) { mate.guide(v, now); const k = JSON.stringify([mate.mate.state, mate.mate.card, mate.mate.text, now < mate.mate.until, mate.mate.listening]); if (k !== this.mateKey) { this.mateKey = k; this.dirty.assistant = this.dirty.caption = true; } }
     super.refresh(now);
   }
   cycleSource(to) {
@@ -189,7 +190,7 @@ class RealDeck extends Deck {
   }
   say(text) { const now = performance.now(); this.toast = { text, role: 'toast', from: now, until: now + 3200 }; this.dirty.caption = true; }
   press(ray, hooks) {
-    const hit = ray && ray.hit, a = this.api.actions; if (!hit || !hit.id || hit.id === 'pick') return false;
+    const hit = ray && ray.hit, a = this.api.actions; if (this.mate && hit && (hit.id === 'pick' || hit.surface === 'monitor')) return this.inspect(ray); if (!hit || !hit.id || hit.id === 'pick') return false;
     const id = hit.id;
     this.pressed = { surface: hit.surface, id }; this.pressedUntil = performance.now() + 180; setTimeout(() => { this.dirty[hit.surface] = true; }, 200);
     if (id === 'begin') this.welcome = false; else if (id === 'halt') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id === 'next') a.next(); else if (id === 'finish') a.finish(); else if (id.startsWith('pace:')) a.speedTo(Number(id.slice(5))); else if (id === 'beeps') this.beeps = !this.beeps;
@@ -203,6 +204,15 @@ class RealDeck extends Deck {
     else if (id === 'help') { this.menu = false; this.welcome = true; } else if (id === 'switch') a.switchRobot(); else if (id === 'exit') hooks.exit();
     for (const name in this.surfaces) this.dirty[name] = true;
     return true;
+  }
+  // Point and trigger: which place of which picture the ray rests on, and off to the companion.
+  inspect(ray) {
+    const A = this.api, hit = ray.hit, cams = A.models, i = this.main; if (A.view().pin) return false;
+    if (hit.surface === 'monitor') { const n = this.monitorCam(); return n >= 0 && !A.view().cams[n].stale && mate.look(A.images[n], hit.u, hit.v); }
+    if (A.view().cams[i].stale) { this.say('The picture is not live'); return false; }
+    const az = ray.az * RAD, el = ray.el * RAD, d = [Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)], cam = cams && (i === 1 ? cams.rear : cams.front), s = i === 1 ? -1 : 1; let p;
+    if (cam) p = cam.project([0, 1, 2].map((k) => cam.C[k] + 50 * [-d[2] * s, -d[0] * s, d[1]][k])); else { const t = Math.tan(FRONT_HFOV / 2 * RAD); p = [0.5 + d[0] / -d[2] / t / 2, 0.5 - d[1] / -d[2] / (t * 9 / 16) / 2]; }
+    return !!p && p[0] > 0 && p[0] < 1 && p[1] > 0 && p[1] < 1 && mate.look(A.images[i], p[0], p[1]);
   }
   // STOP stays in reach over everything: with the menu or the welcome card open the bar can still be pressed.
   setRays(rays) {
@@ -243,9 +253,10 @@ export async function startRealXR(canvas, mode, api, onEnd) {
   let exiting = false; window.liveopsDeck = deck; const outside = share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() }));
   session.addEventListener('visibilitychange', () => { if (session.visibilityState === 'hidden') deck.auto.drop(); else if (session.visibilityState === 'visible' && deck.auto.state === 'off') deck.auto.begin(); });
   space.addEventListener('reset', () => deck.auto.begin());
+  deck.mate = true; mate.start(api, () => { const r = deck.rays.find((q) => q.hand === 'right'); if (r && r.hit) deck.inspect(r); });
   const hooks = { recentre: () => { if (headMatrix) deck.realign(headMatrix); }, exit: () => { exiting = true; session.end(); } };
   session.addEventListener('select', (e) => { if (!deck.worn) return; const ray = deck.rays.find((r) => r.source === e.inputSource); if (ray) deck.press(ray, hooks); });
-  session.addEventListener('end', () => { if (ended) return; ended = true; deck.endGrab(); outside.stop(); api.actions.stick(null); onEnd && onEnd(exiting); });
+  session.addEventListener('end', () => { if (ended) return; ended = true; deck.endGrab(); outside.stop(); mate.stop(); api.actions.stick(null); onEnd && onEnd(exiting); });
   api.endSession = () => { exiting = true; session.end(); };
   const frame = (time, f) => {
     if (ended) return;
@@ -270,6 +281,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
         if (pad.axes.length >= 4) stick = [shape(-pad.axes[3]), shape(-pad.axes[2])];
         if (edge(3)) api.actions.stop();
         if (edge(5)) deck.realign(headMatrix);
+        mate.mic(!!now[1] && deck.worn);
       } else {
         if (edge(4) && deck.worn && !deck.welcome) api.actions.next();          // A: the next step, whatever it is now
         else if (edge(4) && deck.welcome) deck.welcome = false;
@@ -319,6 +331,7 @@ export function startRealPreview(canvas, api) {
     deck.setRays([{ hand: 'right', origin: o, direction: d.map((v) => v / n), hidden: true }]); const hit = deck.rays[0].hit; deck.press(deck.rays[0], hooks); return hit ? hit.id : null;
   };
   const outside = params.has('share') ? share('real', (k) => ({ main: k.main, mirror: !!k.mirrorOn, beeps: k.beeps, ...api.mirrorOut() })) : null;          // for tests: the preview acts as the headset
+  if (params.has('mate')) { deck.mate = true; mate.start(api, () => { if (deck.rays[0] && deck.rays[0].hit) deck.inspect(deck.rays[0]); }); window.mateTest = mate; }
   window.realPreview = { deck, api, pressId, look: (a, e) => { az = a; el = e; } };
   const frame = (time) => {
     requestAnimationFrame(frame);

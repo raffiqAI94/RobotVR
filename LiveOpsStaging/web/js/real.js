@@ -2,6 +2,7 @@
 // Everything shown comes from the robot (cameras, safety state, obstacle zone); everything sent goes through the bridge's
 // gates on the robot (one operator, neutral + enable, dead-man, stop zone, speed cap). This page adds no rights.
 import * as guide from './guide.js';
+import { prepare as prepareMate } from './companion.js';
 import { xrSupport, startRealXR, startRealPreview, startRealMirror } from './realxr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -410,6 +411,7 @@ async function setupHeadset() {
   if (!support.ar && !support.vr) return;
   const enter = async (mode) => {
     $('entry').hidden = true;
+    await Promise.race([prepareMate(), new Promise((done) => setTimeout(done, 8000))]);
     try {
       $('xr').hidden = false; inXR = true; xrMode = mode;
       if (pinAsk) $('pin').hidden = true;
