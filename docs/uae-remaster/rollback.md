@@ -197,3 +197,15 @@ rear 1280x720 10.0/s 0.09 s, PTZ 1280x720 5.0/s 0.09 s, live 100 %, nothing froz
 Wi-Fi, 0 Wi-Fi crashes (on TASOM 5220), encoders about 22 % of one of the robot's 16 cores, bridge 38 % of one.
 Back to the 17:45 version (real7; only the page needs it):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_193605-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261130_193605-code.tar.zst`
+
+## Production release, 2026-12-01 10:35 — Headset centres itself on whoever wears it (approved: "switch it and robot restarted")
+
+`Staging/rc-20261201-real9`: same player ab9a242; code 3fb2aeb (17 files, new `web/js/centre.js`; changed xr, realxr, real, app).
+Simulator and real robot. Nobody was connected; no override used. Robot: restarted by the owner, TASOM 5180 MHz (Wi-Fi settings
+not touched), bridge started 10:36 with yesterday's code (027fdd6), drive and commands on, PTZ picture on, PTZ movement off.
+Checks: rules 16, both cockpits against a pretend headset 38 (simulator with its real stream on staging), relay + headset 35,
+page 15, staging 11, rehearsal passed (rollback 8 s). Not repeated: P6 mission regression. Not tested: a Quest. Verified on
+production through https://<tailnet>:8643: served files = RC, 4 of 4 put-ons centred on each robot (pretend headset; real robot
+watch only), front 1920x1080 10/s 0.15 s old, rear 1280x720 10.5/s, PTZ 5.5/s, round trip 4 ms, simulator up, no errors.
+Back to the 2026-11-30 19:36 version (real8):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_103541-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_103541-code.tar.zst`
