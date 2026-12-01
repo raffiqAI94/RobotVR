@@ -234,3 +234,21 @@ the LIVE robot through https://<tailnet>:8643 with the connection throttled (wat
 0.36 s (full HD), 2 Mbit/s 0.12 s (960 wide, worst 0.96), live 100 % throughout; path lines and drive view seen live.
 Back to the 12:15 version (real10): restart the station from f892827 as well, or leave it (it works with the old page, unpaced):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_134803-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_134803-code.tar.zst`
+
+## Production release, 2026-12-01 16:37 — Real robot: 300 mm front and rear, shared picture quality, Mac reconnect (approved: "switch it", "finish it and switch it now")
+
+`Staging/rc-20261201-real13`: same player ab9a242; code 50933af (19 files, new `scripts/controlroom-mac.sh`). real12 was never
+released (stuck at 320 wide after 0.6 s hiccups) and must not be. Robot bridge 16:37 (stop zone 0.30 m front, rear, sides; drive
+and commands on, PTZ picture on, PTZ movement off); station restarted 16:37; nobody in control, guard passed; no override used.
+One screen was watching. Checks: zone 34 and PTZ units, drive 37, link 7, page 15, read-only 18, screen link 12, network change
+11, share 11, Mac 20 (pretend Mac), rehearsal (rollback 8 s). Not repeated on the final code: headset relay, guide and centring in
+the browser, quality, P6. Not tested: a Quest, a real Mac, stopping distance on the robot. Live 16:38 to 16:39 (watch only): front
+1920x1080, 0.1 s old, zone 0.3/0.3.
+KNOWN FAULT, live: the station's `tell_feeds` task died at 16:43:14 (`Feed.tick`: ceiling is None while pressed, TypeError). Until
+the station restarts the robot uses its old quality ladder (80 changes 16:43 to 16:47). The same error is in the station logs of
+the network-change run (16:30:55, counted 11/11) and screen-link rerun (16:49:34): those passes do not prove the new logic. The
+owner checked at about 16:53, found it fine and postponed the fix. The drive gate and the stop zone run on the robot, not here.
+UNCOMMITTED in the checkout: `RealRobot/station/realrobot_station.py` (pacer stays with one screen) and `tests/test_pacer.py`; a
+station restart from this checkout loads it, and the crash is still in it.
+Back to the 13:48 version (real11) also needs the old bridge (f892827: 0.5 m zone) and station (4bdeaf2):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_163701-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_163701-code.tar.zst`
