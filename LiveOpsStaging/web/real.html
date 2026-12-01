@@ -22,6 +22,8 @@
   .rpane { position: relative; background: var(--surface); border: 2px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
   .rpane canvas.cam { display: block; width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #000; }
   .rpane.stale { border-color: var(--bad); } .rpane.stale canvas.cam { opacity: .35; filter: grayscale(1); }
+  .rpane canvas.over { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16/9; pointer-events: none; } .rpane.stale canvas.over { display: none; }
+  #nextBtn { width: 100%; font-size: 15px; font-weight: 700; padding: 13px; }
   .rpane .rtag { position: absolute; left: 10px; top: 10px; display: flex; gap: 6px; }
   .rpane .rfrozen { position: absolute; inset: 0 0 28px; display: none; align-items: center; justify-content: center; font-size: clamp(16px, 2.2vw, 26px); font-weight: 800; text-shadow: 0 2px 8px #000; }
   .rpane.stale .rfrozen { display: flex; } #ptzwhy:empty { display: none; } #ptzsrc { padding: 2px 10px; font-size: 11px; } #pane2 canvas.cam { max-height: 46vh; }
@@ -75,8 +77,10 @@
       <article class="panel">
         <div class="panel-head"><span class="eyebrow">Control</span></div>
         <div class="next info" id="next">—</div>
+        <button class="primary" id="nextBtn" hidden></button>
         <button class="stopbig" id="stop2">STOP</button>
         <div class="row"><button class="primary" id="take">Take control</button><button class="go" id="enable" disabled>Enable drive</button></div>
+        <button id="finish" disabled>Finish · sit down and release</button>
         <div id="say"></div>
       </article>
       <article class="panel">
@@ -95,9 +99,9 @@
     </section>
     <section class="rcol centre">
       <div class="rcams">
-        <div class="rpane" id="pane0"><canvas class="cam" id="img0" width="16" height="9" aria-label="Front camera"></canvas><div class="rtag"><span class="chip dark">Front</span><span class="chip dark" id="age0">no picture</span></div><div class="rfrozen"></div>
+        <div class="rpane" id="pane0"><canvas class="cam" id="img0" width="16" height="9" aria-label="Front camera"></canvas><canvas class="over" id="ov0" aria-hidden="true"></canvas><div class="rtag"><span class="chip dark">Front</span><span class="chip dark" id="age0">no picture</span></div><div class="rfrozen"></div>
           <div class="rfoot"><span id="info0">waiting for the first frame</span><span>forward view</span></div></div>
-        <div class="rpane" id="pane1"><canvas class="cam" id="img1" width="16" height="9" aria-label="Rear camera"></canvas><div class="rtag"><span class="chip dark">Rear</span><span class="chip dark" id="age1">no picture</span></div><div class="rfrozen"></div>
+        <div class="rpane" id="pane1"><canvas class="cam" id="img1" width="16" height="9" aria-label="Rear camera"></canvas><canvas class="over" id="ov1" aria-hidden="true"></canvas><div class="rtag"><span class="chip dark">Rear</span><span class="chip dark" id="age1">no picture</span></div><div class="rfrozen"></div>
           <div class="rfoot"><span id="info1">waiting for the first frame</span><span>backward view</span></div></div>
       </div>
       <div class="rpane" id="pane2"><canvas class="cam" id="img2" width="16" height="9" aria-label="Inspection camera"></canvas><div class="rtag"><span class="chip dark">Inspection camera</span><span class="chip dark" id="age2">no picture</span><span class="chip dark" id="ptzwhy"></span></div><div class="rfrozen"></div>

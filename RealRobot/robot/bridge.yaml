@@ -96,3 +96,10 @@ commands:
     teleop_on: {service: /robot/control/manual_takeover, data: true}     # "Manual takeover": the robot accepts teleop and posture commands
     teleop_off: {service: /robot/control/manual_takeover, data: false}
   min_interval_s: 1.0
+
+# ---- where the body cameras are and what their lenses do (the robot's factory calibration, /ota/calibration_results.yaml,
+# checked 2026-12-01 against its LiDAR: floor edges within about 5 cm at 1 m). For the path lines in the picture only: nothing
+# here decides whether the robot may move. Metres and degrees, body frame, standing; z is the height above the floor.
+camera_models:
+  front: {width: 1920, height: 1080, fx: 791.0613, fy: 789.9263, cx: 939.3191, cy: 520.2519, k1: -0.10842689, k2: 0.01459245, p1: -0.0006036, p2: -0.0004186, k3: -0.00127442, x: 0.4254, y: -0.0095, z: 0.535, yaw: -3.0946, pitch: 0.2086, roll: 0.1825, max_theta: 60}
+  rear: {width: 1920, height: 1080, fx: 787.699, fy: 787.1607, cx: 947.6723, cy: 518.3998, k1: -0.10378307, k2: 0.00954428, p1: -0.00024135, p2: -0.00031536, k3: 0.00032641, x: -0.4405, y: 0.0372, z: 0.56, yaw: 177.0643, pitch: 0.9387, roll: -0.1854, max_theta: 60}

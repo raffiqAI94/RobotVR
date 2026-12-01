@@ -49,6 +49,15 @@ def background(front, seed):
 NOISE = Image.fromarray(np.kron(np.random.default_rng(5).integers(0, 255, (68, 120, 3), dtype=np.uint8), np.ones((16, 16, 1), dtype=np.uint8))) if os.environ.get("MOCK_NOISE") else None
 
 
+def load_scene(folder):
+    """A captured real scene (front.jpg, rear.jpg, lm.npy from the robot's merged LiDAR) instead of the made-up one."""
+    a = np.load(os.path.join(folder, "lm.npy")); a = a[(a[:, 2] > -0.42) & (a[:, 2] < 1.2)]; own = (np.abs(a[:, 0]) < HL) & (np.abs(a[:, 1]) < HW)
+    return {"pts": a[~own].astype(np.float32), **{n: open(os.path.join(folder, n + ".jpg"), "rb").read() for n in ("front", "rear")}}
+
+
+SCENE = load_scene(os.environ["MOCK_SCENE"]) if os.environ.get("MOCK_SCENE") else None
+
+
 class Mock(Node):
     def __init__(self):
         super().__init__("mock_robot_fixture")
@@ -101,6 +110,8 @@ class Mock(Node):
         self.odom.publish(o)
 
     def clouds(self):
+        if SCENE is not None:
+            m = cloud(self, SCENE["pts"]); m.header.frame_id = "velodyne"; self.merged.publish(m); return
         t = self.t(); f, r = [background(True, 1)], [background(False, 2)]
         if 8 <= t < 16: f.append(blob(HL + 1.6 - 1.3 * (t - 8) / 8, 0.0, seed=int(t * 6)))
         if 16 <= t < 22: r.append(blob(-(HL + 0.35), 0.05, seed=int(t * 6)))
@@ -110,7 +121,7 @@ class Mock(Node):
 
     def ranges(self):
         t = self.t()
-        for side, val in (("left", 0.45 if 22 <= t < 28 else 1.0), ("right", 1.2)):
+        for side, val in (("left", 0.45 if 22 <= t < 28 and SCENE is None else 1.0), ("right", 1.2)):
             m = Range(); m.header.stamp = self.get_clock().now().to_msg(); m.header.frame_id = "uss_%s_link" % side
             m.radiation_type, m.field_of_view, m.min_range, m.max_range, m.range = Range.ULTRASOUND, 0.0, 0.0, 0.0, float(val)   # the raw driver leaves the limits at 0
             self.uss[side].publish(m)
@@ -119,6 +130,8 @@ class Mock(Node):
         t = self.t(); self.frame_no += 1
         for name, colour in (("front", (40, 70, 110)), ("rear", (90, 60, 40))):
             if name == "rear" and 33 <= t < 38: continue          # frozen rear camera
+            if SCENE is not None:
+                m = CompressedImage(); m.header.stamp = self.get_clock().now().to_msg(); m.format = "jpeg"; m.data = SCENE[name]; self.cam[name].publish(m); continue
             im = Image.new("RGB", (1280, 720), colour); d = ImageDraw.Draw(im)
             if NOISE is not None: k = (self.frame_no * 37) % 600; im.paste(NOISE.crop((k, k // 2, k + 1280, k // 2 + 720)))      # a busy scene: costs real bits
             x = int(640 + 500 * math.sin(time.time() * 1.5)); d.rectangle([x - 40, 300, x + 40, 420], fill=(240, 200, 40))

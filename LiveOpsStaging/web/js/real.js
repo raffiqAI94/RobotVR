@@ -1,6 +1,7 @@
 // Real Robot view: the physical robot through the TatweerXR bridge. Flat dashboard here; the headset scene is in realxr.js.
 // Everything shown comes from the robot (cameras, safety state, obstacle zone); everything sent goes through the bridge's
 // gates on the robot (one operator, neutral + enable, dead-man, stop zone, speed cap). This page adds no rights.
+import * as guide from './guide.js';
 import { xrSupport, startRealXR, startRealPreview } from './realxr.js';
 
 const $ = (id) => document.getElementById(id);
@@ -10,6 +11,7 @@ let sock = null, hello = null, status = null, statusAt = 0, link = { up: false, 
 let control = { you: false, held: false }, seq = 0, lastReply = '', xrStick = null, confirm = null, pinAsk = null, pinBuf = '', inXR = false, xrMode = null, robotRtt = null, lastFrameSent = 0;
 const pressed = new Set();
 const cams = [0, 1, 2].map(() => ({ rx: null, stamp: null, n: 0, bytes: 0, shown: 0, rate: [] }));      // front, rear, inspection camera (PTZ)
+let models = null, near = [], stepId = '', stepAt = 0, standing = 0;
 let points = [], pointsAt = 0, logEntries = [], codec = null;
 const decoders = [null, null, null];
 const browserNow = () => Date.now() / 1000;
@@ -47,7 +49,7 @@ function connect() {
     }
     else if (d.t === 'photo') { lastReply = 'photo: ' + (d.ok ? d.result : words(d.result)); notice(d.ok ? 'Photo: ' + d.result : 'Photo not saved · ' + words(d.result)); }
     else if (d.t === 'cmd') lastReply = `${LABEL[d.name] || d.name}: ${d.ok ? 'sent · ' : ''}${words(d.result)}`;
-    else if (d.t === 'hello') { hello = d; events = (d.events || []).slice().reverse(); drawEvents(); buildCommands(); }
+    else if (d.t === 'hello') { hello = d; models = d.camera_models ? { front: guide.camera(d.camera_models.front), rear: guide.camera(d.camera_models.rear) } : null; events = (d.events || []).slice().reverse(); drawEvents(); buildCommands(); }
     else if (d.t === 'status') { status = d; statusAt = browserNow(); }
     else if (d.t === 'log') logEntries = d.entries || [];
     else if (d.t === 'codec') codec = d.codec;
@@ -58,7 +60,7 @@ function onFrame(buf) {
   const v = new DataView(buf);
   if (v.byteLength < 8 || v.getUint32(0, false) !== 0x54585231) return;           // "TXR1"
   const kind = v.getUint8(4);
-  if (kind === 3) { const n = v.getUint16(6, true); points = new Int16Array(buf.slice(8, 8 + 4 * n)); pointsAt = browserNow(); return; }   // obstacle points, cm
+  if (kind === 3) { const n = v.getUint16(6, true); points = new Int16Array(buf.slice(8, 8 + 4 * n)); pointsAt = browserNow(); near = []; for (let k = 0; k + 1 < points.length; k += 2) near.push([points[k] / 100, points[k + 1] / 100]); return; }   // obstacle points, cm
   const i = v.getUint8(5), c = cams[i]; if (!c || v.byteLength < 28) return;
   const flags = v.getUint16(6, true), stamp = v.getFloat64(8, true), rx = v.getFloat64(16, true), number = v.getUint32(24, true);
   const shown = (when, bytes) => { c.stamp = when[0]; c.rx = when[1]; c.n++; c.bytes = bytes; c.shown = c.n; const t = performance.now(); c.rate.push(t); while (c.rate.length && t - c.rate[0] > 2000) c.rate.shift(); };
@@ -123,6 +125,7 @@ export function view() {
     rtt: robotRtt, latePct: d ? d.late_pct : null,
     log: logEntries.slice(-8).reverse().map((e) => ({ age: fmt(Math.max(0, now - e.time)), kind: e.kind, text: e.text })),
     codec, next: nextStep(live, r, d, armed, canDrive),
+    guide: guideState(live, r, z, armed), step: nextAction(), prompt: prompt(live, armed, (d && d.hold) || '', z),
     speeds: d && d.armed && d.out ? 'sent ' + Math.abs(d.out[0]).toFixed(2) + ' · measured ' + (status.odom ? Math.abs(status.odom.vx).toFixed(2) : '—') + ' m/s' : '',
     linkLine: !link.up ? 'lost' : (robotRtt == null ? '—' : Math.round(robotRtt) + ' ms round trip') + (d && d.late_pct ? ' · ' + d.late_pct + ' % of stick input late' : ''),
     commands: canCmd ? hello.write.commands : [],
@@ -135,6 +138,50 @@ const DOCK_WORDS = { docking: 'robot docking itself', undocking: 'robot undockin
 export const PTZ_WORDS = { off: 'PTZ not connected', no_login: 'PTZ: no camera login on the robot yet', login_file_not_private: 'PTZ: the login file must be private (chmod 600)', login_file_unreadable: 'PTZ: the login file cannot be read',
   login_refused: 'PTZ: login refused · trying again in a minute', login_refused_stopped: 'PTZ: login refused three times · stopped', unreachable: 'PTZ camera not answering', starting: 'PTZ starting', ok: 'PTZ: waiting for a picture' };
 
+// What the path lines need. Only when they can be trusted: live status, fresh obstacle points, the robot standing at the height
+// the cameras were measured at, and a camera model. Otherwise null, and nothing is drawn.
+const footprint = () => ({ hl: hello ? hello.footprint.half_length : 0.62, hw: hello ? hello.footprint.half_width : 0.34, ahead: hello ? hello.margin : 0.5, side: hello && hello.margin_side != null ? hello.margin_side : 0.3 });
+let guideMemo = null, guideAt = -1e9;
+function guideState(live, r, z, armed) {
+  if (performance.now() - guideAt < 10) return guideMemo; guideAt = performance.now(); return guideMemo = makeGuide(live, r, z, armed); }      // several panels ask within one frame
+function makeGuide(live, r, z, armed) {
+  const up = r && (r.posture === 'STANDING' || r.posture === 'WALKING');
+  if (!live || !z || z.paused || !up || browserNow() - pointsAt > 2) return null;
+  const [sx, sw] = stick(), cap = hello ? hello.limits : { max_vx: 0.5, max_wz: 0.5 }, vx = armed ? sx * cap.max_vx : 0, wz = armed ? sw * cap.max_wz : 0, foot = footprint(), st = { vx, wz, foot, points: near, zone: z };
+  const way = guide.kind(vx, wz), hit = way === 'forward' || way === 'back' ? guide.clearance(near, vx, wz, foot) : null, room = way === 'turn' ? guide.turnRoom(near, foot) : null;
+  return { ...st, models, way, ways: guide.ways(z), free: hit ? hit.free : room, front: guide.path(1, st), rear: guide.path(-1, st) };
+}
+// The one thing to do next, as one press: A in the headset, the Next button on the flat page. Each step is a separate press,
+// and a step has to have been on show for a moment first, so pressing again and again does not run through them.
+function nextAction() {
+  const a = nextOf(), id = a ? a.id + (confirm && confirm.until > performance.now() ? '!' : '') : ''; if (id !== stepId) { stepId = id; stepAt = performance.now(); } return a;
+}
+function nextOf() {
+  const now = performance.now(), live = !!(status && browserNow() - statusAt < 1.0 && link.up), r = status && status.robot, d = status && status.drive;
+  if (!live || !r || !hello || r.estop || r.operator_estop || pinAsk || (status.dock && status.dock.phase)) return null;
+  if (!control.you) return control.held || !(hello.write.drive || hello.write.commands.length) ? null : { id: 'take', label: 'Take control' };
+  const again = (name) => confirm && confirm.name === name && confirm.until > now;
+  if (!r.manual_takeover) return { id: 'cmd:teleop_on', label: again('teleop_on') ? 'Press again: you take over the robot' : 'Take over the robot' };
+  if (r.posture === 'LOCKED') return { id: 'cmd:unlock', label: 'Unlock the legs' };
+  if (now < standing) return null;
+  if (r.posture !== 'STANDING' && r.posture !== 'WALKING') return { id: 'cmd:stand', label: 'Stand up · keep people clear' };
+  return !hello.write.drive || (d && d.armed) ? null : { id: 'enable', label: 'Start driving' };
+}
+// The line in front of the eyes: what A does now, or what is in the way. [text, tone, button]
+function prompt(live, armed, hold, z) {
+  const a = nextAction(), now = performance.now();
+  if (!live || pinAsk) return null;
+  if (now < standing) return ['Standing up · wait', 'info', ''];
+  if (armed) {
+    const g = guideState(live, status.robot, z, true); if (!g || g.free == null) return null;
+    if (g.way === 'turn') return g.free < 0.3 ? [g.free.toFixed(1) + ' m of room to turn', g.free < 0.1 ? 'bad' : 'warn', ''] : null;
+    return g.free < 1.2 ? [g.free.toFixed(1) + ' m to something ' + (g.way === 'back' ? 'behind' : 'ahead'), g.free < 0.7 ? 'bad' : 'warn', ''] : null;
+  }
+  if (!a) return null;
+  if (a.id === 'enable' && hold.startsWith('ZONE_STOP')) return [guide.advice(z, hold), 'bad', 'A'];
+  if (a.id === 'enable' && /LINK|DEADMAN|LATE/.test(hold)) return ['The link was interrupted · let go of the stick', 'warn', 'A'];
+  return [a.label, a.id === 'cmd:stand' ? 'warn' : 'info', 'A'];
+}
 // One plain instruction: what the operator should do now.
 function nextStep(live, r, d, armed, canDrive) {
   if (!link.up) return ['Link to the robot lost · the robot holds · wait for "live"', 'bad'];
@@ -153,7 +200,7 @@ function nextStep(live, r, d, armed, canDrive) {
   if (armed) return ['Driving · release the stick to stop · B stops', 'ok'];
   const hold = (d && d.hold) || '';
   if (hold.startsWith('DOCK_')) return ['Docking finished · centre the stick, press A', 'info'];
-  if (hold.startsWith('ZONE_STOP')) return ['Obstacle ' + words(hold.slice(10)) + ' · clear it, centre the stick, press A', 'bad'];
+  if (hold.startsWith('ZONE_STOP')) return [guide.advice(status.zone, hold) + ' · let go of the stick, press A', 'bad'];
   if (hold.startsWith('ZONE_UNKNOWN')) return ['Sensors not reporting ' + words(hold.slice(13)) + ' · wait, then press A', 'warn'];
   if (/LINK|DEADMAN|LATE/.test(hold)) return ['Link dropped · centre the stick, press A', 'warn'];
   return ['Centre the stick, press A (Enable drive)', 'info'];
@@ -200,8 +247,17 @@ export function drawTop(cv, x0 = 0, y0 = 0, W = cv.width, H = cv.height) {
     if (z.paused) g.fillText('STOP ZONE PAUSED · ' + DOCK_WORDS[z.paused].toUpperCase(), cx, y0 + 26);
     else for (const name of z.occupied) { const c = z.sectors[name].clearance; if (c == null) continue; const [x, y] = P(...at[name]); g.fillText(c.toFixed(2) + ' m', x, y + 4); } }
   if (!fresh) { g.fillStyle = 'rgba(7,11,18,.6)'; g.fillRect(x0, y0, W, H); g.fillStyle = '#fff'; g.font = `700 ${Math.round(K * 0.17)}px system-ui`; g.textAlign = 'center'; g.fillText(link.up ? 'NO DATA FROM THE ROBOT' : 'LINK TO THE ROBOT LOST', cx, y0 + 26); }
+  const gs = fresh ? view().guide : null;                                              // the same path as in the pictures
+  if (gs) for (const p of [gs.front, gs.rear]) { if (!p.active) continue; g.strokeStyle = 'rgb(' + guide.TONE[p.tone].join() + ')'; g.lineWidth = 3; for (const e of [p.left, p.right]) { g.beginPath(); e.forEach((q, i) => { const [x, y] = P(...q); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); } }
   g.restore();
 }
+// The path lines over the two camera pictures of the flat page.
+function drawGuides() {
+  const gs = inXR ? null : view().guide;
+  ['front', 'rear'].forEach((name, i) => { const cv = $('ov' + i), img = $('img' + i), g = cv.getContext('2d'); if (cv.width !== 960) { cv.width = 960; cv.height = 540; } g.clearRect(0, 0, 960, 540);
+    const c = cams[i], fresh = c.rx != null && robotNow() - c.rx < 1.5; if (gs && gs.models && fresh && img.width > 16) guide.paint(g, 960, 540, gs.models[name], gs[name], { scale: 1.6 }); });
+}
+setInterval(() => { if (!inXR) drawGuides(); }, 60);
 
 function tick() {
   const v = view(), put = (id, [text, cls]) => { const e = $(id); e.textContent = text; e.className = cls || ''; };
@@ -224,6 +280,7 @@ function tick() {
   $('linkline').textContent = v.linkLine;
   $('slog').innerHTML = v.log.length ? v.log.map((e) => `<div><span class="mono dim">${e.age}</span> <b class="${e.kind === 'robot' ? '' : e.kind === 'zone' ? 'warn' : 'dim'}">${e.kind}</b> ${e.text.replace(/</g, '&lt;')}</div>`).join('') : '<div class="mute">nothing yet</div>';
   $('say').textContent = v.say + (v.detail && !v.armed && control.you ? ' · robot: ' + v.detail : '');
+  $('nextBtn').hidden = !v.step; $('nextBtn').textContent = v.step ? v.step.label : ''; $('finish').disabled = !control.you;
   $('next').textContent = v.next[0]; $('next').className = 'next ' + v.next[1];
   const b = $('banner'), why = !link.up ? 'Link to the robot lost. Pictures and readings below are old.' : status && !v.live ? 'No status from the robot. Readings below are old.' : '';
   b.hidden = !why; b.textContent = why;
@@ -252,6 +309,15 @@ export const actions = {
     setTimeout(() => { location.href = inXR || xrMode ? './?xr=1' : './'; }, 200);
   },
   enable() { tx({ t: 'drive', op: 'enable' }); },
+  // do the next step (A, or the Next button)
+  next() {
+    const a = nextAction(); if (!a || performance.now() - stepAt < (stepId.endsWith('!') ? 350 : 800)) return false;
+    if (a.id === 'take') actions.take(); else if (a.id === 'enable') actions.enable(); else if (a.id.startsWith('cmd:')) { if (actions.command(a.id.slice(4)) === 'sent' && a.id === 'cmd:stand') standing = performance.now() + 4000; }
+    return true;
+  },
+  // the end of a turn: stop, sit down, give control back
+  finish() { if (!control.you) return; actions.stop(); notice('Finishing: the robot sits down'); setTimeout(() => { if (control.you) tx({ t: 'cmd', name: 'sit' }); }, 400); setTimeout(() => { if (control.you) tx({ t: 'drive', op: 'release' }); }, 3500); },
+  speedTo(v) { const cap = hello ? hello.limits.max_vx : 0.5; $('speed').value = Math.round(100 * Math.max(0.05, Math.min(cap, v)) / cap); },
   command(name) {
     if (CONFIRM.includes(name) && !(confirm && confirm.name === name && confirm.until > performance.now())) { confirm = { name, until: performance.now() + 3000 }; return 'confirm'; }
     confirm = null; tx({ t: 'cmd', name }); return 'sent';
@@ -284,6 +350,7 @@ function buildCommands() {
 $('stop').onclick = $('stop2').onclick = () => actions.stop();
 $('take').onclick = () => actions.take();
 $('enable').onclick = () => actions.enable();
+$('nextBtn').onclick = () => actions.next(); $('finish').onclick = () => actions.finish();
 $('ptzsrc').onclick = () => actions.ptzSource(view().ptz.source === 'thermal' ? 'visible' : 'thermal');
 $('pinCancel').onclick = () => actions.pin('cancel');
 $('pinOk').onclick = () => { const v = $('pinValue').value.trim(); if (!v) return; pinBuf = v.replace(/\D/g, '').slice(0, 8); actions.pin('ok'); };
@@ -315,7 +382,7 @@ function sendFrame(now = performance.now()) {
 setInterval(() => { if (!inXR) sendFrame(); }, 50);
 
 // ---- headset: VR, mixed reality, or stay flat
-const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, endSession: null, sendFrame };
+const api = { view, actions, drawTop, images: [$('img0'), $('img1'), $('img2')], cams, LABEL, PTZ_WORDS, guide, endSession: null, sendFrame, get models() { return models; } };
 async function setupHeadset() {
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => { b.closest('.overlay').hidden = true; }; });
   if (query.has('simxr')) { $('xr').hidden = false; inXR = true; startRealPreview($('xr'), api); return; }    // the preview behaves like the headset

@@ -62,7 +62,12 @@ async def suite(b, name, url, real):
         if live: check(say("taken off while driving: the simulator robot is told to stop"), len(m1) > 5 and '"a":1' in m1[-1] and '"a":0,"b":0' in m[-1], "%d drive messages, last %s" % (len(m), m[-1][:40] if m else "none"))
         n2 = len([s for s in sent if '"drive"' in s]); await asyncio.sleep(1.0); check(say("nobody wearing it, stick pushed: nothing is sent"), len([s for s in sent if '"drive"' in s]) == n2); await wear(pitch=0, stick=[0, 0]); await asyncio.sleep(2.5)
     await J("() => fakeXR.end()"); await asyncio.sleep(1.0); check(say("the headset ends the session: the entry is offered, one press goes back in"), await pg.is_visible("#enterVR") and await J("() => document.activeElement.id") == "enterVR")
-    await J("() => document.activeElement.click()"); await asyncio.sleep(9 if not real else 3.5); w = await W(); check(say("back in: centred"), await J("() => fakeXR.on()") and centred(w), F(w))
+    await J("() => document.activeElement.click()"); await asyncio.sleep(9 if not real else 3.5)
+    for _ in range(50):
+        w = await W()
+        if w["state"] == "locked": break
+        await asyncio.sleep(0.1)
+    check(say("back in: centred"), await J("() => fakeXR.on()") and centred(w), F(w))
     check(say("no script errors"), not err, "; ".join(err)[:150]); await pg.close()
 
 

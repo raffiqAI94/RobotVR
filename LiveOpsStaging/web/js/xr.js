@@ -141,6 +141,8 @@ export class Deck {
     this.handleTexture = this.texture(true); this.dirty.handles = true;
     this.layout();
   }
+  drawWorld() { }                        // into the picture, behind the panels
+  drawFeed() { return false; }           // the centre monitor's picture, when it is not a camera tile
   ownPainters() { return {}; }          // another robot's cockpit paints its own panels
   get names() { return NAMES; }
   get handsFree() { return sound.handsFree; }
@@ -499,6 +501,7 @@ export class Deck {
         gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.videoTexture); gl.uniform1i(prog.u.uTex, 0);
         gl.bindVertexArray(this.meshes.focus.vao); gl.drawElements(gl.TRIANGLES, this.meshes.focus.count, gl.UNSIGNED_SHORT, 0);
       }
+      this.drawWorld(vp, textured);
       for (const tag of this.tags) {
         if (!tag.show) continue;
         const colour = tag.a.s === 2 ? [0.94, 0.27, 0.31, 1] : tag.a.s === 1 ? [0.96, 0.65, 0.14, 1] : [0.2, 0.78, 0.48, 1];
@@ -509,7 +512,7 @@ export class Deck {
       if (this.floatModel && !this.welcome) textured(this.tex, this.meshes.quad, this.floatModel, this.surfaces.float.texture, full);
       // the cockpit
       panel('status'); panel('map'); panel('mission');
-      if (this.isOpen('monitor')) { if (feed) textured(this.tex, this.meshes.quad, this.models.monitor, this.videoTexture, feed, linked ? 1 : 0.4); else flat(this.color, this.meshes.quad, this.models.monitor, [0.03, 0.045, 0.06, 1]); }
+      if (this.isOpen('monitor')) { if (this.drawFeed(vp)) { /* drawn */ } else if (feed) textured(this.tex, this.meshes.quad, this.models.monitor, this.videoTexture, feed, linked ? 1 : 0.4); else flat(this.color, this.meshes.quad, this.models.monitor, [0.03, 0.045, 0.06, 1]); }
       panel('monitor'); panel('bar'); panel('context'); panel('assistant');
       MOVABLE.forEach((name, i) => { if (this.isOpen(name) && !this.menu && !this.welcome) textured(this.tex, this.meshes.quad, this.handles[name], this.handleTexture, [1, 1 / MOVABLE.length, 0, i / MOVABLE.length], this.grab && this.grab.name === name ? 1 : 0.85); });
       if (this.captionOn) panel('caption');

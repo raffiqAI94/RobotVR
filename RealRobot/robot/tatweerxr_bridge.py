@@ -405,7 +405,7 @@ class Bridge:
                                        "write": {"drive": self.gate.enabled_in_config, "topic": self.cfg["drive"]["topic"] if self.gate.enabled_in_config else None,
                                                  "commands": list(self.commands.allow) if self.commands.enabled else []},
                                        "limits": {"max_vx": self.gate.max_vx, "max_wz": self.gate.max_wz, "deadman_s": self.gate.deadman},
-                                       "video": ["jpeg", "h264", "off"],
+                                       "video": ["jpeg", "h264", "off"], "camera_models": self.cfg.get("camera_models"),
                                        "events": self.events[-10:]}))
 
         async def writer():

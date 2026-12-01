@@ -2,27 +2,53 @@
 // menu and button bar. Only the pictures and what the panels say come from the robot, and every button goes through
 // real.js, so nothing here talks to a robot by itself. The simulator's own link is never opened on this page.
 //   left stick   drive            left stick press  STOP      left Y   put everything back in line
-//   right A      Enable drive     right B           STOP      right grip on a panel moves it, right stick zooms the PTZ
+//   right A      do the next step (take control, stand up, start driving: the line in front says which)
+//   right B      STOP             right grip on a panel moves it, right stick zooms the PTZ
 //   trigger      press what the ray points at
 import { M } from './mat.js';
 import { store } from './net.js';
 import { Deck, MOVABLE, AIM_FLOOR, makeContext, shape, clamp, wrap, headsetSupport } from './xr.js';
 import * as R from './realpanels.js';
+import { tone } from './voice.js';
 
 export const xrSupport = headsetSupport;
-const RAD = Math.PI / 180, FRONT_HFOV = 96;          // how wide the body cameras look (degrees); their makers' figure is not known, set by eye
+const FARTHEST = 39, RAD = Math.PI / 180, FRONT_HFOV = 96;          // how wide the body cameras look (degrees); their makers' figure is not known, set by eye
 const MAIN = { x: 0, y: 0, w: 1920, h: 1080 }, MON = { x: 1920, y: 0, w: 1280, h: 720 }, AW = 3200, AH = 1080;
+// The floor from above: every point of the panel is a place on the floor, looked up in whichever camera sees it.
+const VS_FLOOR = `#version 300 es
+in vec3 aPos; in vec2 aUV; uniform mat4 uMVP; out vec2 vUV; void main(){ vUV = aUV; gl_Position = uMVP * vec4(aPos, 1.0); }`;
+const FS_FLOOR = `#version 300 es
+precision highp float; in vec2 vUV; out vec4 o; uniform sampler2D uTex0, uTex1; uniform mat3 uA0, uA1; uniform vec3 uC0, uC1, uD0, uD1; uniform vec4 uK0, uK1, uArea; uniform vec2 uP0, uP1, uOn;
+vec3 look(mat3 A, vec3 C, vec4 K, vec3 D, vec2 P, vec2 p){
+  vec3 a = (vec3(p, 0.0) - C) * A; if (a.x < 0.1) return vec3(0.0);
+  vec2 q = vec2(-a.y, -a.z) / a.x; float r = dot(q, q); if (r > 2.6) return vec3(0.0);
+  vec2 b = q * (1.0 + r * (D.x + r * (D.y + r * D.z))) + vec2(2.0 * P.x * q.x * q.y + P.y * (r + 2.0 * q.x * q.x), P.x * (r + 2.0 * q.y * q.y) + 2.0 * P.y * q.x * q.y);
+  vec2 t = b * K.xy + K.zw; vec2 e = min(t, 1.0 - t); float w = smoothstep(0.0, 0.02, min(e.x, e.y)) * smoothstep(0.02, 0.1, t.y - 0.5);
+  return vec3(t, w);
+}
+void main(){
+  vec2 p = vec2(uArea.x - vUV.y * uArea.y, (0.5 - vUV.x) * uArea.z); vec3 c = vec3(0.027, 0.043, 0.062);
+  vec3 f = look(uA0, uC0, uK0, uD0, uP0, p), r = look(uA1, uC1, uK1, uD1, uP1, p); f.z *= uOn.x; r.z *= uOn.y;
+  vec2 g = abs(fract(p - 0.5) - 0.5) / fwidth(p); c += 0.05 * (1.0 - min(min(g.x, g.y), 1.0));
+  if (f.z > 0.0) c = mix(c, texture(uTex0, f.xy).rgb * 0.82, f.z); if (r.z > 0.0) c = mix(c, texture(uTex1, r.xy).rgb * 0.82, r.z);
+  o = vec4(c, 1.0);
+}`;
+const MIRROR = { el: 12.5, dist: 1.9, w: 0.95, h: 0.534, px: [800, 450] };
 const words = (s) => String(s || '').replace(/_/g, ' ').toLowerCase();
 
 class RealDeck extends Deck {
   constructor(gl, api, passthrough) {
     super(gl, passthrough); this.api = api; this.main = 0; this.stamp = ''; this.aim = null; this.zoomWish = null;
+    this.beeps = true; this.wasArmed = false; this.before = null; this.mirrorOn = 0; this.mirrorAt = 0; this.saidAt = ''; this.floorSeen = [-1, -1]; this.floorTex = [this.texture(false), this.texture(false)]; this.buildFloor();
+    this.mirrorCanvas = Object.assign(document.createElement('canvas'), { width: MIRROR.px[0], height: MIRROR.px[1] }); this.mirrorTex = this.texture(true);
+    this.markCanvas = Object.assign(document.createElement('canvas'), { width: 256, height: 5 * 72 }); this.markTex = this.texture(true); this.markText = ''; this.runs = []; this.labels = [];
+    this.line = gl.createVertexArray(); this.lineBuf = gl.createBuffer(); gl.bindVertexArray(this.line); gl.bindBuffer(gl.ARRAY_BUFFER, this.lineBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0); gl.bindVertexArray(null);
     const a = this.atlas = Object.assign(document.createElement('canvas'), { width: AW, height: AH }); a.displayWidth = AW; a.displayHeight = AH;
     const v = FRONT_HFOV / 2, half = Math.atan(Math.tan(v * RAD) * 9 / 16) / RAD;
     store.video = { w: AW, h: AH, layout: { pano: { ...MAIN, az: [-v, v], el: [half, -half] }, ptz: MON } };
     store.state = { hdg: 0, assets: [] }; store.frame = null;
   }
-  get reach() { return 45; }                 // one camera straight ahead: beyond its edge there is nothing, so the whole view comes along
+  get reach() { return 50; }                 // one camera straight ahead: beyond its edge there is nothing, so the whole view comes along
   get swings() { return false; }
   get names() { return { map: 'Map', mission: 'Control', monitor: 'Camera', context: 'Status', assistant: 'Guidance' }; }
   get why() { return this.api.PTZ_WORDS[this.api.view().ptz.status] || ''; }
@@ -30,25 +56,107 @@ class RealDeck extends Deck {
     const V = () => this.api.view();
     return {
       status: (c, w, h) => R.drawStatus(c, w, h, V()), map: (c, w, h) => R.drawMap(c, w, h, V(), this.api.drawTop),
-      mission: (c, w, h) => R.drawControl(c, w, h, V(), ui('mission'), this.api.LABEL), monitor: (c, w, h) => R.drawMonitor(c, w, h, V(), this.source, this.why),
+      mission: (c, w, h) => R.drawControl(c, w, h, V(), ui('mission'), this.api.LABEL), monitor: (c, w, h) => { const v = V(); R.drawMonitor(c, w, h, v, this.source, this.why); if (this.source === 'drive') R.drawDrive(c, w, h, v, this.api.guide); },
       bar: (c, w, h) => R.drawBar(c, w, h, V(), ui('bar'), this.source), context: (c, w, h) => R.drawCondition(c, w, h, V(), words),
       assistant: (c, w, h) => R.drawLog(c, w, h, V()), menu: (c, w, h) => R.drawMenu(c, w, h, V(), ui('menu'), this), float: () => [], welcome: (c, w, h) => R.drawWelcome(c, w, h),
-      caption: (c, w, h, now) => { if (this.toast && now > this.toast.until) this.toast = null; this.captionOn = R.drawCaption(c, w, h, V().notice || (this.main === 1 ? 'Rear view · the stick still drives nose-forward' : '') || (this.toast && this.toast.text)); },
+      caption: (c, w, h, now) => {
+        if (this.toast && now > this.toast.until) this.toast = null;
+        const v = V(), p = v.notice ? [v.notice, 'info', ''] : v.prompt || (this.main === 1 ? ['Rear view · the stick still drives nose-forward', 'warn', ''] : this.toast ? [this.toast.text, 'info', ''] : null);
+        this.captionOn = R.drawCaption(c, w, h, p && p[0], p ? p[1] : 'info', p ? p[2] : '');
+      },
     };
   }
-  // A flat camera picture seen from its own lens: straight lines stay straight, and it sits where it really looks.
+  // The picture as its own lens sees it, turned to where the camera really looks: straight lines stay straight, the robot's
+  // straight ahead is straight ahead, and a line drawn on the floor lies on the floor. Without a camera model: a plain guess.
   buildPano() {
-    if (this.pano) return;
-    const t = MAIN, n = 40, th = Math.tan(FRONT_HFOV / 2 * RAD), tv = th * 9 / 16, verts = [], idx = [], U = (k) => (t.x + 1 + k * (t.w - 2)) / AW, W = (k) => (t.y + 1 + k * (t.h - 2)) / AH;
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-      const x = (2 * i / n - 1) * th, y = (1 - 2 * j / n) * tv, l = Math.hypot(x, y, 1); verts.push(x / l, y / l, -1 / l, U(i / n), W(j / n));
-      if (i < n && j < n) { const k = j * (n + 1) + i; idx.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); }
+    const cams = this.api.models, cam = cams ? (this.main === 1 ? cams.rear : cams.front) : null, key = this.main + (cam ? 'm' : '-'); if (key === this.panoKey) return; this.panoKey = key;
+    const t = MAIN, nx = cam ? 64 : 40, ny = cam ? 36 : 40, th = Math.tan(FRONT_HFOV / 2 * RAD), tv = th * 9 / 16, verts = [], idx = [], U = (k) => (t.x + 1 + k * (t.w - 2)) / AW, W = (k) => (t.y + 1 + k * (t.h - 2)) / AH; let az = [0, 0], el = [0, 0];
+    for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+      let d; if (cam) { const r = cam.ray(i / nx, j / ny), s = this.main === 1 ? -1 : 1; d = [-s * r[1], r[2], -s * r[0]]; } else { const x = (2 * i / nx - 1) * th, y = (1 - 2 * j / ny) * tv, l = Math.hypot(x, y, 1); d = [x / l, y / l, -1 / l]; }
+      verts.push(...d, U(i / nx), W(j / ny)); const a = Math.atan2(d[0], -d[2]) / RAD, e = Math.asin(d[1]) / RAD; az = [Math.min(az[0], a), Math.max(az[1], a)]; el = [Math.max(el[0], e), Math.min(el[1], e)];
+      if (i < nx && j < ny) { const k = j * (nx + 1) + i; idx.push(k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2); }
     }
-    this.pano = { mesh: this.mesh(verts, idx), az: [-FRONT_HFOV / 2, FRONT_HFOV / 2], el: [Math.atan(tv) / RAD, -Math.atan(tv) / RAD], full: false, range: [U(0), W(0), U(1) - U(0), W(1) - W(0)] };
+    this.pano = { mesh: this.mesh(verts, idx), az, el, full: false, range: [U(0), W(0), U(1) - U(0), W(1) - W(0)] };
   }
-  monitorCam() { return this.source === 'rear' ? 1 : this.source === 'front' ? 0 : 2; }
+
+  // ----- the path on the floor: ribbons in the direction they are seen in, drawn over the picture and under the panels
+  buildPath(g) {
+    this.runs = []; this.labels = []; const cams = this.api.models; if (!g || !cams || this.stale) return;
+    const rear = this.main === 1, cam = rear ? cams.rear : cams.front, p = rear ? g.rear : g.front, s = rear ? -1 : 1, data = [], T = this.api.guide.TONE;
+    const dir = (x, y, z = 0) => { const d = [x - cam.C[0], y - cam.C[1], z - cam.C[2]], n = Math.hypot(...d); return [-s * d[1] / n, d[2] / n, -s * d[0] / n]; };
+    const run = (tone, a, fill) => { const first = data.length / 3; fill(); const n = data.length / 3 - first; if (n) this.runs.push({ first, n, c: [...T[tone].map((q) => q / 255 * a), a] }); };
+    const quad = (a, b, c, d) => data.push(...a, ...b, ...c, ...c, ...b, ...d);
+    const strip = (pts, wide = 1, dash) => { for (let i = 0; i + 1 < pts.length; i++) { if (dash && i % 2) continue; const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, far = Math.hypot(x0 - cam.C[0], y0 - cam.C[1]), w = wide * (0.006 + 0.008 * far), nx = -(y1 - y0) / l * w, ny = (x1 - x0) / l * w; quad(dir(x0 + nx, y0 + ny), dir(x0 - nx, y0 - ny), dir(x1 + nx, y1 + ny), dir(x1 - nx, y1 - ny)); } };
+    const half = (e) => { const n = Math.round((e.length - 1) * (p.end ? p.checked / p.end : 1)); return [e.slice(0, n + 1), e.slice(n)]; };
+    run(p.tone, p.active ? 0.22 : 0.06, () => { const n = half(p.left)[0].length; for (let i = 0; i + 1 < n; i++) quad(dir(...p.left[i]), dir(...p.right[i]), dir(...p.left[i + 1]), dir(...p.right[i + 1])); });
+    run(p.tone, p.active ? 0.95 : 0.5, () => { for (const e of [p.left, p.right]) strip(half(e)[0], 1.2); });
+    run('idle', 0.45, () => { for (const e of [p.left, p.right]) strip(half(e)[1], 0.9, true); });
+    run('bad', 0.6, () => { for (const e of [p.stopLeft, p.stopRight]) strip(e, 0.8, true); strip(Array.from({ length: 13 }, (_, i) => p.stop[0].map((q, k) => q + (p.stop[1][k] - q) * i / 12)), 0.9, true); });
+    run(p.tone, p.active ? 0.85 : 0.4, () => { for (const k of p.marks) if (k.d !== 0.5) strip([k.a, k.b], 0.8); });
+    if (p.bar) run(p.bar.tone, 0.95, () => strip([p.bar.a, p.bar.b], 2.4));
+    const label = (P, row, size) => { const d = dir(P[0], P[1], 0.1), far = Math.hypot(P[0] - cam.C[0], P[1] - cam.C[1]); this.labels.push({ d, row, size }); };
+    for (const k of p.marks) if (k.d >= 1) label([k.b[0] + (k.b[0] - k.a[0]) * 0.14, k.b[1] + (k.b[1] - k.a[1]) * 0.14], k.d - 1, k.d > 2 ? 0.03 : 0.038);
+    if (p.bar && p.active) { label([(p.bar.a[0] + p.bar.b[0]) / 2, (p.bar.a[1] + p.bar.b[1]) / 2], 3, 0.06); }
+    const said = p.bar ? p.bar.label : '', hue = p.bar ? p.bar.tone : ''; const gl = this.gl;
+    if (said + hue !== this.markText || !this.markDone) { this.markText = said + hue; this.markDone = true; const c = this.markCanvas.getContext('2d'); c.clearRect(0, 0, 256, 360); c.font = '800 46px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['1 m', '2 m', '3 m', said].forEach((q, i) => { if (!q) return; c.fillStyle = i === 3 && hue === 'bad' ? 'rgba(150,20,30,.92)' : i === 3 && hue === 'warn' ? 'rgba(150,92,10,.92)' : 'rgba(5,9,13,.72)'; c.beginPath(); c.roundRect(48, i * 72 + 6, 160, 60, 16); c.fill(); c.fillStyle = '#fff'; c.fillText(q, 128, i * 72 + 38); }); gl.bindTexture(gl.TEXTURE_2D, this.markTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.markCanvas); gl.generateMipmap(gl.TEXTURE_2D); }
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.lineBuf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.DYNAMIC_DRAW);
+  }
+  drawWorld(vp, textured) {
+    const gl = this.gl, at = (k) => M.trs(this.head[0], this.head[1], this.head[2], 0, 0, k, k, k);
+    if (this.runs.length) {
+      gl.useProgram(this.color.p); gl.uniformMatrix4fv(this.color.u.uMVP, false, M.mul(vp, at(FARTHEST))); gl.bindVertexArray(this.line);
+      for (const r of this.runs) { gl.uniform4fv(this.color.u.uColor, r.c); gl.drawArrays(gl.TRIANGLES, r.first, r.n); }
+      for (const l of this.labels) { const k = 20, p = l.d.map((q) => q * k), yaw = Math.atan2(-l.d[0], -l.d[2]), w = l.size * k; textured(this.tex, this.meshes.quad, M.trs(this.head[0] + p[0], this.head[1] + p[1], this.head[2] + p[2], yaw, Math.asin(l.d[1]), w * 256 / 72, w, 1), this.markTex, [1, 1 / 5, 0, l.row / 5]); }
+    }
+    if (this.mirrorOn) textured(this.tex, this.meshes.quad, this.place(this.swing, MIRROR.el, MIRROR.dist, MIRROR.w, MIRROR.h), this.mirrorTex, [1, 1, 0, 0]);
+  }
+
+  // ----- the drive view's floor, straight from the two cameras
+  buildFloor() {
+    const gl = this.gl, p = gl.createProgram(); for (const [type, src] of [[gl.VERTEX_SHADER, VS_FLOOR], [gl.FRAGMENT_SHADER, FS_FLOOR]]) { const q = gl.createShader(type); gl.shaderSource(q, src); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); }
+    gl.bindAttribLocation(p, 0, 'aPos'); gl.bindAttribLocation(p, 1, 'aUV'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    this.ground = { p, u: {} }; for (const n of ['uMVP', 'uTex0', 'uTex1', 'uA0', 'uA1', 'uC0', 'uC1', 'uD0', 'uD1', 'uK0', 'uK1', 'uP0', 'uP1', 'uArea', 'uOn']) this.ground.u[n] = gl.getUniformLocation(p, n);
+  }
+  drawFeed(vp) {
+    if (this.source !== 'drive') return false;
+    const gl = this.gl, { p, u } = this.ground, cams = this.api.models, v = this.api.view(), up = !!v.guide; gl.useProgram(p);
+    gl.uniformMatrix4fv(u.uMVP, false, M.mul(vp, this.models.monitor)); gl.uniform4f(u.uArea, R.DRIVE.top, R.DRIVE.span, R.DRIVE.span * 16 / 9, 0);
+    [cams && cams.front, cams && cams.rear].forEach((c, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, this.floorTex[i]); gl.uniform1i(u['uTex' + i], i); if (!c) return; const m = c.m;
+      gl.uniformMatrix3fv(u['uA' + i], false, new Float32Array([...c.F, ...c.L, ...c.U])); gl.uniform3fv(u['uC' + i], c.C); gl.uniform3f(u['uD' + i], m.k1, m.k2, m.k3); gl.uniform2f(u['uP' + i], m.p1, m.p2); gl.uniform4f(u['uK' + i], m.fx / m.width, m.fy / m.height, m.cx / m.width, m.cy / m.height); });
+    gl.uniform2f(u.uOn, cams && up && this.floorSeen[0] > 0 && !v.cams[0].stale ? 1 : 0, cams && up && this.floorSeen[1] > 0 && !v.cams[1].stale ? 1 : 0);
+    gl.bindVertexArray(this.meshes.quad.vao); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, 0); gl.activeTexture(gl.TEXTURE0); return true;
+  }
+  // Each frame: the drive view comes up by itself when drive is enabled, the mirror when reversing, and the lines follow the stick.
+  assist(v, now) {
+    const gl = this.gl, g = v.guide, A = this.api;
+    if (v.armed && !this.wasArmed) { if (this.source !== 'drive') { this.before = this.source; this.source = 'drive'; } this.idleAt = 0; this.dirty.monitor = this.dirty.bar = true; }
+    if (!v.armed && this.wasArmed) this.idleAt = now;
+    this.wasArmed = v.armed;
+    if (this.idleAt && now - this.idleAt > 4000) { this.idleAt = 0; if (this.source === 'drive' && this.before) { this.source = this.before; this.dirty.monitor = this.dirty.bar = true; } this.before = null; }
+    this.stale = v.cams[this.main].stale || !v.cams[this.main].has; this.buildPath(g);
+    if (this.source === 'drive') {
+      [0, 1].forEach((i) => { const img = A.images[i], n = A.cams[i].shown; if (n && n !== this.floorSeen[i] && img.width > 16) { this.floorSeen[i] = n; gl.bindTexture(gl.TEXTURE_2D, this.floorTex[i]); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); } catch (e) { /* replaced while uploading */ } } });
+      if (this.frameCount % (v.armed ? 4 : 12) === 0) this.dirty.monitor = true;
+    }
+    if (g && v.armed && g.way === 'back' && this.main === 0 && v.cams[1].has) this.mirrorOn = now; else if (this.mirrorOn && (now - this.mirrorOn > 1200 || !v.armed)) this.mirrorOn = 0;
+    if (this.mirrorOn && now - this.mirrorAt > 60) {
+      this.mirrorAt = now; const [w, h] = MIRROR.px, c = this.mirrorCanvas.getContext('2d'), stale = v.cams[1].stale; c.save(); c.clearRect(0, 0, w, h); c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 26); c.clip(); c.fillStyle = '#070b10'; c.fillRect(0, 0, w, h);
+      c.save(); c.translate(w, 0); c.scale(-1, 1); if (A.images[1].width > 16) c.drawImage(A.images[1], 0, 0, w, h); c.restore();
+      if (stale) { c.fillStyle = 'rgba(5,8,12,.65)'; c.fillRect(0, 0, w, h); c.fillStyle = '#ff7079'; c.font = '800 54px system-ui'; c.textAlign = 'center'; c.fillText('FROZEN PICTURE', w / 2, h / 2); } else if (g && A.models) A.guide.paint(c, w, h, A.models.rear, g.rear, { mirror: true, scale: 1.5 });
+      c.restore(); c.strokeStyle = g && g.rear.tone === 'bad' ? '#f0454f' : '#243140'; c.lineWidth = 8; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, 26); c.stroke(); c.fillStyle = 'rgba(5,9,13,.8)'; c.beginPath(); c.roundRect(w / 2 - 130, 14, 260, 44, 12); c.fill(); c.fillStyle = '#fff'; c.font = '700 24px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('REAR · as in a mirror', w / 2, 37); c.textBaseline = 'alphabetic';
+      gl.bindTexture(gl.TEXTURE_2D, this.mirrorTex); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mirrorCanvas); gl.generateMipmap(gl.TEXTURE_2D);
+    }
+    const said = JSON.stringify([v.prompt, v.notice]); if (said !== this.saidAt) { this.saidAt = said; this.dirty.caption = this.dirty.mission = true; }
+  }
+  // Vibration and beeps like a car's parking sensors: faster as something comes closer, a long one when the stop zone has stopped it.
+  feel(v, now, pulse) {
+    const g = v.guide, stop = v.hold.startsWith('ZONE_STOP'); if (stop && !this.stopped && this.drove) { pulse(1, 320); if (this.beeps) tone(320, 0, 0.28, 0.12); } this.stopped = stop; if (v.armed) this.drove = true; else if (!stop) this.drove = false;
+    if (!v.armed || !g || g.free == null || g.way === 'still') return; const turn = g.way === 'turn', room = turn ? g.free / 0.3 : (g.free - 0.5) / 0.6; if (room > 1) return;
+    if (now - (this.beepAt || 0) < 110 + 520 * Math.max(0, room)) return; this.beepAt = now; pulse(0.25 + 0.5 * (1 - Math.max(0, room)), 45); if (this.beeps) tone(turn ? 660 : 880, 0, 0.05, 0.05);
+  }
+  monitorCam() { return this.source === 'drive' ? -1 : this.source === 'rear' ? 1 : this.source === 'front' ? 0 : 2; }
   refresh(now) {
-    const v = this.api.view(), mon = this.monitorCam(), seen = [this.main, mon], key = [this.main, this.source, ...seen.map((i) => this.api.cams[i].shown), ...seen.map((i) => v.cams[i].stale)].join();
+    const v = this.api.view(), mon = this.monitorCam(), seen = mon < 0 ? [this.main] : [this.main, mon], key = [this.main, this.source, ...seen.map((i) => this.api.cams[i].shown), ...seen.map((i) => v.cams[i].stale)].join();
     store.connected = v.linkUp; store.robot = v.live; store.frameAt = v.cams[this.main].stale ? 0 : performance.now();
     if (key !== this.stamp) {
       this.stamp = key; const g = this.atlas.getContext('2d'); g.fillStyle = '#070b10'; g.fillRect(0, 0, AW, AH);
@@ -57,16 +165,18 @@ class RealDeck extends Deck {
         const k = Math.min(t.w / img.width, t.h / img.height), w = img.width * k, h = img.height * k; g.drawImage(img, t.x + (t.w - w) / 2, t.y + (t.h - h) / 2, w, h);
         if (c.stale) { g.fillStyle = 'rgba(5,8,12,.62)'; g.fillRect(t.x, t.y, t.w, t.h); g.fillStyle = '#ff7079'; g.font = '800 ' + size + 'px system-ui'; g.textAlign = 'center'; g.fillText('FROZEN PICTURE', t.x + t.w / 2, t.y + t.h / 2); }
       };
-      put(this.main, MAIN, 96); put(mon, MON, 72);
+      put(this.main, MAIN, 96); if (mon >= 0) put(mon, MON, 72);
       if (this.main === 1) { g.fillStyle = 'rgba(5,9,13,.8)'; g.fillRect(810, 30, 300, 78); g.fillStyle = '#ffc58a'; g.font = '800 45px system-ui'; g.textAlign = 'center'; g.fillText('REAR VIEW', 960, 86); }
       store.frame = this.atlas; store.frameSeq++;
     }
     if (v.pin && !this.isOpen('mission')) this.slots.mission.open = true;       // the code keypad must be in view
+    this.assist(v, now);
     super.refresh(now);
   }
   cycleSource(to) {
-    const other = this.main === 0 ? 'rear' : 'front', list = ['ptz', 'thermal', other];
+    const other = this.main === 0 ? 'rear' : 'front', list = ['ptz', 'thermal', other, 'drive'];
     this.source = to === 'other' ? other : to && list.includes(to) ? to : list[(list.indexOf(this.source) + 1) % list.length];
+    this.before = null;
     const v = this.api.view(), want = this.source === 'thermal' ? 'thermal' : 'visible';
     if (this.source === 'ptz' || this.source === 'thermal') {
       if (v.ptz.status === 'ok' && v.ptz.source !== want) {
@@ -80,7 +190,7 @@ class RealDeck extends Deck {
     const hit = ray && ray.hit, a = this.api.actions; if (!hit || !hit.id || hit.id === 'pick') return false;
     const id = hit.id;
     this.pressed = { surface: hit.surface, id }; this.pressedUntil = performance.now() + 180; setTimeout(() => { this.dirty[hit.surface] = true; }, 200);
-    if (id === 'begin') this.welcome = false; else if (id === 'halt') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable();
+    if (id === 'begin') this.welcome = false; else if (id === 'halt') a.stop(); else if (id === 'take') a.take(); else if (id === 'enable') a.enable(); else if (id === 'next') a.next(); else if (id === 'finish') a.finish(); else if (id.startsWith('pace:')) a.speedTo(Number(id.slice(5))); else if (id === 'beeps') this.beeps = !this.beeps;
     else if (id.startsWith('cmd:')) a.command(id.slice(4)); else if (id.startsWith('pin:')) a.pin(id.slice(4)); else if (id.startsWith('speed:')) a.speed(Number(id.slice(6)));
     else if (id === 'snapshot') a.photo(); else if (id === 'source') this.cycleSource(); else if (id.startsWith('src:')) this.cycleSource(id.slice(4));
     else if (id.startsWith('main:')) { this.main = Number(id.slice(5)); if (this.source === 'rear' || this.source === 'front') this.source = this.main === 0 ? 'rear' : 'front'; this.menu = false; }
@@ -159,7 +269,8 @@ export async function startRealXR(canvas, mode, api, onEnd) {
         if (edge(3)) api.actions.stop();
         if (edge(5)) deck.realign(headMatrix);
       } else {
-        if (edge(4) && deck.worn) api.actions.enable();
+        if (edge(4) && deck.worn && !deck.welcome) api.actions.next();          // A: the next step, whatever it is now
+        else if (edge(4) && deck.welcome) deck.welcome = false;
         if (edge(5) || edge(3)) api.actions.stop();
         const y = pad.axes.length >= 4 ? pad.axes[3] : 0;
         grip = { down: edge(1), up: !now[1] && before[1], held: now[1], stick: Math.abs(y) > 0.2 ? y : 0 };
@@ -177,6 +288,7 @@ export async function startRealXR(canvas, mode, api, onEnd) {
       if (grip.up) deck.endGrab();
     } else if (deck.grab) deck.endGrab();
     deck.steerPtz(time, deck.worn ? right : null, zoom);
+    deck.feel(api.view(), time, (strength, ms) => { for (const q of session.inputSources) { const a = q.gamepad && q.gamepad.hapticActuators && q.gamepad.hapticActuators[0]; if (a && a.pulse) a.pulse(strength, ms).catch(() => { }); } });
     deck.refresh(performance.now());
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(passthrough ? 0 : 0.018, passthrough ? 0 : 0.026, passthrough ? 0 : 0.036, passthrough ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

@@ -75,12 +75,9 @@ async def main():
         check("headset scene: STOP on the console stops with the stick still pushed", hov == "halt" and v[0] is False and v[1] == "stationary" and "operator stop" in v[2], str(v))
         hov = await xr.evaluate(point, "cmd:sit"); await xr.evaluate(press); await asyncio.sleep(1.0)
         check("headset scene: Sit from the console reaches the robot", hov == "cmd:sit" and "LYING" in await xr.evaluate("() => window.realPreview.api.view().robot[0]"))
-        sp0 = await xr.evaluate("() => window.realPreview.api.view().speed")
-        await xr.evaluate(point, "speed:1"); await asyncio.sleep(0.3); await xr.evaluate(point, "speed:1"); await asyncio.sleep(0.3)
-        sp1 = await xr.evaluate("() => window.realPreview.api.view().speed")
-        await xr.evaluate(point, "speed:-1"); await asyncio.sleep(0.3)
-        sp2 = await xr.evaluate("() => window.realPreview.api.view().speed")
-        check("headset console: speed + and − change the cap in 0.05 m/s steps", abs(sp1 - sp0 - 0.10) < 0.001 and abs(sp2 - sp1 + 0.05) < 0.001, "%.2f -> %.2f -> %.2f" % (sp0, sp1, sp2))
+        sp = []
+        for q in ("0.2", "0.5", "0.35"): await xr.evaluate(point, "pace:" + q); await asyncio.sleep(0.4); sp.append(await xr.evaluate("() => window.realPreview.api.view().speed"))
+        check("headset console: Slow, Fast and Normal set the speed", [round(q, 2) for q in sp] == [0.2, 0.5, 0.35], str(sp))
         lg = await xr.evaluate("() => window.realPreview.api.view().log.map((e) => e.kind + ': ' + e.text)")
         check("headset console: status log shows drive and command lines", any("drive:" in x for x in lg) and any("command:" in x for x in lg), " | ".join(lg[:4]))
         # ---- the same cockpit as the simulator
@@ -90,12 +87,14 @@ async def main():
         wsurl = [w for w in sockets if not w.endswith("/real/ws")]
         check("the simulator's link is never opened on this page", not wsurl, str(wsurl))
         P = lambda expr: xr.evaluate("() => { const v = window.realPreview.api.view(), d = window.realPreview.deck; return " + expr + "; }")
+        await asyncio.sleep(4.5)            # the drive view gives the monitor back 4 s after drive ends
         check("inspection camera (PTZ) picture is live in the centre monitor", await P("v.ptz.status") == "ok" and await P("v.cams[2].has && !v.cams[2].stale") and await P("d.source") == "ptz", str(await P("[v.ptz.status, v.cams[2].age]")))
         await xr.screenshot(path=str(out / "headset_ptz.png"))
         await xr.evaluate(point, "source"); await asyncio.sleep(1.0)
         check("Monitor button: thermal", await P("[d.source, v.ptz.source].join()") == "thermal,thermal"); await xr.screenshot(path=str(out / "headset_thermal.png"))
         await xr.evaluate(point, "source"); await asyncio.sleep(0.6)
         check("Monitor button: rear camera as an option", await P("d.source") == "rear"); await xr.screenshot(path=str(out / "headset_rear_monitor.png"))
+        await xr.evaluate(point, "source"); await asyncio.sleep(0.6); check("Monitor button: the drive view", await P("d.source") == "drive")
         await xr.evaluate(point, "source"); await asyncio.sleep(0.8); check("Monitor button: back to the PTZ, visible", await P("[d.source, v.ptz.source].join()") == "ptz,visible")
         await xr.evaluate("() => window.realPreview.api.actions.ptzGoto(25, -8, 3)"); await asyncio.sleep(1.2)
         check("PTZ follows the operator in control", await P("[v.ptz.pan, v.ptz.tilt, v.ptz.zoom].join()") == "25,-8,3", str(await P("[v.ptz.pan, v.ptz.tilt, v.ptz.zoom]")))

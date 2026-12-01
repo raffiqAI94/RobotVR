@@ -18,3 +18,4 @@ web/js/real.js
 web/js/realxr.js
 web/js/realpanels.js
 web/js/centre.js
+web/js/guide.js

@@ -49,15 +49,15 @@ export function drawControl(c, w, h, v, ui, LABEL) {
     keys.forEach((k, i) => button(c, hits, ui, 'pin:' + k, k === 'del' ? 'Delete' : k === 'ok' ? 'OK' : k, pad + (i % 3) * (kw + 14), 206 + Math.floor(i / 3) * 124, kw, 110, k === 'ok' ? 'primary' : undefined, { size: 36 }));
     button(c, hits, ui, 'pin:cancel', 'Cancel', pad, 714, RW, 84, undefined, { size: 28 }); return hits;
   }
-  text(c, v.next[0], pad, 128, { size: 34, weight: 700, color: TONE[v.next[1]] || T.text, max: RW });
+  if (v.step) button(c, hits, ui, 'next', 'A · ' + v.step.label, pad, 88, RW, 60, 'primary', { size: 28 }); else text(c, v.next[0], pad, 128, { size: 32, weight: 700, color: TONE[v.next[1]] || T.text, max: RW });
   const half = (RW - 14) / 2, can = (v.canDrive || v.canCmd) && v.linkUp && (v.control.you || !v.control.held);
   button(c, hits, ui, 'take', v.control.you ? 'Release control' : v.control.held ? 'Another screen has control' : 'Take control', pad, 156, half, 84, v.control.you ? undefined : 'primary', { size: 28, disabled: !can });
   button(c, hits, ui, 'enable', v.armed ? 'Drive enabled' : 'Enable drive (A)', pad + half + 14, 156, half, 84, v.armed ? undefined : 'primary', { size: 28, on: v.armed, disabled: !v.control.you || !v.canDrive || v.armed });
   const cols = 4, cw = (RW - 12 * (cols - 1)) / cols;
   v.commands.forEach((name, i) => button(c, hits, ui, 'cmd:' + name, v.confirm === name ? 'Press again' : SHORT[name] || LABEL[name] || name, pad + (i % cols) * (cw + 12), 262 + Math.floor(i / cols) * 102, cw, 90, v.confirm === name ? 'warn' : undefined, { size: 24, disabled: !v.control.you || !v.canCmd }));
-  eyebrow(c, 'Speed', pad, 752); button(c, hits, ui, 'speed:-1', '−', pad + 130, 700, 120, 84, undefined, { size: 40 }); button(c, hits, ui, 'speed:1', '+', pad + 470, 700, 120, 84, undefined, { size: 40 });
-  text(c, v.speed.toFixed(2) + ' m/s', pad + 360, 742, { size: 36, weight: 700, mono: true, align: 'center', base: 'middle' });
-  text(c, v.speeds || 'max ' + v.cap.toFixed(2), w - pad, 742, { size: 22, color: T.mute, align: 'right', base: 'middle', max: RW - 600 });
+  const pace = [['Slow', 0.2], ['Normal', 0.35], ['Fast', 0.5]].filter(([, q]) => q <= v.cap + 0.001), pw = (RW - 4 * 12) / 5;
+  pace.forEach(([name, q], k) => button(c, hits, ui, 'pace:' + q, name, pad + k * (pw + 12), 700, pw, 84, undefined, { size: 28, sub: q.toFixed(2) + ' m/s', on: Math.abs(v.speed - q) < 0.03 }));
+  button(c, hits, ui, 'finish', 'Finish', pad + 3 * (pw + 12), 700, 2 * pw + 12, 84, undefined, { size: 28, sub: 'Sit and release', disabled: !v.control.you });
   return hits;
 }
 
@@ -66,8 +66,9 @@ export function drawMonitor(c, w, h, v, source, why, kitFont = kit.font) {
   c.clearRect(0, 0, w, h); const thermal = source === 'thermal';
   rr(c, 3, 3, w - 6, h - 6, 22); c.strokeStyle = thermal ? T.warn : T.line; c.lineWidth = 6; c.stroke();
   const pill = (label, x, y, align) => { kitFont(c, 24, 700); const tw = c.measureText(label).width + label.length + 36; rr(c, align === 'right' ? x - tw : x, y, tw, 46, 10); c.fillStyle = 'rgba(5,9,13,0.78)'; c.fill(); text(c, label, align === 'right' ? x - 18 : x + 18, y + 24, { size: 24, weight: 700, base: 'middle', align, spacing: 1 }); };
-  const other = source === 'rear' || source === 'front', cam = v.cams[source === 'front' ? 0 : source === 'rear' ? 1 : 2];
-  pill(source === 'rear' ? 'REAR CAMERA' : source === 'front' ? 'FRONT CAMERA' : thermal ? 'THERMAL CAMERA' : 'INSPECTION CAMERA', 24, 22);
+  const other = source === 'rear' || source === 'front' || source === 'drive', cam = v.cams[source === 'front' ? 0 : source === 'rear' ? 1 : 2];
+  pill(source === 'drive' ? 'DRIVE VIEW' : source === 'rear' ? 'REAR CAMERA' : source === 'front' ? 'FRONT CAMERA' : thermal ? 'THERMAL CAMERA' : 'INSPECTION CAMERA', 24, 22);
+  if (source === 'drive') return;
   if (!other && !cam.has) { text(c, why, w / 2, h / 2, { size: 36, weight: 650, color: T.mute, align: 'center', base: 'middle', max: w - 120 }); return; }
   if (!other && v.ptz.zoom != null) pill(v.ptz.zoom.toFixed(1) + '×', w - 24, 22, 'right');
   pill(!cam.has ? 'no picture' : cam.stale ? 'FROZEN · ' + cam.age.toFixed(1) + ' s old' : other ? cam.age.toFixed(2) + ' s old' : !v.ptz.control ? 'View only · ' + cam.age.toFixed(2) + ' s old'
@@ -78,7 +79,7 @@ export function drawBar(c, w, h, v, ui, source) {
   c.clearRect(0, 0, w, h); const hits = [], gap = 14, sw = 250, bw = (w - sw - gap * 4) / 4, x = (i) => sw + gap + i * (bw + gap);
   button(c, hits, ui, 'halt', 'STOP', 0, 4, sw, h - 8, 'danger', { size: 40 });
   button(c, hits, ui, 'take', v.control.you ? 'Manual' : v.control.held ? 'In use' : 'Watching', x(0), 4, bw, h - 8, undefined, { sub: 'Control', on: v.control.you, size: 32, disabled: v.control.held && !v.control.you });
-  button(c, hits, ui, 'source', { ptz: 'Visual', thermal: 'Thermal', rear: 'Rear', front: 'Front' }[source], x(1), 4, bw, h - 8, undefined, { sub: 'Monitor', on: source !== 'ptz', size: 32 });
+  button(c, hits, ui, 'source', { ptz: 'Visual', thermal: 'Thermal', rear: 'Rear', front: 'Front', drive: 'Drive' }[source], x(1), 4, bw, h - 8, undefined, { sub: 'Monitor', on: source !== 'ptz', size: 32 });
   button(c, hits, ui, 'snapshot', 'Photo', x(2), 4, bw, h - 8, undefined, { sub: 'Evidence', size: 32 });
   button(c, hits, ui, 'menu', 'Menu', x(3), 4, bw, h - 8, undefined, { sub: 'More', size: 32 });
   return hits;
@@ -110,15 +111,15 @@ export function drawLog(c, w, h, v) {
 }
 
 export function drawMenu(c, w, h, v, ui, deck) {
-  frame(c, w, h, T.accent); const hits = [], pad = 54, hw = (w - pad * 2 - 16) / 2, bw = (w - pad * 2 - 32) / 3;
+  frame(c, w, h, T.accent); const hits = [], pad = 54, hw = (w - pad * 2 - 16) / 2;
   text(c, 'Menu', pad, 92, { size: 44, weight: 700 }); button(c, hits, ui, 'menu', 'Close', w - pad - 190, 40, 190, 74, undefined, { size: 28 });
   eyebrow(c, 'Robot', pad, 162);
   button(c, hits, ui, 'real', 'Real robot', pad, 182, hw, 122, undefined, { sub: 'Physical', on: true, size: 30 }); button(c, hits, ui, 'switch', 'Simulated robot', pad + hw + 16, 182, hw, 122, undefined, { sub: 'Digital twin', size: 30 });
   eyebrow(c, 'Camera view', pad, 364);
   button(c, hits, ui, 'main:0', 'Front view', pad, 384, hw, 112, undefined, { sub: 'Main screen', on: deck.main === 0, size: 30 }); button(c, hits, ui, 'main:1', 'Rear view', pad + hw + 16, 384, hw, 112, undefined, { sub: 'Main screen', on: deck.main === 1, size: 30 });
-  const row = (label, y, items) => { eyebrow(c, label, pad, y); items.forEach(([id, name, o], i) => button(c, hits, ui, id, name, pad + i * (bw + 16), y + 20, bw, 92, o && o.kind, { size: 27, on: o && o.on, disabled: o && o.disabled })); };
-  row('Monitor', 556, [['src:ptz', 'Visual', { on: deck.source === 'ptz' }], ['src:thermal', 'Thermal', { on: deck.source === 'thermal' }], ['src:other', deck.main === 0 ? 'Rear' : 'Front', { on: deck.source === 'rear' || deck.source === 'front' }]]);
-  row('Control', 708, [['take', v.control.you ? 'Release control' : 'Take control', { disabled: v.control.held && !v.control.you }], ['halt', 'Stop robot', { kind: 'danger' }], ['help', 'Show controls']]);
+  const row = (label, y, items) => { const bw = (w - pad * 2 - 16 * (items.length - 1)) / items.length; eyebrow(c, label, pad, y); items.forEach(([id, name, o], i) => button(c, hits, ui, id, name, pad + i * (bw + 16), y + 20, bw, 92, o && o.kind, { size: 27, on: o && o.on, disabled: o && o.disabled })); };
+  row('Monitor', 556, [['src:ptz', 'Visual', { on: deck.source === 'ptz' }], ['src:thermal', 'Thermal', { on: deck.source === 'thermal' }], ['src:other', deck.main === 0 ? 'Rear' : 'Front', { on: deck.source === 'rear' || deck.source === 'front' }], ['src:drive', 'Drive', { on: deck.source === 'drive' }]]);
+  row('Control', 708, [['take', v.control.you ? 'Release control' : 'Take control', { disabled: v.control.held && !v.control.you }], ['halt', 'Stop robot', { kind: 'danger' }], ['beeps', deck.beeps ? 'Beeps on' : 'Beeps off', { on: deck.beeps }], ['help', 'Show controls']]);
   eyebrow(c, 'Panels · point and hold the right grip to move one', pad, 860);
   const names = [['map', 'Map'], ['mission', 'Control'], ['monitor', 'Monitor'], ['context', 'Status'], ['assistant', 'Log'], ['reset', 'Reset layout']], pw = (w - pad * 2 - 60) / 6;
   names.forEach(([id, name], i) => button(c, hits, ui, id === 'reset' ? 'reset' : 'panel:' + id, name, pad + i * (pw + 12), 880, pw, 84, undefined, { size: 23, on: id !== 'reset' && deck.isOpen(id) }));
@@ -126,18 +127,52 @@ export function drawMenu(c, w, h, v, ui, deck) {
   return hits;
 }
 
-export function drawCaption(c, w, h, str) {
+// The line in front of the eyes: what to do now (with the button that does it), or what is in the way.
+export function drawCaption(c, w, h, str, tone = 'info', key = '') {
   c.clearRect(0, 0, w, h); if (!str) return false;
-  kit.font(c, 34, 600); const tw = Math.min(w - 8, c.measureText(str).width + 124), x = (w - tw) / 2;
-  rr(c, x, (h - 80) / 2, tw, 80, 24); c.fillStyle = 'rgba(5,9,13,0.88)'; c.fill(); c.fillStyle = T.accent; c.beginPath(); c.arc(x + 44, h / 2, 12, 0, 7); c.fill();
-  text(c, str, x + 78, h / 2 + 2, { size: 34, weight: 600, base: 'middle', max: w - 150 }); return true;
+  const gap = key ? 108 : 78; let size = 38; kit.font(c, size, 650); while (size > 26 && c.measureText(str).width > w - gap - 60) kit.font(c, --size, 650);      // long lines get smaller, never cut off
+  const tw = Math.min(w - 8, c.measureText(str).width + gap + 46), x = (w - tw) / 2, y = (h - 88) / 2, col = { bad: T.bad, warn: T.warn }[tone] || T.accent;
+  rr(c, x, y, tw, 88, 24); c.fillStyle = tone === 'bad' ? 'rgba(120,16,24,0.94)' : 'rgba(5,9,13,0.9)'; c.fill(); c.strokeStyle = col; c.lineWidth = 3; c.stroke();
+  c.fillStyle = col; c.beginPath(); c.arc(x + (key ? 54 : 44), h / 2, key ? 30 : 12, 0, 7); c.fill();
+  if (key) text(c, key, x + 54, h / 2 + 2, { size: 36, weight: 800, color: T.ink, align: 'center', base: 'middle' });
+  text(c, str, x + gap, h / 2 + 2, { size, weight: 650, base: 'middle', max: tw - gap - 24 }); return true;
+}
+
+// The drive view: the floor around the robot from above, nose up, with the robot drawn in it. The floor itself is painted
+// underneath from the two cameras (realxr.js); where they cannot see, only the sensors' points and the stop zone show.
+export const DRIVE = { top: 2.7, span: 4.4 };
+export function drawDrive(c, w, h, v, guide) {
+  const gs = v.guide, k = h / DRIVE.span, X = (y) => w / 2 - y * k, Y = (x) => (DRIVE.top - x) * k, rgb = (t, a) => `rgba(${guide.TONE[t].join()},${a})`;
+  if (!gs) { c.fillStyle = 'rgba(5,9,13,0.92)'; rr(c, 6, 6, w - 12, h - 12, 20); c.fill(); text(c, !v.live ? 'No data from the robot' : v.zone && v.zone.paused ? 'Docking' : 'The drive view appears when the robot stands', w / 2, h / 2, { size: 36, weight: 650, color: T.mute, align: 'center', base: 'middle', max: w - 120 }); return; }
+  const f = gs.foot, box = (x0, y0, x1, y1) => [X(y1), Y(x1), (y1 - y0) * k, (x1 - x0) * k], z = v.zone;
+  const areas = { front: [f.hl, -f.hw, f.hl + f.ahead, f.hw], rear: [-f.hl - f.ahead, -f.hw, -f.hl, f.hw], left: [-f.hl, f.hw, f.hl, f.hw + f.side], right: [-f.hl, -f.hw - f.side, f.hl, -f.hw], front_left: [f.hl, f.hw, f.hl + f.ahead, f.hw + f.side], front_right: [f.hl, -f.hw - f.side, f.hl + f.ahead, -f.hw], rear_left: [-f.hl - f.ahead, f.hw, -f.hl, f.hw + f.side], rear_right: [-f.hl - f.ahead, -f.hw - f.side, -f.hl, -f.hw] };
+  for (const [name, a] of Object.entries(areas)) { c.fillStyle = z.occupied.includes(name) ? rgb('bad', 0.5) : z.unknown.includes(name) ? rgb('unknown', 0.35) : rgb('ok', 0.1); c.fillRect(...box(...a)); }
+  c.strokeStyle = rgb('bad', 0.7); c.lineWidth = 3; c.setLineDash([12, 9]); c.strokeRect(...box(-f.hl - f.ahead, -f.hw - f.side, f.hl + f.ahead, f.hw + f.side)); c.setLineDash([]);
+  for (const p of [gs.front, gs.rear]) {
+    if (!p.active) continue;
+    c.beginPath(); p.left.forEach(([x, y], i) => (i ? c.lineTo(X(y), Y(x)) : c.moveTo(X(y), Y(x)))); [...p.right].reverse().forEach(([x, y]) => c.lineTo(X(y), Y(x))); c.closePath(); c.fillStyle = rgb(p.tone, 0.28); c.fill();
+    c.strokeStyle = rgb(p.tone, 1); c.lineWidth = 6; for (const e of [p.left, p.right]) { c.beginPath(); e.forEach(([x, y], i) => (i ? c.lineTo(X(y), Y(x)) : c.moveTo(X(y), Y(x)))); c.stroke(); }
+    if (p.bar) { c.strokeStyle = rgb(p.bar.tone, 1); c.lineWidth = 9; c.beginPath(); c.moveTo(X(p.bar.a[1]), Y(p.bar.a[0])); c.lineTo(X(p.bar.b[1]), Y(p.bar.b[0])); c.stroke(); }
+  }
+  c.fillStyle = '#ffd166'; for (const [x, y] of gs.points) c.fillRect(X(y) - 4, Y(x) - 4, 8, 8);
+  if (gs.way === 'turn') { c.strokeStyle = rgb(gs.free != null && gs.free < 0.1 ? 'bad' : gs.free != null && gs.free < 0.3 ? 'warn' : 'ok', 0.9); c.lineWidth = 5; c.beginPath(); c.arc(X(0), Y(0), Math.hypot(f.hl, f.hw) * k, 0, 7); c.stroke(); }
+  // the robot: body, head, eyes
+  const [bx, by, bw, bh] = box(-f.hl, -f.hw, f.hl, f.hw); rr(c, bx, by, bw, bh, 26); c.fillStyle = 'rgba(224,232,240,0.95)'; c.fill(); c.strokeStyle = '#0b1218'; c.lineWidth = 4; c.stroke();
+  c.fillStyle = '#0b1218'; c.beginPath(); c.moveTo(X(0), by + 12); c.lineTo(X(0.17), by + 52); c.lineTo(X(-0.17), by + 52); c.closePath(); c.fill(); c.fillStyle = T.accent; c.fillRect(bx + 14, by + bh - 20, bw - 28, 6);
+  // which ways are free
+  const arrow = (x, y, rot, free) => { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = free ? rgb('ok', 1) : rgb('unknown', 0.55); c.beginPath(); c.moveTo(0, -26); c.lineTo(28, 16); c.lineTo(-28, 16); c.closePath(); c.fill(); if (!free) { c.strokeStyle = rgb('bad', 1); c.lineWidth = 7; c.beginPath(); c.moveTo(-26, 18); c.lineTo(26, -24); c.stroke(); } c.restore(); };
+  const ax = X(-2.75), ay = Y(0.2); arrow(ax, ay - 92, 0, gs.ways.forward); arrow(ax, ay + 92, Math.PI, gs.ways.back); arrow(ax - 92, ay, -Math.PI / 2, gs.ways.turn); arrow(ax + 92, ay, Math.PI / 2, gs.ways.turn);
+  text(c, 'You can go', ax, ay - 150, { size: 24, weight: 650, align: 'center', color: T.mute });
+  // how fast, and how far until something
+  text(c, v.odom ? Math.abs(v.odom.vx).toFixed(2) : '—', X(2.75), Y(-0.65), { size: 72, weight: 800, mono: true, align: 'center', base: 'middle' }); text(c, 'm/s', X(2.75), Y(-0.98), { size: 26, color: T.mute, align: 'center' });
+  if (gs.free != null && gs.way !== 'still') text(c, gs.free.toFixed(1) + ' m free', X(2.75), Y(-1.4), { size: 44, weight: 750, align: 'center', color: gs.free < 0.7 ? '#ff7079' : gs.free < 1.2 ? T.warn : T.text });
 }
 
 export function drawWelcome(c, w, h) {
   frame(c, w, h, T.accent); const pad = 70;
   eyebrow(c, 'Tatweer Live Ops · physical robot', pad, 96, { color: '#ffc58a' }); text(c, 'You are driving the real robot', pad, 172, { size: 54, weight: 700, max: w - pad * 2 });
   const rows = [['LOOK', 'The front camera is ahead. Rear view is in the menu.'], ['LEFT STICK', 'Drive the robot. Press the stick in to stop it at once.'], ['TRIGGER', 'Point at a button and pull to press it.'],
-    ['A BUTTON', 'Enable drive: control taken, stick centred.'], ['B BUTTON', 'Stop the robot at once.'], ['RIGHT GRIP', 'Hold on a panel to move it. Y button puts all back in line.']];
+    ['A BUTTON', 'Does the next step. The line in front of you says which.'], ['B BUTTON', 'Stop the robot at once.'], ['RIGHT GRIP', 'Hold on a panel to move it. Y button puts all back in line.']];
   rows.forEach(([key, what], i) => { const y = 218 + i * 74; rr(c, pad, y, 290, 58, 12); c.fillStyle = T.raised; c.fill(); c.strokeStyle = T.line; c.lineWidth = 3; c.stroke();
     text(c, key, pad + 145, y + 31, { size: 25, weight: 750, align: 'center', base: 'middle', spacing: 2 }); text(c, what, pad + 326, y + 31, { size: 30, base: 'middle', max: w - pad * 2 - 330 }); });
   text(c, 'Pull the trigger to begin', w / 2, h - 38, { size: 30, weight: 650, color: T.accent, align: 'center' });
