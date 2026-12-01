@@ -222,3 +222,15 @@ as designed). Verified through https://<tailnet>:8643, watch only: served files 
 received, front 1920x1080 10/s 0.07 s old, rear 1280x720 10.5/s, PTZ 5/s, round trip 5 ms, simulator up, no gateway errors.
 Back to the 10:35 version (real9; works with the new bridge):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_121510-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_121510-code.tar.zst`
+
+## Production release, 2026-12-01 13:48 — Real robot: a slow headset link no longer freezes the view (approved: "switch it")
+
+`Staging/rc-20261201-real11`: same player ab9a242; code 4bdeaf2 (18 files; page change: `web/js/real.js`). With it the workstation
+station was restarted (13:47). The robot bridge was not touched. Nobody was connected, in control or docking. Field report 13:07:
+"frozen, can't connect and control" (Quest through the Mac on another network, 6.8 Mbit/s, 3.86 MB queued). Checks: screen link
+12 (old code fails it: pictures 21 to 62 s old, control unanswered for 12 s), headset 36, guide 25, read-only 18, page 15,
+staging 11, link 7, rehearsal passed (rollback 8 s). Not repeated: centring, drive, quality, P6. Not tested: a Quest. Verified on
+the LIVE robot through https://<tailnet>:8643 with the connection throttled (watch only): full speed 0.12 s old, 6.8 Mbit/s
+0.36 s (full HD), 2 Mbit/s 0.12 s (960 wide, worst 0.96), live 100 % throughout; path lines and drive view seen live.
+Back to the 12:15 version (real10): restart the station from f892827 as well, or leave it (it works with the old page, unpaced):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_134803-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_134803-code.tar.zst`
