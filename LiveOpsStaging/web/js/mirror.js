@@ -27,7 +27,7 @@ export function share(kind, more) {
 }
 function stateOf(deck, kind, own, now) {
   const cap = kind === 'sim' ? caption(now) || deck.toast : deck.toast, code = !!(own && own.pin); deck.mirrorHide = code;       // a code is being entered: no hands, no highlighted keys
-  const s = { t: 's', k: kind, source: deck.source, menu: deck.menu, welcome: deck.welcome, tab: deck.missionTab, slots: deck.slots, grab: deck.grab ? deck.grab.name : null, ar: deck.passthrough ? 1 : 0,
+  const s = { t: 's', k: kind, source: deck.source, menu: deck.menu, sites: !!deck.sitePage, welcome: deck.welcome, tab: deck.missionTab, slots: deck.slots, grab: deck.grab ? deck.grab.name : null, ar: deck.passthrough ? 1 : 0,
     pressed: !code && deck.pressed && now < deck.pressedUntil ? deck.pressed : null, cap: cap && cap.text ? { text: cap.text, role: cap.role } : null, own };
   if (kind === 'sim') { s.sound = {}; for (const q in sound) if (['boolean', 'number', 'string'].includes(typeof sound[q])) s.sound[q] = typeof sound[q] === 'number' ? r3(sound[q]) : sound[q]; }
   return s;
@@ -44,7 +44,7 @@ export function follow(canvas, gl, deck, kind, take) {
   const q = new URLSearchParams(location.search), fov = (Number(q.get('fov')) || 108) * Math.PI / 180; let goal = null, head = null, rays = [], rig = null, last = 0, state = null, lastAt = 0;
   const apply = (s) => {
     state = s; const now = performance.now();
-    Object.assign(deck, { source: s.source, menu: !!s.menu, welcome: !!s.welcome, missionTab: s.tab, passthrough: false, grab: s.grab ? { name: s.grab } : null });
+    Object.assign(deck, { source: s.source, menu: !!s.menu, sitePage: !!s.sites, welcome: !!s.welcome, missionTab: s.tab, passthrough: false, grab: s.grab ? { name: s.grab } : null });
     for (const n in deck.slots) if (s.slots && s.slots[n]) Object.assign(deck.slots[n], s.slots[n]);
     deck.pressed = s.pressed; deck.pressedUntil = s.pressed ? now + 200 : 0; deck.toast = s.cap ? { ...s.cap, from: now, until: now + 1600 } : null;
     if (s.sound) for (const k in s.sound) { try { if (typeof sound[k] === typeof s.sound[k] && !/mic|rate/i.test(k)) sound[k] = s.sound[k]; } catch (e) { /* read only */ } }

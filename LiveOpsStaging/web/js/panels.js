@@ -422,14 +422,13 @@ export function drawBar(c, w, h, S, ui, source) {
 
 export function drawMenu(c, w, h, S, ui, deck) {
   frame(c, w, h, T.accent); const hits = [], pad = 54, site = S.site, st = S.state || {};
+  const ids = site && site.siteIds ? site.siteIds : [], now = st.site || (site && site.id);
+  if (deck.sitePage && ids.length) return drawSites(c, w, h, S, ui, hits, ids, now);
   text(c, 'Menu', pad, 92, { size: 44, weight: 700 });
   button(c, hits, ui, 'menu', 'Close', w - pad - 190, 40, 190, 74, undefined, { size: 28 });
-  eyebrow(c, 'Simulator Mode', pad, 148);
-  const ids = site && site.siteIds ? site.siteIds : [];
-  const cols = ids.length > 3 ? 5 : Math.max(1, ids.length);
-  const rows = Math.ceil(ids.length / cols), gap = 9;
-  const sw = (w - pad * 2 - (cols - 1) * gap) / cols, sh = rows > 1 ? 54 : 122;
-  ids.forEach((id, i) => button(c, hits, ui, 'site:' + id, site.siteNames[i], pad + (i % cols) * (sw + gap), 162 + Math.floor(i / cols) * (sh + gap), sw, sh, undefined, { on: (st.site || site.id) === id, size: rows > 1 ? 22 : 28 }));
+  eyebrow(c, 'Simulator site', pad, 162);
+  const at = Math.max(0, ids.indexOf(now));
+  button(c, hits, ui, 'sites', ids.length ? site.siteNames[at] : '—', pad, 182, w - pad * 2, 122, 'primary', { sub: (ids.length > 3 ? ids.length + ' sites · ' : '') + 'press to choose another', size: 34 });
   const full = st.pano === 'full', hw = (w - pad * 2 - 16) / 2;
   eyebrow(c, 'Camera view', pad, 364);
   button(c, hits, ui, 'pano:full', 'Full 360° view', pad, 384, hw, 112, undefined, { sub: 'All around the robot', on: full, size: 30 });
@@ -441,6 +440,16 @@ export function drawMenu(c, w, h, S, ui, deck) {
   const names = [['map', 'Map'], ['mission', 'Mission'], ['monitor', 'Monitor'], ['context', 'Asset'], ['assistant', 'Assistant'], ['reset', 'Reset layout']], pw = (w - pad * 2 - 5 * 12) / 6;
   names.forEach(([id, name], i) => button(c, hits, ui, id === 'reset' ? 'reset' : 'panel:' + id, name, pad + i * (pw + 12), 880, pw, 84, undefined, { size: 23, on: id !== 'reset' && deck.isOpen(id) }));
   row('Headset', 1008, [['recentre', 'Recentre view'], ['real', 'Real robot', { kind: 'primary' }], ['exit', 'Exit headset view', { kind: 'danger' }]]);
+  return hits;
+}
+
+// The site page: every site as a button large enough to point at, the showcase sites first, then the industrial sectors.
+function drawSites(c, w, h, S, ui, hits, ids, now) {
+  const pad = 54, site = S.site; text(c, 'Choose a site', pad, 92, { size: 44, weight: 700 }); button(c, hits, ui, 'sites', 'Back', w - pad - 190, 40, 190, 74, undefined, { size: 28 });
+  const show = ids.filter((id) => !id.startsWith('gitex-')), more = ids.filter((id) => id.startsWith('gitex-')), cols = 3, gap = 14, bw = (w - pad * 2 - gap * (cols - 1)) / cols;
+  const grid = (list, y, bh) => list.forEach((id, i) => { const n = site.siteIds.indexOf(id); button(c, hits, ui, 'site:' + id, site.siteNames[n], pad + (i % cols) * (bw + gap), y + Math.floor(i / cols) * (bh + gap), bw, bh, undefined, { on: now === id, size: 28, sub: id.startsWith('gitex-') ? 'SECTOR ' + id.slice(6) : (SECTORS.find(([re]) => re.test(id + ' ' + site.siteNames[n])) || [0, 'SITE'])[1] }); });
+  eyebrow(c, 'Showcase', pad, 150); grid(show, 170, 112);
+  if (more.length) { const y = 170 + Math.ceil(show.length / cols) * 126 + 46; eyebrow(c, 'Industrial inspection · simulator', pad, y - 20); grid(more, y, Math.min(112, (h - y - 40) / Math.ceil(more.length / cols) - gap)); }
   return hits;
 }
 

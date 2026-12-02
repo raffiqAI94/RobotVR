@@ -25,3 +25,17 @@ web/mirror.html
 web/js/mirror.js
 gateway/companion.py
 web/js/companion.js
+gateway/report.py
+gateway/templates/report.html.j2
+web/assets/gitex-baselines/gitex-01.jpg
+web/assets/gitex-baselines/gitex-02.jpg
+web/assets/gitex-baselines/gitex-03.jpg
+web/assets/gitex-baselines/gitex-04.jpg
+web/assets/gitex-baselines/gitex-05.jpg
+web/assets/gitex-baselines/gitex-06.jpg
+web/assets/gitex-baselines/gitex-07.jpg
+web/assets/gitex-baselines/gitex-08.jpg
+web/assets/gitex-baselines/gitex-09.jpg
+web/assets/gitex-baselines/gitex-10.jpg
+web/assets/gitex-baselines/gitex-11.jpg
+web/assets/gitex-baselines/gitex-12.jpg

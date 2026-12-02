@@ -321,7 +321,7 @@ export class Deck {
   realign(headMatrix, quiet) {
     if (headMatrix) this.recentre(headMatrix);
     for (const name of MOVABLE) { const p = PANELS[name], slot = this.slots[name]; slot.az = p.az; slot.el = p.el; slot.scale = 1; }
-    this.grab = null; this.menu = false; this.layout(); this.save();
+    this.grab = null; this.menu = this.sitePage = false; this.layout(); this.save();
     this.aimHeld = true; this.aimRef = null;          // the camera stays centred until the hand points somewhere new
     const st = store.state;
     if (st && (st.assets || []).some((a) => a.sel)) send('select', { s: '' });     // a tracked asset would hold the camera
@@ -440,7 +440,8 @@ export class Deck {
     if (!hit.world) { this.pressed = { surface: hit.surface, id }; this.pressedUntil = performance.now() + 180; this.dirty[hit.surface] = true; setTimeout(() => { this.dirty[hit.surface] = true; }, 200); }
     if (id === 'begin') this.welcome = false;
     else if (id === 'pick') send('pickdir', { a: ray.az, b: ray.el });
-    else if (id === 'menu') this.menu = !this.menu;
+    else if (id === 'menu') { this.menu = !this.menu; this.sitePage = false; }
+    else if (id === 'sites') this.sitePage = !this.sitePage;
     else if (id === 'source' || id === 'thermal') this.cycleSource();
     else if (id.startsWith('grab:')) return false;
     else if (id.startsWith('close:')) { this.slots[id.slice(6)].open = false; this.save(); }
@@ -455,7 +456,7 @@ export class Deck {
     else if (id === 'exit') hooks.exit();
     else if (id === 'real') { if (hooks.real) hooks.real(); }
     else if (id.startsWith('ask:')) ask(id.slice(4));
-    else { act(id); if (id.startsWith('site:') || id.startsWith('mission:') || id.startsWith('pano:')) this.menu = false; }   // closed, so the result is in view
+    else { act(id); if (id.startsWith('site:') || id.startsWith('mission:') || id.startsWith('pano:')) this.menu = this.sitePage = false; }   // closed, so the result is in view
     for (const name of ['menu', 'bar', 'context', 'mission', 'assistant', 'tags', 'float', 'monitor', 'status']) this.dirty[name] = true;
     return true;
   }
