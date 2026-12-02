@@ -1,0 +1,75 @@
+{
+    "sector": "Aluminium smelter",
+    "title": "SIM · Aluminium smelter",
+    "brief": "Observe the hood seam before and after the crane passes.",
+    "nextScene": "Gitex07_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-07",
+    "instruments": [
+        {
+            "id": "POT-07",
+            "plate": "",
+            "label": "Pot hood 07",
+            "metric": "",
+            "unit": "",
+            "check": "Which edge warrants a closer inspection?",
+            "task": "Observe the hood seam before and after the crane passes.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -0.854576826095581,
+                "y": 0.0,
+                "z": 9.603302001953125
+            },
+            "aim": {
+                "x": -0.854576826095581,
+                "y": 1.2000000476837159,
+                "z": 11.603302001953125
+            },
+            "plateFoot": {
+                "x": -0.854576826095581,
+                "y": 1.2000000476837159,
+                "z": 11.603302001953125
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "POT-07",
+            "landing": {
+                "x": -0.854576826095581,
+                "y": 0.0,
+                "z": 9.603302001953125
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "POT-07",
+            "label": "Pot hood 07",
+            "question": "Which edge warrants a closer inspection?",
+            "hint": "Observe the hood seam before and after the crane passes.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

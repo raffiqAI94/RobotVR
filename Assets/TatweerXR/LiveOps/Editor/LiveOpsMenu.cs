@@ -64,7 +64,7 @@ namespace TatweerXR.LiveOps.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(destination));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = Scenes, locationPathName = destination, target = BuildTarget.StandaloneLinux64,
+                scenes = TatweerXR.Gitex.GitexCatalog.Extend(Scenes, s => TatweerXR.Gitex.GitexCatalog.ScenesPath + s.Scene + ".unity"), locationPathName = destination, target = BuildTarget.StandaloneLinux64,
                 targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None
             });
             if (report.summary.result != BuildResult.Succeeded)

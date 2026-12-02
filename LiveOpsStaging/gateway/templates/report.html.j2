@@ -543,6 +543,13 @@ td.notable { font-weight: 700; }
       <figcaption>
         <div class="h"><span>{{ e.id }}{% if e.asset %} · {{ e.asset }}{% endif %}</span><span>{{ e.time }}</span></div>
         <div>{{ e.shows }}</div>
+        {% if e.sim %}<p><strong>Simulator Mode · {{ e.sim.fixture }}</strong> · {{ "%.2f"|format(e.sim.simTime) }} s · {{ e.sim.variant }} · {{ e.sim.camera }} {{ "%.1f"|format(e.sim.verticalFov) }}°
+        {% if e.sim.hasReading %} · local dial {{ "%.1f"|format(e.sim.value) }} {{ e.sim.unit }}{% endif %}
+        {% if e.sim.referenceReading %} · telemetry {{ e.sim.referenceReading }} {{ e.sim.unit }}{% endif %}</p>
+        <div>Robot x {{ "%.2f"|format(e.sim.robot.x) }} m, z {{ "%.2f"|format(e.sim.robot.z) }} m · heading {{ "%.1f"|format(e.sim.heading) }}° · playback {{ e.sim.playback }}×</div>
+        <div>Run <span class="mono">{{ e.sim.run }}</span></div>
+        {% if e.sim.operatorNote %}<div>Operator observation · {{ e.sim.operatorNote }}</div>{% endif %}
+        {% if e.detail %}<details><summary>Inspect captured detail</summary><img style="max-width:100%" src="{{ e.detail }}" alt="Detail from this evidence frame"></details>{% endif %}{% endif %}
         {% if e.vision %}<div class="seen">{{ e.vision }}</div>{% endif %}
         <div class="muted">{{ e.source }}{% if e.asset_id %} · <span class="mono">{{ e.asset_id }}</span>{% endif %}{% if e.alert %} · alert <span class="mono">{{ e.alert }}</span>{% endif %}</div>
         {% if e.digest %}<div class="muted digest">Original frame unaltered{% if e.boxes %}; boxes drawn by the report{% endif %} · SHA-256 <span class="mono">{{ e.digest }}…</span></div>{% endif %}

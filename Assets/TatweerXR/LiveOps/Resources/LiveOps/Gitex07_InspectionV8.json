@@ -1,0 +1,37 @@
+{
+    "id": "gitex-07",
+    "name": "Aluminium smelter",
+    "tagline": "Simulator Mode · GITEX",
+    "mission": "SIM · Observe the hood seam before and after the crane passes.",
+    "robotName": "TATWEER ROVER R-01",
+    "robotObject": "InspectionRover",
+    "dockId": "",
+    "robotYaw": -90.0,
+    "departure": 1.0,
+    "route": [
+        "POT-07"
+    ],
+    "hide": [],
+    "sensors": [],
+    "incident": {
+        "at": "",
+        "severity": "",
+        "title": "",
+        "detail": "",
+        "metric": "",
+        "unit": "",
+        "response": "",
+        "crew": "",
+        "resolvedNote": "",
+        "fx": "",
+        "value": 0.0,
+        "limit": 0.0,
+        "resolved": 0.0,
+        "bandMin": 0.0,
+        "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using TatweerXR.Gitex;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,9 +12,9 @@ namespace TatweerXR.LiveOps
     [DefaultExecutionOrder(50)]
     public sealed class LiveOpsNode : MonoBehaviour
     {
-        public static readonly string[] SceneNames = { "ADNOC_InspectionV8", "CivilDefence_InspectionV8", "Police_InspectionV8" };
-        public static readonly string[] SiteIds = { "adnoc", "civildefence", "police" };
-        public static readonly string[] SiteNames = { "UAE Oil Refinery", "Civil Defence Station", "Police Traffic District" };
+        public static readonly string[] SceneNames = GitexCatalog.Extend(new[] { "ADNOC_InspectionV8", "CivilDefence_InspectionV8", "Police_InspectionV8" }, s => s.Scene);
+        public static readonly string[] SiteIds = GitexCatalog.Extend(new[] { "adnoc", "civildefence", "police" }, s => s.Id);
+        public static readonly string[] SiteNames = GitexCatalog.Extend(new[] { "UAE Oil Refinery", "Civil Defence Station", "Police Traffic District" }, s => s.Name);
         const string ScenePath = "Assets/TatweerXR/ShowcaseV8/Scenes/";
         static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
@@ -42,7 +43,9 @@ namespace TatweerXR.LiveOps
         // Mission messages (events, evidence, reports) made while the gateway is unreachable are kept and sent when it is
         // back, after the site description, so the event log and the mission record have no gap across a gateway restart.
         readonly System.Collections.Generic.Queue<string> held = new System.Collections.Generic.Queue<string>();
-        string pendingCaption;
+        bool requireNeutralDrive;
+        float driveStick, drivePacketAt;
+        string pendingCaption, pendingNote;
         bool pendingAuto;
         GUIStyle label;
 
@@ -94,6 +97,10 @@ namespace TatweerXR.LiveOps
             ApplyRate();
             link = new GatewayLink(host, controlPort);
             if (QaMode) gameObject.AddComponent<RemasterCapture>();
+            int review = Array.IndexOf(args,"-gitexReview");
+            if (review >= 0 && review+1 < args.Length) {
+                QaMode=true; gameObject.AddComponent<GitexReview>().Folder=args[review+1];
+            }
             if (!Application.isBatchMode)
             {
                 var screen = new GameObject("LiveOps local display").AddComponent<Camera>();
@@ -277,7 +284,7 @@ namespace TatweerXR.LiveOps
                     Keep(JsonUtility.ToJson(new SnapshotMessage
                     {
                         id = "E-" + evidence.ToString("000", Culture), caption = caption, alert = site.ActiveAlertId ?? "",
-                        ts = UnixMs(), jpg = Convert.ToBase64String(jpg), vision = site.Detect()
+                        ts = UnixMs(), jpg = Convert.ToBase64String(jpg), vision = site.Detect(), sim = site.CaptureContext(pendingNote)
                     }));
                     if (!pendingAuto) Event("evidence", "Evidence E-" + evidence.ToString("000", Culture) + " captured · " + caption);
                 }
@@ -310,10 +317,15 @@ namespace TatweerXR.LiveOps
                 case "site": LoadSite(command.s); return;
                 case "tour": tour = command.a > .5f; return;
             }
-            if (!site || !site.Ready) return;
+            if (loading || !site || !site.Ready) return;
             switch (command.cmd)
             {
-                case "drive": site.Drive(command.a, command.b); break;
+                case "drive":
+                    driveStick=Mathf.Abs(command.a)+Mathf.Abs(command.b);
+                    if (driveStick < .05f || Time.unscaledTime-drivePacketAt>1) requireNeutralDrive=false;
+                    drivePacketAt=Time.unscaledTime;
+                    if (!requireNeutralDrive) site.Drive(command.a, command.b);
+                    break;
                 case "mode": site.SetManual(command.s == "manual"); break;
                 case "ptz": site.PtzNudge(command.a, command.b, command.c); break;
                 case "aim": site.Aim(command.a, command.b); break;
@@ -355,7 +367,11 @@ namespace TatweerXR.LiveOps
                     break;
                 case "ack": site.Acknowledge(); break;
                 case "dispatch": site.Dispatch(); break;
-                case "snapshot": pendingCaption = site.SnapshotCaption; pendingAuto = false; break;
+                case "review": site.CloseReviewedRun(); break;
+                case "fixture": site.ResetFixture(command.s); break;
+                case "playback": if (site.IsGitex) GitexClock.SetPlayback(command.a > 1); break;
+                case "simSafety": if (site.IsGitex) site.GitexSafety(command.s); break;
+                case "snapshot": pendingNote = command.s; pendingCaption = site.SnapshotCaption; pendingAuto = false; break;
                 case "mission":
                     if (command.s == "pause") site.SetPaused(true);
                     else if (command.s == "resume") site.SetPaused(false);
@@ -377,13 +393,14 @@ namespace TatweerXR.LiveOps
             int wanted = id == "next" ? (current + 1) % SiteIds.Length : Array.IndexOf(SiteIds, id);
             if (wanted < 0) return;
             if (wanted == current) { if (site.Ready) site.RestartMission(); return; }
-            loading = true;
+            requireNeutralDrive=driveStick>.05f && Time.unscaledTime-drivePacketAt<.8f;
+            loading = true; pendingCaption = pendingNote = null;
             link.Send("{\"t\":\"switching\",\"id\":\"" + SiteIds[wanted] + "\",\"name\":\"" + SiteNames[wanted] + "\"}");
             string scene = SceneNames[wanted];
 #if UNITY_EDITOR
             if (!Application.CanStreamedLevelBeLoaded(scene))
             {
-                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode((wanted < 3 ? ScenePath : GitexCatalog.ScenesPath) + scene + ".unity", new LoadSceneParameters(LoadSceneMode.Single));
                 return;
             }
 #endif
@@ -404,11 +421,13 @@ namespace TatweerXR.LiveOps
 
         public void MissionStarted()
         {
-            evidence = 0;
-            Keep("{\"t\":\"mission\",\"site\":\"" + site.Script.id + "\",\"ts\":" + UnixMs().ToString("F0", Culture) + "}");
+            if (site && site.IsGitex && driveStick>.05f && Time.unscaledTime-drivePacketAt<.8f) requireNeutralDrive=true;
+            evidence = 0; pendingCaption = pendingNote = null;
+            string fixture = site.IsGitex ? ",\"simRun\":\"" + GitexClock.Run + "\"" : "";
+            Keep("{\"t\":\"mission\",\"site\":\"" + site.Script.id + "\"" + fixture + ",\"ts\":" + UnixMs().ToString("F0", Culture) + "}");
         }
 
-        public void AutoEvidence(string caption) { pendingCaption = caption; pendingAuto = true; }
+        public void AutoEvidence(string caption) { pendingNote = null; pendingCaption = caption; pendingAuto = true; }
 
         public void Report(ReportMessage report) { Keep(JsonUtility.ToJson(report)); }
 

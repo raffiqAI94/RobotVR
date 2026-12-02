@@ -303,3 +303,30 @@ button.stop.resume { background: var(--ok); border-color: var(--ok); color: #041
 header .toreal { white-space: nowrap; flex: 0 0 auto; padding: 8px 11px; } header .toreal::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #f5a623; margin-right: 7px; vertical-align: 1px; }
 @media (max-width: 1520px) { #sites { overflow: hidden; flex: 0 1 auto; } #sites button { padding: 7px 8px; min-width: 0; flex: 0 1 auto; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sites button small { display: none; } header .twin { display: none; } }
 .robotpick a.on { background: var(--raised); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); } .robotpick a:hover { color: var(--text); }
+
+#sites label{display:flex;align-items:center;gap:.6rem;white-space:nowrap}
+#sites select,#simInspection select,#simInspection input{background:#102632;color:#f1f6f8;border:1px solid #54717d;border-radius:4px;padding:.4rem}
+#simInspection{padding:.65rem;line-height:1.65}
+#simInspection a{margin-left:.5rem}
+#simInspection input{width:100%}
+
+#lightbox .evidence-dialog { width: min(1140px, 95vw); max-height: 94vh; overflow: auto; padding: 16px; background: var(--raised); color: var(--text); border-radius: 12px; }
+#lightbox .evidence-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#lightbox .evidence-heading h2, #lightbox h3 { margin: 0; }
+#lightbox .evidence-panes { display: grid; grid-template-columns: minmax(0, 3fr) minmax(160px, 1fr); gap: 16px; align-items: start; }
+#lightbox .evidence-panes:has(aside[hidden]) { grid-template-columns: minmax(0, 1fr); }
+#lightbox figure { margin: 0; min-width: 0; }
+#lightbox img { display: block; width: 100%; max-height: 68vh; object-fit: contain; background: #101419; }
+#lightbox canvas { width: 100%; height: auto; margin-top: 8px; }
+#lightbox p { color: var(--mute); overflow-wrap: anywhere; margin: 8px 0 0; }
+@media(max-width:700px) {
+  #lightbox .evidence-panes { grid-template-columns: minmax(0,1fr); }
+  #lightbox #evidenceLive { width: min(100%, 250px); }
+}
+.sim-footprint{display:grid;grid-template-columns:minmax(48px,1fr) 78px minmax(48px,1fr);grid-template-areas:"caption caption caption" ". front ." "left body right" ". rear .";gap:4px 3px;align-items:center;text-align:center;margin:.65rem 0;padding:.5rem .2rem;line-height:1.18;border-top:1px solid #415967}
+.sim-footprint figcaption{grid-area:caption;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.3rem;margin-bottom:.25rem;text-align:left;font-weight:600}
+.sim-footprint figcaption span,.sim-range span{font-size:.72rem;color:#b4c6cd;font-weight:400}
+.sim-range{padding:.16rem .06rem;border-radius:3px}.sim-range.front{grid-area:front}.sim-range.rear{grid-area:rear}.sim-range.left{grid-area:left}.sim-range.right{grid-area:right}
+.sim-range b{display:block;margin-top:.18rem;font-variant-numeric:tabular-nums;font-size:.86rem}.sim-range.near{background:#662e1b;color:#ffdc97}.sim-range.near span{color:#fff}
+.sim-envelope{grid-area:body;box-sizing:border-box;justify-self:center;display:grid;place-content:center;width:75px;height:87px;border:1px dashed #81afa7;border-radius:20px}.sim-envelope i{box-sizing:border-box;display:grid;place-content:start center;width:35px;height:47px;background:#214553;border:1px solid #abcbcb;border-radius:5px}
+.sim-envelope i::before{content:"";margin-top:3px;border-bottom:7px solid #c1dede;border-left:5px solid transparent;border-right:5px solid transparent}.sim-footprint.held .sim-envelope{border-color:#ffc161}

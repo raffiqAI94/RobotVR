@@ -28,6 +28,7 @@ namespace TatweerXR.LiveOps
         // Its ambient and sky are then left as baked; the sun, haze, shadows and grade are still set here.
         public static bool SceneIsBaked => LightmapSettings.lightmaps != null && LightmapSettings.lightmaps.Length > 0;
         readonly bool baked;
+        readonly bool solarStudy;
         readonly Action undo;
         ScriptableRendererFeature occlusionFeature;
         object occlusionSettings;
@@ -67,12 +68,17 @@ namespace TatweerXR.LiveOps
             SunAzimuth = sceneAzimuth;
             Defaults(site, sceneElevation);
             baked = SceneIsBaked;
+            solarStudy = site == "gitex-03";
+            if (solarStudy) {
+                SunElevation=sceneElevation; SunIntensity=sunIntensity; SunColor=sunColor;
+                HazeDensity=0; AutoExposure=0; Exposure=Contrast=Saturation=1; Filmic=Lift=Bloom=Warmth=0;
+            }
 
             if (baked && skyBefore && skyBefore.shader == LiveOpsFx.Shader("Sky"))
             {
                 sky = skyBefore; ownSky = false;   // the sky the lighting was baked with
             }
-            else if (skyBefore && skyBefore.mainTexture)
+            else if (!solarStudy && skyBefore && skyBefore.mainTexture)
             {
                 sky = new Material(LiveOpsFx.Shader("Sky")) { hideFlags = HideFlags.HideAndDontSave };
                 sky.mainTexture = skyBefore.mainTexture;
@@ -124,7 +130,7 @@ namespace TatweerXR.LiveOps
                 var data = sun.GetUniversalAdditionalLightData();
                 if (data) data.softShadowQuality = SoftShadowQuality.High;
             }
-            if (!baked)
+            if (!baked && !solarStudy)
             {
                 RenderSettings.ambientMode = AmbientMode.Trilight;
                 RenderSettings.ambientSkyColor = AmbientSky; RenderSettings.ambientEquatorColor = AmbientEquator; RenderSettings.ambientGroundColor = AmbientGround;

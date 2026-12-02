@@ -1,0 +1,235 @@
+{
+  "materials": [
+    {
+      "name": "Aggregate stone 00",
+      "albedo": "",
+      "rgb": [
+        130,
+        114,
+        101
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aggregate stone 01",
+      "albedo": "",
+      "rgb": [
+        167,
+        148,
+        135
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aggregate stone 02",
+      "albedo": "",
+      "rgb": [
+        150,
+        136,
+        129
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aggregate stone 03",
+      "albedo": "",
+      "rgb": [
+        172,
+        160,
+        150
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aggregate stone 04",
+      "albedo": "",
+      "rgb": [
+        121,
+        110,
+        105
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aggregate stone 05",
+      "albedo": "",
+      "rgb": [
+        185,
+        165,
+        147
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "Aluminium louvre blade",
+      "albedo": "",
+      "rgb": [
+        147,
+        148,
+        144
+      ],
+      "roughness": 0.61,
+      "metallic": 0.19
+    },
+    {
+      "name": "Back frame and galvanised fasteners",
+      "albedo": "",
+      "rgb": [
+        99,
+        103,
+        100
+      ],
+      "roughness": 0.55,
+      "metallic": 0.37
+    },
+    {
+      "name": "Brushed aluminium frame",
+      "albedo": "",
+      "rgb": [
+        183,
+        185,
+        185
+      ],
+      "roughness": 0.43,
+      "metallic": 0.37
+    },
+    {
+      "name": "Concrete apron",
+      "albedo": "",
+      "rgb": [
+        174,
+        160,
+        145
+      ],
+      "roughness": 0.88,
+      "metallic": 0.0
+    },
+    {
+      "name": "Crushed aggregate",
+      "albedo": "Gulf_aggregate_albedo.jpg",
+      "rgb": [
+        155,
+        136,
+        125
+      ],
+      "roughness": 0.91,
+      "metallic": 0.0
+    },
+    {
+      "name": "DC cable jacket",
+      "albedo": "",
+      "rgb": [
+        36,
+        33,
+        31
+      ],
+      "roughness": 0.76,
+      "metallic": 0.0
+    },
+    {
+      "name": "Door reveal",
+      "albedo": "",
+      "rgb": [
+        99,
+        95,
+        87
+      ],
+      "roughness": 0.82,
+      "metallic": 0.0
+    },
+    {
+      "name": "Hot-dip galvanised support",
+      "albedo": "",
+      "rgb": [
+        153,
+        151,
+        143
+      ],
+      "roughness": 0.6,
+      "metallic": 0.34
+    },
+    {
+      "name": "Inverter cabin front finish",
+      "albedo": "Cabin_front.jpg",
+      "rgb": [
+        218,
+        203,
+        178
+      ],
+      "roughness": 0.87,
+      "metallic": 0.0
+    },
+    {
+      "name": "Powder-coated sand facade",
+      "albedo": "",
+      "rgb": [
+        221,
+        207,
+        185
+      ],
+      "roughness": 0.75,
+      "metallic": 0.0
+    },
+    {
+      "name": "Precast footing",
+      "albedo": "",
+      "rgb": [
+        176,
+        158,
+        140
+      ],
+      "roughness": 0.87,
+      "metallic": 0.0
+    },
+    {
+      "name": "PV laminated cells",
+      "albedo": "PV_cells.jpg",
+      "rgb": [
+        28,
+        51,
+        97
+      ],
+      "roughness": 0.3,
+      "metallic": 0.04
+    },
+    {
+      "name": "Rear encapsulant",
+      "albedo": "",
+      "rgb": [
+        175,
+        176,
+        169
+      ],
+      "roughness": 0.69,
+      "metallic": 0.04
+    },
+    {
+      "name": "Roof flashing",
+      "albedo": "",
+      "rgb": [
+        186,
+        177,
+        162
+      ],
+      "roughness": 0.52,
+      "metallic": 0.17
+    },
+    {
+      "name": "Weathered galvanised pile",
+      "albedo": "Galvanised_pile.jpg",
+      "rgb": [
+        145,
+        144,
+        135
+      ],
+      "roughness": 0.69,
+      "metallic": 0.28
+    }
+  ]
+}

@@ -98,6 +98,10 @@ namespace TatweerXR.LiveOps
         public string site, phase, mode, view, quality, status, target, reading, verdict;
         public bool stereo, loop, paused, headTrack, look;
         public float x, z, hdg, spd, batt, pan, tilt, fov, scan, elapsed, dist, rfps, workMs, autoAck, restartIn, lref;   // workMs: render and read-back time of a frame
+        public string simRun, proximitySector;
+        public float simTime, playback;
+        public bool proximityHold, proximityValid;
+        public float[] clearances;
         public int cp, done, total;
         public CheckpointState[] cps;
         public SensorState[] sensors;
@@ -160,6 +164,7 @@ namespace TatweerXR.LiveOps
     {
         public string t = "snapshot";
         public string id, caption, alert, jpg;
+        public TatweerXR.Gitex.GitexEvidence sim;
         public double ts;
         public VisionItem[] vision;  // what the detector reported in the picture when it was taken
     }

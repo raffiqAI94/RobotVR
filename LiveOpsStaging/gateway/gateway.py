@@ -24,6 +24,7 @@ import struct
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 from aiohttp import WSMsgType, web
@@ -557,14 +558,14 @@ class Hub:
             asyncio.ensure_future(self.start_encoder())
 
     def on_snapshot(self, data):
-        name = "%s_%s.jpg" % (time.strftime("%Y%m%d-%H%M%S"), "".join(ch for ch in str(data.get("id", "shot")) if ch.isalnum() or ch in "-_"))
+        name = "%s_%s.jpg" % (uuid.uuid4().hex, "".join(ch for ch in str(data.get("id", "shot")) if ch.isalnum() or ch in "-_"))
         try:
             (DATA / "snapshots" / name).write_bytes(base64.b64decode(data.get("jpg", "")))
         except Exception:
             log.exception("could not store snapshot")
             return
         note = json.dumps({"t": "snapshot", "id": data.get("id"), "ts": data.get("ts"), "caption": data.get("caption"),
-                           "alert": data.get("alert"), "url": "/snapshots/" + name, "vision": data.get("vision")})
+                           "alert": data.get("alert"), "url": "/snapshots/" + name, "vision": data.get("vision"), "sim": data.get("sim")})
         self.snapshots.append(note)
         self.history_dirty = True
         self.broadcast(note)

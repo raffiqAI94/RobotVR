@@ -1,0 +1,75 @@
+{
+    "sector": "Airport",
+    "title": "SIM · Airport",
+    "brief": "Check the released bay against its ground-service storage markings.",
+    "nextScene": "Gitex09_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-09",
+    "instruments": [
+        {
+            "id": "AP-B04",
+            "plate": "",
+            "label": "Apron bay B04",
+            "metric": "",
+            "unit": "",
+            "check": "What should ground operations collect, and where?",
+            "task": "Check the released bay against its ground-service storage markings.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 7.729999542236328
+            },
+            "aim": {
+                "x": 1.3200000524520875,
+                "y": 0.14000000059604646,
+                "z": 9.729999542236329
+            },
+            "plateFoot": {
+                "x": 1.3200000524520875,
+                "y": 0.14000000059604646,
+                "z": 9.729999542236329
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "AP-B04",
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 7.729999542236328
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "AP-B04",
+            "label": "Apron bay B04",
+            "question": "What should ground operations collect, and where?",
+            "hint": "Check the released bay against its ground-service storage markings.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

@@ -1,0 +1,75 @@
+{
+    "sector": "Diesel power",
+    "title": "SIM · Diesel power",
+    "brief": "Check the local indicator and tray after the test cycle.",
+    "nextScene": "Gitex06_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-06",
+    "instruments": [
+        {
+            "id": "DG-03",
+            "plate": "",
+            "label": "Generating set DG-03",
+            "metric": "",
+            "unit": "",
+            "check": "Which set and tray should the shift supervisor review?",
+            "task": "Check the local indicator and tray after the test cycle.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -0.7158641815185547,
+                "y": 0.0,
+                "z": 11.991913795471192
+            },
+            "aim": {
+                "x": -0.7158641815185547,
+                "y": 0.3799999952316284,
+                "z": 13.991913795471192
+            },
+            "plateFoot": {
+                "x": -0.7158641815185547,
+                "y": 0.3799999952316284,
+                "z": 13.991913795471192
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "DG-03",
+            "landing": {
+                "x": -0.7158641815185547,
+                "y": 0.0,
+                "z": 11.991913795471192
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "DG-03",
+            "label": "Generating set DG-03",
+            "question": "Which set and tray should the shift supervisor review?",
+            "hint": "Check the local indicator and tray after the test cycle.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

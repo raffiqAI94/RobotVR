@@ -642,7 +642,7 @@ namespace TatweerXR.LiveOps
 
         // A fixed view rendered exactly like a surround camera (same pipeline settings, same grade, no bloom) and saved
         // as a PNG. Used for baseline/candidate comparisons at fixed camera ids; never part of the stream.
-        public bool CaptureView(Vector3 position, Quaternion rotation, float verticalFov, int width, int height, string path)
+        public bool CaptureView(Vector3 position, Quaternion rotation, float verticalFov, int width, int height, string path, bool hideObserver = false)
         {
             if (!grade) return false;
             if (!captureCamera) captureCamera = MakeCamera("Remaster capture camera", null, Vector3.zero, templateCamera, true);
@@ -652,7 +652,18 @@ namespace TatweerXR.LiveOps
             var plain = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             captureCamera.targetTexture = shot; captureCamera.ResetAspect();
             Prepare?.Invoke(0);
-            captureCamera.Render();
+            // A comparison lens can sit inside the shell (the solar match is at 0.92 m).
+            // Hide this observer during its optical take. The robot and its mirrors remain visible in live views.
+            Renderer[] observer = hideObserver && robot ? robot.GetComponentsInChildren<Renderer>(true) : null;
+            bool[] prior = observer != null ? new bool[observer.Length] : null;
+            try {
+                if (observer != null) for(int i=0;i<observer.Length;i++) {
+                    prior[i]=observer[i].forceRenderingOff; observer[i].forceRenderingOff=true;
+                }
+                captureCamera.Render();
+            } finally {
+                if (observer != null) for(int i=0;i<observer.Length;i++) observer[i].forceRenderingOff=prior[i];
+            }
             Prepare?.Invoke(-1);
             captureCamera.targetTexture = null;
             Develop(shot, plain, null);

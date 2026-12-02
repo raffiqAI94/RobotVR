@@ -1,0 +1,75 @@
+{
+    "sector": "Steam power",
+    "title": "SIM · Steam power",
+    "brief": "Inspect the overlap on the external steam-line jacket.",
+    "nextScene": "Gitex04_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-04",
+    "instruments": [
+        {
+            "id": "ST-03",
+            "plate": "",
+            "label": "Steam line ST-03",
+            "metric": "",
+            "unit": "",
+            "check": "Does the apparent seam persist when viewed obliquely?",
+            "task": "Inspect the overlap on the external steam-line jacket.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 10.248013496398926
+            },
+            "aim": {
+                "x": -3.010300636291504,
+                "y": 1.9600000381469727,
+                "z": 12.248013496398926
+            },
+            "plateFoot": {
+                "x": -3.010300636291504,
+                "y": 1.9600000381469727,
+                "z": 12.248013496398926
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "ST-03",
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 10.248013496398926
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "ST-03",
+            "label": "Steam line ST-03",
+            "question": "Does the apparent seam persist when viewed obliquely?",
+            "hint": "Inspect the overlap on the external steam-line jacket.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

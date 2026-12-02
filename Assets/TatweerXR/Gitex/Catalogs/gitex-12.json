@@ -1,0 +1,75 @@
+{
+    "sector": "Wastewater",
+    "title": "SIM · Wastewater",
+    "brief": "Observe the water relative to a fixed marker and the moving bridge.",
+    "nextScene": "Gitex12_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-12",
+    "instruments": [
+        {
+            "id": "CL-02",
+            "plate": "",
+            "label": "Clarifier CL-02",
+            "metric": "",
+            "unit": "",
+            "check": "Which basin sector should the operator check or sample?",
+            "task": "Observe the water relative to a fixed marker and the moving bridge.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 8.84000015258789
+            },
+            "aim": {
+                "x": 8.899999618530274,
+                "y": 0.07199999690055847,
+                "z": 10.84000015258789
+            },
+            "plateFoot": {
+                "x": 8.899999618530274,
+                "y": 0.07199999690055847,
+                "z": 10.84000015258789
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "CL-02",
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 8.84000015258789
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "CL-02",
+            "label": "Clarifier CL-02",
+            "question": "Which basin sector should the operator check or sample?",
+            "hint": "Observe the water relative to a fixed marker and the moving bridge.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

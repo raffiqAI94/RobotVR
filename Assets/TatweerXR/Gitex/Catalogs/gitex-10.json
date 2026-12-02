@@ -1,0 +1,75 @@
+{
+    "sector": "Seaport",
+    "title": "SIM · Seaport",
+    "brief": "Inspect the identification and coating on the landside bollard.",
+    "nextScene": "Gitex10_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-10",
+    "instruments": [
+        {
+            "id": "Q-04",
+            "plate": "",
+            "label": "Berth fixture Q-04",
+            "metric": "",
+            "unit": "",
+            "check": "Which visible marking or coating condition needs attention?",
+            "task": "Inspect the identification and coating on the landside bollard.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 9.65999984741211
+            },
+            "aim": {
+                "x": -2.069999933242798,
+                "y": 0.49000000953674319,
+                "z": 11.65999984741211
+            },
+            "plateFoot": {
+                "x": -2.069999933242798,
+                "y": 0.49000000953674319,
+                "z": 11.65999984741211
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "Q-04",
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 9.65999984741211
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "Q-04",
+            "label": "Berth fixture Q-04",
+            "question": "Which visible marking or coating condition needs attention?",
+            "hint": "Inspect the identification and coating on the landside bollard.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

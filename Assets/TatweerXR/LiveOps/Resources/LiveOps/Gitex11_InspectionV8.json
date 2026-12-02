@@ -1,0 +1,37 @@
+{
+    "id": "gitex-11",
+    "name": "Desalination",
+    "tagline": "Simulator Mode · GITEX",
+    "mission": "SIM · Verify the train gauge, then observe the coupling and floor over time.",
+    "robotName": "TATWEER ROVER R-01",
+    "robotObject": "InspectionRover",
+    "dockId": "",
+    "robotYaw": -90.0,
+    "departure": 1.0,
+    "route": [
+        "RO-02"
+    ],
+    "hide": [],
+    "sensors": [],
+    "incident": {
+        "at": "",
+        "severity": "",
+        "title": "",
+        "detail": "",
+        "metric": "",
+        "unit": "",
+        "response": "",
+        "crew": "",
+        "resolvedNote": "",
+        "fx": "",
+        "value": 0.0,
+        "limit": 0.0,
+        "resolved": 0.0,
+        "bandMin": 0.0,
+        "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}

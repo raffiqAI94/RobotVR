@@ -1,0 +1,75 @@
+{
+    "sector": "Oil field",
+    "title": "SIM · Oil field",
+    "brief": "Compare the local pointer with the remote channel.",
+    "nextScene": "Gitex01_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-01",
+    "instruments": [
+        {
+            "id": "WP-07",
+            "plate": "",
+            "label": "Well pad 07",
+            "metric": "Local pressure",
+            "unit": "bar",
+            "check": "Does the local gauge support the control-room reading?",
+            "task": "Compare the local pointer with the remote channel.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 4.210000038146973
+            },
+            "aim": {
+                "x": -3.6500000953674318,
+                "y": 1.9800000190734864,
+                "z": 6.210000038146973
+            },
+            "plateFoot": {
+                "x": -3.6500000953674318,
+                "y": 1.9800000190734864,
+                "z": 6.210000038146973
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "WP-07",
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 4.210000038146973
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "WP-07",
+            "label": "Well pad 07",
+            "question": "Does the local gauge support the control-room reading?",
+            "hint": "Compare the local pointer with the remote channel.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

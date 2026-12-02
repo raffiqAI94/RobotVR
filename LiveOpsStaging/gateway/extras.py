@@ -25,6 +25,8 @@ class Extras:
         self.reports_dir = self.data / "reports"; self.reports_dir.mkdir(parents=True, exist_ok=True)
         self.snapshots_dir = self.data / "snapshots"
         self.chat = collections.deque(maxlen=12)      # recent assistant lines, for control rooms that join late
+        self.context_generation = 0
+        self.context_site = None
         self.chat_id = 0
         self.state = "idle"
         # Operator-led by default: the assistant answers when spoken to and stays quiet otherwise (alerts still sound
@@ -71,6 +73,10 @@ class Extras:
         """Every JSON message from the robot node (snapshots arrive here as the stored note, not the raw image)."""
         if kind not in ROBOT_KINDS:
             return
+        if kind == "mission" or (kind == "site" and data.get("id") != self.context_site):
+            self.context_generation += 1
+            if kind == "site":
+                self.context_site = data.get("id")
         if self.insights:
             try:
                 self.insights.observe(data)
@@ -234,14 +240,16 @@ class Extras:
             if not self.assistant or self.busy or not self.hub.clients:
                 continue
             try:
+                generation = self.context_generation
                 reply = self.assistant.guide()
                 if asyncio.iscoroutine(reply):
                     reply = await reply
-                if reply:
+                if reply and generation == self.context_generation:
                     for command in self.field(reply, "commands", []) or []:
+                        if generation != self.context_generation: break
                         self.hub.tell_unity(command)
                         await asyncio.sleep(0.12)
-                    await self.say(reply, "guide")
+                    if generation == self.context_generation: await self.say(reply, "guide")
             except Exception:
                 log.exception("assistant.guide failed")
 
@@ -311,6 +319,7 @@ class Extras:
             asyncio.get_running_loop().call_later(max(0.6, total / 1000), lambda: self.state == "speaking" and self.set_state("idle"))
 
     async def answer(self, client, text, source):
+        generation = self.context_generation
         overheard = source == "handsfree"
         if not overheard:
             self.line("user", text, source=client.device)
@@ -323,6 +332,9 @@ class Extras:
             # the answer's words first; its voice is then streamed sentence by sentence (say())
             streaming = hasattr(self.assistant, "speak_parts")
             reply = await self.assistant.ask(text, source, speak=False) if streaming else await self.assistant.ask(text, source)
+            if generation != self.context_generation:
+                self.set_state("idle")
+                return
             if self.field(reply, "intent") == "ignored":
                 log.info("hands-free: not for the assistant, ignored: %r", text)
                 self.set_state("idle")
@@ -330,9 +342,10 @@ class Extras:
             if overheard:
                 self.line("user", text, source=client.device)
             for command in self.field(reply, "commands", []) or []:
+                if generation != self.context_generation: return
                 self.hub.tell_unity(command)
                 await asyncio.sleep(0.12)
-            await self.say(reply, "assistant")
+            if generation == self.context_generation: await self.say(reply, "assistant")
         except Exception:
             log.exception("assistant.ask failed")
             self.line("assistant", "I could not process that. Please try again.")

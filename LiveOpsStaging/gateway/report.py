@@ -502,9 +502,9 @@ class MissionRecorder:
         self._last = None
         self._pending.clear()
         ts = float(msg.get("ts") or time.time() * 1000)
-        self._begin(str(msg.get("site") or (self._site or {}).get("id") or "site"), ts, "mission")
+        self._begin(str(msg.get("site") or (self._site or {}).get("id") or "site"), ts, "mission", msg.get("simRun"))
 
-    def _begin(self, site_id, start_ms, source):
+    def _begin(self, site_id, start_ms, source, sim_run=None):
         tz = _tz_for(start_ms)
         if source != "mission":
             resumed = self._resume(site_id, start_ms)
@@ -532,6 +532,8 @@ class MissionRecorder:
         self._m, self._w = m, self._fresh_working()
         self._apply_site(m)
         self._close_stale(mission_id)
+        if sim_run:
+            m["sim_run"] = sim_run
         m["previous"] = self._previous_for(m)
         for kind, item in self._pending:          # late join: what the gateway replayed before the first state
             if float(item.get("ts") or 0) >= start_ms - 2000:
@@ -689,7 +691,7 @@ class MissionRecorder:
                     self._follow_up(self._last, msg, ts)
                 return None
             # Joined a mission that is already running: its start follows from the elapsed time.
-            m = self._begin(str(msg.get("site") or "site"), ts - float(msg.get("elapsed") or 0) * 1000, "state")
+            m = self._begin(str(msg.get("site") or "site"), ts - float(msg.get("elapsed") or 0) * 1000, "state", msg.get("simRun"))
         w = self._w
         if w["first_ts"] is None:
             w["first_ts"] = ts
@@ -1165,9 +1167,25 @@ class MissionRecorder:
                 if shot["id"] == found.group(1):
                     shot["auto"] = False
 
+    def _originating_run(self, context, candidate):
+        if candidate and candidate.get("sim_run") == context["run"]:
+            return candidate
+        if self._last and self._last.get("sim_run") == context["run"]:
+            return self._last
+        # A delayed gateway replay may arrive after another sector was opened.
+        prefix = re.sub(r"[^A-Za-z0-9]", "", context.get("site", "")).upper()
+        for path in sorted(self.missions_dir.glob(prefix+"-*.json"), reverse=True):
+            mission=self.get(path.stem)
+            if mission and mission.get("sim_run")==context["run"]:
+                return mission
+        return None
+
     def _on_snapshot(self, msg):
         ts = float(msg.get("ts") or time.time() * 1000)
         m = self._target(ts)
+        context = msg.get("sim") or {}
+        if context.get("run") and m and m.get("sim_run"):
+            m = self._originating_run(context,m)
         if m is None:
             self._pending.append(("snapshot", msg))
             del self._pending[:-200]
@@ -1191,6 +1209,10 @@ class MissionRecorder:
                 log.exception("could not store evidence %s", shot_id)
         labels = sorted(((a["label"], a["id"]) for a in m["assets"] if a["label"]), key=lambda p: -len(p[0]))
         shot["asset_id"] = next((aid for label, aid in labels if label in caption), "")
+        context = msg.get("sim")
+        if isinstance(context, dict) and context.get("run") and context.get("source") == "Simulator Mode":
+            shot["sim"] = dict(context)
+            shot["asset_id"] = context.get("asset") or shot["asset_id"]
         detections = _clean_vision(msg.get("vision"))
         if detections is not None:
             shot["vision"], shot["vision_source"] = detections, "snapshot"
@@ -1201,7 +1223,7 @@ class MissionRecorder:
                 shot["vision"], shot["vision_source"] = min(near, key=lambda pair: pair[0])[1], "state"
         m["evidence"].append(shot)
         self._dirty = True
-        if m["status"] == "complete":
+        if m is not self._m or m["status"] == "complete":
             self._save(m)
 
     def _store_map(self, site_id, jpg):
@@ -2509,7 +2531,7 @@ def build_view(mission: dict, snapshots_dir=None, assets_dir=None) -> dict:
     shots = []
     for e in m["evidence"]:
         path = Path(e["path"]) if e.get("path") else (snapshots_dir / e["file"] if e.get("file") else None)
-        found = _picture(path, max_width=1280) if path else None
+        found = _picture(path, max_width=None if e.get("sim") else 1280) if path else None
         uri, width, height, digest = found if found else (None, None, None, None)
         detections = e.get("vision") or []
         listed = sorted(detections, key=lambda d: (VISION_ORDER.get(d["kind"], 9), -d["conf"]))
@@ -2525,7 +2547,19 @@ def build_view(mission: dict, snapshots_dir=None, assets_dir=None) -> dict:
                 rest = ["reading %s at capture" % _nb(rest[0])]
             rest.insert(0, "Operator photograph")
         shows = " · ".join(rest) or e["caption"]
-        shots.append({"id": e["id"], "time": clock(e["ts"]), "uri": uri, "asset_id": e.get("asset_id") or "", "asset": rec["label"] if rec else "",
+        detail_uri = None
+        if found and e.get("sim"):
+            # Use the selection's capture-time detection when present. Otherwise retain the optical centre.
+            from PIL import Image
+            match = next((d for d in detections if d.get("id") == e.get("asset_id") and len(d.get("box", [])) == 4), {})
+            u0,v0,u1,v1 = match.get("box", [.25,.25,.75,.75])
+            with Image.open(path) as image:
+                x0,y0 = int(max(0,min(.99,u0))*image.width),int(max(0,min(.99,v0))*image.height)
+                x1,y1 = max(x0+1,int(min(1,u1)*image.width)),max(y0+1,int(min(1,v1)*image.height))
+                buffer=io.BytesIO()
+                image.crop((x0,y0,x1,y1)).convert("RGB").save(buffer,format="JPEG",quality=90)
+                detail_uri="data:image/jpeg;base64,"+base64.b64encode(buffer.getvalue()).decode("ascii")
+        shots.append({"sim": e.get("sim"), "detail": detail_uri, "id": e["id"], "time": clock(e["ts"]), "uri": uri, "asset_id": e.get("asset_id") or "", "asset": rec["label"] if rec else "",
                       "shows": shows, "source": "Captured automatically by the robot" if e.get("auto") else "Captured by the control room",
                       "alert": e.get("alert") or "", "file": e.get("file") or (Path(e["path"]).name if e.get("path") else ""),
                       "ratio": "%d / %d" % (width, height) if width and height else "16 / 9",

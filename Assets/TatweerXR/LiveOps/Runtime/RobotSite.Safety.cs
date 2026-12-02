@@ -40,7 +40,7 @@ namespace TatweerXR.LiveOps
         bool diagReady;
         float cornerLimit = MaxSpeed, nextCornerPlan, agentSpeed, lastSteer = -10;
 
-        bool Halted => paused || linkHold;
+        bool Halted => paused || linkHold || (IsGitex && GitexObstacleHold);
 
         // ---------------------------------------------------------------- operator stop
 

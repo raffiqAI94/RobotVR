@@ -1,0 +1,75 @@
+{
+    "sector": "Solar PV plant",
+    "title": "SIM · Solar PV plant",
+    "brief": "Monitoring has flagged row R17. Compare adjacent modules.",
+    "nextScene": "Gitex03_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-03",
+    "instruments": [
+        {
+            "id": "PV-R17",
+            "plate": "",
+            "label": "PV row R17",
+            "metric": "",
+            "unit": "",
+            "check": "Which module would you send the crew to inspect?",
+            "task": "Monitoring has flagged row R17. Compare adjacent modules.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 4.099999904632568,
+                "y": 0.0,
+                "z": 16.34000015258789
+            },
+            "aim": {
+                "x": 2.6352479457855226,
+                "y": 1.616883397102356,
+                "z": 18.338571548461915
+            },
+            "plateFoot": {
+                "x": 2.6352479457855226,
+                "y": 1.616883397102356,
+                "z": 18.338571548461915
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "PV-R17",
+            "landing": {
+                "x": 4.099999904632568,
+                "y": 0.0,
+                "z": 16.34000015258789
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "PV-R17",
+            "label": "PV row R17",
+            "question": "Which module would you send the crew to inspect?",
+            "hint": "Monitoring has flagged row R17. Compare adjacent modules.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

@@ -84,6 +84,7 @@ namespace TatweerXR.LiveOps
         // Live simulated channel of an instrument. The asset under an active alert reports the alert's own measurement.
         float Live(int stop)
         {
+            if (IsGitex && stops[stop].Measured) return Gauge();
             if (IncidentLive(stop)) return incidentValue;
             if (IsIncidentAsset(stop)) return (assets[stop].serviced ? Script.incident.resolved : Degraded()) + Noise(stop);
             if (!stops[stop].Measured) return 0;

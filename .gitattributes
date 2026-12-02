@@ -33,3 +33,5 @@
 # Mesh and lighting data serialized as large Unity assets
 Assets/TatweerXR/ShowcaseV8/Meshes/*.asset filter=lfs diff=lfs merge=lfs -text
 *LightingData.asset filter=lfs diff=lfs merge=lfs -text
+Assets/TatweerXR/Gitex/ProcessArt/*.asset filter=lfs diff=lfs merge=lfs -text
+Assets/TatweerXR/Gitex/CoastalAssets/*.asset filter=lfs diff=lfs merge=lfs -text

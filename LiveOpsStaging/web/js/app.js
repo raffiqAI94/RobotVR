@@ -36,16 +36,42 @@ const sitesNav = $('sites');
 function buildSites() {
   const site = store.site; if (!site || !site.siteIds) return;
   sitesNav.innerHTML = '';
+  if (site.siteIds.length > 3) {
+    const chooser = document.createElement('select');
+    chooser.setAttribute('aria-label', 'Simulator Mode sector');
+    site.siteIds.forEach((id, i) => chooser.add(new Option(site.siteNames[i], id)));
+    chooser.value = site.id;
+    chooser.disabled = viewerOnly;
+    chooser.onchange = () => send('site', { s: chooser.value });
+    const label = document.createElement('label');
+    label.append('Simulator Mode ', chooser); sitesNav.append(label);
+  } else {
   site.siteIds.forEach((id, i) => {
     const b = document.createElement('button');
     b.dataset.site = id; b.innerHTML = '<small>' + esc(sectorOf(id, site.siteNames[i])) + '</small>' + esc(site.siteNames[i]);
     b.onclick = () => { if (!viewerOnly) send('site', { s: id }); };
     sitesNav.appendChild(b);
   });
+  }
+  const industrial = site.id.startsWith('gitex-');
+  $('simInspection').hidden = !industrial || viewerOnly;
+  if (industrial) $('simBaseline').src = 'assets/gitex-baselines/' + site.id + '.jpg';
+  $('simNote').value = '';
+  $('simVariant').value = 'changed';
+  $('simVariant').querySelector('[value=inconclusive]').disabled = !['gitex-01','gitex-11'].includes(site.id);
+  $('simSpeed').hidden = !['gitex-03','gitex-12'].includes(site.id);
   set($('dispatch'), site.response || 'Dispatch response');
   set($('rName'), site.robot || '');
   buildCheckpoints();
 }
+
+$('simCart').onclick = () => send('simSafety', { s: $('simSector').value });
+$('simRemove').onclick = () => send('simSafety', { s: 'off' });
+$('simRelease').onclick = () => send('simSafety', { s: 'release' });
+$('simReview').onclick = () => send('review');
+$('simReset').onclick = () => send('fixture', { s: $('simVariant').value });
+$('simSpeed').onclick = () => send('playback', { a: (store.state || {}).playback > 1 ? 1 : 24 });
+$('simCapture').onclick = () => send('snapshot', { s: $('simNote').value.trim() });
 
 function syncHeader() {
   const st = store.state, live = store.connected && store.robot && !!st;
@@ -53,6 +79,18 @@ function syncHeader() {
   set($('linkText'), !store.connected ? 'Gateway offline' : !store.robot ? 'Robot offline'
     : (store.latency != null ? Math.round(store.latency) + ' ms' : '— ms') + ' · ' + (store.stats.fps || 0) + ' fps · ' + ((store.stats.kbps || 0) / 1000).toFixed(1) + ' Mbps');
   if (store.site) setOn(sitesNav, 'site', st ? st.site : store.site.id);
+  if (st && st.simRun) {
+    set($('simStatus'), 'SIM · ' + st.simTime.toFixed(1) + ' s · ' + st.playback + '×' + (st.proximityHold ? ' · Stop · ' + st.proximitySector : ''));
+    const ranges = Array.isArray(st.clearances) ? st.clearances : [];
+    $('simFootprint').classList.toggle('held', Boolean(st.proximityHold));
+    for (const [i, side] of ['Front', 'Rear', 'Left', 'Right'].entries()) {
+      const cell = $('sim' + side + 'Range'), metres = ranges[i];
+      const known = st.proximityValid && Number.isFinite(metres);
+      set(cell.lastElementChild, !known ? '—' : metres < 0 ? '> 3.40 m' : metres.toFixed(2) + ' m');
+      cell.classList.toggle('near', known && metres >= 0 && metres <= .5);
+    }
+    set($('simSpeed'), st.playback > 1 ? 'Real time 1×' : 'Time-lapse 24×');
+  }
   const stats = store.stats || {};
   set($('pairBtn'), stats.immersed ? 'Headset live' : stats.headsets ? 'Headset connected' : 'Connect headset');
 }
@@ -337,13 +375,70 @@ function buildEvidence() {
   const box = $('evidence'), shots = store.shots.slice(-6).reverse();
   set($('evCount'), store.shots.length ? store.shots.length + (store.shots.length === 1 ? ' photo' : ' photos') : '');
   if (!shots.length) { box.innerHTML = '<span class="none">Photos taken by the robot appear here</span>'; return; }
-  box.innerHTML = '';
+  box.replaceChildren();
+  function open(shot, trigger) {
+    const lb = $('lightbox'), sim = shot.sim, note = sim && sim.operatorNote;
+    const captured = [];
+    if (Number.isFinite(shot.ts)) captured.push(new Date(shot.ts).toISOString());
+    if (sim) {
+      captured.push('SIM', sim.site, sim.asset || sim.fixture, sim.camera || 'PTZ');
+      if (Number.isFinite(sim.simTime)) captured.push(sim.simTime.toFixed(2) + ' s at capture');
+      if (Number.isFinite(sim.playback)) captured.push(sim.playback + '× playback');
+      if (sim.hasReading && Number.isFinite(sim.value)) captured.push(sim.value.toFixed(2) + ' ' + (sim.unit || ''));
+      if (sim.variant) captured.push(sim.variant);
+      if (sim.run) captured.push('Run ' + sim.run);
+    }
+    $('frozenImage').src = shot.url;
+    set(lb.querySelector('.caption'), [shot.id, shot.caption].filter(Boolean).join(' · '));
+    set($('evidenceCaptureTime'), captured.filter(Boolean).join(' · '));
+    $('evidenceOperatorNote').hidden = !note;
+    set($('evidenceOperatorNote'), note ? 'Operator observation · ' + note : '');
+    $('evidenceLive').hidden = !sim;
+    lb.hidden = false;
+    const closer = $('closeEvidence');
+    closer.focus();
+    let pending = 0;
+    function close() {
+      cancelAnimationFrame(pending);
+      lb.hidden = true;
+      (trigger.isConnected ? trigger : box.querySelector('button'))?.focus();
+    }
+    lb.onclick = event => { if (event.target === lb || event.target === closer) close(); };
+    lb.onkeydown = event => {
+      if (event.key === 'Escape') { event.stopPropagation(); close(); }
+      if (event.key === 'Tab') { event.preventDefault(); closer.focus(); }
+    };
+    if (!sim) return;
+    const canvas = $('evidenceLiveFrame'), context = canvas.getContext('2d', {alpha:false});
+    let sequence = -1, sampledAt = -Infinity;
+    function drawLive(now) {
+      if (lb.hidden) return;
+      if (now - sampledAt >= 70) {
+        sampledAt = now;
+        const st = store.state, area = tile('ptz');
+        const fresh = store.connected && store.robot && !store.switching && store.frame && area && now - store.frameAt < 2500;
+        canvas.hidden = !fresh;
+        if (fresh && sequence !== store.frameSeq) {
+          drawTile(context, canvas, store.frame, area, 480);
+          sequence = store.frameSeq;
+        }
+        if (fresh) {
+          const label = ['Live', store.site?.name || st?.site];
+          if (Number.isFinite(st?.simTime)) label.push(st.simTime.toFixed(1) + ' s');
+          if (st?.proximityHold) label.push('Stop · ' + (st.proximitySector || 'sensor'));
+          set($('evidenceLiveState'), label.filter(Boolean).join(' · '));
+        } else set($('evidenceLiveState'), 'Waiting for current PTZ video');
+      }
+      pending = requestAnimationFrame(drawLive);
+    }
+    pending = requestAnimationFrame(drawLive);
+  }
   for (const shot of shots) {
-    const b = document.createElement('button'), img = document.createElement('img'), tag = document.createElement('b');
-    img.src = shot.url; img.alt = shot.caption || shot.id; tag.textContent = shot.id; b.title = shot.caption || '';
-    b.append(img, tag);
-    b.onclick = () => { const lb = $('lightbox'); lb.querySelector('img').src = shot.url; lb.querySelector('.caption').textContent = shot.id + ' · ' + (shot.caption || ''); lb.hidden = false; };
-    box.appendChild(b);
+    const button = document.createElement('button'), img = document.createElement('img'), tag = document.createElement('b');
+    img.src = shot.url; img.alt = shot.caption || shot.id; tag.textContent = shot.id;
+    button.title = shot.caption || shot.id; button.append(img, tag);
+    button.onclick = () => open(shot, button);
+    box.appendChild(button);
   }
 }
 $('lightbox').onclick = () => { $('lightbox').hidden = true; };

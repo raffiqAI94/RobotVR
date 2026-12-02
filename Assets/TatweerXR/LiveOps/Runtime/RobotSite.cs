@@ -71,7 +71,7 @@ namespace TatweerXR.LiveOps
         // Called from the scene-loaded callback, before any Start() in the scene runs.
         public void Init(LiveOpsNode node, SiteScript script)
         {
-            Node = node; Script = script;
+            Node = node; Script = script; exhibition = TatweerXR.Gitex.GitexCatalog.Find(script.id);
             var mission = FindFirstObjectByType<InspectionMission>(FindObjectsInactive.Include);
             if (!mission || !mission.exercise) { Failure = "This scene has no v8 inspection catalogue."; return; }
             catalog = JsonUtility.FromJson<ScenarioDefinition>(mission.exercise.text);
@@ -147,6 +147,7 @@ namespace TatweerXR.LiveOps
 
             BuildAssets();
             BuildRobot();
+            if (IsGitex) ConfigureGitexSafety();
             Cameras = robot.gameObject.AddComponent<RobotCameras>();
             var body = new Vector3(.86f, 1.08f, 1.17f);   // width, height, length
             var hull = rover.GetComponent<MeshFilter>();
@@ -337,6 +338,7 @@ namespace TatweerXR.LiveOps
 
         public void Drive(float forward, float turn)
         {
+            if (Mathf.Abs(forward)+Mathf.Abs(turn)>.05f) atOpening=false;
             driveForward = Mathf.Clamp(forward, -1, 1); driveTurn = Mathf.Clamp(turn, -1, 1); lastDrive = Time.unscaledTime;
         }
 
@@ -380,6 +382,7 @@ namespace TatweerXR.LiveOps
         // While the camera follows an asset by itself, pan and tilt are its own business and the zoom acts on its framing.
         public void PtzNudge(float pan, float tilt, float zoom)
         {
+            atOpening=false;
             if (!Ready || Halted) return;   // the camera holds while the robot is stopped
             float step = Mathf.Exp(-Mathf.Clamp(zoom, -1, 1));
             if (tracking)
@@ -398,6 +401,7 @@ namespace TatweerXR.LiveOps
         // Ignored while the camera follows an asset.
         public void Aim(float azimuth, float elevation)
         {
+            atOpening=false;
             if (!Ready || tracking || Halted) return;
             panTarget = Mathf.Clamp(Mathf.DeltaAngle(0, azimuth), -165, 165);
             tiltTarget = Mathf.Clamp(elevation, -40, 70);
@@ -408,6 +412,7 @@ namespace TatweerXR.LiveOps
 
         public void SetFov(float degrees)
         {
+            atOpening=false;
             if (!Ready || Halted) return;
             degrees = Mathf.Clamp(degrees, 6f, 76f);
             if (tracking) { zoomFactor = Mathf.Clamp(degrees / Mathf.Max(1f, fitFov), .2f, 4f); return; }
@@ -508,7 +513,9 @@ namespace TatweerXR.LiveOps
             target = reading = verdict = "";
             lastPosition = robot.position;
             ResetAssets();
+            BeginFixture();
             Node.MissionStarted();
+            if (IsGitex) Node.Event("inspection", "SIM inspection request · " + exhibition.Brief);
             Node.Event("mission", "Mission started · " + Script.mission + " · " + routeCount + " checkpoints · " + stops.Length + " assets monitored");
             // An autonomous patrol checks its drive, sensors and link at the dock before it leaves.
             departAt = manual ? 0 : Time.time + Script.departure;
@@ -834,8 +841,10 @@ namespace TatweerXR.LiveOps
             Asset follow = selected != null && !selectedByRobot && Vector3.Distance(robot.position, selected.anchor) < 90f ? selected : null;
             string on = "";
             float smooth, limit;
+            if (atOpening && !busy && follow==null) return;
             if (follow != null || busy)
             {
+                atOpening=false;
                 Vector3 point; float size;
                 if (follow != null && follow.Instrument) { point = follow.stop == index && busy ? TrackPoint() : stopAim[follow.stop]; size = stopBounds[follow.stop].size.magnitude; on = follow.profile.id; }
                 else if (follow != null)
@@ -854,6 +863,8 @@ namespace TatweerXR.LiveOps
                 // Frame the asset; stay wide when it is very close. An inspection opens wide and closes in as the scan runs.
                 fitFov = local.magnitude < 3.6f ? 60f : follow != null ? tight
                     : phase == Phase.Inspect ? Mathf.Lerp(50, tight, Mathf.SmoothStep(0, 1, scan * 2.2f)) : Mathf.Lerp(50, tight, .75f);
+                if (IsGitex && follow!=null && follow.Instrument)
+                    fitFov = Mathf.Clamp(2*Mathf.Atan(.48f/Mathf.Max(.6f,local.magnitude))*Mathf.Rad2Deg,7,44);
                 fovTarget = Mathf.Clamp(fitFov * zoomFactor, 4f, 76f);
                 tracking = true;
                 // The head is gyro-steady while it tracks: body rotation is cancelled at once.
@@ -890,6 +901,7 @@ namespace TatweerXR.LiveOps
             bool scanning = (phase == Phase.Inspect || phase == Phase.Alert) && !(alert.active && alert.state == "RESOLVED" && settle > 1.5f);
             bool marking = !scanning && selected != null && (selected.renderer || selected.Instrument);
             bool show = scanning || marking;
+            if (IsGitex) show=false;
             if (show != reticle.activeSelf) reticle.SetActive(show);
             if (!show) return;
             int key = scanning ? index : 1000 + selectionSerial;
@@ -919,6 +931,7 @@ namespace TatweerXR.LiveOps
         {
             if (!Ready) return;
             float dt = Time.deltaTime;
+            if (IsGitex && !paused) TatweerXR.Gitex.GitexClock.Advance(dt);
             UpdateDrive(dt);
             UpdateScenario(dt);
             UpdatePtz(dt);
@@ -942,6 +955,14 @@ namespace TatweerXR.LiveOps
                 autoAck = AutoAck, restartIn = phase == Phase.Complete || phase == Phase.Standby ? Mathf.Max(0, restartIn) : 0,
                 cp = index, total = routeCount, cps = checkpoints, alert = alert
             };
+            if (IsGitex)
+            {
+                state.simTime = TatweerXR.Gitex.GitexClock.TimeSeconds; state.simRun = TatweerXR.Gitex.GitexClock.Run;
+                state.playback = TatweerXR.Gitex.GitexClock.Playback;
+                state.proximityHold = GitexObstacleHold; state.proximitySector = GitexObstacleSector;
+                state.proximityValid = GitexSensorDataValid;
+                state.clearances = new[] {GitexFrontMetres,GitexRearMetres,GitexLeftMetres,GitexRightMetres};
+            }
             int done = 0;
             for (int i = 0; i < routeCount; i++) if (checkpoints[i].s >= 3) done++;
             state.done = done;

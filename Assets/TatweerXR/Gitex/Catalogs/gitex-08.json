@@ -1,0 +1,75 @@
+{
+    "sector": "Coastal plant exterior",
+    "title": "SIM · Coastal plant exterior",
+    "brief": "Inspect paving on the fictional public waterfront.",
+    "nextScene": "Gitex08_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-08",
+    "instruments": [
+        {
+            "id": "EXT-04",
+            "plate": "",
+            "label": "Promenade marker 04",
+            "metric": "",
+            "unit": "",
+            "check": "Can the facilities crew locate the paving edge from your photo?",
+            "task": "Inspect paving on the fictional public waterfront.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 9.0
+            },
+            "aim": {
+                "x": 1.4800000190734864,
+                "y": 0.10999999940395355,
+                "z": 11.0
+            },
+            "plateFoot": {
+                "x": 1.4800000190734864,
+                "y": 0.10999999940395355,
+                "z": 11.0
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "EXT-04",
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 9.0
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "EXT-04",
+            "label": "Promenade marker 04",
+            "question": "Can the facilities crew locate the paving edge from your photo?",
+            "hint": "Inspect paving on the fictional public waterfront.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

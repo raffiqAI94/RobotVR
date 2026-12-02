@@ -84,7 +84,23 @@
       </div>
       <div class="lower">
         <article class="panel log" data-panel="log"><div class="panel-head"><span class="eyebrow">Site log</span><span class="grow"></span><span class="mute small" id="eCount"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div><ol id="events"></ol></article>
-        <article class="panel evidence" data-panel="evidence"><div class="panel-head"><span class="eyebrow">Evidence</span><span class="grow"></span><span class="mute small" id="evCount"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div><div id="evidence"></div></article>
+        <article class="panel evidence" data-panel="evidence"><div class="panel-head"><span class="eyebrow">Evidence</span><span class="grow"></span><span class="mute small" id="evCount"></span><button class="fold" data-fold title="Show or hide this panel" aria-label="Show or hide this panel"></button></div><div id="simInspection" hidden>
+          <label>Simulator run <select id="simVariant"><option value="changed">Changed</option><option value="normal">Normal baseline</option><option value="inconclusive">Glare</option></select></label>
+          <button id="simReset">Start run</button> <button id="simSpeed" hidden>Time-lapse 24×</button>
+          <details><summary>Recorded clean comparison</summary><img id="simBaseline" alt="Clean comparison at the inspection stop" style="width:100%"></details>
+          <details><summary>Proximity rehearsal</summary><select id="simSector"><option>front</option><option>rear</option><option>left</option><option>right</option></select>
+          <button id="simCart">Crossing cart</button> <button id="simRemove">Clear lane</button> <button id="simRelease">Release hold</button>
+          <figure class="sim-footprint" id="simFootprint" aria-label="Robot-relative obstacle clearances">
+            <figcaption>Body clearance <span>0.50 m stop margin</span></figcaption>
+            <div class="sim-range front" id="simFrontRange"><span>Front LiDAR</span><b>—</b></div>
+            <div class="sim-range left" id="simLeftRange"><span>Left ultrasonic</span><b>—</b></div>
+            <div class="sim-envelope" aria-hidden="true"><i></i></div>
+            <div class="sim-range right" id="simRightRange"><span>Right ultrasonic</span><b>—</b></div>
+            <div class="sim-range rear" id="simRearRange"><span>Rear LiDAR</span><b>—</b></div>
+          </figure></details>
+          <p id="simStatus" role="status"></p><label>Operator observation <input id="simNote" maxlength="240"></label>
+          <button id="simCapture">Capture reviewed frame</button><button id="simReview">Finish review</button> <a href="/report/current" target="_blank">Open report</a>
+          </div><div id="evidence"></div></article>
       </div>
     </section>
 
@@ -210,7 +226,16 @@
   </div>
 </div>
 
-<div id="lightbox" class="overlay" hidden><img alt="Evidence frame"><div class="caption"></div></div>
+<div id="lightbox" class="overlay" role="dialog" aria-modal="true" aria-labelledby="frozenHeading" hidden>
+  <div class="evidence-dialog">
+    <div class="evidence-heading"><h2 id="frozenHeading">Captured frame</h2><button id="closeEvidence" type="button">Close</button></div>
+    <div class="evidence-panes">
+      <figure><img id="frozenImage" alt="Saved camera frame"><figcaption class="caption"></figcaption></figure>
+      <aside id="evidenceLive" hidden><h3>Live inspection camera</h3><canvas id="evidenceLiveFrame" aria-label="Current streamed PTZ view"></canvas><p id="evidenceLiveState"></p></aside>
+    </div>
+    <p id="evidenceCaptureTime"></p><p id="evidenceOperatorNote" hidden></p>
+  </div>
+</div>
 <canvas id="xr"></canvas>
 <script type="module" src="js/app.js"></script>
 </body>

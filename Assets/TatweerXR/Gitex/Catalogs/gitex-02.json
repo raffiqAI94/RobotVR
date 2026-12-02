@@ -1,0 +1,75 @@
+{
+    "sector": "Oil refinery",
+    "title": "SIM · Oil refinery",
+    "brief": "Inspect the pump joint and its base on two passes.",
+    "nextScene": "Gitex02_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-02",
+    "instruments": [
+        {
+            "id": "P-204",
+            "plate": "",
+            "label": "Pump P-204",
+            "metric": "",
+            "unit": "",
+            "check": "What changed on the pump base between observations?",
+            "task": "Inspect the pump joint and its base on two passes.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 11.869999885559082
+            },
+            "aim": {
+                "x": 5.630000114440918,
+                "y": 0.7799999713897705,
+                "z": 13.869999885559082
+            },
+            "plateFoot": {
+                "x": 5.630000114440918,
+                "y": 0.7799999713897705,
+                "z": 13.869999885559082
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "P-204",
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 11.869999885559082
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "P-204",
+            "label": "Pump P-204",
+            "question": "What changed on the pump base between observations?",
+            "hint": "Inspect the pump joint and its base on two passes.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

@@ -1,0 +1,75 @@
+{
+    "sector": "Gas turbine",
+    "title": "SIM · Gas turbine",
+    "brief": "Read the local differential-pressure dial and inspect the inlet.",
+    "nextScene": "Gitex05_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-05",
+    "instruments": [
+        {
+            "id": "GT-02",
+            "plate": "",
+            "label": "Intake GT-02",
+            "metric": "Differential pressure",
+            "unit": "kPa",
+            "check": "What pressure and visible inlet condition did you record?",
+            "task": "Read the local differential-pressure dial and inspect the inlet.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 8.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 11.240928649902344
+            },
+            "aim": {
+                "x": -3.2318708896636965,
+                "y": 2.640000104904175,
+                "z": 13.240928649902344
+            },
+            "plateFoot": {
+                "x": -3.2318708896636965,
+                "y": 2.640000104904175,
+                "z": 13.240928649902344
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "GT-02",
+            "landing": {
+                "x": -1.0,
+                "y": 0.0,
+                "z": 11.240928649902344
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "GT-02",
+            "label": "Intake GT-02",
+            "question": "What pressure and visible inlet condition did you record?",
+            "hint": "Read the local differential-pressure dial and inspect the inlet.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}

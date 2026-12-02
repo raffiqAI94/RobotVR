@@ -1,0 +1,37 @@
+{
+    "id": "gitex-05",
+    "name": "Gas turbine",
+    "tagline": "Simulator Mode · GITEX",
+    "mission": "SIM · Read the local differential-pressure dial and inspect the inlet.",
+    "robotName": "TATWEER ROVER R-01",
+    "robotObject": "InspectionRover",
+    "dockId": "",
+    "robotYaw": -90.0,
+    "departure": 1.0,
+    "route": [
+        "GT-02"
+    ],
+    "hide": [],
+    "sensors": [],
+    "incident": {
+        "at": "",
+        "severity": "",
+        "title": "",
+        "detail": "",
+        "metric": "",
+        "unit": "",
+        "response": "",
+        "crew": "",
+        "resolvedNote": "",
+        "fx": "",
+        "value": 0.0,
+        "limit": 0.0,
+        "resolved": 0.0,
+        "bandMin": 0.0,
+        "offset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}

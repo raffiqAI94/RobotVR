@@ -1,0 +1,104 @@
+{
+    "sector": "Desalination",
+    "title": "SIM · Desalination",
+    "brief": "Verify the train gauge, then observe the coupling and floor over time.",
+    "nextScene": "Gitex11_InspectionV8",
+    "mapLanding": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "sectorId": "gitex-11",
+    "instruments": [
+        {
+            "id": "RO-02",
+            "plate": "",
+            "label": "Train RO-02 / coupling C-02",
+            "metric": "Local pressure",
+            "unit": "bar",
+            "check": "Which coupling and reading would you include in the maintenance ticket?",
+            "task": "Verify the train gauge, then observe the coupling and floor over time.",
+            "prior": "",
+            "initial": 48.0,
+            "minimum": 0.0,
+            "maximum": 100.0,
+            "serviced": 48.0,
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 8.300000190734864
+            },
+            "aim": {
+                "x": 2.140000104904175,
+                "y": 1.3600000143051148,
+                "z": 10.300000190734864
+            },
+            "plateFoot": {
+                "x": 2.140000104904175,
+                "y": 1.3600000143051148,
+                "z": 10.300000190734864
+            }
+        },
+        {
+            "id": "C-02",
+            "plate": "",
+            "label": "Coupling C-02 and drip area",
+            "metric": "",
+            "unit": "",
+            "check": "Observe the coupling underside and the floor twice.",
+            "task": "Record whether the visible patch changes over time.",
+            "prior": "",
+            "initial": 0.0,
+            "minimum": 0.0,
+            "maximum": 0.0,
+            "serviced": 0.0,
+            "landing": {
+                "x": 0.550000011920929,
+                "y": 0.0,
+                "z": 9.25
+            },
+            "aim": {
+                "x": 2.140000104904175,
+                "y": 0.3799999952316284,
+                "z": 10.300000190734864
+            },
+            "plateFoot": {
+                "x": 2.140000104904175,
+                "y": 0.3799999952316284,
+                "z": 10.300000190734864
+            }
+        }
+    ],
+    "nodes": [
+        {
+            "name": "Start",
+            "landing": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "name": "RO-02",
+            "landing": {
+                "x": 0.4000000059604645,
+                "y": 0.0,
+                "z": 8.300000190734864
+            }
+        }
+    ],
+    "steps": [
+        {
+            "key": "RO-02",
+            "label": "Train RO-02 / coupling C-02",
+            "question": "Which coupling and reading would you include in the maintenance ticket?",
+            "hint": "Verify the train gauge, then observe the coupling and floor over time.",
+            "record": "Operator observation",
+            "options": [
+                "Review evidence",
+                "Request another view"
+            ],
+            "correct": 0
+        }
+    ]
+}
