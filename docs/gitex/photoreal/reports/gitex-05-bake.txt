@@ -3,4 +3,5 @@ sky drakensberg_solitary_mountain_puresky rotation -159.0 gain 1.91
 renderers: 6 lightmapped, 4 probe-lit (thin or very large), 4 moving; 0 meshes given lightmap UVs
 864 light probes, 4 reflection probes over Center: (4.99, 8.87, 13.71), Extents: (17.15, 8.96, 26.71)
 0 water meshes given planar UVs
+39 decals in 13 batches (0 errors, 0 warnings)
 bake succeeded in 12 s · lightmaps 2

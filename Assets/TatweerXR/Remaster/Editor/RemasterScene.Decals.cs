@@ -44,7 +44,7 @@ namespace TatweerXR.Remaster.EditorTools
 
         sealed class DecalQuad { public Vector3 c, n, ax, az; public float len, wid, strength; public Vector2 uvOff; public int rot; }
 
-        static void PlaceDecals(Plan plan, Transform env, Transform group, Report report, bool apply)
+        internal static void PlaceDecals(Plan plan, Transform env, Transform group, Report report, bool apply)
         {
             // Probe colliders: every enabled, visible ground-type renderer (layer 0, or Scenery marked RemasterGround).
             var probes = new Dictionary<Collider, MeshRenderer>();

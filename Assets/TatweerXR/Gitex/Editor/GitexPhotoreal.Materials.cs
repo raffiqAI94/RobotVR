@@ -47,7 +47,7 @@ namespace TatweerXR.Gitex.Editor
             if (imp.textureType != TextureImporterType.NormalMap) { imp.textureType = TextureImporterType.NormalMap; imp.wrapMode = TextureWrapMode.Repeat; imp.SaveAndReimport(); }
             var ripple = AssetDatabase.LoadAssetAtPath<Texture2D>(RippleNormal);
             // Settling basin: still, dark olive water that mirrors the sky. Sea: blue-green, a little rougher.
-            Water("coastal_basin", new Color(.05f, .065f, .04f), .95f, .14f, .4f, ripple);
+            Water("coastal_basin", new Color(.06f, .075f, .045f), .9f, .12f, .4f, ripple);
             Water("coastal_sea", new Color(.02f, .12f, .16f), .9f, .45f, .15f, ripple);
             AssetDatabase.SaveAssets();
             Debug.Log("Photoreal surfaces: " + Finishes.Length + " finishes textured, water x2");

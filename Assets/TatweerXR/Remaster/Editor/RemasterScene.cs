@@ -784,7 +784,7 @@ namespace TatweerXR.Remaster.EditorTools
             return r;
         }
 
-        sealed class Report
+        internal sealed class Report
         {
             readonly StringBuilder changes = new StringBuilder(), errors = new StringBuilder(), warnings = new StringBuilder(), notes = new StringBuilder();
             readonly string site, mode;

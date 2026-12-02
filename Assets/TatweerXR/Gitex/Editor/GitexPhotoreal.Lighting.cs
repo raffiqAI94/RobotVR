@@ -197,6 +197,7 @@ namespace TatweerXR.Gitex.Editor
                 }
             log.Add(positions.Count + " light probes, " + reflections + " reflection probes over " + new Bounds((min + max) / 2, max - min));
             log.Add(PlanarWaterUVs(env) + " water meshes given planar UVs");
+            log.Add(PlaceSectorDecals(n, env));
 
             // Hall lighting: a baked lamp under every high-bay fixture (no run-time cost; the two realtime fill lights
             // stay as they were). Without them the membrane hall read as a dark shed.
