@@ -279,3 +279,15 @@ screen). Robot off, bridge untouched. Checks on final code: companion 19 of 20 (
 of 32 (the mock had stopped, pictures 0.01 % apart); just before the last visual changes: drive 37, link 7, page 15, guide 25, screen link
 13, network change 12, share 12 (these now fail on any station error). Not tested: a Quest, the real robot.
 Back to real15 (works with this station): `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_190955-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261201_190955-code.tar.zst`
+
+## Production release, 2026-12-02 19:59 — 12 GITEX sectors + streaming fixes (approved: "switch it")
+
+`Staging/rc-20261202-stream1`: player 325ea2d (15 sites, same player as rc-20261202-gitex1, which was never released on its own);
+code 58431a8 (39 files; new web/js/diag.js). Encoder buffer 66 ms, NVENC p1, delay-based link fitting, diagnostics overlay
+(` key, /api/diag), headset refresh/missed-frame reports. Old encoder behaviour without a rollback: set TATWEER_VBV_MS=0
+TATWEER_NVENC_PRESET=p4 TATWEER_QUEUE_MS=0 for the gateway. Nobody was connected. Robot bridge and station not touched.
+Checks: rehearsal (rollback 10 s), production after the switch: 58 fps, p1 / 1188k buffer, 15 sites, operator page
+decoding 60 fps at 17 ms, real.html and mirror.html load without errors; stream matrix and soak in docs/streaming/README.md.
+Not tested: a Quest.
+Back to real16 (2026-12-01 19:10):
+`rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261202_195909-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261202_195909-code.tar.zst`

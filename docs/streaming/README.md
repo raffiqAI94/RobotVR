@@ -88,7 +88,12 @@ A fair test needs the Mac on a direct Tailscale path, or root for `netem`.
 ## 7. Long run (2 h, staging)
 
 `RemasterPipeline/qa/stream/soak.sh`: 12 × 10 min, a different site each block, memory logged every minute.
-Results: `Captures/stream-audit-20261202/soak/` (filled in when the run ends).
+Stopped after 1 h 21 min (9 blocks) for the production release. 9 sites, std 60 fps, fast link: render 57–60 fps,
+capture → on screen p50 25–32 ms, p99 35–44 ms, worst frame 110 ms; 0 frames skipped, 0 decoder errors, every site ready in
+under 2 s. Memory over 80 min: robot node 1003 → 1032 MB RSS (+3 %, flat after the first site changes), VRAM 1319 → 1034 MB,
+gateway 1106 → 1107 MB: no growth trend. Results: `Captures/stream-audit-20261202/soak/`.
+
+**Released to production 2026-12-02 19:59** as `rc-20261202-stream1` (with the 12 GITEX sectors).
 
 ## 8. Rollback
 
