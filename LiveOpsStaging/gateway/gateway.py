@@ -88,9 +88,15 @@ class Client:
         self.ack_seen = 0.0
         self.visible = True
         self.delay_ms = None                     # capture -> received by the page, on this machine's clock
+        # Delay-based link fitting (2026-12-02): this second's capture->confirmed delays, and per-second medians and minima
+        # over the last minute. A median well above the minute's minimum means frames are queueing somewhere on the way.
+        self.delays_now = []
+        self.delay_med = collections.deque(maxlen=60)
+        self.delay_min = collections.deque(maxlen=60)
         self.behind = collections.deque(maxlen=12)   # one entry per second: did this page fall behind in it
         self.dropped_at_tick = 0
         self.last_ack_at = 0.0
+        self.diag = None
 
     def allowed_ms(self):
         return 450 + min(float(self.rtt or 0), 400)
@@ -119,8 +125,19 @@ class Client:
             delay = now_ms() - captured
             if 0 <= delay < 30000:
                 self.delay_ms = delay if self.delay_ms is None else self.delay_ms * 0.8 + delay * 0.2
+                self.delays_now.append(delay)
         while self.delivered and now - self.delivered[0][0] > 4:
             self.delivered.popleft()
+
+    def queueing(self, limit_ms):
+        """Once a second: did frames wait in a queue on the way to this page (median delay this second more than
+        `limit_ms` above the lowest delay of the last minute)? A link filled to the brim adds this standing delay long
+        before any frame has to be skipped."""
+        d, self.delays_now = sorted(self.delays_now), []
+        if len(d) < 3:
+            return False
+        self.delay_med.append(d[len(d) // 2]); self.delay_min.append(d[0])
+        return len(self.delay_min) >= 5 and self.delay_med[-1] - min(self.delay_min) > limit_ms
 
     def delivered_kbps(self):
         """What reached the page over the last 4 s."""
@@ -406,6 +423,10 @@ class Hub:
                         client.on_ack(int(data.get("n", -1)), data.get("v", 1) != 0)
                     except (TypeError, ValueError):
                         pass
+                elif data.get("t") == "diag":
+                    # what a headset measures about itself once a second (refresh, missed refreshes, delay), for /api/diag
+                    client.diag = {k: data.get(k) for k in ("hz", "fps", "missed", "lag", "decode")}
+                    client.diag["at"] = time.time()
                 elif data.get("t") == "ping":
                     client.offer(json.dumps({"t": "pong", "t0": data.get("t0"), "t1": now_ms()}))
                 elif data.get("t") == "hello":
@@ -591,8 +612,11 @@ class Hub:
                     "-b:v", "%dk" % kbps, "-maxrate", "%dk" % kbps, "-bufsize", "%dk" % (kbps // 2)]
         else:
             # -delay 0: hand every frame back as soon as it is encoded (the default queues about three frames)
-            cmd += ["-c:v", "h264_nvenc", "-preset", "p4", "-tune", "ull", "-zerolatency", "1", "-delay", "0", "-rc", "cbr",
-                    "-b:v", "%dk" % kbps, "-maxrate", "%dk" % kbps, "-bufsize", "%dk" % (kbps // 2),
+            # VBV of --vbv-ms (default 66 ms, 2026-12-02): keyframes ~50 kB instead of ~250 kB at 18 Mbit/s, so a keyframe no
+            # longer holds up a 20 Mbit/s link for 100+ ms once a second. 0 = the earlier half-second buffer.
+            vbv = int(kbps * a.vbv_ms / 1000) if a.vbv_ms > 0 else kbps // 2
+            cmd += ["-c:v", "h264_nvenc", "-preset", a.nvenc_preset, "-tune", "ull", "-zerolatency", "1", "-delay", "0", "-rc", "cbr",
+                    "-b:v", "%dk" % kbps, "-maxrate", "%dk" % kbps, "-bufsize", "%dk" % vbv,
                     "-g", str(fps), "-bf", "0", "-profile:v", "high", "-strict_gop", "1", "-forced-idr", "1"]
         cmd += ["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
                 "-vsync", "0", "-flush_packets", "1", "-f", "flv", "-flvflags", "no_duration_filesize", "pipe:1"]
@@ -633,7 +657,8 @@ class Hub:
         for c in self.clients:
             if not c.acks:
                 continue
-            c.behind.append(c.dropped > c.dropped_at_tick or c.lagging())
+            queued = c.queueing(self.args.queue_ms) if self.args.queue_ms > 0 else False
+            c.behind.append(c.dropped > c.dropped_at_tick or c.lagging() or queued)
             c.dropped_at_tick = c.dropped
             # Only an operator page on screen that keeps confirming frames tells us about its link. A hidden tab or a
             # headset taken off (asleep) confirms late or not at all: it still has frames skipped, but never sets the rate.
@@ -834,6 +859,68 @@ class Hub:
                                   "tls": self.args.tls_port, "relay": self.relay,
                                   "site": json.loads(self.site).get("name") if self.site else None})
 
+    async def _probe(self, key, ttl, cmd, timeout=4):
+        """Output of a small system command, cached for `ttl` seconds (diagnostics only: never on the frame path)."""
+        cache = self.__dict__.setdefault("_probes", {})
+        hit = cache.get(key)
+        if hit and time.time() - hit[0] < ttl:
+            return hit[1]
+        out = None
+        try:
+            proc = await asyncio.create_subprocess_exec(*cmd, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+            out = (await asyncio.wait_for(proc.communicate(), timeout))[0].decode(errors="replace")
+        except Exception:
+            out = None
+        cache[key] = (time.time(), out)
+        return out
+
+    async def diag(self, request):
+        """Diagnostics overlay (diag.js): what each stage of the stream measures right now. Loopback-cheap; the GPU and
+        Tailscale probes are cached (2 s, 10 s) and only run while someone has the overlay open."""
+        gpu = None
+        smi = shutil.which("nvidia-smi")
+        if smi:
+            out = await self._probe("gpu", 2, [smi, "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,encoder.stats.sessionCount,encoder.stats.averageFps,encoder.stats.averageLatency",
+                                               "--format=csv,noheader,nounits"])
+            try:
+                u, t, mu, mt, es, ef, el = [x.strip() for x in out.splitlines()[0].split(",")]
+                gpu = {"util": int(u), "temp": int(t), "vram_used_mb": int(mu), "vram_total_mb": int(mt), "nvenc_sessions": int(es), "nvenc_fps": int(ef), "nvenc_latency_us": int(el)}
+            except Exception:
+                gpu = None
+        peers = {}
+        ts = shutil.which("tailscale")
+        if ts:
+            out = await self._probe("tailscale", 10, [ts, "status", "--json"])
+            try:
+                for p in (json.loads(out).get("Peer") or {}).values():
+                    path = "direct" if p.get("CurAddr") else ("relay " + p["Relay"]) if p.get("Relay") else "unknown"
+                    for ip in p.get("TailscaleIPs") or []:
+                        peers[ip] = {"name": p.get("HostName"), "path": path, "online": p.get("Online")}
+            except Exception:
+                pass
+        v = self.video or {}
+        clients = []
+        for c in self.clients:
+            ip = (c.name or "").split("%")[0]
+            clients.append({"device": c.device, "role": c.role, "view": c.kind, "address_kind": "loopback" if ip.startswith("127.") or ip == "::1" else "tailnet" if ip in peers else "other",
+                            "tailscale": peers.get(ip), "relay_page": bool(self.relay) and ip.startswith("127."),
+                            "delay_ms": round(c.delay_ms) if c.delay_ms is not None else None,
+                            "delay_floor_ms": round(min(c.delay_min)) if c.delay_min else None,
+                            "skipped": c.dropped, "inflight": len(c.inflight), "queue": c.queue.qsize(),
+                            "received_kbps": round(c.delivered_kbps()) if c.acks else None, "link_kbps": round(c.link_kbps()) if c.acks else None,
+                            "rtt_ms": c.rtt, "headset": c.diag if c.diag and time.time() - c.diag.get("at", 0) < 5 else None})
+        try:
+            state = json.loads(self.state) if self.state else None
+        except ValueError:
+            state = None
+        return web.json_response({
+            "at": now_ms(), "transport": "websocket + webcodecs", "encoder": self.encoder_name if self.encoder else None,
+            "encoder_settings": {"preset": None if (self.encoder_name or "").startswith("x264") else self.args.nvenc_preset, "vbv_ms": self.args.vbv_ms, "gop": v.get("fps"), "queue_ms": self.args.queue_ms},
+            "video": {k: v.get(k) for k in ("w", "h", "fps", "kbps", "quality", "codec")}, "cap_kbps": self.kbps_cap,
+            "sent": self.stats, "capture_to_encoded_ms": round(self.pipeline_ms, 1) if self.pipeline_ms is not None else None,
+            "robot": {"connected": self.unity is not None, "render_fps": (state or {}).get("rfps"), "work_ms": (state or {}).get("workMs")},
+            "pairing": self.pairing, "gpu": gpu, "clients": clients})
+
     async def client_history(self, request):
         return web.Response(text="\n".join(self.client_log) + "\n")
 
@@ -904,6 +991,9 @@ async def main():
     parser.add_argument("--local-only", action="store_true", help="listen on loopback only (staging): no Tailscale address, no HTTPS")
     parser.add_argument("--kbps", type=int, default=0, help="override the bitrate requested by the robot node")
     parser.add_argument("--software", action="store_true", help="encode on the CPU instead of NVENC")
+    parser.add_argument("--vbv-ms", type=int, default=int(os.environ.get("TATWEER_VBV_MS", "66")), help="encoder buffer in ms of bitrate (0 = half a second, before 2026-12-02)")
+    parser.add_argument("--nvenc-preset", default=os.environ.get("TATWEER_NVENC_PRESET", "p1"), help="NVENC preset (p4 before 2026-12-02)")
+    parser.add_argument("--queue-ms", type=int, default=int(os.environ.get("TATWEER_QUEUE_MS", "60")), help="standing delay that counts as falling behind (0 = off, before 2026-12-02)")
     parser.add_argument("--no-vr-focus", action="store_true", help="headset sessions keep the operator's stream instead of the VR focus stream")
     parser.add_argument("--guide", action="store_true",
                         help="start with the assistant's spoken guidance on (unattended booth loop). Without it the assistant "
@@ -926,6 +1016,7 @@ async def main():
     app.router.add_get("/ws", hub.ws_handler)
     app.router.add_get("/api/status", hub.status)
     app.router.add_get("/api/clients", hub.client_history)
+    app.router.add_get("/api/diag", hub.diag)
     app.router.add_get("/api/relay", hub.register_relay)
     app.router.add_get("/connect.sh", hub.connect_script)
     from extras import Extras

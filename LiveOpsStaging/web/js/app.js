@@ -4,6 +4,7 @@ import { sound, unlockAudio, prepareMic, talkDown, talkUp, stopTalking, ask, set
 import { drawMap, mapPick } from './map.js';
 import { Surround } from './surround.js';
 import { startHeadset, startSimulation, startMirror, headsetSupport } from './xr.js';
+import './diag.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);

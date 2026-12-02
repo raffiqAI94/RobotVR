@@ -39,3 +39,4 @@ web/assets/gitex-baselines/gitex-09.jpg
 web/assets/gitex-baselines/gitex-10.jpg
 web/assets/gitex-baselines/gitex-11.jpg
 web/assets/gitex-baselines/gitex-12.jpg
+web/js/diag.js

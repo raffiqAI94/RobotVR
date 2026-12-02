@@ -1,0 +1,62 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>stream bench (WebRTC)</title>
+<video id="v" muted playsinline autoplay style="width:640px"></video>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// The WebRTC counterpart of bench.html: same records per frame. Arrival = receiveTime (last packet of the frame),
+// decoded = presentationTime (frame ready for the compositor), shown = after texImage2D of the video into a WebGL texture
+// inside the requestVideoFrameCallback (what a headset would do). Capture time comes from the relay's data channel,
+// keyed by the RTP timestamp. Robot and page share this machine's clock.
+const Q = new URLSearchParams(location.search);
+const R = window.R = { frames: [], rafs: [], errors: [], video: null, offset: 0, stats: [], rtt: [] };
+const wall = () => performance.timeOrigin + performance.now();
+const toWall = (t) => performance.timeOrigin + t;
+const caps = new Map();
+const gl = document.getElementById('c').getContext('webgl2');
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+const v = document.getElementById('v');
+let lastRaf = 0;
+function raf(t) { if (lastRaf) R.rafs.push(t - lastRaf); lastRaf = t; requestAnimationFrame(raf); }
+requestAnimationFrame(raf);
+
+function onFrame(now, md) {
+  const t0 = performance.now();
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
+  const cap = caps.get(md.rtpTimestamp);
+  if (cap != null) R.frames.push({ cap, arr: md.receiveTime ? toWall(md.receiveTime) : null, dec: toWall(md.presentationTime), shown: wall(), upload: performance.now() - t0, w: md.width, n: md.presentedFrames });
+  else R.unmatched = (R.unmatched || 0) + 1;
+  v.requestVideoFrameCallback(onFrame);
+}
+
+async function start() {
+  const pc = window.pc = new RTCPeerConnection();
+  const tr = pc.addTransceiver('video', { direction: 'recvonly' });
+  const caps0 = RTCRtpReceiver.getCapabilities('video').codecs;
+  const h264 = caps0.filter((c) => c.mimeType === 'video/H264');
+  tr.setCodecPreferences([...h264.filter((c) => /profile-level-id=64/.test(c.sdpFmtpLine || '')), ...h264.filter((c) => !/profile-level-id=64/.test(c.sdpFmtpLine || ''))]);
+  const ch = pc.createDataChannel('meta', { ordered: false, maxRetransmits: 0 });
+  ch.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'f') { caps.set(m.r, m.c); if (caps.size > 600) caps.delete(caps.keys().next().value); }
+    else if (m.t === 'video') R.video = m;
+  };
+  pc.ontrack = (e) => {
+    if (Q.get('jb') !== 'default') { try { e.receiver.jitterBufferTarget = 0; } catch (err) { R.errors.push('jbt ' + err); } try { e.receiver.playoutDelayHint = 0; } catch (err) { } }
+    v.srcObject = new MediaStream([e.track]); v.play().catch((err) => R.errors.push(String(err)));
+    v.requestVideoFrameCallback(onFrame);
+  };
+  await pc.setLocalDescription(await pc.createOffer());
+  await new Promise((ok) => { if (pc.iceGatheringState === 'complete') ok(); pc.onicegatheringstatechange = () => pc.iceGatheringState === 'complete' && ok(); setTimeout(ok, 2000); });
+  const res = await fetch(Q.get('relay') || 'http://127.0.0.1:8702/offer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sdp: pc.localDescription.sdp, type: pc.localDescription.type }) });
+  await pc.setRemoteDescription(await res.json());
+  setInterval(async () => {
+    const s = await pc.getStats(); s.forEach((r) => {
+      if (r.type === 'inbound-rtp' && r.kind === 'video') R.stats.push({ at: wall(), jbDelay: r.jitterBufferDelay, jbCount: r.jitterBufferEmittedCount, jbTarget: r.jitterBufferTargetDelay, dropped: r.framesDropped, decoded: r.framesDecoded, lost: r.packetsLost, freezes: r.freezeCount, nack: r.nackCount, pli: r.pliCount, impl: r.decoderImplementation, power: r.powerEfficientDecoder, codec: r.codecId, decodeTime: r.totalDecodeTime, fps: r.framesPerSecond });
+      if (r.type === 'candidate-pair' && r.nominated && r.currentRoundTripTime != null) R.rtt.push(r.currentRoundTripTime * 1000);
+    });
+  }, 1000);
+}
+start().catch((e) => R.errors.push(String(e)));
+</script>

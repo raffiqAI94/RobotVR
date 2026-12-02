@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>stream bench</title>
+<canvas id="c" width="1280" height="720"></canvas>
+<script>
+// A measuring client for the simulator stream, outside the product pages. It behaves like net.js (operator role, frame
+// acks every 40 ms, skips to the next keyframe when the decoder falls behind) and records for every frame:
+// capture time on the robot, arrival here, decoded here, and the moment it was uploaded to a WebGL texture inside a
+// requestAnimationFrame callback (what the headset does each refresh). All on one clock (offset from ping/pong).
+const Q = new URLSearchParams(location.search);
+const R = window.R = { frames: [], states: [], stats: [], rafs: [], errors: [], video: null, offset: 0, rtt: [] };
+const wall = () => performance.timeOrigin + performance.now();
+let bestRtt = 1e9, dec = null, needKey = true, latest = null, ackN = -1, ackAt = 0, ackTimer = 0;
+const meta = new Map();
+const gl = document.getElementById('c').getContext('webgl2');
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+
+function sendAck() { if (ackTimer) { clearTimeout(ackTimer); ackTimer = 0; } ackAt = performance.now(); ws.send(JSON.stringify({ t: 'ack', n: ackN, v: 1 })); }
+function confirmFrame(n) { ackN = n; if (performance.now() - ackAt >= 40) sendAck(); else if (!ackTimer) ackTimer = setTimeout(sendAck, 40); }
+
+function makeDecoder(codec) {
+  if (dec && dec.state !== 'closed') try { dec.close(); } catch (e) { }
+  needKey = true;
+  dec = new VideoDecoder({
+    output(f) {
+      const m = meta.get(f.timestamp); if (m) { m.dec = wall() + R.offset; m.q = dec.decodeQueueSize; }
+      if (latest) latest.f.close();
+      latest = { f, m };
+    },
+    error(e) { R.errors.push(String(e.message)); setTimeout(() => makeDecoder(codec), 100); },
+  });
+  dec.configure({ codec, optimizeForLatency: true, hardwareAcceleration: Q.get('hw') || 'no-preference' });
+}
+
+let lastRaf = 0;
+function raf(t) {
+  if (lastRaf) R.rafs.push(t - lastRaf);
+  lastRaf = t;
+  if (latest) {
+    const { f, m } = latest; latest = null;
+    const t0 = performance.now();
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f);
+    f.close();
+    if (m) { m.shown = wall() + R.offset; m.upload = performance.now() - t0; }
+  }
+  requestAnimationFrame(raf);
+}
+requestAnimationFrame(raf);
+
+const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+ws.binaryType = 'arraybuffer';
+ws.onopen = () => {
+  ws.send(JSON.stringify({ t: 'hello', kind: Q.get('kind') || 'screen', bench: 1 }));
+  setInterval(() => ws.send(JSON.stringify({ t: 'ping', t0: wall() })), 500);
+  if (Q.get('quality')) setTimeout(() => ws.send(JSON.stringify({ cmd: 'quality', s: Q.get('quality') })), 500);
+};
+ws.onmessage = (e) => {
+  if (typeof e.data === 'string') {
+    const msg = JSON.parse(e.data);
+    if (msg.t === 'video') { R.video = msg; makeDecoder(msg.codec || 'avc1.640034'); }
+    else if (msg.t === 'pong') { const rtt = wall() - msg.t0; R.rtt.push(rtt); if (rtt <= bestRtt) { bestRtt = rtt; R.offset = msg.t1 - (msg.t0 + rtt / 2); } }
+    else if (msg.t === 'state') R.states.push({ at: wall(), rfps: msg.rfps, workMs: msg.workMs, q: msg.quality });
+    else if (msg.t === 'stats') R.stats.push({ at: wall(), fps: msg.fps, kbps: msg.kbps, siteMs: msg.siteMs, cap: msg.cap });
+    return;
+  }
+  const v = new DataView(e.data), type = v.getUint8(0);
+  if (type < 1 || type > 3) return;
+  const n = v.getUint32(4, true), cap = v.getFloat64(8, true), key = (v.getUint8(1) & 1) === 1;
+  confirmFrame(n);
+  const m = { n, cap, arr: wall() + R.offset, key, bytes: e.data.byteLength };
+  R.frames.push(m);
+  if (!dec || dec.state !== 'configured') return;
+  if (needKey && !key) { m.skipped = 1; return; }
+  if (dec.decodeQueueSize > 8) { needKey = true; m.skipped = 1; return; }
+  needKey = false;
+  const ts = Math.round(cap * 1000);
+  meta.set(ts, m); if (meta.size > 240) meta.delete(meta.keys().next().value);
+  const head = type === 3 ? 48 : type === 2 ? 40 : 28;
+  dec.decode(new EncodedVideoChunk({ type: key ? 'key' : 'delta', timestamp: ts, data: new Uint8Array(e.data, head) }));
+};
+</script>

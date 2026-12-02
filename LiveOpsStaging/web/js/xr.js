@@ -594,8 +594,12 @@ export async function startHeadset(canvas, mode, onEnd) {
   deck.floorSpace = floorSpace;
   const v = store.video;
   report('info', 'headset session started · ' + mode + ' · blend ' + session.environmentBlendMode + ' · ' + (floorSpace ? 'floor' : 'local') + ' space · scale ' + Math.min(1.3, native).toFixed(2)
-    + ' · stream ' + (v ? v.w + 'x' + v.h + '@' + v.fps + ' ' + (v.quality || '') : 'none') + ' · surround ' + (tile('pano') ? 'yes' : 'no') + ' · microphone ' + (sound.micReady ? 'ready' : 'off') + (store.build ? ' · build ' + store.build : ''));
+    + ' · stream ' + (v ? v.w + 'x' + v.h + '@' + v.fps + ' ' + (v.quality || '') : 'none') + ' · surround ' + (tile('pano') ? 'yes' : 'no') + ' · microphone ' + (sound.micReady ? 'ready' : 'off') + (store.build ? ' · build ' + store.build : '')
+    + ' · refresh ' + (session.frameRate || '?') + ' Hz (offered ' + (session.supportedFrameRates ? Array.from(session.supportedFrameRates).join('/') : 'n/a') + ')');
   const held = new Map();
+  // Headset refresh as measured, and missed refreshes (an interval over 1.5 nominal), for the diagnostics overlay
+  const nominalMs = () => 1000 / (session.frameRate || 90);
+  let missed = 0, secFrames = 0, secMissed = 0, secStart = 0;
   let lastSend = 0, lastAim = 0, lastHead = 0, lastMode = 0, headMatrix = null, frames = 0, failed = false, slow = 0, lastTime = 0;
   let lastStick = 0, lastDrive = null, stoppedAt = -1e9, dropped = false, driving = false, alertWas = '', aimSent = null;
   // what the session was like, for the site log
@@ -620,6 +624,7 @@ export async function startHeadset(canvas, mode, onEnd) {
     const s = (ms) => Math.round(ms / 1000) + ' s', lag = tally.lag;
     return 'session summary · ' + s(performance.now() - tally.started) + ' · delay ' + (lag[3] ? Math.round(lag[0]) + '–' + Math.round(lag[1]) + ' ms, mean ' + Math.round(lag[2] / lag[3]) : 'n/a')
       + ' · slow frames ' + slow + '/' + frames + ' · pictures held 1/2/3/4/5+ refreshes ' + tally.held.slice(1).join('/') + ', never shown ' + tally.unshown
+      + ' · refresh ' + (session.frameRate || '?') + ' Hz, missed ' + missed + '/' + frames
       + ' · focus window moves ' + tally.moves + (tally.untagged ? ', untagged frames ' + tally.untagged : '') + ' · video '+ (store.frame ? store.frame.displayWidth + 'x' + store.frame.displayHeight : 'not decoding') + ' decoding at ' + (tally.decode[0] === Infinity ? 'n/a' : tally.decode[0] + '–' + tally.decode[1]) + ' fps'
       + ' · driving ' + s(tally.driven) + ' · stick let go ' + tally.stops + '× (' + tally.blips + ' pushed again within 0.7 s) · controller dropouts ' + tally.dropouts
       + ' · centred on a wearer ' + tally.worn + '× · presses ' + tally.presses + ' · spoke to assistant ' + tally.talks + '× · zooming ' + s(tally.zoomed) + (store.build ? ' · build ' + store.build : '');
@@ -659,6 +664,13 @@ export async function startHeadset(canvas, mode, onEnd) {
     store.renderAt = performance.now();
     const step = lastTime ? Math.min(100, time - lastTime) : 0;
     if (lastTime && time - lastTime > 20) slow++;
+    if (lastTime && time - lastTime > 1.5 * nominalMs()) { missed++; secMissed++; }
+    secFrames++;
+    if (!secStart) secStart = time;
+    else if (time - secStart >= 1000) {
+      tell({ t: 'diag', hz: session.frameRate || null, fps: Math.round(secFrames * 1000 / (time - secStart)), missed: secMissed, lag: store.latency != null ? Math.round(store.latency) : null, decode: store.decodeFps });
+      secStart = time; secFrames = 0; secMissed = 0;
+    }
     lastTime = time;
     watchPictures();
     if (store.latency != null && frames % 9 === 0) { const l = tally.lag; l[0] = Math.min(l[0], store.latency); l[1] = Math.max(l[1], store.latency); l[2] += store.latency; l[3]++; }
