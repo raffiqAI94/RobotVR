@@ -2,7 +2,7 @@
 set -euo pipefail
 project=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$project"
-export STAGING_PLAYER=gitex-exhibit
+export STAGING_PLAYER=gitex-release
 export STAGING_DATA="$project/Staging/gitex-data-exhibit"
 export TATWEER_REAL_STATION=http://127.0.0.1:9
 stage=LiveOpsStaging/scripts/staging.sh

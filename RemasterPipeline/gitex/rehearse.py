@@ -180,6 +180,12 @@ async def check(session, receiver, page, sector, folder):
     raw=json.loads(await read_http(session,"/api/status"))
     meta["reportSHA256"]=hashlib.sha256(html).hexdigest()
     meta["stream"]={k:raw.get(k) for k in ("encoder","video","stats")}
+    if sector.startswith("gitex-"):
+        await page.goto(BASE+"/?simxr=vr&view=1")
+        await page.wait_for_selector("body.sim.headset",timeout=10000)
+        await asyncio.sleep(1.8)
+        await page.screenshot(path=str(folder/"headset-browser-preview.png"))
+        await page.goto(BASE)
     (folder/"receiver.json").write_text(json.dumps(meta,indent=2))
     (folder/"failure.txt").unlink(missing_ok=True)
     print(sector,meta["stationary"],meta["end"],flush=True)

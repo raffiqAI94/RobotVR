@@ -81,9 +81,9 @@ namespace TatweerXR.Gitex.Editor
             const int segments=100;
             for(int i=0;i<segments;i++){
                 float a=i*2*Mathf.PI/segments,b=(i+1)*2*Mathf.PI/segments;
-                works.Quad(Ground,At(a,r-.17f,rim),At(b,r-.17f,rim),At(b,r-.17f,-.58f),At(a,r-.17f,-.58f));
+                works.Quad(Ground,At(b,r-.17f,rim),At(a,r-.17f,rim),At(a,r-.17f,-.58f),At(b,r-.17f,-.58f));
                 works.Quad("concrete_kerb",At(a,r+.16f,rim),At(a,r-.17f,rim),At(b,r-.17f,rim),At(b,r+.16f,rim));
-                works.Quad(Ground,At(b,r+.16f,rim),At(a,r+.16f,rim),At(a,r+.16f,-.10f),At(b,r+.16f,-.10f));
+                works.Quad(Ground,At(a,r+.16f,rim),At(b,r+.16f,rim),At(b,r+.16f,-.10f),At(a,r+.16f,-.10f));
                 works.Quad("concrete",At(a,r+.15f,-.005f),At(b,r+.15f,-.005f),At(b,r+2.4f,-.005f),At(a,r+2.4f,-.005f));
                 works.Quad("gravel",At(a,r+2.4f,-.045f),At(b,r+2.4f,-.045f),At(b,120,-.045f),At(a,120,-.045f));
                 works.Beam(Steel,At(a,r,trackY),At(b,r,trackY),.08f,.032f);

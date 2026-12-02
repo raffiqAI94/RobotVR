@@ -166,8 +166,16 @@ namespace TatweerXR.Gitex.Editor
             Directory.CreateDirectory(GitexCatalog.ScenesPath);
             Directory.CreateDirectory(Catalogs);
             AssetDatabase.Refresh();
-            CopyRover();
-            foreach (int number in new[]{3,11,1,2,4,5,6,7,8,9,10,12}) Generate(GitexCatalog.Sectors[number-1]);
+            string[] args=Environment.GetCommandLineArgs();
+            int single=Array.IndexOf(args,"-gitexRegenerateSector");
+            if (single >= 0) {
+                if (single+1>=args.Length || !int.TryParse(args[single+1],out int number) || number<1 || number>12)
+                    throw new ArgumentException("Expected a sector number between 1 and 12");
+                Generate(GitexCatalog.Sectors[number-1]);
+            } else {
+                CopyRover();
+                foreach (int number in new[]{3,11,1,2,4,5,6,7,8,9,10,12}) Generate(GitexCatalog.Sectors[number-1]);
+            }
             AssetDatabase.SaveAssets();
             TatweerXR.Remaster.EditorTools.RemasterBuild.BuildStaging();
         }
