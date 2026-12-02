@@ -53,7 +53,8 @@ namespace TatweerXR.Remaster.EditorTools
                 for (int i = 0; i < mats.Length; i++)
                 {
                     string id = mats[i] ? mats[i].name : "";
-                    var library = AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot + id + ".mat");
+                    var library = AssetDatabase.LoadAssetAtPath<Material>(MaterialRoot + id + ".mat")
+                        ?? AssetDatabase.LoadAssetAtPath<Material>("Assets/TatweerXR/Gitex/CoastalAssets/" + id + ".mat");   // GITEX finishes (airframe, coastal_glazing)
                     if (library) mats[i] = library;
                     else Debug.LogWarning("Remaster import: no library material '" + id + "' for " + assetPath + " (" + renderer.name + ")");
                 }
