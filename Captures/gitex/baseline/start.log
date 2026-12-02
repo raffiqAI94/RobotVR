@@ -1,0 +1,5 @@
+staging gateway started (http://127.0.0.1:8700, tts off)
+staging robot node started
+staging gateway    running (pid 2206482)
+staging robot node running (pid 2206483)
+site link          {"robot": true, "encoder": "NVENC (GPU)", "video": {"w": 2880, "h": 1800, "fps": 60, "kbps": 18000, "pix": "nv12", "quality": "std", "layout": {"pano": {"x": 0, "y": 0, "w": 2880, "h": 1080, "az": [-110, 110], "el": [40, -50]}, "ptz": {"x": 0, "y": 1080, "w": 1280, "h": 720}, "thermal": {"x": 1280, "y": 1080, "w": 800, "h": 450}, "uav": {"x": 2080, "y": 1080, "w": 800, "h": 450}}}, "stats": {"kbps": 0, "fps": 0}, "seq": 0, "pairing": {"stale": 0, "not_returned": 0, "waited": 0, "unpaired": 0}, "siteMs": null, "clients": [], "cap_kbps": null, "tls": 0, "relay": null, "site": "UAE Oil Refinery"}

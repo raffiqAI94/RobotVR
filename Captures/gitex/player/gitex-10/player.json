@@ -1,0 +1,108 @@
+{
+    "site": "gitex-10",
+    "unity": "6000.3.28f1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "pipeline": "UniversalRenderPipelineAsset",
+    "quality": "std",
+    "utc": "2026-12-02T10:19:02.7123870Z",
+    "poseSource": "QA:ReferenceCamera",
+    "nav": "",
+    "run": "8f69f1a663c7438d9e32623dd3474e2e",
+    "width": 1024,
+    "height": 510,
+    "verticalFov": 61.4900016784668,
+    "loadSeconds": 0.0928955078125,
+    "visitSeconds": 12.241424560546875,
+    "robotHeading": 331.0169677734375,
+    "eye": {
+        "x": 2.549999952316284,
+        "y": 1.4579999446868897,
+        "z": 3.9179999828338625
+    },
+    "rotation": {
+        "x": 348.2309875488281,
+        "y": 331.0169982910156,
+        "z": 0.0
+    },
+    "robot": {
+        "x": 2.549999952316284,
+        "y": 0.04699999839067459,
+        "z": 3.917999744415283
+    },
+    "inspectionPoint": {
+        "x": -1.0,
+        "y": 0.04699999839067459,
+        "z": 9.65999984741211
+    },
+    "lateralOffset": {
+        "x": 0.5423533916473389,
+        "y": 0.0,
+        "z": 0.3004210293292999
+    },
+    "projected": [
+        {
+            "name": "Quayside road vanishing point",
+            "x": 754.4520263671875,
+            "y": 344.3821105957031,
+            "depth": 8561.1376953125
+        },
+        {
+            "name": "Foreground bollard cap",
+            "x": 201.10748291015626,
+            "y": 398.49432373046877,
+            "depth": 4.510344505310059
+        },
+        {
+            "name": "Ship bow tip",
+            "x": 183.30517578125,
+            "y": 278.0289306640625,
+            "depth": 24.435550689697267
+        },
+        {
+            "name": "Nearest gantry mast apex",
+            "x": 557.1453857421875,
+            "y": 16.311307907104493,
+            "depth": 26.08963394165039
+        }
+    ],
+    "memoryMB": 288,
+    "changedTransforms": 5,
+    "resetDifferences": 0,
+    "observedTransforms": 307,
+    "motionWindowStart": 1.0000056028366089,
+    "motionWindowEnd": 3.0168564319610597,
+    "normalPtzTime": 0.9166711568832398,
+    "changedPtzTime": 6.014095306396484,
+    "activeFrameMs": [
+        16.666759490966798,
+        16.675127029418947,
+        16.700241088867189
+    ],
+    "pausedFrameMs": [
+        16.666772842407228,
+        16.695663452148439,
+        16.7515869140625
+    ],
+    "activeWorkMs": [
+        8.282182693481446,
+        9.054851531982422,
+        11.594170570373536
+    ],
+    "pausedWorkMs": [
+        8.369845390319825,
+        9.101231575012207,
+        11.080000877380371
+    ],
+    "activeGpuMs": [],
+    "pausedGpuMs": [],
+    "activeCpuMs": [
+        9.43988037109375,
+        10.686280250549317,
+        12.586371421813965
+    ],
+    "pausedCpuMs": [
+        9.477036476135254,
+        10.589814186096192,
+        12.313170433044434
+    ]
+}

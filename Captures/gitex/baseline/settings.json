@@ -1,0 +1,48 @@
+{
+  "surface": "Unmodified development player at Staging/player, local loopback staging gateway",
+  "encoder": "NVENC (GPU)",
+  "video": {
+    "w": 2880,
+    "h": 1800,
+    "fps": 60,
+    "kbps": 18000,
+    "pix": "nv12",
+    "quality": "std",
+    "layout": {
+      "pano": {
+        "x": 0,
+        "y": 0,
+        "w": 2880,
+        "h": 1080,
+        "az": [
+          -110,
+          110
+        ],
+        "el": [
+          40,
+          -50
+        ]
+      },
+      "ptz": {
+        "x": 0,
+        "y": 1080,
+        "w": 1280,
+        "h": 720
+      },
+      "thermal": {
+        "x": 1280,
+        "y": 1080,
+        "w": 800,
+        "h": 450
+      },
+      "uav": {
+        "x": 2080,
+        "y": 1080,
+        "w": 800,
+        "h": 450
+      }
+    }
+  },
+  "fixture": "adnoc",
+  "measuredFramePath": "../performance/baseline/bench.json"
+}

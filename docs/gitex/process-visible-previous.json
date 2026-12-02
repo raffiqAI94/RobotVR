@@ -1,0 +1,107 @@
+{
+  "gitex-01": {
+    "Top handwheel hub": [
+      306,
+      181
+    ],
+    "Left gauge face": [
+      148,
+      287
+    ],
+    "Rightmost red handwheel hub": [
+      387,
+      300
+    ],
+    "Mast crown": [
+      725,
+      18
+    ]
+  },
+  "gitex-02": {
+    "Top of left tower": [
+      196,
+      97
+    ],
+    "Main foreground tower base": [
+      344,
+      415
+    ],
+    "Top of rack column nearest right": [
+      768,
+      41
+    ],
+    "Yellow lane edge at bottom": [
+      87,
+      502
+    ]
+  },
+  "gitex-04": {
+    "Top of striped stack": [
+      805,
+      18
+    ],
+    "Top left corner of grey enclosure": [
+      378,
+      68
+    ],
+    "Crown of pipe elbow beside enclosure": [
+      575,
+      171
+    ],
+    "Tall lamp head on right": [
+      969,
+      281
+    ]
+  },
+  "gitex-05": {
+    "Front intake bank upper left": [
+      162,
+      62
+    ],
+    "Front intake bank lower right": [
+      524,
+      294
+    ],
+    "Tall stack red crown": [
+      786,
+      20
+    ],
+    "Second stack red crown": [
+      858,
+      95
+    ]
+  },
+  "gitex-06": {
+    "First stack crown": [
+      319,
+      43
+    ],
+    "Left end of blue radiator bank": [
+      363,
+      288
+    ],
+    "Right-hand bank end": [
+      764,
+      332
+    ],
+    "Right storage tank top": [
+      964,
+      233
+    ]
+  },
+  "gitex-07": {
+    "Overhead crane hook block": [
+      280,
+      137
+    ],
+    "Bridge girder right end": [
+      550,
+      176
+    ],
+    "Potline aisle vanishing point": null,
+    "Near pot hood upper edge at right": [
+      928,
+      265
+    ]
+  }
+}

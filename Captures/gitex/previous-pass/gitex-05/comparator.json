@@ -1,0 +1,77 @@
+{
+  "scene": "05",
+  "reference": "scenes/05_gas_turbine_power_plant.png",
+  "referencePixels": [
+    1024,
+    518
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    518
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Front intake bank upper left",
+      "target": [
+        0.196,
+        0.095
+      ],
+      "capture": [
+        0.15845070422535212,
+        0.12034368372396541
+      ],
+      "deltaPixels": [
+        -38.45,
+        13.13
+      ]
+    },
+    {
+      "name": "Front intake bank lower right",
+      "target": [
+        0.484,
+        0.59
+      ],
+      "capture": [
+        0.5096830985915493,
+        0.5606068845505465
+      ],
+      "deltaPixels": [
+        26.3,
+        -15.23
+      ]
+    },
+    {
+      "name": "Tall stack red crown",
+      "target": [
+        0.757,
+        0.088
+      ],
+      "capture": [
+        0.7632042253521126,
+        0.03855565827396813
+      ],
+      "deltaPixels": [
+        6.35,
+        -25.61
+      ]
+    },
+    {
+      "name": "Second stack red crown",
+      "target": [
+        0.838,
+        0.159
+      ],
+      "capture": [
+        0.835387323943662,
+        0.1829898308771548
+      ],
+      "deltaPixels": [
+        -2.68,
+        12.43
+      ]
+    }
+  ],
+  "review": "The intake bank and twin stacks identify the sector. The intake is too tall and reads darker, the rotor sits separately at the base, and the surface buildings and bollard cluster are much simpler. The textured mountain backdrop is absent."
+}

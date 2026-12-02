@@ -1,0 +1,108 @@
+{
+    "site": "gitex-05",
+    "unity": "6000.3.28f1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "pipeline": "UniversalRenderPipelineAsset",
+    "quality": "std",
+    "utc": "2026-12-02T10:17:50.9452420Z",
+    "poseSource": "QA:ReferenceCamera",
+    "nav": "",
+    "run": "d9c590e1337c4bdb816b4bc8dda86b94",
+    "width": 1024,
+    "height": 518,
+    "verticalFov": 57.9119987487793,
+    "loadSeconds": 0.10509490966796875,
+    "visitSeconds": 18.249473571777345,
+    "robotHeading": 5.3560261726379398,
+    "eye": {
+        "x": -3.2209999561309816,
+        "y": 0.9200000166893005,
+        "z": 0.07500000298023224
+    },
+    "rotation": {
+        "x": 350.91900634765627,
+        "y": 5.35599946975708,
+        "z": 2.7019080306445177e-8
+    },
+    "robot": {
+        "x": -3.2209999561309816,
+        "y": 0.0871710330247879,
+        "z": 0.07500068843364716
+    },
+    "inspectionPoint": {
+        "x": -1.0,
+        "y": 0.06428156048059464,
+        "z": 11.240928649902344
+    },
+    "lateralOffset": {
+        "x": 0.6172930598258972,
+        "y": 0.0,
+        "z": -0.05787312239408493
+    },
+    "projected": [
+        {
+            "name": "Tall stack red crown",
+            "x": 771.043701171875,
+            "y": 54.316280364990237,
+            "depth": 28.628658294677736
+        },
+        {
+            "name": "Front intake bank lower right",
+            "x": 493.87017822265627,
+            "y": 302.4945983886719,
+            "depth": 13.62045669555664
+        },
+        {
+            "name": "Second stack red crown",
+            "x": 855.076171875,
+            "y": 88.68439483642578,
+            "depth": 29.587055206298829
+        },
+        {
+            "name": "Front intake bank upper left",
+            "x": 209.07730102539063,
+            "y": 55.879554748535159,
+            "depth": 10.028635025024414
+        }
+    ],
+    "memoryMB": 288,
+    "changedTransforms": 2,
+    "resetDifferences": 0,
+    "observedTransforms": 20,
+    "motionWindowStart": 7.000606060028076,
+    "motionWindowEnd": 9.017278671264649,
+    "normalPtzTime": 0.9166699051856995,
+    "changedPtzTime": 6.000141143798828,
+    "activeFrameMs": [
+        16.66670799255371,
+        16.667234420776368,
+        16.66729736328125
+    ],
+    "pausedFrameMs": [
+        16.666744232177736,
+        16.66716957092285,
+        16.667346954345704
+    ],
+    "activeWorkMs": [
+        7.757205963134766,
+        8.372499465942383,
+        8.765607833862305
+    ],
+    "pausedWorkMs": [
+        7.896884918212891,
+        8.610005378723145,
+        9.313800811767579
+    ],
+    "activeGpuMs": [],
+    "pausedGpuMs": [],
+    "activeCpuMs": [
+        8.689094543457032,
+        9.44611930847168,
+        9.803316116333008
+    ],
+    "pausedCpuMs": [
+        8.871317863464356,
+        9.66932487487793,
+        10.554081916809082
+    ]
+}

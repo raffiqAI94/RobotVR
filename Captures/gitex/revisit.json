@@ -1,0 +1,176 @@
+{
+  "sites": [
+    {
+      "sector": "gitex-03",
+      "loadSeconds": 0.081,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.0,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "8fa4d99d8e96242d6424565c30e25fcad0969e7d653969be7d07a596b871f5f4"
+    },
+    {
+      "sector": "gitex-11",
+      "loadSeconds": 0.405,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.017,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 6,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "22af2d56e870017b60f14b2873acb1f938f068860531ddc5c11f0d38b7fd3a39"
+    },
+    {
+      "sector": "gitex-01",
+      "loadSeconds": 0.322,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.96,
+      "resetTime": 0.05,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "5b41fb12db0a4d1f877542a221f2a150f8c872a717e7b6a3ab0dc4b2bf6c488e"
+    },
+    {
+      "sector": "gitex-02",
+      "loadSeconds": 0.324,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.98,
+      "resetTime": 0.05,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "66e508bfa67106e5bb821cb9afb2d3a4332b236736caa959a1aff8c4942881a0"
+    },
+    {
+      "sector": "gitex-04",
+      "loadSeconds": 0.161,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.96,
+      "resetTime": 0.017,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "dfd822be4ca8884a8b399bc902a0c6bfb56e182f2cdffd55f38b6bf33a0c0243"
+    },
+    {
+      "sector": "gitex-05",
+      "loadSeconds": 0.161,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.96,
+      "resetTime": 0.0,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "df802df4f21606a6544f8252067a2979980e193cadcbe6cfe869e2e051f30223"
+    },
+    {
+      "sector": "gitex-06",
+      "loadSeconds": 0.242,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.017,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "df1b7a4b194f9be626a139a62f04a018683eaa732982fa00bed3244aeafca07e"
+    },
+    {
+      "sector": "gitex-07",
+      "loadSeconds": 0.243,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 1.06,
+      "resetTime": 0.067,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "7ad33708e50862b3f217ff47975ab4179640e99833d1ec07b702f8094d5d3bf4"
+    },
+    {
+      "sector": "gitex-08",
+      "loadSeconds": 0.404,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.0,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "f40bcd6d8f539f5da2e71a39e17327f6a972899e09d38f6ec4e7bd484899717b"
+    },
+    {
+      "sector": "gitex-09",
+      "loadSeconds": 0.322,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 1.08,
+      "resetTime": 0.083,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "6defa424d5ed1ac5d692760e5a82b43ab0d498882b9ca036ab36ba9cf435f0cf"
+    },
+    {
+      "sector": "gitex-10",
+      "loadSeconds": 0.161,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.017,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "dbf14a0793a94ce2610978726d7522a5130d48c1b13915bee8d175630512eafb"
+    },
+    {
+      "sector": "gitex-12",
+      "loadSeconds": 0.322,
+      "checkpoints": 1,
+      "pausedDelta": 0.0,
+      "simSecondsPerRealSecondWithSecondViewer": 0.94,
+      "resetTime": 0.0,
+      "ptzSelectionAfterReset": "",
+      "archivedReportRecovered": true,
+      "embeddedJpegCount": 4,
+      "archivedImageBytesMatch": true,
+      "archivedReportSHA256": "a2d7ab33351d587a334b384f552450ebfdbe02332507ab96dcf88d334eed9638"
+    },
+    {
+      "sector": "civildefence",
+      "loadSeconds": 1.213,
+      "checkpoints": 6
+    },
+    {
+      "sector": "police",
+      "loadSeconds": 0.806,
+      "checkpoints": 6
+    },
+    {
+      "sector": "adnoc",
+      "loadSeconds": 1.05,
+      "checkpoints": 6
+    }
+  ],
+  "deflectedSwitchDriftMetres": 0.0
+}

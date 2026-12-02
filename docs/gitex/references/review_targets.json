@@ -1,0 +1,374 @@
+[
+  {
+    "id": "01",
+    "name": "Oil field and onshore oil rig",
+    "file": "scenes/01_oil_field_and_oil_rig.png",
+    "width": 1024,
+    "height": 508,
+    "anchors": [
+      {
+        "name": "Top handwheel hub",
+        "x": 0.291,
+        "y": 0.351
+      },
+      {
+        "name": "Left gauge face",
+        "x": 0.154,
+        "y": 0.56
+      },
+      {
+        "name": "Rightmost red handwheel hub",
+        "x": 0.375,
+        "y": 0.605
+      },
+      {
+        "name": "Mast crown",
+        "x": 0.705,
+        "y": 0.04
+      }
+    ],
+    "look": "Use open sky through the mast and under the handwheels. Match the rough concrete pad against loose gravel.",
+    "motion": "Stage one short top-drive travel at the distant mast. The valve tree, handwheels and support pad stay planted."
+  },
+  {
+    "id": "02",
+    "name": "Oil refinery",
+    "file": "scenes/02_oil_refinery.png",
+    "width": 1024,
+    "height": 510,
+    "anchors": [
+      {
+        "name": "Top of left tower",
+        "x": 0.193,
+        "y": 0.193
+      },
+      {
+        "name": "Main foreground tower base",
+        "x": 0.418,
+        "y": 0.804
+      },
+      {
+        "name": "Top of rack column nearest right",
+        "x": 0.855,
+        "y": 0.151
+      },
+      {
+        "name": "Yellow lane edge at bottom",
+        "x": 0.132,
+        "y": 0.984
+      }
+    ],
+    "look": "Separate the silver pipe runs at all three depths. Keep the road foreground and its wear visible.",
+    "motion": "Show one guarded air-cooler fan through its grille from a parked PTZ position. The main tower and overhead pipes stay rigid."
+  },
+  {
+    "id": "03",
+    "name": "Solar PV plant",
+    "file": "scenes/03_solar_pv_plant.png",
+    "width": 1024,
+    "height": 511,
+    "anchors": [
+      {
+        "name": "Top right of nearest left module",
+        "x": 0.412,
+        "y": 0.071
+      },
+      {
+        "name": "Lower right of the same module",
+        "x": 0.333,
+        "y": 0.772
+      },
+      {
+        "name": "Center of the cabin double doors",
+        "x": 0.695,
+        "y": 0.534
+      },
+      {
+        "name": "Right-front row top left corner",
+        "x": 0.929,
+        "y": 0.379
+      }
+    ],
+    "look": "Keep silver rail thickness, dark laminated glass, visible piles, angular aggregate and the shadow bands on the right.",
+    "motion": "Use a small tracker correction at the hinge, with piles fixed. Record a lateral drive that reveals the next panel and changes the overlap at the cabin."
+  },
+  {
+    "id": "04",
+    "name": "Thermal power plant",
+    "file": "scenes/04_thermal_power_plant.png",
+    "width": 1024,
+    "height": 520,
+    "anchors": [
+      {
+        "name": "Top of striped stack",
+        "x": 0.786,
+        "y": 0.044
+      },
+      {
+        "name": "Top left corner of grey enclosure",
+        "x": 0.372,
+        "y": 0.105
+      },
+      {
+        "name": "Crown of pipe elbow beside enclosure",
+        "x": 0.613,
+        "y": 0.388
+      },
+      {
+        "name": "Tall lamp head on right",
+        "x": 0.946,
+        "y": 0.54
+      }
+    ],
+    "look": "Show the steps and yellow landings behind the lattice, the bright elbow forward of the building, and atmospheric falloff along the access road.",
+    "motion": "Show one auxiliary fan behind a real shroud. Keep the structural stack and cladding fixed."
+  },
+  {
+    "id": "05",
+    "name": "Gas turbine power plant",
+    "file": "scenes/05_gas_turbine_power_plant.png",
+    "width": 1024,
+    "height": 518,
+    "anchors": [
+      {
+        "name": "Front intake bank upper left",
+        "x": 0.196,
+        "y": 0.095
+      },
+      {
+        "name": "Front intake bank lower right",
+        "x": 0.484,
+        "y": 0.59
+      },
+      {
+        "name": "Tall stack red crown",
+        "x": 0.757,
+        "y": 0.088
+      },
+      {
+        "name": "Second stack red crown",
+        "x": 0.838,
+        "y": 0.159
+      }
+    ],
+    "look": "Preserve spacing between stacked intake louvres. Keep the pale mountain profile and staggered turbine exhausts behind.",
+    "motion": "Animate visible inlet or ventilation hardware only for the chosen equipment variant. Confine any heat shimmer to the exhaust neighbourhood."
+  },
+  {
+    "id": "06",
+    "name": "Diesel power plant",
+    "file": "scenes/06_diesel_power_plant.png",
+    "width": 1024,
+    "height": 491,
+    "anchors": [
+      {
+        "name": "First stack crown",
+        "x": 0.317,
+        "y": 0.045
+      },
+      {
+        "name": "Left end of blue radiator bank",
+        "x": 0.416,
+        "y": 0.616
+      },
+      {
+        "name": "Right-hand bank end",
+        "x": 0.842,
+        "y": 0.747
+      },
+      {
+        "name": "Right storage tank top",
+        "x": 0.938,
+        "y": 0.49
+      }
+    ],
+    "look": "Use the exterior station seen from the road. Give the stacks thin rims, grills real depth, and gravel a different response from asphalt.",
+    "motion": "Turn a radiator fan behind a stationary grille. Leave the main building and fuel tanks still."
+  },
+  {
+    "id": "07",
+    "name": "Aluminium smelter",
+    "file": "scenes/07_aluminium_smelter.png",
+    "width": 1024,
+    "height": 509,
+    "anchors": [
+      {
+        "name": "Overhead crane hook block",
+        "x": 0.252,
+        "y": 0.393
+      },
+      {
+        "name": "Bridge girder right end",
+        "x": 0.539,
+        "y": 0.316
+      },
+      {
+        "name": "Potline aisle vanishing point",
+        "x": 0.125,
+        "y": 0.648
+      },
+      {
+        "name": "Near pot hood upper edge at right",
+        "x": 0.916,
+        "y": 0.481
+      }
+    ],
+    "look": "Retain shadow between the hood panels, an open roof truss silhouette and the exit light at the far end.",
+    "motion": "Traverse the bridge on rails, then move the trolley across it. Keep the hook suspended and the pot hoods and floor rails stationary."
+  },
+  {
+    "id": "08",
+    "name": "Nuclear plant exterior",
+    "file": "scenes/08_nuclear_plant_exterior.png",
+    "width": 1024,
+    "height": 510,
+    "anchors": [
+      {
+        "name": "Left dome crown",
+        "x": 0.324,
+        "y": 0.122
+      },
+      {
+        "name": "Right dome crown",
+        "x": 0.71,
+        "y": 0.122
+      },
+      {
+        "name": "Top of left promenade bollard",
+        "x": 0.49,
+        "y": 0.683
+      },
+      {
+        "name": "Right bollard top",
+        "x": 0.889,
+        "y": 0.68
+      }
+    ],
+    "look": "Keep both distant pale domes against blue sky, a distinct rock breakwater, moving sea, and a dry public-style promenade.",
+    "motion": "Use short wind-driven wavelets and plant motion on the near waterfront. Keep the distant buildings geometrically stable."
+  },
+  {
+    "id": "09",
+    "name": "Airport",
+    "file": "scenes/09_airport.png",
+    "width": 1024,
+    "height": 510,
+    "anchors": [
+      {
+        "name": "Aircraft tail top",
+        "x": 0.085,
+        "y": 0.283
+      },
+      {
+        "name": "Nose gear contact",
+        "x": 0.508,
+        "y": 0.623
+      },
+      {
+        "name": "Visible engine intake centre",
+        "x": 0.384,
+        "y": 0.572
+      },
+      {
+        "name": "Jet-bridge head at aircraft",
+        "x": 0.516,
+        "y": 0.456
+      }
+    ],
+    "look": "Keep aircraft wheels grounded, contact shadows beneath the fuselage and terminal glazing behind the airbridge.",
+    "motion": "Move a small tug and its articulated carts through the marked service zone. Park the aircraft and bridge for the inspection."
+  },
+  {
+    "id": "10",
+    "name": "Seaport",
+    "file": "scenes/10_seaport.png",
+    "width": 1024,
+    "height": 510,
+    "anchors": [
+      {
+        "name": "Foreground bollard cap",
+        "x": 0.196,
+        "y": 0.775
+      },
+      {
+        "name": "Ship bow tip",
+        "x": 0.179,
+        "y": 0.545
+      },
+      {
+        "name": "Nearest gantry mast apex",
+        "x": 0.544,
+        "y": 0.032
+      },
+      {
+        "name": "Quayside road vanishing point",
+        "x": 0.737,
+        "y": 0.682
+      }
+    ],
+    "look": "Give rope, painted quay edge, still containers and steel crane trusses separate silhouettes. Use oblique sea reflections.",
+    "motion": "Transfer a spreader with the gantry trolley. Show taut suspension and a loaded dwell. Let water roll against the hull."
+  },
+  {
+    "id": "11",
+    "name": "Seawater desalination plant",
+    "file": "scenes/11_seawater_desalination_plant.png",
+    "width": 1024,
+    "height": 507,
+    "anchors": [
+      {
+        "name": "Top large vessel end centre",
+        "x": 0.623,
+        "y": 0.216
+      },
+      {
+        "name": "Lowest of four large end centres",
+        "x": 0.623,
+        "y": 0.568
+      },
+      {
+        "name": "Top of stainless return elbow",
+        "x": 0.718,
+        "y": 0.059
+      },
+      {
+        "name": "Blue motor centre",
+        "x": 0.885,
+        "y": 0.722
+      }
+    ],
+    "look": "Read cream composite vessels separately from steel saddles. Preserve steel highlights, the bright end of the aisle, floor joints and the blue motor at right.",
+    "motion": "Keep the rack fixed. At inspection distance show a gauge settling and a bead forming and falling from one coupling. The fixed-camera clip must retain a steady background."
+  },
+  {
+    "id": "12",
+    "name": "Wastewater treatment plant",
+    "file": "scenes/12_wastewater_treatment_plant.png",
+    "width": 1024,
+    "height": 511,
+    "anchors": [
+      {
+        "name": "Clarifier pivot housing",
+        "x": 0.68,
+        "y": 0.437
+      },
+      {
+        "name": "Near yellow handrail bend",
+        "x": 0.112,
+        "y": 0.592
+      },
+      {
+        "name": "Left extremity of the basin inner rim",
+        "x": 0.153,
+        "y": 0.593
+      },
+      {
+        "name": "Right building upper left",
+        "x": 0.904,
+        "y": 0.166
+      }
+    ],
+    "look": "Resolve the inner concrete rim against water, rail posts against the near walkway, and the truss against the far basins.",
+    "motion": "Rotate the bridge about the central bearing. Keep its outer wheel on the rim and the perimeter rail anchored. Show modest ripples and track a foam patch against a fixed marker."
+  }
+]

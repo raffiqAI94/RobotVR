@@ -1,0 +1,123 @@
+{
+  "site": "adnoc",
+  "asset": "MET-M01",
+  "route": "Dock, parked motion, manual turn/drive/reverse, select, go to asset, inspect, two photographs, reviewed report.",
+  "start": {
+    "x": -0.07510960102081299,
+    "z": -34.806861877441406,
+    "hdg": 85.99998474121094,
+    "pan": 0.0,
+    "tilt": -3.9999988079071045,
+    "fov": 50.0,
+    "workMs": 14.600000381469727,
+    "rfps": 59.0,
+    "elapsed": 0.69818115234375,
+    "simTime": null,
+    "simRun": null
+  },
+  "stationary": {
+    "encodedFrames": 183,
+    "effectiveFps": 58.0,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 20.0,
+    "deliveryIntervalP99ms": 22.4
+  },
+  "drive": {
+    "encodedFrames": 185,
+    "effectiveFps": 58.94,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 19.2,
+    "deliveryIntervalP99ms": 20.8
+  },
+  "afterDrive": {
+    "x": 2.1335887908935547,
+    "z": -35.183475494384766,
+    "hdg": 113.02182006835938,
+    "pan": 0.0,
+    "tilt": -3.9999988079071045,
+    "fov": 50.0,
+    "workMs": 13.100000381469727,
+    "rfps": 59.0,
+    "elapsed": 8.4361572265625,
+    "simTime": null,
+    "simRun": null
+  },
+  "early": {
+    "t": "snapshot",
+    "id": "E-001",
+    "ts": 1796202520417.653,
+    "caption": "Environmental mast \u00b7 12.1 V",
+    "alert": ""
+  },
+  "late": {
+    "t": "snapshot",
+    "id": "E-002",
+    "ts": 1796202522168.641,
+    "caption": "Environmental mast \u00b7 12.1 V",
+    "alert": ""
+  },
+  "reopenedEvidenceInReport": true,
+  "end": {
+    "x": -0.9224589467048645,
+    "z": -32.71437072753906,
+    "hdg": 307.34112548828125,
+    "pan": 10.152607917785645,
+    "tilt": -2.6271817684173584,
+    "fov": 49.999969482421875,
+    "workMs": 17.100000381469727,
+    "rfps": 53.0,
+    "elapsed": 19.479736328125,
+    "simTime": null,
+    "simRun": null
+  },
+  "stream": {
+    "encoder": "NVENC (GPU)",
+    "video": {
+      "w": 2880,
+      "h": 1800,
+      "fps": 60,
+      "kbps": 18000,
+      "pix": "nv12",
+      "quality": "std",
+      "layout": {
+        "pano": {
+          "x": 0,
+          "y": 0,
+          "w": 2880,
+          "h": 1080,
+          "az": [
+            -110,
+            110
+          ],
+          "el": [
+            40,
+            -50
+          ]
+        },
+        "ptz": {
+          "x": 0,
+          "y": 1080,
+          "w": 1280,
+          "h": 720
+        },
+        "thermal": {
+          "x": 1280,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        },
+        "uav": {
+          "x": 2080,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        }
+      },
+      "codec": "avc1.640034"
+    },
+    "stats": {
+      "kbps": 16897,
+      "fps": 56
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "scene": "03",
+  "reference": "scenes/03_solar_pv_plant.png",
+  "referencePixels": [
+    1024,
+    511
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    511
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top right of nearest left module",
+      "target": [
+        0.412,
+        0.071
+      ],
+      "capture": [
+        0.4128521126760563,
+        0.06907196604283233
+      ],
+      "deltaPixels": [
+        0.87,
+        -0.99
+      ]
+    },
+    {
+      "name": "Lower right of the same module",
+      "target": [
+        0.333,
+        0.772
+      ],
+      "capture": [
+        0.3336267605633803,
+        0.7729114412502411
+      ],
+      "deltaPixels": [
+        0.64,
+        0.47
+      ]
+    },
+    {
+      "name": "Center of the cabin double doors",
+      "target": [
+        0.695,
+        0.534
+      ],
+      "capture": [
+        0.6954225352112676,
+        0.5330062567183925
+      ],
+      "deltaPixels": [
+        0.43,
+        -0.51
+      ]
+    },
+    {
+      "name": "Right-front row top left corner",
+      "target": [
+        0.929,
+        0.379
+      ],
+      "capture": [
+        0.988556338028169,
+        0.4007056034839172
+      ],
+      "deltaPixels": [
+        60.99,
+        11.09
+      ]
+    }
+  ],
+  "review": "First Unity Linux player frame, manual feature picks at native 1024 by 511. Right array positions, high enclosure and aggregate exposure, and pale PV glass require adjustment. The two left module corners and cabin doors agree within the proposed framing tolerance."
+}

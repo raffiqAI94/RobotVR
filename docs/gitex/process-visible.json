@@ -1,0 +1,107 @@
+{
+  "gitex-01": {
+    "Top handwheel hub": [
+      306,
+      181
+    ],
+    "Left gauge face": [
+      148,
+      287
+    ],
+    "Rightmost red handwheel hub": [
+      387,
+      300
+    ],
+    "Mast crown": [
+      725,
+      18
+    ]
+  },
+  "gitex-02": {
+    "Top of left tower": [
+      196,
+      97
+    ],
+    "Main foreground tower base": null,
+    "Top of rack column nearest right": [
+      875,
+      76
+    ],
+    "Yellow lane edge at bottom": [
+      131,
+      498
+    ]
+  },
+  "gitex-04": {
+    "Top of striped stack": [
+      805,
+      18
+    ],
+    "Top left corner of grey enclosure": [
+      381,
+      56
+    ],
+    "Crown of pipe elbow beside enclosure": [
+      630,
+      202
+    ],
+    "Tall lamp head on right": [
+      969,
+      281
+    ]
+  },
+  "gitex-05": {
+    "Front intake bank upper left": [
+      192,
+      41
+    ],
+    "Front intake bank lower right": [
+      499,
+      304
+    ],
+    "Tall stack red crown": [
+      776,
+      47
+    ],
+    "Second stack red crown": [
+      862,
+      83
+    ]
+  },
+  "gitex-06": {
+    "First stack crown": [
+      315,
+      30
+    ],
+    "Left end of blue radiator bank": [
+      421,
+      302
+    ],
+    "Right-hand bank end": [
+      860,
+      365
+    ],
+    "Right storage tank top": [
+      959,
+      238
+    ]
+  },
+  "gitex-07": {
+    "Overhead crane hook block": [
+      257,
+      204
+    ],
+    "Bridge girder right end": [
+      550,
+      157
+    ],
+    "Potline aisle vanishing point": [
+      128,
+      328
+    ],
+    "Near pot hood upper edge at right": [
+      940,
+      250
+    ]
+  }
+}

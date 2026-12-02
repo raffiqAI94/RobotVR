@@ -1,0 +1,77 @@
+{
+  "scene": "04",
+  "reference": "scenes/04_thermal_power_plant.png",
+  "referencePixels": [
+    1024,
+    520
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    520
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top of striped stack",
+      "target": [
+        0.786,
+        0.044
+      ],
+      "capture": [
+        0.7869718309859155,
+        0.02973997833152763
+      ],
+      "deltaPixels": [
+        1,
+        -7.42
+      ]
+    },
+    {
+      "name": "Top left corner of grey enclosure",
+      "target": [
+        0.372,
+        0.105
+      ],
+      "capture": [
+        0.37235915492957744,
+        0.1042795232936078
+      ],
+      "deltaPixels": [
+        0.37,
+        -0.37
+      ]
+    },
+    {
+      "name": "Crown of pipe elbow beside enclosure",
+      "target": [
+        0.613,
+        0.388
+      ],
+      "capture": [
+        0.6144366197183099,
+        0.38683640303358613
+      ],
+      "deltaPixels": [
+        1.47,
+        -0.61
+      ]
+    },
+    {
+      "name": "Tall lamp head on right",
+      "target": [
+        0.946,
+        0.54
+      ],
+      "capture": [
+        0.9454225352112676,
+        0.5376489707475623
+      ],
+      "deltaPixels": [
+        -0.59,
+        -1.22
+      ]
+    }
+  ],
+  "review": "The enclosure and striped stack are identifiable. The near tip of the elevated enclosure is cropped, the bright cladding lacks the original corrugation and its steelwork, staircase and pipe supports are sparse. The reference has dense fencing and vegetation-free industrial detail along the road edge."
+}

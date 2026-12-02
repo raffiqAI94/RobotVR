@@ -1,13 +1,23 @@
 """Replay SIM-only resets, run boundaries, duplicate viewers and archived reports on staging."""
 import argparse
 import asyncio
+import base64
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
 
 import aiohttp
 from rehearse import BASE, Receiver, read_http
+
+
+def photograph_hashes(html):
+    # A report also embeds a generated map layer in SVG. Only the evidence images
+    # use HTML img tags with JPEG sources.
+    pattern = rb'<img\b[^>]*?\bsrc="data:image/jpeg;base64,([A-Za-z0-9+/=]+)"'
+    return [hashlib.sha256(base64.b64decode(photo)).hexdigest()
+            for photo in re.findall(pattern, html)]
 
 
 async def state_checks(s, r, folder):
@@ -44,6 +54,14 @@ async def state_checks(s, r, folder):
             report=await read_http(s,"/report/"+record["reportId"])
             result["archivedReportRecovered"]=all(
                 record[tag]["sim"]["run"].encode() in report and record[tag]["id"].encode() in report for tag in ("early","late"))
+            # Export time can change when HTML is rendered again. Compare the archived
+            # photographs and detail crops independently of that timestamp.
+            original=(folder/sector/"report.html").read_bytes()
+            saved_images=photograph_hashes(original)
+            reopened_images=photograph_hashes(report)
+            result["embeddedJpegCount"]=len(reopened_images)
+            result["archivedImageBytesMatch"]=len(saved_images)>=4 and saved_images==reopened_images
+            result["archivedReportRecovered"] &= result["archivedImageBytesMatch"]
             result["archivedReportSHA256"]=hashlib.sha256(report).hexdigest()
         evidence.append(result)
         print(sector,result,flush=True)

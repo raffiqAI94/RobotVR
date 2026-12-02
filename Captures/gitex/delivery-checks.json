@@ -1,0 +1,397 @@
+{
+  "checkedUtc": "2026-12-02T10:41:18.454269+00:00",
+  "originalAndPlayerHashesVerified": 12,
+  "reviewLandmarksWithinTolerance": 43,
+  "totalLandmarks": 48,
+  "playerImagesReadAndVerified": true,
+  "receiverClipsRead": 36,
+  "allReportsReopenedWithFullFrameAndDetail": true,
+  "legacySitesRevisited": [
+    "adnoc",
+    "civildefence",
+    "police"
+  ],
+  "deflectedSwitchDriftMetres": 0.0,
+  "physicalMeasurements": 32,
+  "physicalMeasurementPass": true,
+  "motionChecks": 62,
+  "motionChecksPass": true,
+  "questHardwareCheck": {
+    "exit": 2,
+    "result": "No USB-authorized Quest available on robotworkstation. Physical headset and remote Tailscale acceptance pending."
+  },
+  "sites": [
+    {
+      "site": "gitex-01",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "188"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "171"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "186"
+        }
+      },
+      "reportId": "GITEX01-20261202-142107",
+      "savedHtmlSha256": "0921c6ce1b92fd5def66c35172be9ecd3258e2c7286b7ff97cb32be482ba7202",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 4,
+      "nativeMemoryMB": 289,
+      "priorPassMemoryMB": 279
+    },
+    {
+      "site": "gitex-02",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "188"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "173"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "191"
+        }
+      },
+      "reportId": "GITEX02-20261202-142132",
+      "savedHtmlSha256": "24dc35fe0b1bae87d8e9ff3121f932a48ac87f4d9d25adfc2aed8e3fd41644aa",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 2,
+      "nativeMemoryMB": 297,
+      "priorPassMemoryMB": 287
+    },
+    {
+      "site": "gitex-03",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "190"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "174"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "188"
+        }
+      },
+      "reportId": "GITEX03-20261202-142037",
+      "savedHtmlSha256": "ec99796fdc8e71ac61069a18efe12d0bcd30e92f7d0ede5276e8954f296e14e8",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 2,
+      "nativeMemoryMB": 354,
+      "priorPassMemoryMB": 344
+    },
+    {
+      "site": "gitex-04",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "189"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "173"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "187"
+        }
+      },
+      "reportId": "GITEX04-20261202-142202",
+      "savedHtmlSha256": "2e480c62803c0fe7695f179c87dc74606f00a1036a1eb82ed0247349d19a705f",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 1,
+      "nativeMemoryMB": 288,
+      "priorPassMemoryMB": 278
+    },
+    {
+      "site": "gitex-05",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "190"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "171"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "184"
+        }
+      },
+      "reportId": "GITEX05-20261202-142234",
+      "savedHtmlSha256": "f6f5838c7c5b3de16da61b8999a6b3a40718a99c4d9c73d64f5ccf5d1a6daf2a",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 2,
+      "nativeMemoryMB": 288,
+      "priorPassMemoryMB": 278
+    },
+    {
+      "site": "gitex-06",
+      "withinTolerance": 3,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "189"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "170"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "187"
+        }
+      },
+      "reportId": "GITEX06-20261202-142306",
+      "savedHtmlSha256": "5f6fab502a27b7a2b6f13c6a7ea8a3cb3b134b0bd747367c429b463bf28231ed",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 1,
+      "nativeMemoryMB": 291,
+      "priorPassMemoryMB": 281
+    },
+    {
+      "site": "gitex-07",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "191"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "170"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "189"
+        }
+      },
+      "reportId": "GITEX07-20261202-142336",
+      "savedHtmlSha256": "f95c55687e6e6ef70a62729fb9fe99cc672a7b15522090768c75e4cd6e93d056",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 1,
+      "nativeMemoryMB": 287,
+      "priorPassMemoryMB": 276
+    },
+    {
+      "site": "gitex-08",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "186"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "173"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "188"
+        }
+      },
+      "reportId": "GITEX08-20261202-142408",
+      "savedHtmlSha256": "8a083ef24837a3a58f40827f794e5c828cc3e1e83f283868f20045610c4cb2f9",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 1,
+      "nativeMemoryMB": 291,
+      "priorPassMemoryMB": 281
+    },
+    {
+      "site": "gitex-09",
+      "withinTolerance": 3,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "187"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "172"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "190"
+        }
+      },
+      "reportId": "GITEX09-20261202-142437",
+      "savedHtmlSha256": "3a5f11b57011c64b4177856bb4d34d7550d7a2d167534d60fb032172dbe758b8",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 15,
+      "nativeMemoryMB": 288,
+      "priorPassMemoryMB": 278
+    },
+    {
+      "site": "gitex-10",
+      "withinTolerance": 3,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "189"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "170"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "186"
+        }
+      },
+      "reportId": "GITEX10-20261202-142503",
+      "savedHtmlSha256": "e13680e855001f6e0fdbcd478eef5b8ef78a9ea044407ca0d15a7bb4b5061295",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 5,
+      "nativeMemoryMB": 288,
+      "priorPassMemoryMB": 278
+    },
+    {
+      "site": "gitex-11",
+      "withinTolerance": 4,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "189"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "169"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "187"
+        }
+      },
+      "reportId": "GITEX11-20261202-142005",
+      "savedHtmlSha256": "8bc0d49e41950ebcf049eeba6c4f856efe745f5b488101fb9ebb1aeeff5b53c0",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 2,
+      "nativeMemoryMB": 304,
+      "priorPassMemoryMB": 293
+    },
+    {
+      "site": "gitex-12",
+      "withinTolerance": 2,
+      "clips": {
+        "drive-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "186"
+        },
+        "inspection-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "172"
+        },
+        "stationary-stream.mp4": {
+          "codec_name": "h264",
+          "width": 2880,
+          "height": 1800,
+          "nb_read_packets": "188"
+        }
+      },
+      "reportId": "GITEX12-20261202-142903",
+      "savedHtmlSha256": "7b07aec247d1deb3cd74845e670e2dfc3099fc765244316a34d059e9cc29a6b0",
+      "archivedImageBytesMatch": true,
+      "pathComplete": true,
+      "changedTransforms": 3,
+      "nativeMemoryMB": 287,
+      "priorPassMemoryMB": 278
+    }
+  ]
+}

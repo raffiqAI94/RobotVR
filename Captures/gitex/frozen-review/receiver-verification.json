@@ -1,0 +1,25 @@
+{
+  "surface": "Staging gateway / read-only Chromium receiver",
+  "frozenRecord": "2026-12-02T10:20:31.112Z \u00b7 SIM \u00b7 gitex-11 \u00b7 RO-02 \u00b7 PTZ \u00b7 26.07 s at capture \u00b7 1\u00d7 playback \u00b7 59.45 bar \u00b7 changed \u00b7 Run a95ba1053fad45ac904c68e6e305006e",
+  "storedSource": "/snapshots/87d319997bb34fefb632c087bf51b4b9_E-002.jpg",
+  "firstLiveStatus": "Live \u00b7 Desalination \u00b7 26.6 s",
+  "secondLiveStatus": "Live \u00b7 Desalination \u00b7 27.5 s",
+  "observedDecodedFrames": [
+    {
+      "timestamp": 1796206831820900,
+      "decodedWidth": 2880,
+      "decodedHeight": 1800
+    },
+    {
+      "timestamp": 1796206831837900,
+      "decodedWidth": 2880,
+      "decodedHeight": 1800
+    },
+    {
+      "timestamp": 1796206831971900,
+      "decodedWidth": 2880,
+      "decodedHeight": 1800
+    }
+  ],
+  "recordRemainedFixed": true
+}

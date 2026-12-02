@@ -1,0 +1,106 @@
+{
+    "site": "gitex-06",
+    "unity": "6000.3.28f1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "pipeline": "UniversalRenderPipelineAsset",
+    "quality": "std",
+    "utc": "2026-12-02T09:42:06.5335930Z",
+    "poseSource": "QA:ReferenceCamera",
+    "nav": "",
+    "run": "17f3117a752a4cf7964c93bfc0ef56c3",
+    "width": 1024,
+    "height": 491,
+    "verticalFov": 39.31999969482422,
+    "loadSeconds": 0.1533966064453125,
+    "visitSeconds": 11.311080932617188,
+    "robotHeading": 354.55999755859377,
+    "eye": {
+        "x": -4.0,
+        "y": 0.9200000166893005,
+        "z": -10.0
+    },
+    "rotation": {
+        "x": 353.9100036621094,
+        "y": 354.55999755859377,
+        "z": 0.0
+    },
+    "robot": {
+        "x": -4.0,
+        "y": 0.09665730595588684,
+        "z": -9.999999046325684
+    },
+    "inspectionPoint": {
+        "x": -1.0,
+        "y": 0.05326007306575775,
+        "z": 14.729476928710938
+    },
+    "lateralOffset": {
+        "x": 0.6172075271606445,
+        "y": 0.0,
+        "z": 0.058778066188097
+    },
+    "projected": [
+        {
+            "name": "Right storage tank top",
+            "x": 960.4959106445313,
+            "y": 240.58982849121095,
+            "depth": 54.59567642211914
+        },
+        {
+            "name": "Right-hand bank end",
+            "x": 762.5807495117188,
+            "y": 331.5143127441406,
+            "depth": 35.917171478271487
+        },
+        {
+            "name": "Left end of blue radiator bank",
+            "x": 362.8330078125,
+            "y": 286.6858825683594,
+            "depth": 21.93880844116211
+        },
+        {
+            "name": "First stack crown",
+            "x": 319.37335205078127,
+            "y": 46.463069915771487,
+            "depth": 27.60686683654785
+        }
+    ],
+    "memoryMB": 281,
+    "changedTransforms": 1,
+    "resetDifferences": 0,
+    "observedTransforms": 20,
+    "normalPtzTime": 0.916671097278595,
+    "changedPtzTime": 6.01465368270874,
+    "activeFrameMs": [
+        16.666744232177736,
+        16.66730499267578,
+        16.69713592529297
+    ],
+    "pausedFrameMs": [
+        16.666730880737306,
+        16.667163848876954,
+        16.667552947998048
+    ],
+    "activeWorkMs": [
+        7.212539196014404,
+        7.808483123779297,
+        8.01744556427002
+    ],
+    "pausedWorkMs": [
+        7.364447116851807,
+        7.939158916473389,
+        8.267170906066895
+    ],
+    "activeGpuMs": [],
+    "pausedGpuMs": [],
+    "activeCpuMs": [
+        8.300861358642579,
+        9.746580123901368,
+        10.637136459350586
+    ],
+    "pausedCpuMs": [
+        8.341873168945313,
+        8.906290054321289,
+        9.190966606140137
+    ]
+}

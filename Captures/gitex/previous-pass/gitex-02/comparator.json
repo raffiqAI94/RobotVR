@@ -1,0 +1,77 @@
+{
+  "scene": "02",
+  "reference": "scenes/02_oil_refinery.png",
+  "referencePixels": [
+    1024,
+    510
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    510
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top of left tower",
+      "target": [
+        0.193,
+        0.193
+      ],
+      "capture": [
+        0.1875,
+        0.1911626622479978
+      ],
+      "deltaPixels": [
+        -5.63,
+        -0.94
+      ]
+    },
+    {
+      "name": "Main foreground tower base",
+      "target": [
+        0.418,
+        0.804
+      ],
+      "capture": [
+        0.3529929577464789,
+        0.8150787075393537
+      ],
+      "deltaPixels": [
+        -66.57,
+        5.65
+      ]
+    },
+    {
+      "name": "Top of rack column nearest right",
+      "target": [
+        0.855,
+        0.151
+      ],
+      "capture": [
+        0.7482394366197183,
+        0.07804473902236951
+      ],
+      "deltaPixels": [
+        -109.32,
+        -37.21
+      ]
+    },
+    {
+      "name": "Yellow lane edge at bottom",
+      "target": [
+        0.132,
+        0.984
+      ],
+      "capture": [
+        0.08450704225352113,
+        0.9971278652305993
+      ],
+      "deltaPixels": [
+        -48.63,
+        6.7
+      ]
+    }
+  ],
+  "review": "The lower foreground tower and right pipe rack dominate the shot. The steel frame lacks the original intermediate pipework and tighter tower grouping. The road vanishes centrally rather than toward the far left. The yellow stripe is marked where it crosses the visible lower edge."
+}

@@ -1,0 +1,71 @@
+{
+  "scene": "10",
+  "reference": "scenes/10_seaport.png",
+  "referencePixels": [
+    1024,
+    510
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    510
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Foreground bollard cap",
+      "target": [
+        0.196,
+        0.775
+      ],
+      "capture": [
+        0.19454225352112675,
+        0.7938690969345484
+      ],
+      "deltaPixels": [
+        -1.49,
+        9.62
+      ]
+    },
+    {
+      "name": "Ship bow tip",
+      "target": [
+        0.179,
+        0.545
+      ],
+      "capture": [
+        0.17869718309859156,
+        0.5446561723280862
+      ],
+      "deltaPixels": [
+        -0.31,
+        -0.18
+      ]
+    },
+    {
+      "name": "Nearest gantry mast apex",
+      "target": [
+        0.544,
+        0.032
+      ],
+      "capture": null,
+      "deltaPixels": null
+    },
+    {
+      "name": "Quayside road vanishing point",
+      "target": [
+        0.737,
+        0.682
+      ],
+      "capture": [
+        0.7323943661971831,
+        0.6842861088097211
+      ],
+      "deltaPixels": [
+        -4.72,
+        1.17
+      ]
+    }
+  ],
+  "review": "The bollard, ship, containers and crane aisle are visible. The nearest mast continues above the image, so a visible boom kink is not recorded as its mast apex. The bow reads as a flat-sided wedge, and the crane framework and quay marking dominate the reference proportions."
+}

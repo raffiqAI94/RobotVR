@@ -1,0 +1,71 @@
+{
+  "scene": "07",
+  "reference": "scenes/07_aluminium_smelter.png",
+  "referencePixels": [
+    1024,
+    509
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    509
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Overhead crane hook block",
+      "target": [
+        0.252,
+        0.393
+      ],
+      "capture": [
+        0.2720070422535211,
+        0.2907108663770442
+      ],
+      "deltaPixels": [
+        20.49,
+        -52.07
+      ]
+    },
+    {
+      "name": "Bridge girder right end",
+      "target": [
+        0.539,
+        0.316
+      ],
+      "capture": [
+        0.5378521126760564,
+        0.35269376573784555
+      ],
+      "deltaPixels": [
+        -1.18,
+        18.68
+      ]
+    },
+    {
+      "name": "Potline aisle vanishing point",
+      "target": [
+        0.125,
+        0.648
+      ],
+      "capture": null,
+      "deltaPixels": null
+    },
+    {
+      "name": "Near pot hood upper edge at right",
+      "target": [
+        0.916,
+        0.481
+      ],
+      "capture": [
+        0.9621478873239436,
+        0.5067655441489803
+      ],
+      "deltaPixels": [
+        47.26,
+        13.11
+      ]
+    }
+  ],
+  "review": "The overhead bridge, hook, hood row and aisle are visible. The floor and roofs lack the bright industrial reflections and lighting variation. The blank end wall prevents a direct pick for the original aisle vanishing point. The foreground hood upper-edge pick uses the visible front end of the closest hood."
+}

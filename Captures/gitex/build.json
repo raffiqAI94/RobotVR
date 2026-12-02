@@ -1,0 +1,32 @@
+{
+  "sourceCommit": "d637496b9a3b9aaeb4f3a1b4f0c535d66dc20da8",
+  "unity": "6000.3.28f1",
+  "target": "StandaloneLinux64",
+  "graphics": "Vulkan",
+  "sceneCount": 15,
+  "buildLog": "Staging/logs/unity-20261202-142242-Build.log",
+  "sha256": {
+    "TatweerRobotNode.x86_64": "8027f7d1f9ae7dacfc826fb218adcc1ae7464af098a8a59397e7531c0f7ec0bc",
+    "UnityPlayer.so": "6ff6307165d45e40a9f41393756a0758c4182c5ea535a8cbf87e618224bb88d6",
+    "TatweerRobotNode_Data/Managed/Assembly-CSharp.dll": "5e6da16175c5d7cf99c0be3bff46bc7c1c16270f7e546de866c192095ac065a9",
+    "TatweerRobotNode_Data/globalgamemanagers": "b5dac2590c3ce7b309107919d38ebc2c2d30f348181f66670eac9e248abcd3fd"
+  },
+  "directory": "Staging/gitex-release",
+  "captureProvenance": {
+    "gitex-01..11": {
+      "sourceCommit": "dcc2887e68c49f103b5b8c12e3258154c0780a4d",
+      "unityBuildLog": "Staging/logs/unity-20261202-141335-Build.log",
+      "releaseComparison": "package-continuity.json"
+    },
+    "gitex-12": {
+      "sourceCommit": "d637496b9a3b9aaeb4f3a1b4f0c535d66dc20da8",
+      "unityBuildLog": "Staging/logs/unity-20261202-142242-Build.log"
+    }
+  },
+  "archive": {
+    "path": "Staging/TatweerXR-GITEX-Linux64.tar.gz",
+    "bytes": 645187574,
+    "sha256": "aa2e057a0dfec815fd085f03a916e1cf5ba5d85753a2dd8d98a5b0d21708de01",
+    "members": 238
+  }
+}

@@ -1,0 +1,405 @@
+{
+  "utc": "2026-12-02T09:44:24.310018+00:00",
+  "mode": "SIM",
+  "passes": [
+    {
+      "sector": "front",
+      "occupied": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 1.8200088739395142,
+        "hdg": 3.9999871253967285,
+        "aimAz": -71.66289520263672,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "front",
+        "clearances": [
+          0.49311599135398865,
+          -1.0,
+          0.49311599135398865,
+          -1.0
+        ]
+      },
+      "holdWhileCommanded": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 2.5200111865997314,
+        "hdg": 3.9999871253967285,
+        "aimAz": -71.66289520263672,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "front",
+        "clearances": [
+          0.28000009059906006,
+          -1.0,
+          0.28000009059906006,
+          -1.0
+        ]
+      },
+      "displacementM": 0.0,
+      "clearStillLatched": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 6.520400047302246,
+        "hdg": 3.9999871253967285,
+        "aimAz": -71.66289520263672,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "front",
+        "clearances": [
+          0.5120134353637695,
+          -1.0,
+          -1.0,
+          0.5120134353637695
+        ]
+      },
+      "released": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 6.6203999519348145,
+        "hdg": 3.9999871253967285,
+        "aimAz": -69.41043853759766,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": false,
+        "proximityValid": true,
+        "proximitySector": "",
+        "clearances": [
+          0.6278911828994751,
+          -1.0,
+          -1.0,
+          0.6278911828994751
+        ]
+      }
+    },
+    {
+      "sector": "rear",
+      "occupied": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 8.520448684692383,
+        "hdg": 3.9999871253967285,
+        "aimAz": 60.176387786865234,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "rear",
+        "clearances": [
+          -1.0,
+          0.43984150886535645,
+          -1.0,
+          0.43984150886535645
+        ]
+      },
+      "holdWhileCommanded": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 9.23713207244873,
+        "hdg": 3.9999871253967285,
+        "aimAz": 60.176387786865234,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "rear",
+        "clearances": [
+          -1.0,
+          0.2800002098083496,
+          -1.0,
+          0.2800002098083496
+        ]
+      },
+      "displacementM": 0.0,
+      "clearStillLatched": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 13.13726806640625,
+        "hdg": 3.9999871253967285,
+        "aimAz": 60.176387786865234,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "rear",
+        "clearances": [
+          -1.0,
+          0.530518651008606,
+          0.5305187106132507,
+          -1.0
+        ]
+      },
+      "released": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 13.237268447875977,
+        "hdg": 3.9999871253967285,
+        "aimAz": 57.92393112182617,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": false,
+        "proximityValid": true,
+        "proximitySector": "",
+        "clearances": [
+          -1.0,
+          0.6476054191589355,
+          0.6476054191589355,
+          -1.0
+        ]
+      }
+    },
+    {
+      "sector": "left",
+      "occupied": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 15.43728256225586,
+        "hdg": 3.9999871253967285,
+        "aimAz": 79.99999237060547,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "left",
+        "clearances": [
+          -1.0,
+          0.28000009059906006,
+          0.28000006079673767,
+          -1.0
+        ]
+      },
+      "holdWhileCommanded": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 16.13728141784668,
+        "hdg": 3.9999871253967285,
+        "aimAz": 79.99999237060547,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "left",
+        "clearances": [
+          -1.0,
+          -1.0,
+          0.28000006079673767,
+          -1.0
+        ]
+      },
+      "displacementM": 0.0,
+      "clearStillLatched": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 19.63726043701172,
+        "hdg": 3.9999871253967285,
+        "aimAz": 79.99999237060547,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "front",
+        "clearances": [
+          0.5152596235275269,
+          -1.0,
+          0.5152596235275269,
+          -1.0
+        ]
+      },
+      "released": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 19.737260818481445,
+        "hdg": 3.9999871253967285,
+        "aimAz": 77.74748992919922,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": false,
+        "proximityValid": true,
+        "proximitySector": "",
+        "clearances": [
+          0.5918540954589844,
+          -1.0,
+          0.5918540954589844,
+          -1.0
+        ]
+      }
+    },
+    {
+      "sector": "right",
+      "occupied": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 22.337255477905273,
+        "hdg": 3.9999871253967285,
+        "aimAz": -72.81575775146484,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "right",
+        "clearances": [
+          0.28000006079673767,
+          -1.0,
+          -1.0,
+          0.2800000011920929
+        ]
+      },
+      "holdWhileCommanded": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 23.037246704101562,
+        "hdg": 3.9999871253967285,
+        "aimAz": -72.81575775146484,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "right",
+        "clearances": [
+          -1.0,
+          -1.0,
+          -1.0,
+          0.2800000011920929
+        ]
+      },
+      "displacementM": 0.0,
+      "clearStillLatched": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 26.43724250793457,
+        "hdg": 3.9999871253967285,
+        "aimAz": -72.81575775146484,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": true,
+        "proximityValid": true,
+        "proximitySector": "rear",
+        "clearances": [
+          -1.0,
+          0.6313509941101074,
+          -1.0,
+          0.6313509941101074
+        ]
+      },
+      "released": {
+        "site": "gitex-01",
+        "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+        "simTime": 26.537240982055664,
+        "hdg": 3.9999871253967285,
+        "aimAz": -70.56324005126953,
+        "x": -0.7900000810623169,
+        "z": -0.8499994277954102,
+        "spd": 0.0,
+        "proximityHold": false,
+        "proximityValid": true,
+        "proximitySector": "",
+        "clearances": [
+          -1.0,
+          0.7325947284698486,
+          -1.0,
+          0.7325947284698486
+        ]
+      }
+    }
+  ],
+  "result": "pass",
+  "dataLoss": {
+    "loss": {
+      "site": "gitex-01",
+      "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+      "simTime": 26.637239456176758,
+      "hdg": 3.9999871253967285,
+      "aimAz": -69.72270202636719,
+      "x": -0.7900000810623169,
+      "z": -0.8499994277954102,
+      "spd": 0.0,
+      "proximityHold": true,
+      "proximityValid": false,
+      "proximitySector": "data",
+      "clearances": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    "releaseDenied": {
+      "site": "gitex-01",
+      "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+      "simTime": 26.93724250793457,
+      "hdg": 3.9999871253967285,
+      "aimAz": -69.72270202636719,
+      "x": -0.7900000810623169,
+      "z": -0.8499994277954102,
+      "spd": 0.0,
+      "proximityHold": true,
+      "proximityValid": false,
+      "proximitySector": "data",
+      "clearances": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    "restoredLatched": {
+      "site": "gitex-01",
+      "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+      "simTime": 27.037242889404297,
+      "hdg": 3.9999871253967285,
+      "aimAz": -69.72270202636719,
+      "x": -0.7900000810623169,
+      "z": -0.8499994277954102,
+      "spd": 0.0,
+      "proximityHold": true,
+      "proximityValid": true,
+      "proximitySector": "data",
+      "clearances": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    "released": {
+      "site": "gitex-01",
+      "simRun": "8bc778304b004cc7a69376d3ffc870aa",
+      "simTime": 27.137243270874023,
+      "hdg": 3.9999871253967285,
+      "aimAz": -67.47018432617188,
+      "x": -0.7900000810623169,
+      "z": -0.8499994277954102,
+      "spd": 0.0,
+      "proximityHold": false,
+      "proximityValid": true,
+      "proximitySector": "",
+      "clearances": [
+        -1.0,
+        -1.0,
+        -1.0,
+        -1.0
+      ]
+    }
+  }
+}

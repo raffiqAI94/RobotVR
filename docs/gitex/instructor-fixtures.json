@@ -1,0 +1,110 @@
+[
+  {
+    "site": "gitex-01",
+    "asset": "WP-07",
+    "normal": "Local dial 72 bar; simulated telemetry 72 bar.",
+    "changed": "Local dial 58 bar; simulated telemetry 72 bar.",
+    "review": "Request an instrument cross-check.",
+    "opening": "Compare the local pointer with the remote channel.",
+    "closing": "Does the local gauge support the control-room reading?"
+  },
+  {
+    "site": "gitex-02",
+    "asset": "P-204",
+    "normal": "Joint and base are dry.",
+    "changed": "Intermittent drops and a localized wet patch develop at the pump base.",
+    "review": "Identify the pump, show time-separated evidence and leave composition unresolved.",
+    "opening": "Inspect the pump joint and its base on two passes.",
+    "closing": "What changed on the pump base between observations?"
+  },
+  {
+    "site": "gitex-03",
+    "asset": "PV-R17",
+    "normal": "Glass is clean, with angle-dependent reflection.",
+    "changed": "A sand deposit stays on a single module as the viewing angle changes.",
+    "review": "Include row ID, location on the module and visible extent.",
+    "opening": "Monitoring has flagged row R17. Compare adjacent modules.",
+    "closing": "Which module would you send the crew to inspect?"
+  },
+  {
+    "site": "gitex-04",
+    "asset": "ST-03",
+    "normal": "Jacket seam has a consistent overlap.",
+    "changed": "One external jacket section sits proud of its neighbour.",
+    "review": "Compare the seam from an oblique view.",
+    "opening": "Inspect the overlap on the external steam-line jacket.",
+    "closing": "Does the apparent seam persist when viewed obliquely?"
+  },
+  {
+    "site": "gitex-05",
+    "asset": "GT-02",
+    "normal": "Inlet is clear; local differential pressure settles near 3.1 kPa.",
+    "changed": "Material remains at the intake while the local dial settles near 6.2 kPa.",
+    "review": "Report the external observation and instrument reading independently.",
+    "opening": "Read the local differential-pressure dial and inspect the inlet.",
+    "closing": "What pressure and visible inlet condition did you record?"
+  },
+  {
+    "site": "gitex-06",
+    "asset": "DG-03",
+    "normal": "Cooling run-down completes above a dry tray.",
+    "changed": "One tray has a localized wet patch after the run-down.",
+    "review": "Identify DG-03 and retain a tray close-up.",
+    "opening": "Check the local indicator and tray after the test cycle.",
+    "closing": "Which set and tray should the shift supervisor review?"
+  },
+  {
+    "site": "gitex-07",
+    "asset": "POT-07",
+    "normal": "Hood sits against its neighbour.",
+    "changed": "One hood edge remains raised when the crane shadow moves.",
+    "review": "Locate the affected hood using its bay and seam.",
+    "opening": "Observe the hood seam before and after the crane passes.",
+    "closing": "Which edge warrants a closer inspection?"
+  },
+  {
+    "site": "gitex-08",
+    "asset": "EXT-04",
+    "normal": "Two paving edges sit flush.",
+    "changed": "Paving edge is chipped and raised beside the marker.",
+    "review": "Record the marker and edge from a second position.",
+    "opening": "Inspect paving on the fictional public waterfront.",
+    "closing": "Can the facilities crew locate the paving edge from your photo?"
+  },
+  {
+    "site": "gitex-09",
+    "asset": "AP-B04",
+    "normal": "Chock rests in the marked storage area.",
+    "changed": "A loose chock is outside its storage marking.",
+    "review": "Show the item relative to AP-B04.",
+    "opening": "Check the released bay against its ground-service storage markings.",
+    "closing": "What should ground operations collect, and where?"
+  },
+  {
+    "site": "gitex-10",
+    "asset": "Q-04",
+    "normal": "Bollard marking and coating appear intact.",
+    "changed": "Part of the marking and coating is abraded.",
+    "review": "Record fixture ID and the affected landside face.",
+    "opening": "Inspect the identification and coating on the landside bollard.",
+    "closing": "Which visible marking or coating condition needs attention?"
+  },
+  {
+    "site": "gitex-11",
+    "asset": "RO-02",
+    "normal": "Old dry salt is visible, the floor remains dry and the gauge is near 48 bar.",
+    "changed": "The gauge rises towards 60 bar and the coupling starts dripping after 13 simulated seconds.",
+    "review": "Name train and coupling, give units, retain the floor evidence and readings at two times.",
+    "opening": "Verify the train gauge, then observe the coupling and floor over time.",
+    "closing": "Which coupling and reading would you include in the maintenance ticket?"
+  },
+  {
+    "site": "gitex-12",
+    "asset": "CL-02",
+    "normal": "Basin water has no localized foam patch.",
+    "changed": "A persistent foam patch is visible against the fixed level/sector marker.",
+    "review": "Record the basin and apparent extent. Request a sample if warranted.",
+    "opening": "Observe the water relative to a fixed marker and the moving bridge.",
+    "closing": "Which basin sector should the operator check or sample?"
+  }
+]

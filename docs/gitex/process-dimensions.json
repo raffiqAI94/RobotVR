@@ -1,0 +1,28 @@
+[
+  {
+    "feature": "Mast vertical separation at four structural chords",
+    "sourceM": 43.3,
+    "actualM": {
+      "-1,-1": 43.29999923706055,
+      "-1,1": 43.29999923706055,
+      "1,-1": 43.30000305175781,
+      "1,1": 43.30000305175781
+    },
+    "maxDeviationM": 3.051757815342171e-06,
+    "withinTolerance": true
+  },
+  {
+    "feature": "WP07_local_101mm_gauge case diameter",
+    "sourceM": 0.101,
+    "actualM": 0.10100000351667404,
+    "maxDeviationM": 3.5166740353087533e-09,
+    "withinTolerance": true
+  },
+  {
+    "feature": "GT02_differential_101mm_gauge case diameter",
+    "sourceM": 0.101,
+    "actualM": 0.10100000351667404,
+    "maxDeviationM": 3.5166740353087533e-09,
+    "withinTolerance": true
+  }
+]

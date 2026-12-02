@@ -1,0 +1,108 @@
+{
+    "site": "gitex-04",
+    "unity": "6000.3.28f1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "pipeline": "UniversalRenderPipelineAsset",
+    "quality": "std",
+    "utc": "2026-12-02T10:17:38.6966430Z",
+    "poseSource": "QA:ReferenceCamera",
+    "nav": "",
+    "run": "6206772369464154bce53018183c4672",
+    "width": 1024,
+    "height": 520,
+    "verticalFov": 42.4900016784668,
+    "loadSeconds": 0.11782073974609375,
+    "visitSeconds": 12.260818481445313,
+    "robotHeading": 344.01995849609377,
+    "eye": {
+        "x": -4.0,
+        "y": 0.9200000166893005,
+        "z": -10.0
+    },
+    "rotation": {
+        "x": 349.9599914550781,
+        "y": 344.0199890136719,
+        "z": 0.0
+    },
+    "robot": {
+        "x": -4.0,
+        "y": 0.08867450058460236,
+        "z": -10.000000953674317
+    },
+    "inspectionPoint": {
+        "x": -1.0,
+        "y": 0.11441311240196228,
+        "z": 10.248013496398926
+    },
+    "lateralOffset": {
+        "x": 0.5960419178009033,
+        "y": 0.0,
+        "z": 0.17068710923194886
+    },
+    "projected": [
+        {
+            "name": "Tall lamp head on right",
+            "x": 968.7528076171875,
+            "y": 280.8062438964844,
+            "depth": 45.23296356201172
+        },
+        {
+            "name": "Crown of pipe elbow beside enclosure",
+            "x": 620.1488037109375,
+            "y": 200.6705780029297,
+            "depth": 26.229257583618165
+        },
+        {
+            "name": "Top of striped stack",
+            "x": 804.8843994140625,
+            "y": 22.574657440185548,
+            "depth": 49.8261833190918
+        },
+        {
+            "name": "Top left corner of grey enclosure",
+            "x": 383.5810546875,
+            "y": 57.14607620239258,
+            "depth": 32.789424896240237
+        }
+    ],
+    "memoryMB": 288,
+    "changedTransforms": 1,
+    "resetDifferences": 0,
+    "observedTransforms": 19,
+    "motionWindowStart": 1.000003457069397,
+    "motionWindowEnd": 3.016677141189575,
+    "normalPtzTime": 0.9166704416275024,
+    "changedPtzTime": 6.011998653411865,
+    "activeFrameMs": [
+        16.666730880737306,
+        16.667234420776368,
+        16.667482376098634
+    ],
+    "pausedFrameMs": [
+        16.66669464111328,
+        16.66728973388672,
+        16.66750144958496
+    ],
+    "activeWorkMs": [
+        7.272489070892334,
+        8.734842300415039,
+        11.444887161254883
+    ],
+    "pausedWorkMs": [
+        7.365647792816162,
+        8.196144104003907,
+        8.63325023651123
+    ],
+    "activeGpuMs": [],
+    "pausedGpuMs": [],
+    "activeCpuMs": [
+        8.678518295288086,
+        9.827391624450684,
+        12.452168464660645
+    ],
+    "pausedCpuMs": [
+        8.643925666809082,
+        9.59147834777832,
+        10.35521411895752
+    ]
+}

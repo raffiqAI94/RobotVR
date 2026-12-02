@@ -1,0 +1,13 @@
+{
+  "test": "Isolated receiver UI replay with recorded gateway snapshot and two player frames",
+  "snapshot": "E-002",
+  "frozenRecord": "2026-12-02T09:25:31.200Z \u00b7 SIM \u00b7 gitex-03 \u00b7 PV-R17 \u00b7 PTZ \u00b7 18.48 s at capture \u00b7 1\u00d7 playback \u00b7 changed \u00b7 Run 90f4a76bb4064e2cbe0f0451e12f38b6",
+  "recordRemainedFixed": true,
+  "insetPixelsChanged": true,
+  "insetStateTimesSeconds": [
+    51,
+    72
+  ],
+  "offlineHidStalePixels": true,
+  "escapeClosedDialog": true
+}

@@ -1,0 +1,189 @@
+{
+  "site": "gitex-03",
+  "asset": "PV-R17",
+  "route": "Dock, parked motion, manual turn/drive/reverse, select, go to asset, inspect, two photographs, reviewed report.",
+  "start": {
+    "x": -7.867814133533102e-08,
+    "z": 9.5367431640625e-07,
+    "hdg": 1.001791224553017e-05,
+    "pan": 0.0,
+    "tilt": -4.0,
+    "fov": 50.0,
+    "workMs": 8.100000381469727,
+    "rfps": 60.0,
+    "elapsed": 0.7000026702880859,
+    "simTime": 0.7000030875205994,
+    "simRun": "90f4a76bb4064e2cbe0f0451e12f38b6"
+  },
+  "stationary": {
+    "encodedFrames": 190,
+    "effectiveFps": 60.0,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 17.9,
+    "deliveryIntervalP99ms": 18.4
+  },
+  "drive": {
+    "encodedFrames": 187,
+    "effectiveFps": 59.98,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 17.5,
+    "deliveryIntervalP99ms": 17.8
+  },
+  "afterDrive": {
+    "x": 0.5336689949035645,
+    "z": 2.1861603260040283,
+    "hdg": 27.1265869140625,
+    "pan": 0.0,
+    "tilt": -4.0,
+    "fov": 50.0,
+    "workMs": 8.699999809265137,
+    "rfps": 60.0,
+    "elapsed": 8.500425338745117,
+    "simTime": 8.500423431396484,
+    "simRun": "90f4a76bb4064e2cbe0f0451e12f38b6"
+  },
+  "early": {
+    "t": "snapshot",
+    "id": "E-001",
+    "ts": 1796203529517.892,
+    "caption": "PV row R17 \u00b7 Visual only",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "90f4a76bb4064e2cbe0f0451e12f38b6",
+      "site": "gitex-03",
+      "fixture": "PV-R17",
+      "variant": "changed",
+      "asset": "PV-R17",
+      "camera": "PTZ",
+      "unit": "",
+      "operatorNote": "",
+      "simTime": 16.801557540893555,
+      "playback": 1.0,
+      "value": 0.0,
+      "referenceReading": 0.0,
+      "verticalFov": 23.990766525268555,
+      "heading": 359.02587890625,
+      "hasReading": false,
+      "robot": {
+        "x": 0.44435009360313416,
+        "y": 0.04699999839067459,
+        "z": 13.727381706237793
+      },
+      "eye": {
+        "x": 0.4403855502605438,
+        "y": 1.5049999952316284,
+        "z": 13.960548400878906
+      },
+      "forward": {
+        "x": 0.44792643189430237,
+        "y": 0.02325386181473732,
+        "z": 0.8937679529190063
+      }
+    }
+  },
+  "late": {
+    "t": "snapshot",
+    "id": "E-002",
+    "ts": 1796203531200.1921,
+    "caption": "PV row R17 \u00b7 Visual only",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "90f4a76bb4064e2cbe0f0451e12f38b6",
+      "site": "gitex-03",
+      "fixture": "PV-R17",
+      "variant": "changed",
+      "asset": "PV-R17",
+      "camera": "PTZ",
+      "unit": "",
+      "operatorNote": "",
+      "simTime": 18.478979110717773,
+      "playback": 1.0,
+      "value": 0.0,
+      "referenceReading": 0.0,
+      "verticalFov": 24.100852966308594,
+      "heading": 359.02587890625,
+      "hasReading": false,
+      "robot": {
+        "x": 0.44435009360313416,
+        "y": 0.04699999839067459,
+        "z": 13.727381706237793
+      },
+      "eye": {
+        "x": 0.4403855502605438,
+        "y": 1.5049999952316284,
+        "z": 13.960548400878906
+      },
+      "forward": {
+        "x": 0.4483540952205658,
+        "y": 0.023275239393115044,
+        "z": 0.8935529589653015
+      }
+    }
+  },
+  "reopenedEvidenceInReport": true,
+  "end": {
+    "x": 0.44435009360313416,
+    "z": 13.727381706237793,
+    "hdg": 359.02587890625,
+    "pan": 27.620023727416992,
+    "tilt": 1.3336933851242065,
+    "fov": 24.101045608520508,
+    "workMs": 8.100000381469727,
+    "rfps": 59.0,
+    "elapsed": 18.75739860534668,
+    "simTime": 18.757347106933594,
+    "simRun": "90f4a76bb4064e2cbe0f0451e12f38b6"
+  },
+  "stream": {
+    "encoder": "NVENC (GPU)",
+    "video": {
+      "w": 2880,
+      "h": 1800,
+      "fps": 60,
+      "kbps": 18000,
+      "pix": "nv12",
+      "quality": "std",
+      "layout": {
+        "pano": {
+          "x": 0,
+          "y": 0,
+          "w": 2880,
+          "h": 1080,
+          "az": [
+            -110,
+            110
+          ],
+          "el": [
+            40,
+            -50
+          ]
+        },
+        "ptz": {
+          "x": 0,
+          "y": 1080,
+          "w": 1280,
+          "h": 720
+        },
+        "thermal": {
+          "x": 1280,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        },
+        "uav": {
+          "x": 2080,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        }
+      },
+      "codec": "avc1.640034"
+    },
+    "stats": {
+      "kbps": 15995,
+      "fps": 60
+    }
+  }
+}

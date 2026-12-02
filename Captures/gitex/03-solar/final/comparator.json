@@ -1,0 +1,77 @@
+{
+  "scene": "03",
+  "reference": "scenes/03_solar_pv_plant.png",
+  "referencePixels": [
+    1024,
+    511
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    511
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top right of nearest left module",
+      "target": [
+        0.412,
+        0.071
+      ],
+      "capture": [
+        0.4128521126760563,
+        0.06907196604283233
+      ],
+      "deltaPixels": [
+        0.87,
+        -0.99
+      ]
+    },
+    {
+      "name": "Lower right of the same module",
+      "target": [
+        0.333,
+        0.772
+      ],
+      "capture": [
+        0.3336267605633803,
+        0.7729114412502411
+      ],
+      "deltaPixels": [
+        0.64,
+        0.47
+      ]
+    },
+    {
+      "name": "Center of the cabin double doors",
+      "target": [
+        0.695,
+        0.534
+      ],
+      "capture": [
+        0.6954225352112676,
+        0.5330062567183925
+      ],
+      "deltaPixels": [
+        0.43,
+        -0.51
+      ]
+    },
+    {
+      "name": "Right-front row top left corner",
+      "target": [
+        0.929,
+        0.379
+      ],
+      "capture": [
+        0.926056338028169,
+        0.37953749896640115
+      ],
+      "deltaPixels": [
+        -3.01,
+        0.27
+      ]
+    }
+  ],
+  "review": "Manual picks on the locked Unity Linux frame. Right rows retain their measured geometry; the dedicated landscape-glass material now keeps cells visible at grazing incidence. Remaining mismatches include the silver pile bases, shadow bands, kiosk details, and gravel grain."
+}

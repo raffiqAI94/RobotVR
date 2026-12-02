@@ -1,0 +1,77 @@
+{
+  "scene": "05",
+  "reference": "scenes/05_gas_turbine_power_plant.png",
+  "referencePixels": [
+    1024,
+    518
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    518
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Front intake bank upper left",
+      "target": [
+        0.196,
+        0.095
+      ],
+      "capture": [
+        0.1857394366197183,
+        0.07509924411332862
+      ],
+      "deltaPixels": [
+        -10.51,
+        -10.31
+      ]
+    },
+    {
+      "name": "Front intake bank lower right",
+      "target": [
+        0.484,
+        0.59
+      ],
+      "capture": [
+        0.4859154929577465,
+        0.583229104355865
+      ],
+      "deltaPixels": [
+        1.96,
+        -3.51
+      ]
+    },
+    {
+      "name": "Tall stack red crown",
+      "target": [
+        0.757,
+        0.088
+      ],
+      "capture": [
+        0.7544014084507042,
+        0.08902061014737071
+      ],
+      "deltaPixels": [
+        -2.66,
+        0.53
+      ]
+    },
+    {
+      "name": "Second stack red crown",
+      "target": [
+        0.838,
+        0.159
+      ],
+      "capture": [
+        0.8345070422535211,
+        0.1568872695633259
+      ],
+      "deltaPixels": [
+        -3.58,
+        -1.09
+      ]
+    }
+  ],
+  "review": "The intake bank and twin stacks identify the sector. The corrected intake face and stacks frame the opening. The bank reads darker, the rotor sits separately at the base, and the service doors, guard rails and bollard cluster are much simpler. The textured mountain backdrop is absent."
+}

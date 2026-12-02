@@ -1,0 +1,228 @@
+{
+  "site": "gitex-08",
+  "asset": "EXT-04",
+  "route": "Dock, parked motion, manual turn/drive/reverse, select, go to asset, inspect, two photographs, reviewed report.",
+  "start": {
+    "x": 2.001000165939331,
+    "z": -2.6080000400543213,
+    "hdg": 359.86700439453125,
+    "pan": 0.0,
+    "tilt": 1.58099365234375,
+    "fov": 20.35300064086914,
+    "workMs": 8.199999809265137,
+    "rfps": 60.0,
+    "elapsed": 0.73333740234375,
+    "simTime": 0.7333362698554993,
+    "simRun": "b99f40a06831416a93447cc6f745aafe"
+  },
+  "stationaryStart": {
+    "x": 2.001000165939331,
+    "z": -2.6080000400543213,
+    "hdg": 359.86700439453125,
+    "pan": 0.0,
+    "tilt": 1.58099365234375,
+    "fov": 20.35300064086914,
+    "workMs": 8.199999809265137,
+    "rfps": 60.0,
+    "elapsed": 0.73333740234375,
+    "simTime": 0.7333362698554993,
+    "simRun": "b99f40a06831416a93447cc6f745aafe"
+  },
+  "stationary": {
+    "encodedFrames": 188,
+    "effectiveFps": 60.02,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 17.5,
+    "deliveryIntervalP99ms": 18.3
+  },
+  "drive": {
+    "encodedFrames": 186,
+    "effectiveFps": 59.97,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 17.6,
+    "deliveryIntervalP99ms": 17.9
+  },
+  "afterDrive": {
+    "x": 2.5294978618621826,
+    "z": -0.42079633474349976,
+    "hdg": 27.002208709716797,
+    "pan": 0.0,
+    "tilt": -3.9999876022338867,
+    "fov": 49.96414566040039,
+    "workMs": 8.100000381469727,
+    "rfps": 60.0,
+    "elapsed": 8.086349487304688,
+    "simTime": 8.086344718933105,
+    "simRun": "b99f40a06831416a93447cc6f745aafe"
+  },
+  "distanceToParkingMetres": 0.199,
+  "viewingRangeMetres": 0.1992315798997879,
+  "inspectionWindowStart": {
+    "x": 0.44508734345436096,
+    "z": 8.810309410095215,
+    "hdg": 346.6298828125,
+    "pan": 42.38871383666992,
+    "tilt": -31.860681533813477,
+    "fov": 20.58810043334961,
+    "workMs": 8.5,
+    "rfps": 60.0,
+    "elapsed": 17.7371826171875,
+    "simTime": 17.737154006958008,
+    "simRun": "b99f40a06831416a93447cc6f745aafe"
+  },
+  "parkedInspection": {
+    "encodedFrames": 173,
+    "effectiveFps": 59.96,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 17.5,
+    "deliveryIntervalP99ms": 18.4
+  },
+  "early": {
+    "t": "snapshot",
+    "id": "E-001",
+    "ts": 1796207071623.0361,
+    "caption": "Promenade marker 04 \u00b7 Visual only",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "b99f40a06831416a93447cc6f745aafe",
+      "site": "gitex-08",
+      "fixture": "EXT-04",
+      "variant": "changed",
+      "asset": "EXT-04",
+      "camera": "PTZ",
+      "unit": "",
+      "operatorNote": "EXT-04 \u00b7 timed observation early",
+      "simTime": 22.655733108520508,
+      "playback": 1.0,
+      "value": 0.0,
+      "referenceReading": 0.0,
+      "verticalFov": 20.58855628967285,
+      "heading": 346.6298828125,
+      "hasReading": false,
+      "robot": {
+        "x": 0.44508734345436096,
+        "y": 0.04699999839067459,
+        "z": 8.810309410095215
+      },
+      "eye": {
+        "x": 0.39116209745407104,
+        "y": 1.5049999952316284,
+        "z": 9.037188529968262
+      },
+      "forward": {
+        "x": 0.412006676197052,
+        "y": -0.527855634689331,
+        "z": 0.742710530757904
+      }
+    }
+  },
+  "late": {
+    "t": "snapshot",
+    "id": "E-002",
+    "ts": 1796207073333.6372,
+    "caption": "Promenade marker 04 \u00b7 Visual only",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "b99f40a06831416a93447cc6f745aafe",
+      "site": "gitex-08",
+      "fixture": "EXT-04",
+      "variant": "changed",
+      "asset": "EXT-04",
+      "camera": "PTZ",
+      "unit": "",
+      "operatorNote": "EXT-04 \u00b7 timed observation late",
+      "simTime": 24.36484146118164,
+      "playback": 1.0,
+      "value": 0.0,
+      "referenceReading": 0.0,
+      "verticalFov": 20.588558197021484,
+      "heading": 346.6298828125,
+      "hasReading": false,
+      "robot": {
+        "x": 0.44508734345436096,
+        "y": 0.04699999839067459,
+        "z": 8.810309410095215
+      },
+      "eye": {
+        "x": 0.39116209745407104,
+        "y": 1.5049999952316284,
+        "z": 9.037188529968262
+      },
+      "forward": {
+        "x": 0.41200676560401917,
+        "y": -0.5278557538986206,
+        "z": 0.7427104711532593
+      }
+    }
+  },
+  "reportId": "GITEX08-20261202-142408",
+  "reopenedEvidenceInReport": true,
+  "fullFrameBytesReopened": true,
+  "detailCropInReport": true,
+  "end": {
+    "x": 0.44508734345436096,
+    "z": 8.810309410095215,
+    "hdg": 346.78546142578125,
+    "pan": 42.232547760009766,
+    "tilt": -31.860925674438477,
+    "fov": 20.588932037353516,
+    "workMs": 8.699999809265137,
+    "rfps": 59.0,
+    "elapsed": 24.880157470703125,
+    "simTime": 24.880069732666016,
+    "simRun": "b99f40a06831416a93447cc6f745aafe"
+  },
+  "reportSHA256": "8a083ef24837a3a58f40827f794e5c828cc3e1e83f283868f20045610c4cb2f9",
+  "stream": {
+    "encoder": "NVENC (GPU)",
+    "video": {
+      "w": 2880,
+      "h": 1800,
+      "fps": 60,
+      "kbps": 18000,
+      "pix": "nv12",
+      "quality": "std",
+      "layout": {
+        "pano": {
+          "x": 0,
+          "y": 0,
+          "w": 2880,
+          "h": 1080,
+          "az": [
+            -110,
+            110
+          ],
+          "el": [
+            40,
+            -50
+          ]
+        },
+        "ptz": {
+          "x": 0,
+          "y": 1080,
+          "w": 1280,
+          "h": 720
+        },
+        "thermal": {
+          "x": 1280,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        },
+        "uav": {
+          "x": 2080,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        }
+      },
+      "codec": "avc1.640034"
+    },
+    "stats": {
+      "kbps": 18171,
+      "fps": 60
+    }
+  }
+}

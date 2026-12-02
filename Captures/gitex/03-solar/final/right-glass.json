@@ -1,0 +1,35 @@
+{
+  "nativeRectangleExclusive": [
+    974,
+    217,
+    1018,
+    260
+  ],
+  "metric": "All three sRGB channels greater than 225",
+  "samples": {
+    "original": {
+      "median": [
+        26.0,
+        50.0,
+        94.0
+      ],
+      "brightPixels": 13
+    },
+    "before": {
+      "median": [
+        255.0,
+        255.0,
+        255.0
+      ],
+      "brightPixels": 1647
+    },
+    "after": {
+      "median": [
+        35.0,
+        64.0,
+        119.0
+      ],
+      "brightPixels": 124
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+    "unity": "6000.3.28f1",
+    "fbx": "Assets/TatweerXR/Gitex/Editor/Calibration/calibration_1m.fbx",
+    "prefab": "Assets/TatweerXR/Gitex/Editor/Calibration/MetreStandard.prefab",
+    "measurements": [
+        {
+            "feature": "Metre block along X",
+            "datum": "Opposing concrete faces in saved prefab",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Grounded centre X",
+            "datum": "Prefab origin at footprint centre",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Metre block along Y",
+            "datum": "Opposing concrete faces in saved prefab",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Grounded centre Y",
+            "datum": "Prefab origin at footprint centre",
+            "expected": 0.5,
+            "actual": 0.5,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Metre block along Z",
+            "datum": "Opposing concrete faces in saved prefab",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Grounded centre Z",
+            "datum": "Prefab origin at footprint centre",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Blender red +X to Unity +X",
+            "datum": "Bar centre projected on intended axis",
+            "expected": 0.75,
+            "actual": 0.75,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Witness bar red +X",
+            "datum": "Axial tip-to-tip length",
+            "expected": 0.5,
+            "actual": 0.5,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Blender green +Y (front) to Unity +Z",
+            "datum": "Bar centre projected on intended axis",
+            "expected": 0.75,
+            "actual": 0.75,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Witness bar green +Y (front)",
+            "datum": "Axial tip-to-tip length",
+            "expected": 0.5,
+            "actual": 0.5,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Blender blue +Z (up) to Unity +Y",
+            "datum": "Bar centre projected on intended axis",
+            "expected": 1.25,
+            "actual": 1.25,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Witness bar blue +Z (up)",
+            "datum": "Axial tip-to-tip length",
+            "expected": 0.5,
+            "actual": 0.5,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider X",
+            "datum": "World AABB against measured cube faces",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider centre X",
+            "datum": "Collider world centre against measured mesh centre",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider Y",
+            "datum": "World AABB against measured cube faces",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider centre Y",
+            "datum": "Collider world centre against measured mesh centre",
+            "expected": 0.5,
+            "actual": 0.5,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider Z",
+            "datum": "World AABB against measured cube faces",
+            "expected": 1.0,
+            "actual": 1.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Collider centre Z",
+            "datum": "Collider world centre against measured mesh centre",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Prefab transform",
+            "datum": "Magnitude of deviation from unit world scale",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Prefab origin",
+            "datum": "Distance from the grounded origin",
+            "expected": 0.0,
+            "actual": 0.0,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "A320neo analogue length",
+            "datum": "Local tail extremity to nose extremity",
+            "expected": 37.56999969482422,
+            "actual": 37.57373809814453,
+            "deviation": 0.0037384033203125,
+            "tolerance": 0.03756999969482422,
+            "pass": true
+        },
+        {
+            "feature": "A320neo analogue span",
+            "datum": "Port tip to starboard tip",
+            "expected": 35.79999923706055,
+            "actual": 35.79999923706055,
+            "deviation": 0.0,
+            "tolerance": 0.03579999879002571,
+            "pass": true
+        },
+        {
+            "feature": "A320neo analogue height",
+            "datum": "Tyre contact to fin top",
+            "expected": 11.760000228881836,
+            "actual": 11.760000228881836,
+            "deviation": 0.0,
+            "tolerance": 0.011760000139474869,
+            "pass": true
+        },
+        {
+            "feature": "ISO 20 foot length",
+            "datum": "End casting to end casting, hardware included",
+            "expected": 6.058000087738037,
+            "actual": 6.060000419616699,
+            "deviation": 0.0020003318786621095,
+            "tolerance": 0.00800000037997961,
+            "pass": true
+        },
+        {
+            "feature": "ISO 20 foot width",
+            "datum": "Across outer corner castings",
+            "expected": 2.437999963760376,
+            "actual": 2.438000202178955,
+            "deviation": 2.384185791015625e-7,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "ISO 20 foot height",
+            "datum": "Casting top to ground datum",
+            "expected": 2.5910000801086427,
+            "actual": 2.5910000801086427,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "ISO 40 foot HC length",
+            "datum": "End casting to end casting, hardware included",
+            "expected": 12.192000389099121,
+            "actual": 12.194000244140625,
+            "deviation": 0.0019998550415039064,
+            "tolerance": 0.00800000037997961,
+            "pass": true
+        },
+        {
+            "feature": "ISO 40 foot HC width",
+            "datum": "Across outer corner castings",
+            "expected": 2.437999963760376,
+            "actual": 2.438000202178955,
+            "deviation": 2.384185791015625e-7,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "ISO 40 foot HC height",
+            "datum": "Casting top to ground datum",
+            "expected": 2.8959999084472658,
+            "actual": 2.8959999084472658,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "RO housing overall length",
+            "datum": "First rack, end closures, lower near vessel",
+            "expected": 6.684000015258789,
+            "actual": 6.684000015258789,
+            "deviation": 0.0,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "NS100 gauge outside diameter",
+            "datum": "Opposite points on front circular case rim",
+            "expected": 0.10100000351667404,
+            "actual": 0.10100007057189942,
+            "deviation": 6.705522537231445e-8,
+            "tolerance": 0.0020000000949949028,
+            "pass": true
+        },
+        {
+            "feature": "Clarifier nominal rim centreline diameter",
+            "datum": "Inside + outside radius of the outer running-track top edges",
+            "expected": 16.763999938964845,
+            "actual": 16.763999938964845,
+            "deviation": 0.0,
+            "tolerance": 0.003000000026077032,
+            "pass": true
+        }
+    ],
+    "pass": true
+}

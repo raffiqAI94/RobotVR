@@ -1,0 +1,12 @@
+# Photographs for scenes 01–04
+
+The original file pages document each author's credit and licensing terms. The photos show physical equipment at the named locations. Use them to study scale, metalwork, supports and the relative positions of components in the fictional UAE simulation.
+
+| Scene and included file | Original work and author | Subject and included copy | License |
+|---|---|---|---|
+| 01 Oil field and oil rig — `01_oilfield_onshore_drilling_rig.jpg` | [Rig in Deer Creek, Oklahoma.jpg](https://commons.wikimedia.org/wiki/File:Rig_in_Deer_Creek,_Oklahoma.jpg), [Kool Cats Photography over 2 Million Views](https://www.flickr.com/photos/40775084@N05/14990740901/) | Land-based oil drilling rig at Edmond, Oklahoma, United States. Original 2,048 × 1,458 JPEG, copied without edits. | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| 02 Oil refinery — `02_refinery_process_tower.jpg` | [Hemmingsedt raffinerie turm ganz nah.jpg](https://commons.wikimedia.org/wiki/File:Hemmingsedt_raffinerie_turm_ganz_nah.jpg), Dirk Ingo Franke | Refinery tower at Hemmingstedt, Germany. Wikimedia's 1,280 × 927 resized version, with the original composition. | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| 03 Solar photovoltaic plant — `03_solar_pv_single_axis_trackers.jpg` | [RayTracker Utility Scale Solar Tracker Installation.JPG](https://commons.wikimedia.org/wiki/File:RayTracker_Utility_Scale_Solar_Tracker_Installation.JPG), Msrt10 | Rows of horizontal single-axis photovoltaic trackers near Winters, California, United States. Wikimedia's 1,280 × 960 resized version, with the original composition. | [Worldwide public-domain release by the author](https://commons.wikimedia.org/wiki/File:RayTracker_Utility_Scale_Solar_Tracker_Installation.JPG#Licensing) |
+| 04 Thermal power plant — `04_thermal_plant_air_cooled_condensers.jpg` | [Air cooled condensers and pure water tank.jpg](https://commons.wikimedia.org/wiki/File:Air_cooled_condensers_and_pure_water_tank.jpg), Harald the Bard | Air-cooled condensers and a water tank at the Gebze combined-cycle plant, Türkiye. Exterior equipment reference for the steam cycle. Original 4,160 × 3,120 JPEG, copied without edits. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+Retrieved 2 December 2026. Keep the listed author credits and license links with copies. Identify any further changes, and use the applicable ShareAlike license for adaptations of the CC BY-SA photographs.

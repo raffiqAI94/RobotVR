@@ -1,0 +1,189 @@
+{
+  "site": "gitex-11",
+  "asset": "RO-02",
+  "route": "Dock, parked motion, manual turn/drive/reverse, select, go to asset, inspect, two photographs, reviewed report.",
+  "start": {
+    "x": -7.867814133533102e-08,
+    "z": 9.5367431640625e-07,
+    "hdg": 1.001791224553017e-05,
+    "pan": 0.0,
+    "tilt": -4.0,
+    "fov": 50.0,
+    "workMs": 8.300000190734863,
+    "rfps": 60.0,
+    "elapsed": 0.7500014305114746,
+    "simTime": 0.7500015497207642,
+    "simRun": "9b9305b53f3c4c0a80c8218bd0ff88f5"
+  },
+  "stationary": {
+    "encodedFrames": 182,
+    "effectiveFps": 58.89,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 18.2,
+    "deliveryIntervalP99ms": 20.4
+  },
+  "drive": {
+    "encodedFrames": 189,
+    "effectiveFps": 60.0,
+    "sequenceGaps": 0,
+    "deliveryIntervalP95ms": 18.0,
+    "deliveryIntervalP99ms": 20.8
+  },
+  "afterDrive": {
+    "x": 0.5267593264579773,
+    "z": 2.17006778717041,
+    "hdg": 26.979663848876953,
+    "pan": 0.0,
+    "tilt": -4.0,
+    "fov": 50.0,
+    "workMs": 8.5,
+    "rfps": 60.0,
+    "elapsed": 8.625133514404297,
+    "simTime": 8.625136375427246,
+    "simRun": "9b9305b53f3c4c0a80c8218bd0ff88f5"
+  },
+  "early": {
+    "t": "snapshot",
+    "id": "E-001",
+    "ts": 1796203510055.3591,
+    "caption": "Train RO-02 / coupling C-02 \u00b7 48.4 bar",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "9b9305b53f3c4c0a80c8218bd0ff88f5",
+      "site": "gitex-11",
+      "fixture": "RO-02",
+      "variant": "changed",
+      "asset": "RO-02",
+      "camera": "PTZ",
+      "unit": "bar",
+      "operatorNote": "",
+      "simTime": 12.6578369140625,
+      "playback": 1.0,
+      "value": 48.35930252075195,
+      "referenceReading": 0.0,
+      "verticalFov": 24.478242874145508,
+      "heading": 357.9010314941406,
+      "hasReading": true,
+      "robot": {
+        "x": 0.5090344548225403,
+        "y": 0.04699999839067459,
+        "z": 5.564979553222656
+      },
+      "eye": {
+        "x": 0.5004932880401611,
+        "y": 1.5049999952316284,
+        "z": 5.798023223876953
+      },
+      "forward": {
+        "x": 0.34166133403778076,
+        "y": -0.030220262706279755,
+        "z": 0.9393371343612671
+      }
+    }
+  },
+  "late": {
+    "t": "snapshot",
+    "id": "E-002",
+    "ts": 1796203511798.0552,
+    "caption": "Train RO-02 / coupling C-02 \u00b7 49.6 bar",
+    "alert": "",
+    "sim": {
+      "source": "Simulator Mode",
+      "run": "9b9305b53f3c4c0a80c8218bd0ff88f5",
+      "site": "gitex-11",
+      "fixture": "RO-02",
+      "variant": "changed",
+      "asset": "RO-02",
+      "camera": "PTZ",
+      "unit": "bar",
+      "operatorNote": "",
+      "simTime": 14.416651725769043,
+      "playback": 1.0,
+      "value": 49.56061935424805,
+      "referenceReading": 0.0,
+      "verticalFov": 24.59671401977539,
+      "heading": 357.9010314941406,
+      "hasReading": true,
+      "robot": {
+        "x": 0.5090344548225403,
+        "y": 0.04699999839067459,
+        "z": 5.564979553222656
+      },
+      "eye": {
+        "x": 0.5004932880401611,
+        "y": 1.5049999952316284,
+        "z": 5.798023223876953
+      },
+      "forward": {
+        "x": 0.34203335642814636,
+        "y": -0.03024984337389469,
+        "z": 0.9392008185386658
+      }
+    }
+  },
+  "reopenedEvidenceInReport": true,
+  "end": {
+    "x": 0.5090344548225403,
+    "z": 5.564979553222656,
+    "hdg": 357.9010314941406,
+    "pan": 22.109329223632812,
+    "tilt": -1.733452320098877,
+    "fov": 24.59690284729004,
+    "workMs": 9.199999809265137,
+    "rfps": 59.0,
+    "elapsed": 14.810928344726562,
+    "simTime": 14.810912132263184,
+    "simRun": "9b9305b53f3c4c0a80c8218bd0ff88f5"
+  },
+  "stream": {
+    "encoder": "NVENC (GPU)",
+    "video": {
+      "w": 2880,
+      "h": 1800,
+      "fps": 60,
+      "kbps": 18000,
+      "pix": "nv12",
+      "quality": "std",
+      "layout": {
+        "pano": {
+          "x": 0,
+          "y": 0,
+          "w": 2880,
+          "h": 1080,
+          "az": [
+            -110,
+            110
+          ],
+          "el": [
+            40,
+            -50
+          ]
+        },
+        "ptz": {
+          "x": 0,
+          "y": 1080,
+          "w": 1280,
+          "h": 720
+        },
+        "thermal": {
+          "x": 1280,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        },
+        "uav": {
+          "x": 2080,
+          "y": 1080,
+          "w": 800,
+          "h": 450
+        }
+      },
+      "codec": "avc1.640034"
+    },
+    "stats": {
+      "kbps": 13080,
+      "fps": 57
+    }
+  }
+}

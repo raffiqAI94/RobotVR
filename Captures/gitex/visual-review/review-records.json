@@ -1,0 +1,311 @@
+[
+  {
+    "sector": "01",
+    "sourceSha256": "fd6a6c17880a57be9aa256145d436ff7313c060300b6e56430cba71b4c9ef7b4",
+    "captureSha256": "1638fd75e848bafaf8bbf5c0bf2bd479e1da3a67fc59407c47ffa1eca4825f3c",
+    "playerUtc": "2026-12-02T10:17:14.0731090Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        306,
+        182
+      ],
+      [
+        148,
+        287
+      ],
+      [
+        387,
+        300
+      ],
+      [
+        725,
+        17
+      ]
+    ],
+    "notes": "The foreground tree, wheels and distant mast read at the correct relative positions. The gauge head is tiny, the tree lacks the reference flanges and bolted side hardware, and the rig foot, service buildings and textured desert horizon are sparse."
+  },
+  {
+    "sector": "02",
+    "sourceSha256": "0c6cc6cd6a5682c707914cf12810d9759c6bd457366a4ee1f73210686778a266",
+    "captureSha256": "0076d2800f2d7c7c38de8bbd1584ce12bcc93070829f77b55b2e8452c34fc326",
+    "playerUtc": "2026-12-02T10:17:26.4343610Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        192,
+        98
+      ],
+      [
+        433,
+        415
+      ],
+      [
+        873,
+        77
+      ],
+      [
+        132,
+        501
+      ]
+    ],
+    "notes": "The tower base, rack post and yellow lane stripe are positioned close to the reference. The steel frame lacks the original intermediate pipework and tighter tower grouping. The road vanishes centrally rather than toward the far left. A dark fixture obscures the last few pixels of the yellow stripe; the mark is its visible lower end."
+  },
+  {
+    "sector": "03",
+    "sourceSha256": "141618aa0e58aa257baa79f7c622c4cfe3edc44aa528c00b7c926b7bc2286c5b",
+    "captureSha256": "d7a4317f7f7c90259368831b28cad34a61cb9ed74e35876157a616ce903d272c",
+    "playerUtc": "2026-12-02T10:15:47.3392250Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        423,
+        36
+      ],
+      [
+        342,
+        395
+      ],
+      [
+        713,
+        273
+      ],
+      [
+        949,
+        194
+      ]
+    ],
+    "notes": "The cabin, near module corners and right bank line up. The landscape glass retains its dark cells after a coating adjustment. The foremost pile base is larger, the under-panel braces are simplified, and the hard shadow spacing and gravel texture differ."
+  },
+  {
+    "sector": "04",
+    "sourceSha256": "7a50637ad3ebe88f23067b73c914b4415fe6ed5a819f4068d87f7510279b57a8",
+    "captureSha256": "af0ba75cb7183cadc70db24357e1e5634ac3db3b93d0cf67f24b29f9a162fcc9",
+    "playerUtc": "2026-12-02T10:17:38.6966430Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        806,
+        16
+      ],
+      [
+        382,
+        55
+      ],
+      [
+        630,
+        202
+      ],
+      [
+        969,
+        280
+      ]
+    ],
+    "notes": "The enclosure and striped stack are identifiable. The near tip of the elevated enclosure is cropped, the bright cladding lacks the original corrugation and its steelwork, staircase and pipe supports are sparse. The reference has dense fencing and vegetation-free industrial detail along the road edge."
+  },
+  {
+    "sector": "05",
+    "sourceSha256": "75fd9dc36db172cceb72eed1fc83a4dbca65755a5545920d82abe7d1999b9d5a",
+    "captureSha256": "456aaa10de7e7f3bb263a0f75e4e5b51b0ce30bf4e13d6a79c608bba174d74d2",
+    "playerUtc": "2026-12-02T10:17:50.9452420Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        191,
+        39
+      ],
+      [
+        498,
+        303
+      ],
+      [
+        773,
+        47
+      ],
+      [
+        855,
+        82
+      ]
+    ],
+    "notes": "The intake bank and twin stacks identify the sector. The corrected intake face and stacks frame the opening. The bank reads darker, the rotor sits separately at the base, and the service doors, guard rails and bollard cluster are much simpler. The textured mountain backdrop is absent."
+  },
+  {
+    "sector": "06",
+    "sourceSha256": "60477c144a9a86c661f41a1fbfa5ea64eea4e1fcd2c603b3d6d41e46359ff5ba",
+    "captureSha256": "6205190c03957d05cc6763d501405853c5b17e3987b6d9710e44429372ac44df",
+    "playerUtc": "2026-12-02T10:18:09.2360440Z",
+    "matchedOfFour": 3,
+    "observedPixelPicks": [
+      [
+        315,
+        30
+      ],
+      [
+        421,
+        303
+      ],
+      [
+        859,
+        365
+      ],
+      [
+        982,
+        237
+      ]
+    ],
+    "notes": "Roof exhausts, external radiators and storage tanks are identifiable. The enclosure now fills the left side of the image. The radiator modules form a flat, continuous row, and the crown of the rightmost tank is close to the image boundary. The reference includes dense curved pipework, service doors and individual skid frames."
+  },
+  {
+    "sector": "07",
+    "sourceSha256": "35ddd5d65fa32e90e2f06dc59a600f4a5d78ebca986f5d8d3a9e40c0288e1a4b",
+    "captureSha256": "adc41a35a5e3994337dc1dda6706d3cfa64fc155f2e0822283acd65946950328",
+    "playerUtc": "2026-12-02T10:18:21.5964970Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        258,
+        205
+      ],
+      [
+        548,
+        163
+      ],
+      [
+        130,
+        329
+      ],
+      [
+        937,
+        251
+      ]
+    ],
+    "notes": "The overhead bridge, hook, hood row and aisle are visible. The floor and roofs lack the bright industrial reflections and lighting variation. The deeper hall now reveals a small far opening. The aisle point uses the intersection of the visible floor stripe and the base of the hood row; it is a perspective estimate. The hood mark is the upper edge adjacent to the nearest stack on the right."
+  },
+  {
+    "sector": "08",
+    "sourceSha256": "5c5767bd22678bb94d1e85a4fb182ec0eb29627867f6b66de747b5566ffa89a4",
+    "captureSha256": "1a3f7db78f3396041d021baf0cc08f22054bc237b6bbd623fb6c2af75dab3007",
+    "playerUtc": "2026-12-02T10:18:34.0985050Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        329,
+        60
+      ],
+      [
+        728,
+        60
+      ],
+      [
+        501,
+        347
+      ],
+      [
+        908,
+        347
+      ]
+    ],
+    "notes": "The two dome crowns and promenade markers line up. Domes appear taller and smoother, the architecture and rock shoreline lack the source layering, and the foreground shrubs appear as sparse stems. Water reads as repetitive horizontal reflection bands."
+  },
+  {
+    "sector": "09",
+    "sourceSha256": "a261478f833bc3ae91ec202d90750c643383fb945cd26c3d63dd6efa187d9f1f",
+    "captureSha256": "e33da338401541dee86a4badf9ba75123118dc95751b177451239b492704540a",
+    "playerUtc": "2026-12-02T10:18:46.4555610Z",
+    "matchedOfFour": 3,
+    "observedPixelPicks": [
+      [
+        89,
+        135
+      ],
+      [
+        516,
+        318
+      ],
+      [
+        389,
+        293
+      ],
+      [
+        533,
+        249
+      ]
+    ],
+    "notes": "Aircraft, wheels, terminal and jet bridge occupy the expected areas. The nose coupling is rectilinear, the engine opening is nearly edge-on, the wings and gear are simplified, and the apron lacks the broad field of red hatch marks in the original. A cart and sign are visible in the service lane."
+  },
+  {
+    "sector": "10",
+    "sourceSha256": "cb7087d1478ac21ac26271fc9d21885e584c95a746354ea6544820f96d75322b",
+    "captureSha256": "a4aabc07e89d694652acc5ce2907a0f3f33677b44e764f75b61c5dc8adade972",
+    "playerUtc": "2026-12-02T10:19:02.7123870Z",
+    "matchedOfFour": 3,
+    "observedPixelPicks": [
+      [
+        200,
+        405
+      ],
+      [
+        183,
+        278
+      ],
+      null,
+      [
+        750,
+        349
+      ]
+    ],
+    "notes": "The bollard, ship, containers and crane aisle are visible. The nearest mast continues above the image, so a visible boom kink is not recorded as its mast apex. The bow reads as a flat-sided wedge, and the crane framework and quay marking dominate the reference proportions."
+  },
+  {
+    "sector": "11",
+    "sourceSha256": "74c8499b66b09c9e8a7f03148cef3a8e409d6441a8fefc4befcf78727fa477a0",
+    "captureSha256": "2042f696f771bc7682296694edc9af82e0462c2bd0cbebb14273706a1fe67588",
+    "playerUtc": "2026-12-02T10:16:34.9813810Z",
+    "matchedOfFour": 4,
+    "observedPixelPicks": [
+      [
+        639,
+        108
+      ],
+      [
+        638,
+        297
+      ],
+      [
+        738,
+        29
+      ],
+      [
+        903,
+        367
+      ]
+    ],
+    "notes": "Rack ends, elbow and motor occupy their intended regions. A tag partly occludes the top vessel face. The steel reads dull grey, the motor lacks small fittings, and the floor is dark and dry beside a large, bright far opening. The source has a reflective floor with distinct drains and graded daylight."
+  },
+  {
+    "sector": "12",
+    "sourceSha256": "e2b22304b248a09c9ed0ab4efadab547adbcdd0f61cb018d6bfe7c9715b6ee48",
+    "captureSha256": "16e563bd6c471459060c81791d9067d640568260f4932e1edc4feee8c4afaa2f",
+    "playerUtc": "2026-12-02T10:28:02.8930530Z",
+    "matchedOfFour": 2,
+    "observedPixelPicks": [
+      [
+        696,
+        221
+      ],
+      [
+        18,
+        239
+      ],
+      [
+        156,
+        269
+      ],
+      [
+        925,
+        86
+      ]
+    ],
+    "notes": "The pivot, radial bridge, water and barrier are visible. The restaged curb and rail now follow a similar foreground arc to the original. The supplied yellow-rail pin is on the shadowed walkway beside the rim, and its rim pin is past the rim\u2019s leftmost point. The manual capture marks use the visible rail bend and inner crest extremity in the same way as the previous review; their offsets from the kit pins overstate the difference between the two actual curves. The far side lacks the dense secondary basins and pipework, and water has large repeated highlights."
+  }
+]

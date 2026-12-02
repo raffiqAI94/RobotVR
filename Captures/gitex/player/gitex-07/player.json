@@ -1,0 +1,108 @@
+{
+    "site": "gitex-07",
+    "unity": "6000.3.28f1",
+    "device": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "pipeline": "UniversalRenderPipelineAsset",
+    "quality": "std",
+    "utc": "2026-12-02T10:18:21.5964970Z",
+    "poseSource": "QA:ReferenceCamera",
+    "nav": "",
+    "run": "89b3c69e310441d4af50ed89fb3c4a06",
+    "width": 1024,
+    "height": 509,
+    "verticalFov": 51.361000061035159,
+    "loadSeconds": 0.178375244140625,
+    "visitSeconds": 12.338897705078125,
+    "robotHeading": 13.63101863861084,
+    "eye": {
+        "x": -4.4670000076293949,
+        "y": 0.9200000166893005,
+        "z": -5.353000164031982
+    },
+    "rotation": {
+        "x": 352.04901123046877,
+        "y": 13.631001472473145,
+        "z": -1.0775760017622815e-7
+    },
+    "robot": {
+        "x": -4.4670000076293949,
+        "y": 0.04699999839067459,
+        "z": -5.352999687194824
+    },
+    "inspectionPoint": {
+        "x": -1.0397008657455445,
+        "y": 0.04699999839067459,
+        "z": 9.529252052307129
+    },
+    "lateralOffset": {
+        "x": 0.6025368571281433,
+        "y": 0.0,
+        "z": -0.14611414074897767
+    },
+    "projected": [
+        {
+            "name": "Bridge girder right end",
+            "x": 547.4918212890625,
+            "y": 156.00259399414063,
+            "depth": 25.818513870239259
+        },
+        {
+            "name": "Overhead crane hook block",
+            "x": 257.86309814453127,
+            "y": 205.72921752929688,
+            "depth": 18.55504608154297
+        },
+        {
+            "name": "Potline aisle vanishing point",
+            "x": 140.8349609375,
+            "y": 328.42291259765627,
+            "depth": 408.13848876953127
+        },
+        {
+            "name": "Near pot hood upper edge at right",
+            "x": 939.65087890625,
+            "y": 250.31558227539063,
+            "depth": 8.484075546264649
+        }
+    ],
+    "memoryMB": 287,
+    "changedTransforms": 1,
+    "resetDifferences": 0,
+    "observedTransforms": 32,
+    "motionWindowStart": 1.000003457069397,
+    "motionWindowEnd": 3.033353567123413,
+    "normalPtzTime": 0.9166705012321472,
+    "changedPtzTime": 6.010157585144043,
+    "activeFrameMs": [
+        16.666715621948243,
+        16.667226791381837,
+        16.66765022277832
+    ],
+    "pausedFrameMs": [
+        16.666744232177736,
+        16.667325973510743,
+        16.67120933532715
+    ],
+    "activeWorkMs": [
+        7.922754764556885,
+        11.121122360229493,
+        11.946410179138184
+    ],
+    "pausedWorkMs": [
+        8.039519309997559,
+        9.386460304260254,
+        13.901541709899903
+    ],
+    "activeGpuMs": [],
+    "pausedGpuMs": [],
+    "activeCpuMs": [
+        9.406909942626954,
+        12.228894233703614,
+        13.270247459411621
+    ],
+    "pausedCpuMs": [
+        9.311958312988282,
+        10.742262840270996,
+        15.093260765075684
+    ]
+}

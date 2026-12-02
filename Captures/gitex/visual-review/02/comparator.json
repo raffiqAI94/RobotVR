@@ -1,0 +1,77 @@
+{
+  "scene": "02",
+  "reference": "scenes/02_oil_refinery.png",
+  "referencePixels": [
+    1024,
+    510
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    510
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top of left tower",
+      "target": [
+        0.193,
+        0.193
+      ],
+      "capture": [
+        0.1875,
+        0.1911626622479978
+      ],
+      "deltaPixels": [
+        -5.63,
+        -0.94
+      ]
+    },
+    {
+      "name": "Main foreground tower base",
+      "target": [
+        0.418,
+        0.804
+      ],
+      "capture": [
+        0.4225352112676056,
+        0.8133112399889534
+      ],
+      "deltaPixels": [
+        4.64,
+        4.75
+      ]
+    },
+    {
+      "name": "Top of rack column nearest right",
+      "target": [
+        0.855,
+        0.151
+      ],
+      "capture": [
+        0.852112676056338,
+        0.15051090858878763
+      ],
+      "deltaPixels": [
+        -2.96,
+        -0.25
+      ]
+    },
+    {
+      "name": "Yellow lane edge at bottom",
+      "target": [
+        0.132,
+        0.984
+      ],
+      "capture": [
+        0.12852112676056338,
+        0.9812206572769953
+      ],
+      "deltaPixels": [
+        -3.56,
+        -1.42
+      ]
+    }
+  ],
+  "review": "The tower base, rack post and yellow lane stripe are positioned close to the reference. The steel frame lacks the original intermediate pipework and tighter tower grouping. The road vanishes centrally rather than toward the far left. A dark fixture obscures the last few pixels of the yellow stripe; the mark is its visible lower end."
+}

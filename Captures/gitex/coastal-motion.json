@@ -1,0 +1,627 @@
+{
+    "unity": "6000.3.28f1",
+    "testSurface": "Unity Editor, serialized scene actors evaluated against explicit SIM clock; kinematic checks",
+    "samples": [
+        {
+            "sector": 8,
+            "condition": "normal",
+            "assertion": "Intact pavement visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 8,
+            "condition": "changed",
+            "assertion": "Raised pavement visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 3.0,
+            "pass": true
+        },
+        {
+            "sector": 8,
+            "condition": "changed",
+            "assertion": "Buoy heave at recorded phase (m)",
+            "expected": 0.1114359200000763,
+            "observed": 0.1114359200000763,
+            "tolerance": 0.0010000000474974514,
+            "time": 3.0,
+            "pass": true
+        },
+        {
+            "sector": 8,
+            "condition": "changed",
+            "assertion": "Reset position deviation (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 8,
+            "condition": "changed",
+            "assertion": "Reset rotation deviation (degrees)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.05999999865889549,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 9.5367431640625e-7,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 9.5367431640625e-7,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 4.76837158203125e-7,
+            "tolerance": 0.0010000000474974514,
+            "time": 12.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 12.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 20.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 20.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 39.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 39.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 9.5367431640625e-7,
+            "tolerance": 0.0010000000474974514,
+            "time": 54.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Pintle to preceding hitch gap (m)",
+            "expected": 0.0,
+            "observed": 9.5367431640625e-7,
+            "tolerance": 0.0010000000474974514,
+            "time": 54.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Dwell movement (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 57.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Reset position deviation (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 9,
+            "condition": "changed",
+            "assertion": "Reset rotation deviation (degrees)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.05999999865889549,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 0.18000000715255738,
+            "observed": 0.18000000715255738,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 8.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 0.18000000715255738,
+            "observed": 0.18000000715255738,
+            "tolerance": 0.0010000000474974514,
+            "time": 8.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 15.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Container casting height to spreader (m)",
+            "expected": 2.5910000801086427,
+            "observed": 2.5910000801086427,
+            "tolerance": 0.0010000000474974514,
+            "time": 15.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 25.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Container casting height to spreader (m)",
+            "expected": 2.5910000801086427,
+            "observed": 2.5910000801086427,
+            "tolerance": 0.0010000000474974514,
+            "time": 25.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 36.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 3.799999952316284,
+            "observed": 3.799999713897705,
+            "tolerance": 0.0010000000474974514,
+            "time": 36.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 49.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 3.799999952316284,
+            "observed": 3.799999952316284,
+            "tolerance": 0.0010000000474974514,
+            "time": 49.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 58.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 3.799999952316284,
+            "observed": 3.799999952316284,
+            "tolerance": 0.0010000000474974514,
+            "time": 58.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 73.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Container casting height to spreader (m)",
+            "expected": 2.5910000801086427,
+            "observed": 2.5910000801086427,
+            "tolerance": 0.0010000000474974514,
+            "time": 73.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 99.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 0.18000000715255738,
+            "observed": 0.18000000715255738,
+            "tolerance": 0.0010000000474974514,
+            "time": 99.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Cargo coupled to spreader",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 114.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Supported container base datum (m)",
+            "expected": 0.18000000715255738,
+            "observed": 0.18000000715255738,
+            "tolerance": 0.0010000000474974514,
+            "time": 114.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Reset position deviation (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 10,
+            "condition": "changed",
+            "assertion": "Reset rotation deviation (degrees)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.05999999865889549,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 48.0,
+            "observed": 48.0,
+            "tolerance": 0.0020000000949949028,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 0.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 47.785850524902347,
+            "observed": 47.785850524902347,
+            "tolerance": 0.0020000000949949028,
+            "time": 10.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 10.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 49.227046966552737,
+            "observed": 49.22705078125,
+            "tolerance": 0.0020000000949949028,
+            "time": 14.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 14.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 54.281986236572269,
+            "observed": 54.281986236572269,
+            "tolerance": 0.0020000000949949028,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 59.67189407348633,
+            "observed": 59.67189407348633,
+            "tolerance": 0.0020000000949949028,
+            "time": 28.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 28.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Physical needle position decoded to bar",
+            "expected": 60.348262786865237,
+            "observed": 60.348262786865237,
+            "tolerance": 0.0020000000949949028,
+            "time": 54.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Wet edge visible",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 54.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "normal",
+            "assertion": "Normal floor dry",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 52.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "inconclusive",
+            "assertion": "Optical glare in place",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 52.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Reset position deviation (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 11,
+            "condition": "changed",
+            "assertion": "Reset rotation deviation (degrees)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.05999999865889549,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "changed",
+            "assertion": "Bridge rotation (degrees)",
+            "expected": 11.270000457763672,
+            "observed": 11.269999504089356,
+            "tolerance": 0.009999999776482582,
+            "time": 49.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "changed",
+            "assertion": "Wheel radius vector (m)",
+            "expected": 8.381999969482422,
+            "observed": 8.381999969482422,
+            "tolerance": 0.0010000000474974514,
+            "time": 49.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "normal",
+            "assertion": "Normal water shows foam",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 5.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "changed",
+            "assertion": "Changed water shows foam",
+            "expected": 1.0,
+            "observed": 1.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 5.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "changed",
+            "assertion": "Reset position deviation (m)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.0010000000474974514,
+            "time": 19.0,
+            "pass": true
+        },
+        {
+            "sector": 12,
+            "condition": "changed",
+            "assertion": "Reset rotation deviation (degrees)",
+            "expected": 0.0,
+            "observed": 0.0,
+            "tolerance": 0.05999999865889549,
+            "time": 19.0,
+            "pass": true
+        }
+    ],
+    "pass": true
+}

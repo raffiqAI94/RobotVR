@@ -1,0 +1,77 @@
+{
+  "scene": "12",
+  "reference": "scenes/12_wastewater_treatment_plant.png",
+  "referencePixels": [
+    1024,
+    511
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    511
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Clarifier pivot housing",
+      "target": [
+        0.68,
+        0.437
+      ],
+      "capture": [
+        0.6786971830985915,
+        0.46420991703646536
+      ],
+      "deltaPixels": [
+        -1.33,
+        13.9
+      ]
+    },
+    {
+      "name": "Near yellow handrail bend",
+      "target": [
+        0.112,
+        0.592
+      ],
+      "capture": [
+        0.02112676056338028,
+        0.5665224222044596
+      ],
+      "deltaPixels": [
+        -93.05,
+        -13.02
+      ]
+    },
+    {
+      "name": "Left extremity of the basin inner rim",
+      "target": [
+        0.153,
+        0.593
+      ],
+      "capture": [
+        0.06778169014084508,
+        0.6335547531765938
+      ],
+      "deltaPixels": [
+        -87.26,
+        20.72
+      ]
+    },
+    {
+      "name": "Right building upper left",
+      "target": [
+        0.904,
+        0.166
+      ],
+      "capture": [
+        0.7904929577464789,
+        0.20137261927730768
+      ],
+      "deltaPixels": [
+        -116.23,
+        18.08
+      ]
+    }
+  ],
+  "review": "The pivot, radial bridge, water and barrier are visible. The nearest handrail bend and inside of the rim fall much farther left than in the source and the housing is larger. The far side lacks the secondary basins and pipework, and water reads as broad horizontal streaks."
+}

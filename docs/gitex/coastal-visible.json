@@ -1,0 +1,92 @@
+{
+  "08": {
+    "Left dome crown": [
+      330,
+      61
+    ],
+    "Right dome crown": [
+      730,
+      61
+    ],
+    "Top of left promenade bollard": [
+      502,
+      347
+    ],
+    "Right bollard top": [
+      907,
+      347
+    ]
+  },
+  "09": {
+    "Aircraft tail top": [
+      77,
+      135
+    ],
+    "Nose gear contact": [
+      517,
+      319
+    ],
+    "Visible engine intake centre": [
+      390,
+      291
+    ],
+    "Jet-bridge head at aircraft": [
+      532,
+      236
+    ]
+  },
+  "10": {
+    "Foreground bollard cap": [
+      198,
+      402
+    ],
+    "Ship bow tip": [
+      184,
+      278
+    ],
+    "Nearest gantry mast apex": [
+      558,
+      17
+    ],
+    "Quayside road vanishing point": [
+      752,
+      348
+    ]
+  },
+  "11": {
+    "Top large vessel end centre": [
+      638,
+      110
+    ],
+    "Lowest of four large end centres": [
+      638,
+      297
+    ],
+    "Top of stainless return elbow": [
+      741,
+      29
+    ],
+    "Blue motor centre": [
+      904,
+      368
+    ]
+  },
+  "12": {
+    "Clarifier pivot housing": [
+      698,
+      220
+    ],
+    "Near yellow handrail bend": [
+      116,
+      303
+    ],
+    "Left extremity of the basin inner rim": [
+      158,
+      305
+    ],
+    "Right building upper left": [
+      926,
+      86
+    ]
+  }
+}

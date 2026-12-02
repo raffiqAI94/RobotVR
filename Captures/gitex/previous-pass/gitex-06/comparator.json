@@ -1,0 +1,77 @@
+{
+  "scene": "06",
+  "reference": "scenes/06_diesel_power_plant.png",
+  "referencePixels": [
+    1024,
+    491
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    491
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "First stack crown",
+      "target": [
+        0.317,
+        0.045
+      ],
+      "capture": [
+        0.3107394366197183,
+        0.08840824990677261
+      ],
+      "deltaPixels": [
+        -6.41,
+        21.31
+      ]
+    },
+    {
+      "name": "Left end of blue radiator bank",
+      "target": [
+        0.416,
+        0.616
+      ],
+      "capture": [
+        0.3459507042253521,
+        0.5859269670979032
+      ],
+      "deltaPixels": [
+        -71.73,
+        -14.77
+      ]
+    },
+    {
+      "name": "Right-hand bank end",
+      "target": [
+        0.842,
+        0.747
+      ],
+      "capture": [
+        0.7447183098591549,
+        0.6740483635007601
+      ],
+      "deltaPixels": [
+        -99.62,
+        -35.82
+      ]
+    },
+    {
+      "name": "Right storage tank top",
+      "target": [
+        0.938,
+        0.49
+      ],
+      "capture": [
+        0.9454225352112676,
+        0.4776110840193913
+      ],
+      "deltaPixels": [
+        7.6,
+        -6.08
+      ]
+    }
+  ],
+  "review": "Roof exhausts, external radiators and storage tanks are identifiable. The enclosure is narrower and taller in the frame relative to the road, and the radiator modules form a flat, continuous row. The reference includes dense curved pipework, service doors and individual skid frames."
+}

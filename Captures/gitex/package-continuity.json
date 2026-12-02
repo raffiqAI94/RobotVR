@@ -1,0 +1,590 @@
+{
+  "verifiedUtc": "2026-12-02T10:29:57+00:00",
+  "unity": "6000.3.28f1",
+  "target": "StandaloneLinux64",
+  "method": "SHA-256 over complete files on disk. Scene paths and build indices were read separately from the aligned, length-prefixed scene table in each built globalgamemanagers. Each record covers its level file and all matching sharedassets files present in either package.",
+  "exhibit": {
+    "pathAtComparison": "Staging/gitex-exhibit",
+    "buildLog": "Staging/logs/unity-20261202-141335-Build.log",
+    "sceneTableByteOffset": 129584
+  },
+  "release": {
+    "pathAtComparison": "Staging/gitex-release",
+    "buildLog": "Staging/logs/unity-20261202-142242-Build.log",
+    "sceneTableByteOffset": 129584
+  },
+  "summary": {
+    "sceneOrderIdentical": true,
+    "identicalBuildIndices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "changedBuildIndices": [
+      14
+    ],
+    "originalCaptureReusableFor": [
+      "gitex-01",
+      "gitex-02",
+      "gitex-03",
+      "gitex-04",
+      "gitex-05",
+      "gitex-06",
+      "gitex-07",
+      "gitex-08",
+      "gitex-09",
+      "gitex-10",
+      "gitex-11"
+    ],
+    "recaptureRequiredFor": [
+      "gitex-12"
+    ],
+    "globalGameManagersIdentical": false,
+    "globalGameManagersNote": "The container hash is reported independently of its parsed scene table. Both scene tables identify the same paths in the same order.",
+    "sharedContainerDifferences": {
+      "boot.config": "The single differing line contains the per-build GUID.",
+      "globalgamemanagers": "13 bytes differ outside the identical scene table.",
+      "resources.assets": "The whole-file hashes differ. Each of the 15 packed LiveOps scenario TextAsset payloads was located by its length-prefixed asset name and parsed from both builds. The payload hashes are identical, as detailed per scene."
+    }
+  },
+  "runtimeAndSharedFiles": [
+    {
+      "path": "TatweerRobotNode.x86_64",
+      "exhibitSHA256": "8027f7d1f9ae7dacfc826fb218adcc1ae7464af098a8a59397e7531c0f7ec0bc",
+      "releaseSHA256": "8027f7d1f9ae7dacfc826fb218adcc1ae7464af098a8a59397e7531c0f7ec0bc",
+      "identical": true
+    },
+    {
+      "path": "UnityPlayer.so",
+      "exhibitSHA256": "6ff6307165d45e40a9f41393756a0758c4182c5ea535a8cbf87e618224bb88d6",
+      "releaseSHA256": "6ff6307165d45e40a9f41393756a0758c4182c5ea535a8cbf87e618224bb88d6",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/Managed/Assembly-CSharp.dll",
+      "exhibitSHA256": "5e6da16175c5d7cf99c0be3bff46bc7c1c16270f7e546de866c192095ac065a9",
+      "releaseSHA256": "5e6da16175c5d7cf99c0be3bff46bc7c1c16270f7e546de866c192095ac065a9",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/Managed/UnityEngine.CoreModule.dll",
+      "exhibitSHA256": "ef7c8f003767821090aad6a37363ef1be9d24e4299c8f8a20377546648738660",
+      "releaseSHA256": "ef7c8f003767821090aad6a37363ef1be9d24e4299c8f8a20377546648738660",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/globalgamemanagers",
+      "exhibitSHA256": "cca36ba444d94eed143c03cbb02486c3056ce89d89d135475909c3e91e7482e2",
+      "releaseSHA256": "b5dac2590c3ce7b309107919d38ebc2c2d30f348181f66670eac9e248abcd3fd",
+      "identical": false
+    },
+    {
+      "path": "TatweerRobotNode_Data/globalgamemanagers.assets",
+      "exhibitSHA256": "5489b2ab2ab3bf642a63619c79ea65e791b318335782bcb2da4f91f1f80a9fdc",
+      "releaseSHA256": "5489b2ab2ab3bf642a63619c79ea65e791b318335782bcb2da4f91f1f80a9fdc",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/globalgamemanagers.assets.resS",
+      "exhibitSHA256": "26b24bbd0bdb7017ecbac3b829c0ed7c4848bc343af5702e96ebdb75a7258b04",
+      "releaseSHA256": "26b24bbd0bdb7017ecbac3b829c0ed7c4848bc343af5702e96ebdb75a7258b04",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/resources.assets",
+      "exhibitSHA256": "5d7f2be67b68005332b7e1f2aa19bed24b4739a8afda988a26ecfc325ce1c397",
+      "releaseSHA256": "5c220df07e7a2d642383c6e62131e0ddf1ccd73f786fc21b0d489ea851d36aa3",
+      "identical": false
+    },
+    {
+      "path": "TatweerRobotNode_Data/resources.assets.resS",
+      "exhibitSHA256": "d1bf3e68894ec766ab4047b6a91bdb6a886272bfe8c3378bbc3f5aa416ae5223",
+      "releaseSHA256": "d1bf3e68894ec766ab4047b6a91bdb6a886272bfe8c3378bbc3f5aa416ae5223",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/ScriptingAssemblies.json",
+      "exhibitSHA256": "8f77a5dff4aac893751e5e9cf1062b99131353c49c395f032f7ee6a955031584",
+      "releaseSHA256": "8f77a5dff4aac893751e5e9cf1062b99131353c49c395f032f7ee6a955031584",
+      "identical": true
+    },
+    {
+      "path": "TatweerRobotNode_Data/boot.config",
+      "exhibitSHA256": "2c0fbadaf652c3d28dc75d171bd70f79657ba60a892444a04dd884a07b317f73",
+      "releaseSHA256": "4a8a5a3d2ccedd7a1398dcd88ec5d3872e04aa12f131b3c59c1e46eb6d1e9f26",
+      "identical": false
+    }
+  ],
+  "scenes": [
+    {
+      "buildIndex": 0,
+      "exhibitScene": "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/ShowcaseV8/Scenes/ADNOC_InspectionV8.unity",
+      "siteId": null,
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level0",
+          "exhibitSHA256": "09dda4bb5b406750c6fa0f7d365ad86511384788d57a0cb4845fde22fade8115",
+          "releaseSHA256": "09dda4bb5b406750c6fa0f7d365ad86511384788d57a0cb4845fde22fade8115",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets0.assets",
+          "exhibitSHA256": "40ae7358bff8434aea4e01c93256bc7e2f904e9051366a050551f59fcd672862",
+          "releaseSHA256": "40ae7358bff8434aea4e01c93256bc7e2f904e9051366a050551f59fcd672862",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets0.assets.resS",
+          "exhibitSHA256": "3a3d37831d1cc6ace4a3979c97ac34e6f9b5b4b1d57f1e0e3519906c527db926",
+          "releaseSHA256": "3a3d37831d1cc6ace4a3979c97ac34e6f9b5b4b1d57f1e0e3519906c527db926",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/ADNOC_InspectionV8",
+        "exhibitSHA256": "71c43fc10d14ceaaf1c7e6799824a3ba70f4ac418b30d9e4460bd123798e37ad",
+        "releaseSHA256": "71c43fc10d14ceaaf1c7e6799824a3ba70f4ac418b30d9e4460bd123798e37ad",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 1,
+      "exhibitScene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/ShowcaseV8/Scenes/CivilDefence_InspectionV8.unity",
+      "siteId": null,
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level1",
+          "exhibitSHA256": "3ad53925eb90218e60d9813f109d61a992a52fb26d1b1bd3a779988bab460992",
+          "releaseSHA256": "3ad53925eb90218e60d9813f109d61a992a52fb26d1b1bd3a779988bab460992",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets1.assets",
+          "exhibitSHA256": "b4a74f92992336eca0bfcae9691c36e81df1c3a79410e705adf27af0b776da5c",
+          "releaseSHA256": "b4a74f92992336eca0bfcae9691c36e81df1c3a79410e705adf27af0b776da5c",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets1.assets.resS",
+          "exhibitSHA256": "acdacc3b854b21988691c05d11dc577e535d5c89758d8959a515169c8bec2178",
+          "releaseSHA256": "acdacc3b854b21988691c05d11dc577e535d5c89758d8959a515169c8bec2178",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/CivilDefence_InspectionV8",
+        "exhibitSHA256": "9bdc0dff587a024d180c0f7768708c3e07a89ff89f9443fec9d04b960a92fd28",
+        "releaseSHA256": "9bdc0dff587a024d180c0f7768708c3e07a89ff89f9443fec9d04b960a92fd28",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 2,
+      "exhibitScene": "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/ShowcaseV8/Scenes/Police_InspectionV8.unity",
+      "siteId": null,
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level2",
+          "exhibitSHA256": "865d1dca6dfc558737e85420dc51d978e03bf59bf4695e4648d191f7c9810e8a",
+          "releaseSHA256": "865d1dca6dfc558737e85420dc51d978e03bf59bf4695e4648d191f7c9810e8a",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets2.assets",
+          "exhibitSHA256": "f5ac9b25cd66304ffd1665e13b47102d151bdd71affc5ea4a29e675444875b6a",
+          "releaseSHA256": "f5ac9b25cd66304ffd1665e13b47102d151bdd71affc5ea4a29e675444875b6a",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets2.assets.resS",
+          "exhibitSHA256": "1fce3170fc0b27ae4f70d086ffd2e8cbf99424e649f8c9bce857bf4d1390d554",
+          "releaseSHA256": "1fce3170fc0b27ae4f70d086ffd2e8cbf99424e649f8c9bce857bf4d1390d554",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Police_InspectionV8",
+        "exhibitSHA256": "06b35de9b6706cd2df3832be842db3f8ab38be1685d42eb34e6887ac4aa00e75",
+        "releaseSHA256": "06b35de9b6706cd2df3832be842db3f8ab38be1685d42eb34e6887ac4aa00e75",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 3,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex01_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex01_InspectionV8.unity",
+      "siteId": "gitex-01",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level3",
+          "exhibitSHA256": "5e7d784b786559bbd4f345d8a4f4c303706c7d5b94489a318bcda5ef8d8f6327",
+          "releaseSHA256": "5e7d784b786559bbd4f345d8a4f4c303706c7d5b94489a318bcda5ef8d8f6327",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets3.assets",
+          "exhibitSHA256": "5f3d6360ce7cc634f395f6ba0d8e03506c6d1b01b8b9fdc2ccd1d8ae119ee520",
+          "releaseSHA256": "5f3d6360ce7cc634f395f6ba0d8e03506c6d1b01b8b9fdc2ccd1d8ae119ee520",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets3.assets.resS",
+          "exhibitSHA256": "1d308656bda9c326f70d212fdb73f2048bec915f453c8b2a045ef50d2836bc14",
+          "releaseSHA256": "1d308656bda9c326f70d212fdb73f2048bec915f453c8b2a045ef50d2836bc14",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex01_InspectionV8",
+        "exhibitSHA256": "8fa33380df7e4b9671a84d85122110a88c8e8e015ae197432e92d118ab4cf377",
+        "releaseSHA256": "8fa33380df7e4b9671a84d85122110a88c8e8e015ae197432e92d118ab4cf377",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 4,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex02_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex02_InspectionV8.unity",
+      "siteId": "gitex-02",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level4",
+          "exhibitSHA256": "87849251ec244c02c44148999257f0ca51c5441de919260b982503b2e4c6cf87",
+          "releaseSHA256": "87849251ec244c02c44148999257f0ca51c5441de919260b982503b2e4c6cf87",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets4.assets",
+          "exhibitSHA256": "c699ab298182dd58326bd5ac11fe6fc7cfc7338de79e5cc6e034b9e82b912d07",
+          "releaseSHA256": "c699ab298182dd58326bd5ac11fe6fc7cfc7338de79e5cc6e034b9e82b912d07",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets4.assets.resS",
+          "exhibitSHA256": "06d8d2300bd0712bf5931188fb2b527f40adef9c3685ed5bbac7d35277baf6c2",
+          "releaseSHA256": "06d8d2300bd0712bf5931188fb2b527f40adef9c3685ed5bbac7d35277baf6c2",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex02_InspectionV8",
+        "exhibitSHA256": "d67addbed10453c714a4038022d00e6dceea2f164c5cbf7d98b8b787feda08af",
+        "releaseSHA256": "d67addbed10453c714a4038022d00e6dceea2f164c5cbf7d98b8b787feda08af",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 5,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex03_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex03_InspectionV8.unity",
+      "siteId": "gitex-03",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level5",
+          "exhibitSHA256": "cd9d5cfa3b52104693bdc2251b7c861b8113137d77e480ffb9f42e2952c7f641",
+          "releaseSHA256": "cd9d5cfa3b52104693bdc2251b7c861b8113137d77e480ffb9f42e2952c7f641",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets5.assets",
+          "exhibitSHA256": "3acac258334958c918f7dac34cf5ac2ad83bbd7a6bea448e08ea46aa72819dbf",
+          "releaseSHA256": "3acac258334958c918f7dac34cf5ac2ad83bbd7a6bea448e08ea46aa72819dbf",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets5.assets.resS",
+          "exhibitSHA256": "4bfd85abc608d77f670313fc718fd76e4fd39ef902e9e20bec41ab1038139fee",
+          "releaseSHA256": "4bfd85abc608d77f670313fc718fd76e4fd39ef902e9e20bec41ab1038139fee",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex03_InspectionV8",
+        "exhibitSHA256": "c645012b216e70a00e3d510ad8c51d4460efd47df90a96cdf68a415f2c1d91cb",
+        "releaseSHA256": "c645012b216e70a00e3d510ad8c51d4460efd47df90a96cdf68a415f2c1d91cb",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 6,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex04_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex04_InspectionV8.unity",
+      "siteId": "gitex-04",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level6",
+          "exhibitSHA256": "2408ac57f237d4efb58c372f82fd2337fc39b032c9e479a70f29814ba307a604",
+          "releaseSHA256": "2408ac57f237d4efb58c372f82fd2337fc39b032c9e479a70f29814ba307a604",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets6.assets",
+          "exhibitSHA256": "f9b1462b16ad2e0cb2477879e8f1708cddea01dc5fcd96a7b7fadb7c81bc0ccd",
+          "releaseSHA256": "f9b1462b16ad2e0cb2477879e8f1708cddea01dc5fcd96a7b7fadb7c81bc0ccd",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex04_InspectionV8",
+        "exhibitSHA256": "c9f25423bc694281ffec15fab9df4c919dc7810d9c43cee9d4506c29bbaf5152",
+        "releaseSHA256": "c9f25423bc694281ffec15fab9df4c919dc7810d9c43cee9d4506c29bbaf5152",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 7,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex05_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex05_InspectionV8.unity",
+      "siteId": "gitex-05",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level7",
+          "exhibitSHA256": "effc9c98f520566ddc9463d2168bdb3ec99a0352652af935150bf6cf8937b7dd",
+          "releaseSHA256": "effc9c98f520566ddc9463d2168bdb3ec99a0352652af935150bf6cf8937b7dd",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets7.assets",
+          "exhibitSHA256": "ac1770319ed7988f6f1648d26ca9d1df942069479ee58f9a249630eacfa67611",
+          "releaseSHA256": "ac1770319ed7988f6f1648d26ca9d1df942069479ee58f9a249630eacfa67611",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex05_InspectionV8",
+        "exhibitSHA256": "a7a5050cfa58faf7004f6681fc63f40e15b9108516f40a760c9455ca64529d6c",
+        "releaseSHA256": "a7a5050cfa58faf7004f6681fc63f40e15b9108516f40a760c9455ca64529d6c",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 8,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex06_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex06_InspectionV8.unity",
+      "siteId": "gitex-06",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level8",
+          "exhibitSHA256": "3a7243e92c1f8b765b182822a8c34fb7fde1ca6e69674cec1c349e708cd7bd62",
+          "releaseSHA256": "3a7243e92c1f8b765b182822a8c34fb7fde1ca6e69674cec1c349e708cd7bd62",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets8.assets",
+          "exhibitSHA256": "5a1870bc16cdc551b68c298897bc240b52685d946c521f95febf53fdc972cba6",
+          "releaseSHA256": "5a1870bc16cdc551b68c298897bc240b52685d946c521f95febf53fdc972cba6",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex06_InspectionV8",
+        "exhibitSHA256": "7d984efacde269adf82a76ad041c5b29e6857d751a25b4bdb9db7a7af55c339d",
+        "releaseSHA256": "7d984efacde269adf82a76ad041c5b29e6857d751a25b4bdb9db7a7af55c339d",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 9,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex07_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex07_InspectionV8.unity",
+      "siteId": "gitex-07",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level9",
+          "exhibitSHA256": "edcf7b3c598c53db530ff0739e11da4e4a7f934ac8759986624c86031df4d627",
+          "releaseSHA256": "edcf7b3c598c53db530ff0739e11da4e4a7f934ac8759986624c86031df4d627",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets9.assets",
+          "exhibitSHA256": "d3211f14f628ffbda9d421202901b0d4d3449f75a3beea721aaf560114af67db",
+          "releaseSHA256": "d3211f14f628ffbda9d421202901b0d4d3449f75a3beea721aaf560114af67db",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets9.assets.resS",
+          "exhibitSHA256": "5e7f072621782c04b999e03561e7115cee4a283b9570193f9bf74cffc21895c8",
+          "releaseSHA256": "5e7f072621782c04b999e03561e7115cee4a283b9570193f9bf74cffc21895c8",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex07_InspectionV8",
+        "exhibitSHA256": "1a079ad807de1e851ea915cfc7e64b363de95d98a9fa89c2abf328edcc350f13",
+        "releaseSHA256": "1a079ad807de1e851ea915cfc7e64b363de95d98a9fa89c2abf328edcc350f13",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 10,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex08_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex08_InspectionV8.unity",
+      "siteId": "gitex-08",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level10",
+          "exhibitSHA256": "40380b3d9bf65e04826dfacb52d37f247879e70a95330e6aa708a865e6592cb1",
+          "releaseSHA256": "40380b3d9bf65e04826dfacb52d37f247879e70a95330e6aa708a865e6592cb1",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets10.assets",
+          "exhibitSHA256": "2f7501b714e8b5929351f0d91ab3dc6e0b8e475563d270d4cc6fe58c27d3211e",
+          "releaseSHA256": "2f7501b714e8b5929351f0d91ab3dc6e0b8e475563d270d4cc6fe58c27d3211e",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets10.assets.resS",
+          "exhibitSHA256": "4086eeab83596f960d530acc477e6165777538f3b35eea7550c7f44db3e886de",
+          "releaseSHA256": "4086eeab83596f960d530acc477e6165777538f3b35eea7550c7f44db3e886de",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex08_InspectionV8",
+        "exhibitSHA256": "31ac200c44ba5cbb97c0566aec8d29c3132375e2b1cfcffaa631ca959af72ee5",
+        "releaseSHA256": "31ac200c44ba5cbb97c0566aec8d29c3132375e2b1cfcffaa631ca959af72ee5",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 11,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex09_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex09_InspectionV8.unity",
+      "siteId": "gitex-09",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level11",
+          "exhibitSHA256": "027c830906d5f99602396538d5fc883cdab8ff4d802d573da96d1f6aeb453bd9",
+          "releaseSHA256": "027c830906d5f99602396538d5fc883cdab8ff4d802d573da96d1f6aeb453bd9",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets11.assets",
+          "exhibitSHA256": "ff090e0592e0c5f0b875b080239323bd816ac755da4759d1a205f76d1577cce1",
+          "releaseSHA256": "ff090e0592e0c5f0b875b080239323bd816ac755da4759d1a205f76d1577cce1",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets11.assets.resS",
+          "exhibitSHA256": "ff4d2d6776b14a619a8f63390726640667eedcd77c5ccfc900b37b5a35aca293",
+          "releaseSHA256": "ff4d2d6776b14a619a8f63390726640667eedcd77c5ccfc900b37b5a35aca293",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex09_InspectionV8",
+        "exhibitSHA256": "361c96750988b80df7edda5be6ee97cb1727fe831683bcb53ab2bf6726cc7620",
+        "releaseSHA256": "361c96750988b80df7edda5be6ee97cb1727fe831683bcb53ab2bf6726cc7620",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 12,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex10_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex10_InspectionV8.unity",
+      "siteId": "gitex-10",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level12",
+          "exhibitSHA256": "fe61d7190ae462796d21c3af324e2bf892f99939374469563f776205748f3f2d",
+          "releaseSHA256": "fe61d7190ae462796d21c3af324e2bf892f99939374469563f776205748f3f2d",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets12.assets",
+          "exhibitSHA256": "6a31dcfe972fb3ada4056dc04b81889364b581da46997d7008cbb3f17c24aeab",
+          "releaseSHA256": "6a31dcfe972fb3ada4056dc04b81889364b581da46997d7008cbb3f17c24aeab",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex10_InspectionV8",
+        "exhibitSHA256": "76730c2e5fef7d00bf6f5e09a376069879ee831cb2509b404004d01ab6289eec",
+        "releaseSHA256": "76730c2e5fef7d00bf6f5e09a376069879ee831cb2509b404004d01ab6289eec",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 13,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex11_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex11_InspectionV8.unity",
+      "siteId": "gitex-11",
+      "identical": true,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level13",
+          "exhibitSHA256": "324ab0d859bd8b58a7e96ecb856b43281e6b48d23434989579e067f2ec764cee",
+          "releaseSHA256": "324ab0d859bd8b58a7e96ecb856b43281e6b48d23434989579e067f2ec764cee",
+          "identical": true
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets13.assets",
+          "exhibitSHA256": "6a8c0806913ab5feed0f485a93b12961d0738ead7f8b85c0dbfd6be5910dabd7",
+          "releaseSHA256": "6a8c0806913ab5feed0f485a93b12961d0738ead7f8b85c0dbfd6be5910dabd7",
+          "identical": true
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex11_InspectionV8",
+        "exhibitSHA256": "bd46d20d8353281af213cd19dbbc3ae5ba760d56de74fd77218be5d6312f5dad",
+        "releaseSHA256": "bd46d20d8353281af213cd19dbbc3ae5ba760d56de74fd77218be5d6312f5dad",
+        "identical": true
+      }
+    },
+    {
+      "buildIndex": 14,
+      "exhibitScene": "Assets/TatweerXR/Gitex/Scenes/Gitex12_InspectionV8.unity",
+      "releaseScene": "Assets/TatweerXR/Gitex/Scenes/Gitex12_InspectionV8.unity",
+      "siteId": "gitex-12",
+      "identical": false,
+      "files": [
+        {
+          "path": "TatweerRobotNode_Data/level14",
+          "exhibitSHA256": "eb732e72fd8745e48968addbea0a682a71cbd4e73396990b88a15a39c791dc3b",
+          "releaseSHA256": "200acdd679d6a2ed9d4711062458663ad1369a7b8ff070fd303359c42e52809a",
+          "identical": false
+        },
+        {
+          "path": "TatweerRobotNode_Data/sharedassets14.assets",
+          "exhibitSHA256": "4b7063e1b11edbea2fd5828b195fd45f643027d1a32f66d7a53a8a565ae028ae",
+          "releaseSHA256": "cdd6b94baaa595c19c0a689dfe38d86b84bebb97de60fc1c65069a77b97d5716",
+          "identical": false
+        }
+      ],
+      "packedScenarioJson": {
+        "resource": "LiveOps/Gitex12_InspectionV8",
+        "exhibitSHA256": "2cdcbd613e42991f6a2566629d8da1653469b9efae6e727dca77ff0ac9800ade",
+        "releaseSHA256": "2cdcbd613e42991f6a2566629d8da1653469b9efae6e727dca77ff0ac9800ade",
+        "identical": true
+      }
+    }
+  ]
+}

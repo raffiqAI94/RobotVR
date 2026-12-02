@@ -1,0 +1,77 @@
+{
+  "scene": "01",
+  "reference": "scenes/01_oil_field_and_oil_rig.png",
+  "referencePixels": [
+    1024,
+    508
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    508
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top handwheel hub",
+      "target": [
+        0.291,
+        0.351
+      ],
+      "capture": [
+        0.2984154929577465,
+        0.3569368969723855
+      ],
+      "deltaPixels": [
+        7.59,
+        3.02
+      ]
+    },
+    {
+      "name": "Left gauge face",
+      "target": [
+        0.154,
+        0.56
+      ],
+      "capture": [
+        0.1443661971830986,
+        0.5645447488078075
+      ],
+      "deltaPixels": [
+        -9.87,
+        2.31
+      ]
+    },
+    {
+      "name": "Rightmost red handwheel hub",
+      "target": [
+        0.375,
+        0.605
+      ],
+      "capture": [
+        0.37764084507042256,
+        0.5893867139846956
+      ],
+      "deltaPixels": [
+        2.7,
+        -7.93
+      ]
+    },
+    {
+      "name": "Mast crown",
+      "target": [
+        0.705,
+        0.04
+      ],
+      "capture": [
+        0.7077464788732394,
+        0.03221692358877676
+      ],
+      "deltaPixels": [
+        2.81,
+        -3.95
+      ]
+    }
+  ],
+  "review": "The foreground tree, wheels and distant mast read at the correct relative positions. The gauge head is tiny, the tree lacks the reference flanges and bolted side hardware, and the rig foot, service buildings and textured desert horizon are sparse."
+}

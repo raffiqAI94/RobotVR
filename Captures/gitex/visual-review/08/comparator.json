@@ -1,0 +1,77 @@
+{
+  "scene": "08",
+  "reference": "scenes/08_nuclear_plant_exterior.png",
+  "referencePixels": [
+    1024,
+    510
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    510
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Left dome crown",
+      "target": [
+        0.324,
+        0.122
+      ],
+      "capture": [
+        0.3204225352112676,
+        0.11692902513117923
+      ],
+      "deltaPixels": [
+        -3.66,
+        -2.59
+      ]
+    },
+    {
+      "name": "Right dome crown",
+      "target": [
+        0.71,
+        0.122
+      ],
+      "capture": [
+        0.710387323943662,
+        0.11692902513117923
+      ],
+      "deltaPixels": [
+        0.4,
+        -2.59
+      ]
+    },
+    {
+      "name": "Top of left promenade bollard",
+      "target": [
+        0.49,
+        0.683
+      ],
+      "capture": [
+        0.488556338028169,
+        0.6789837061585198
+      ],
+      "deltaPixels": [
+        -1.48,
+        -2.05
+      ]
+    },
+    {
+      "name": "Right bollard top",
+      "target": [
+        0.889,
+        0.68
+      ],
+      "capture": [
+        0.886443661971831,
+        0.6789837061585198
+      ],
+      "deltaPixels": [
+        -2.62,
+        -0.52
+      ]
+    }
+  ],
+  "review": "The two dome crowns and promenade markers line up. Domes appear taller and smoother, the architecture and rock shoreline lack the source layering, and the foreground shrubs appear as sparse stems. Water reads as repetitive horizontal reflection bands."
+}

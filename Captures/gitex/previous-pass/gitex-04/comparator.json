@@ -1,0 +1,77 @@
+{
+  "scene": "04",
+  "reference": "scenes/04_thermal_power_plant.png",
+  "referencePixels": [
+    1024,
+    520
+  ],
+  "capture": "locked.png",
+  "capturePixels": [
+    1024,
+    520
+  ],
+  "aspectMapping": "native",
+  "anchors": [
+    {
+      "name": "Top of striped stack",
+      "target": [
+        0.786,
+        0.044
+      ],
+      "capture": [
+        0.7869718309859155,
+        0.02973997833152763
+      ],
+      "deltaPixels": [
+        1,
+        -7.42
+      ]
+    },
+    {
+      "name": "Top left corner of grey enclosure",
+      "target": [
+        0.372,
+        0.105
+      ],
+      "capture": [
+        0.36971830985915494,
+        0.1320151679306609
+      ],
+      "deltaPixels": [
+        -2.34,
+        14.05
+      ]
+    },
+    {
+      "name": "Crown of pipe elbow beside enclosure",
+      "target": [
+        0.613,
+        0.388
+      ],
+      "capture": [
+        0.5589788732394366,
+        0.3278981581798483
+      ],
+      "deltaPixels": [
+        -55.32,
+        -31.25
+      ]
+    },
+    {
+      "name": "Tall lamp head on right",
+      "target": [
+        0.946,
+        0.54
+      ],
+      "capture": [
+        0.9454225352112676,
+        0.5376489707475623
+      ],
+      "deltaPixels": [
+        -0.59,
+        -1.22
+      ]
+    }
+  ],
+  "review": "The enclosure and striped stack are identifiable. The elevated enclosure fills more of the skyline, its steelwork and staircase are sparse, and the exposed pipe elbows sit too far left and high. The reference has dense fencing and vegetation-free industrial detail along the road edge."
+}
