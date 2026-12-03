@@ -1,0 +1,103 @@
+{
+ "semantic": "wheel_chocks",
+ "name": "Aircraft wheel chock pair",
+ "orientation": "chocks fore/aft along Y; a tyre fits between (1.22 m gap)",
+ "scenario": "gitex-09",
+ "notes": "Small apron item, variant a.",
+ "geometry_sha256": {
+  "gx.airport.wheel_chock_pair_LOD0": "b629a0e7a3dbc08f",
+  "gx.airport.wheel_chock_pair_LOD1": "bec933e65f764d15",
+  "gx.airport.wheel_chock_pair_LOD2": "52f13125ac36511a"
+ },
+ "dimensions_m": {
+  "x": 0.67,
+  "y": 1.66,
+  "z": 0.2
+ },
+ "diagonal_m": 1.801,
+ "limits": {
+  "box_max_m": [
+   0.8,
+   1.8,
+   0.25
+  ],
+  "diagonal_range_m": [
+   1.2,
+   2.2
+  ],
+  "lod0_triangles_range": [
+   300,
+   12000
+  ]
+ },
+ "triangles": {
+  "gx.airport.wheel_chock_pair_LOD0": 1084,
+  "gx.airport.wheel_chock_pair_LOD1": 486,
+  "gx.airport.wheel_chock_pair_LOD2": 194
+ },
+ "materials": [
+  "painted_steel_yellow",
+  "rubber",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 9,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/apron_small_items.py",
+ "id": "gx.airport.wheel_chock_pair",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1623141128,
+ "files": [
+  "gx.airport.wheel_chock_pair.fbx",
+  "gx.airport.wheel_chock_pair.blend"
+ ],
+ "objects": {
+  "gx.airport.wheel_chock_pair_LOD0": {
+   "triangles": 1084,
+   "materials": [
+    "painted_steel_yellow",
+    "rubber",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.wheel_chock_pair_LOD1": {
+   "triangles": 486,
+   "materials": [
+    "painted_steel_yellow",
+    "rubber",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 7e-05
+  },
+  "gx.airport.wheel_chock_pair_LOD2": {
+   "triangles": 194,
+   "materials": [
+    "painted_steel_yellow",
+    "rubber",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00021
+  }
+ },
+ "bounds_min": [
+  -0.3,
+  -0.83,
+  0.0
+ ],
+ "bounds_max": [
+  0.37,
+  0.83,
+  0.2
+ ],
+ "size": [
+  0.67,
+  1.66,
+  0.2
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

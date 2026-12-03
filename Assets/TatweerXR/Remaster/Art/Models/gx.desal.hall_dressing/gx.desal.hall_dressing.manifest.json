@@ -1,0 +1,259 @@
+{
+ "semantic": "RO hall overhead dressing per 5.2 m bay (gitex-11)",
+ "frame": "world x / bay-local z / height; hangs from 5.76",
+ "geometry_sha256": {
+  "gx.desal.hall_dressing_LOD0": "132b2b048db377b4",
+  "gx.desal.hall_dressing_LOD1": "e052ab9269a6cbda",
+  "gx.desal.hall_dressing_LOD2": "74f249986c7657a5"
+ },
+ "dimensions_m": {
+  "x": 8.206,
+  "y": 5.453,
+  "z": 1.51
+ },
+ "diagonal_m": 9.968,
+ "limits": {
+  "box_max_m": [
+   8.4,
+   5.6,
+   1.6
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   2000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.desal.hall_dressing_LOD0": 5288,
+  "gx.desal.hall_dressing_LOD1": 2379,
+  "gx.desal.hall_dressing_LOD2": 951
+ },
+ "materials": [
+  "galvanized_steel",
+  "painted_steel_grey",
+  "aluminium_cladding",
+  "painted_steel",
+  "emissive_white",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 108,
+  "floating_groups": [
+   {
+    "min": [
+     -1.053,
+     -0.253,
+     4.612
+    ],
+    "max": [
+     -0.547,
+     0.253,
+     5.76
+    ],
+    "islands": 13
+   },
+   {
+    "min": [
+     -1.053,
+     2.347,
+     4.612
+    ],
+    "max": [
+     -0.547,
+     2.853,
+     5.76
+    ],
+    "islands": 13
+   },
+   {
+    "min": [
+     6.647,
+     -0.253,
+     4.612
+    ],
+    "max": [
+     7.153,
+     0.253,
+     5.76
+    ],
+    "islands": 13
+   },
+   {
+    "min": [
+     6.647,
+     2.347,
+     4.612
+    ],
+    "max": [
+     7.153,
+     2.853,
+     5.76
+    ],
+    "islands": 13
+   },
+   {
+    "min": [
+     4.915,
+     0.0,
+     4.25
+    ],
+    "max": [
+     5.485,
+     5.2,
+     5.76
+    ],
+    "islands": 38
+   },
+   {
+    "min": [
+     0.97,
+     1.28,
+     4.67
+    ],
+    "max": [
+     1.5,
+     1.32,
+     5.76
+    ],
+    "islands": 7
+   },
+   {
+    "min": [
+     0.97,
+     3.88,
+     4.67
+    ],
+    "max": [
+     1.5,
+     3.921,
+     5.76
+    ],
+    "islands": 7
+   },
+   {
+    "min": [
+     1.12,
+     0.0,
+     4.75
+    ],
+    "max": [
+     1.16,
+     5.2,
+     4.79
+    ],
+    "islands": 1
+   },
+   {
+    "min": [
+     1.194,
+     0.0,
+     4.75
+    ],
+    "max": [
+     1.226,
+     5.2,
+     4.782
+    ],
+    "islands": 1
+   },
+   {
+    "min": [
+     1.266,
+     0.0,
+     4.75
+    ],
+    "max": [
+     1.314,
+     5.2,
+     4.798
+    ],
+    "islands": 1
+   },
+   {
+    "min": [
+     1.336,
+     0.0,
+     4.75
+    ],
+    "max": [
+     1.364,
+     5.2,
+     4.778
+    ],
+    "islands": 1
+   }
+  ]
+ },
+ "recipe": "recipes/gitex/desal/hall_dressing.py",
+ "id": "gx.desal.hall_dressing",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1444085456,
+ "files": [
+  "gx.desal.hall_dressing.fbx",
+  "gx.desal.hall_dressing.blend"
+ ],
+ "objects": {
+  "gx.desal.hall_dressing_LOD0": {
+   "triangles": 5288,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "painted_steel",
+    "emissive_white",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.hall_dressing_LOD1": {
+   "triangles": 2379,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "painted_steel",
+    "emissive_white",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00056
+  },
+  "gx.desal.hall_dressing_LOD2": {
+   "triangles": 951,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "painted_steel",
+    "emissive_white",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.02038
+  }
+ },
+ "bounds_min": [
+  -1.053,
+  -0.253,
+  4.25
+ ],
+ "bounds_max": [
+  7.153,
+  5.2,
+  5.76
+ ],
+ "size": [
+  8.206,
+  5.453,
+  1.51
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked",
+ "hang_check": {
+  "top_m": 5.76,
+  "islands": 108,
+  "resting_on_codex_cable_ladder": 4,
+  "unsupported_groups": []
+ }
+}

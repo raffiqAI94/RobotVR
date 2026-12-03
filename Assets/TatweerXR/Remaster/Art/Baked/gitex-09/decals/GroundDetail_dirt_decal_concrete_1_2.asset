@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: GroundDetail_dirt_decal_concrete_1_2
+  m_Name: GroundDetail dirt_decal.concrete 1_2
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2
@@ -17,8 +17,8 @@ Mesh:
     firstVertex: 0
     vertexCount: 4
     localAABB:
-      m_Center: {x: 43.78243, y: 0.05, z: 65.10815}
-      m_Extent: {x: 3.35606, y: 0, z: 3.2813396}
+      m_Center: {x: 44.802067, y: 0.05, z: 73.14867}
+      m_Extent: {x: 1.7669945, y: 0, z: 1.9711151}
   m_Shapes:
     vertices: []
     shapes: []
@@ -97,7 +97,7 @@ Mesh:
       format: 0
       dimension: 0
     m_DataSize: 224
-    _typelessdata: 9ab42142cdcc4c3d7bc88142000000000000803f000000000000803f0000803f0000803f0cad183f0000803f0000803f0000000000000000b2133242cdcc4c3d6bc78842000000000000803f000000000000803f0000803f0000803f0cad183f000000000000803f0000803f00000000d08d3c42cdcc4c3d43a68242000000000000803f000000000000803f0000803f0000803f0cad183f00000000000000000000803f0000803fb82e2c42cdcc4c3da74e7742000000000000803f000000000000803f0000803f0000803f0cad183f0000803f00000000000000000000803f
+    _typelessdata: b8463a42cdcc4c3d440e9442000000000000803f000000000000803f0000803f0000803f87fa183f000000000000000000000000000000009c9b3342cdcc4c3de85a8e42000000000000803f000000000000803f0000803f0000803f87fa183f0000803f000000000000803f00000000ea232c42cdcc4c3df8899042000000000000803f000000000000803f0000803f0000803f87fa183f0000803f0000803f0000803f0000803f06cf3242cdcc4c3d543d9642000000000000803f000000000000803f0000803f0000803f87fa183f000000000000803f000000000000803f
   m_CompressedMesh:
     m_Vertices:
       m_NumItems: 0
@@ -151,8 +151,8 @@ Mesh:
       m_BitSize: 0
     m_UVInfo: 0
   m_LocalAABB:
-    m_Center: {x: 43.78243, y: 0.05, z: 65.10815}
-    m_Extent: {x: 3.35606, y: 0, z: 3.2813396}
+    m_Center: {x: 44.802067, y: 0.05, z: 73.14867}
+    m_Extent: {x: 1.7669945, y: 0, z: 1.9711151}
   m_MeshUsageFlags: 0
   m_CookingOptions: 30
   m_BakedConvexCollisionMesh: 

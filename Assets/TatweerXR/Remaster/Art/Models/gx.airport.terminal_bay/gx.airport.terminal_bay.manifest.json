@@ -1,0 +1,127 @@
+{
+ "semantic": "terminal_bay",
+ "name": "Terminal facade bay (curtain wall + canopy)",
+ "scenario": "gitex-09",
+ "orientation": "+Y = apron side (outward facade normal); bays abut along X every 4.352 m",
+ "notes": "Facade module: curtain wall, spandrel, cantilevered canopy with curved fascia and soffit; 3 m deep shell.",
+ "geometry_sha256": {
+  "gx.airport.terminal_bay_LOD0": "a63802c9209f1094",
+  "gx.airport.terminal_bay_LOD1": "cc37441c5fb66c24",
+  "gx.airport.terminal_bay_LOD2": "3fdadff97ad030c5"
+ },
+ "dimensions_m": {
+  "x": 4.352,
+  "y": 6.88,
+  "z": 14.4
+ },
+ "diagonal_m": 16.542,
+ "limits": {
+  "box_max_m": [
+   4.4,
+   6.9,
+   14.5
+  ],
+  "diagonal_range_m": [
+   14.0,
+   17.0
+  ],
+  "lod0_triangles_range": [
+   300,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.airport.terminal_bay_LOD0": 744,
+  "gx.airport.terminal_bay_LOD1": 334,
+  "gx.airport.terminal_bay_LOD2": 132
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "concrete_kerb",
+  "coastal_glazing",
+  "aluminium_cladding",
+  "painted_steel_charcoal",
+  "plaster_render",
+  "coastal_roof",
+  "emissive_white"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 38,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/terminal_bay.py",
+ "id": "gx.airport.terminal_bay",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1018699112,
+ "files": [
+  "gx.airport.terminal_bay.fbx",
+  "gx.airport.terminal_bay.blend"
+ ],
+ "objects": {
+  "gx.airport.terminal_bay_LOD0": {
+   "triangles": 744,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "painted_steel_charcoal",
+    "plaster_render",
+    "coastal_roof",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.terminal_bay_LOD1": {
+   "triangles": 334,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "painted_steel_charcoal",
+    "plaster_render",
+    "coastal_roof",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.terminal_bay_LOD2": {
+   "triangles": 132,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "painted_steel_charcoal",
+    "plaster_render",
+    "coastal_roof",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.0
+  }
+ },
+ "bounds_min": [
+  -2.176,
+  -3.45,
+  -0.05
+ ],
+ "bounds_max": [
+  2.176,
+  3.43,
+  14.35
+ ],
+ "size": [
+  4.352,
+  6.88,
+  14.4
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

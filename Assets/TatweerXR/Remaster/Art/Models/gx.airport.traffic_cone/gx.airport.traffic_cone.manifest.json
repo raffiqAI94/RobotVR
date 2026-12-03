@@ -1,0 +1,103 @@
+{
+ "semantic": "traffic_cone",
+ "name": "Apron traffic cone 0.75 m",
+ "orientation": "symmetric",
+ "scenario": "gitex-09",
+ "notes": "Small apron item, variant b.",
+ "geometry_sha256": {
+  "gx.airport.traffic_cone_LOD0": "60a0f90d91924a50",
+  "gx.airport.traffic_cone_LOD1": "bd9fb52b4d9c79ea",
+  "gx.airport.traffic_cone_LOD2": "ba9db407ecbc205f"
+ },
+ "dimensions_m": {
+  "x": 0.38,
+  "y": 0.38,
+  "z": 0.75
+ },
+ "diagonal_m": 0.923,
+ "limits": {
+  "box_max_m": [
+   0.4,
+   0.4,
+   0.8
+  ],
+  "diagonal_range_m": [
+   0.8,
+   1.0
+  ],
+  "lod0_triangles_range": [
+   100,
+   12000
+  ]
+ },
+ "triangles": {
+  "gx.airport.traffic_cone_LOD0": 508,
+  "gx.airport.traffic_cone_LOD1": 228,
+  "gx.airport.traffic_cone_LOD2": 91
+ },
+ "materials": [
+  "rubber",
+  "painted_steel_red",
+  "painted_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 4,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/apron_small_items.py",
+ "id": "gx.airport.traffic_cone",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3116866292,
+ "files": [
+  "gx.airport.traffic_cone.fbx",
+  "gx.airport.traffic_cone.blend"
+ ],
+ "objects": {
+  "gx.airport.traffic_cone_LOD0": {
+   "triangles": 508,
+   "materials": [
+    "rubber",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.0213
+  },
+  "gx.airport.traffic_cone_LOD1": {
+   "triangles": 228,
+   "materials": [
+    "rubber",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.0245
+  },
+  "gx.airport.traffic_cone_LOD2": {
+   "triangles": 91,
+   "materials": [
+    "rubber",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.08718
+  }
+ },
+ "bounds_min": [
+  -0.19,
+  -0.19,
+  0.0
+ ],
+ "bounds_max": [
+  0.19,
+  0.19,
+  0.75
+ ],
+ "size": [
+  0.38,
+  0.38,
+  0.75
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

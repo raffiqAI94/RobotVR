@@ -1,0 +1,120 @@
+{
+ "semantic": "column-mounted control panel (gitex-11)",
+ "geometry_sha256": {
+  "gx.desal.column_panel_LOD0": "11b44ad0195b908d",
+  "gx.desal.column_panel_LOD1": "ca3ac76c30ba23e8",
+  "gx.desal.column_panel_LOD2": "233d733509aa0e8e"
+ },
+ "dimensions_m": {
+  "x": 0.6,
+  "y": 0.379,
+  "z": 3.17
+ },
+ "diagonal_m": 3.248,
+ "limits": {
+  "box_max_m": [
+   0.7,
+   0.45,
+   3.3
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   500,
+   8000
+  ]
+ },
+ "triangles": {
+  "gx.desal.column_panel_LOD0": 900,
+  "gx.desal.column_panel_LOD1": 404,
+  "gx.desal.column_panel_LOD2": 162
+ },
+ "materials": [
+  "galvanized_steel",
+  "painted_steel_grey",
+  "black_plastic",
+  "painted_steel_green",
+  "painted_steel_red",
+  "emissive_white",
+  "painted_steel_yellow",
+  "painted_steel",
+  "brushed_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 32,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/desal/column_panel.py",
+ "id": "gx.desal.column_panel",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1686627246,
+ "files": [
+  "gx.desal.column_panel.fbx",
+  "gx.desal.column_panel.blend"
+ ],
+ "objects": {
+  "gx.desal.column_panel_LOD0": {
+   "triangles": 900,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.column_panel_LOD1": {
+   "triangles": 404,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 3e-05
+  },
+  "gx.desal.column_panel_LOD2": {
+   "triangles": 162,
+   "materials": [
+    "galvanized_steel",
+    "painted_steel_grey",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0
+  }
+ },
+ "bounds_min": [
+  -0.3,
+  -0.019,
+  0.03
+ ],
+ "bounds_max": [
+  0.3,
+  0.36,
+  3.2
+ ],
+ "size": [
+  0.6,
+  0.379,
+  3.17
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

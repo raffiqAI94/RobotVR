@@ -1,0 +1,116 @@
+{
+ "semantic": "storage tank 10 m x 7 m (gitex-12 background)",
+ "geometry_sha256": {
+  "gx.wastewater.storage_tank_LOD0": "3ae3c6d0f5ffcfbb",
+  "gx.wastewater.storage_tank_LOD1": "f4cafb22d1226002",
+  "gx.wastewater.storage_tank_LOD2": "8df83ab2a190f4c0"
+ },
+ "dimensions_m": {
+  "x": 10.6,
+  "y": 11.385,
+  "z": 8.9516
+ },
+ "diagonal_m": 17.947,
+ "limits": {
+  "box_max_m": [
+   11.4,
+   11.4,
+   9.5
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   2000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.wastewater.storage_tank_LOD0": 8420,
+  "gx.wastewater.storage_tank_LOD1": 3788,
+  "gx.wastewater.storage_tank_LOD2": 2358
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_ivory",
+  "galvanized_steel",
+  "steel_grating",
+  "painted_steel_yellow",
+  "black_plastic",
+  "painted_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 169,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/wastewater/storage_tank.py",
+ "id": "gx.wastewater.storage_tank",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1653814368,
+ "files": [
+  "gx.wastewater.storage_tank.fbx",
+  "gx.wastewater.storage_tank.blend"
+ ],
+ "objects": {
+  "gx.wastewater.storage_tank_LOD0": {
+   "triangles": 8420,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.wastewater.storage_tank_LOD1": {
+   "triangles": 3788,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00054
+  },
+  "gx.wastewater.storage_tank_LOD2": {
+   "triangles": 2358,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "black_plastic",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.03632
+  }
+ },
+ "bounds_min": [
+  -5.3,
+  -5.3,
+  -0.05
+ ],
+ "bounds_max": [
+  5.3,
+  6.085,
+  8.9016
+ ],
+ "size": [
+  10.6,
+  11.385,
+  8.9516
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

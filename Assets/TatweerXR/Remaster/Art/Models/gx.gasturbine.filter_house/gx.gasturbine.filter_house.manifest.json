@@ -1,0 +1,172 @@
+{
+ "semantic": "gas_turbine_inlet_filter_house",
+ "scenario": "gitex-05",
+ "name": "Inlet filter house GT-02 (fictional)",
+ "frame": "Blender X = -x, Y = -z, Z = y of Codex part GT02_filter_house (origin (-7.049, 0, 14.093), yaw -31.277); asset placed with yaw +148.723",
+ "inspected_face": {
+  "plane_y_before_recentre": 2.7,
+  "x": [
+   -3.715,
+   3.715
+  ],
+  "z": [
+   1.82,
+   6.8
+  ],
+  "note": "front intake bank = Codex local z -2.70, x +-3.715, y 1.82..6.80 (QA markers)"
+ },
+ "placement": {
+  "position": [
+   -6.9317,
+   0.0,
+   14.1619
+  ],
+  "yaw": 148.723,
+  "scale": 1.0
+ },
+ "notes": "Ten hood rows + head canopy, 4 bays; filter face 0.85 m behind the face plane; gauge/debris/fan stay separate.",
+ "geometry_sha256": {
+  "gx.gasturbine.filter_house_LOD0": "99517d4daa930e03",
+  "gx.gasturbine.filter_house_LOD1": "bb1b814d14405176",
+  "gx.gasturbine.filter_house_LOD2": "b2dfdff43313c43c"
+ },
+ "dimensions_m": {
+  "x": 12.728,
+  "y": 5.8641,
+  "z": 8.5011
+ },
+ "diagonal_m": 16.391,
+ "limits": {
+  "box_max_m": [
+   13.0,
+   9.5,
+   8.6
+  ],
+  "diagonal_range_m": [
+   10,
+   18
+  ],
+  "lod0_triangles_range": [
+   20000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.gasturbine.filter_house_LOD0": 43416,
+  "gx.gasturbine.filter_house_LOD1": 19536,
+  "gx.gasturbine.filter_house_LOD2": 7814
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "painted_steel_charcoal",
+  "aluminium_cladding",
+  "brushed_steel",
+  "glass",
+  "black_plastic",
+  "emissive_white",
+  "painted_steel_yellow",
+  "painted_steel",
+  "steel_grating",
+  "painted_steel_red",
+  "painted_steel_green"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 661,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/gasturbine/filter_house.py",
+ "id": "gx.gasturbine.filter_house",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 4130950718,
+ "files": [
+  "gx.gasturbine.filter_house.fbx",
+  "gx.gasturbine.filter_house.blend"
+ ],
+ "objects": {
+  "gx.gasturbine.filter_house_LOD0": {
+   "triangles": 43416,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "aluminium_cladding",
+    "brushed_steel",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_red",
+    "painted_steel_green"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.gasturbine.filter_house_LOD1": {
+   "triangles": 19536,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "aluminium_cladding",
+    "brushed_steel",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_red",
+    "painted_steel_green"
+   ],
+   "uv_stretched_area": 0.00031
+  },
+  "gx.gasturbine.filter_house_LOD2": {
+   "triangles": 7814,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "aluminium_cladding",
+    "brushed_steel",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_red",
+    "painted_steel_green"
+   ],
+   "uv_stretched_area": 0.00039
+  }
+ },
+ "bounds_min": [
+  -6.364,
+  -2.932,
+  -0.05
+ ],
+ "bounds_max": [
+  6.364,
+  2.932,
+  8.4511
+ ],
+ "size": [
+  12.728,
+  5.8641,
+  8.5011
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

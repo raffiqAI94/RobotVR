@@ -1,0 +1,168 @@
+{
+ "semantic": "hrsg_and_stacks",
+ "scenario": "gitex-05",
+ "name": "GT-02 HRSG, outlet duct and stacks (fictional)",
+ "frame": "Blender X = -x, Y = -z, Z = y of Codex part GT02_HRSG_and_package (origin (-7, 0, 22), yaw 45); asset placed with yaw -135",
+ "qa": {
+  "stack1_crown_codex_local": [
+   13.599,
+   17.8,
+   17.524
+  ],
+  "stack2_crown_codex_local": [
+   17.317,
+   16.22,
+   22.193
+  ]
+ },
+ "placement": {
+  "position": [
+   11.7315,
+   0.0,
+   23.5124
+  ],
+  "yaw": -135.0,
+  "scale": 1.0
+ },
+ "notes": "Stacks kept at the QA crown points; replaces the HRSG/stack part of 'GT02 HRSG and package' (with gx.gasturbine.turbine_hall).",
+ "geometry_sha256": {
+  "gx.gasturbine.hrsg_LOD0": "f5319631f13b4635",
+  "gx.gasturbine.hrsg_LOD1": "e1ed48a181a092ad",
+  "gx.gasturbine.hrsg_LOD2": "4b8a93bbc79da508"
+ },
+ "dimensions_m": {
+  "x": 16.3516,
+  "y": 20.3291,
+  "z": 17.95
+ },
+ "diagonal_m": 31.668,
+ "limits": {
+  "box_max_m": [
+   17.0,
+   21.0,
+   18.5
+  ],
+  "diagonal_range_m": [
+   20,
+   34
+  ],
+  "lod0_triangles_range": [
+   40000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.gasturbine.hrsg_LOD0": 133118,
+  "gx.gasturbine.hrsg_LOD1": 59902,
+  "gx.gasturbine.hrsg_LOD2": 23961
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel",
+  "painted_steel_grey",
+  "steel_grating",
+  "galvanized_steel",
+  "painted_steel_yellow",
+  "black_plastic",
+  "glass",
+  "aluminium_cladding",
+  "concrete_kerb",
+  "painted_steel_red",
+  "painted_steel_blue",
+  "brushed_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 1204,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/gasturbine/hrsg.py",
+ "id": "gx.gasturbine.hrsg",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1030038485,
+ "files": [
+  "gx.gasturbine.hrsg.fbx",
+  "gx.gasturbine.hrsg.blend"
+ ],
+ "objects": {
+  "gx.gasturbine.hrsg_LOD0": {
+   "triangles": 133118,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "black_plastic",
+    "glass",
+    "aluminium_cladding",
+    "concrete_kerb",
+    "painted_steel_red",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.gasturbine.hrsg_LOD1": {
+   "triangles": 59902,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "black_plastic",
+    "glass",
+    "aluminium_cladding",
+    "concrete_kerb",
+    "painted_steel_red",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.00433
+  },
+  "gx.gasturbine.hrsg_LOD2": {
+   "triangles": 23961,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_yellow",
+    "black_plastic",
+    "glass",
+    "aluminium_cladding",
+    "concrete_kerb",
+    "painted_steel_red",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0076
+  }
+ },
+ "bounds_min": [
+  -8.1758,
+  -10.1646,
+  -0.05
+ ],
+ "bounds_max": [
+  8.1758,
+  10.1646,
+  17.9
+ ],
+ "size": [
+  16.3516,
+  20.3291,
+  17.95
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

@@ -1,0 +1,154 @@
+{
+ "semantic": "airliner",
+ "name": "Narrow-body twin-jet (generic, unbranded)",
+ "scenario": "gitex-09",
+ "orientation": "nose +Y, starboard +X; pivot = fuselage mid-length on the centre line, tyres on z 0",
+ "anchors": {
+  "door_L1_sill": [
+   -1.94,
+   13.535,
+   3.42
+  ],
+  "door_L1_normal": [
+   -0.97,
+   0.017,
+   0.243
+  ],
+  "nose_tip": [
+   0,
+   18.785,
+   3.3
+  ],
+  "nose_gear_axle": [
+   0,
+   12.285,
+   0.376
+  ],
+  "main_gear_axles_y": -0.355
+ },
+ "notes": "A320-class proportions; lofted fuselage with cockpit glazing, 2x47 windows, door/exit/cargo seams, belly fairing, swept wings with dihedral, sharklets, flap-track fairings, CFM-type nacelles on pylons, gear with 6 tyres. L1 door open (dark doorway) for the boarding bridge.",
+ "geometry_sha256": {
+  "gx.airport.airliner_LOD0": "5f6386aed72372b8",
+  "gx.airport.airliner_LOD1": "454c48f8d5293085",
+  "gx.airport.airliner_LOD2": "ec6b27840e97fc45"
+ },
+ "dimensions_m": {
+  "x": 35.8474,
+  "y": 37.5684,
+  "z": 11.767
+ },
+ "diagonal_m": 53.244,
+ "limits": {
+  "box_max_m": [
+   36.2,
+   37.8,
+   11.9
+  ],
+  "diagonal_range_m": [
+   52.0,
+   54.5
+  ],
+  "lod0_triangles_range": [
+   30000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.airport.airliner_LOD0": 60764,
+  "gx.airport.airliner_LOD1": 27343,
+  "gx.airport.airliner_LOD2": 10936
+ },
+ "materials": [
+  "airframe",
+  "brushed_steel",
+  "black_plastic",
+  "aluminium_cladding",
+  "painted_steel_green",
+  "painted_steel_grey",
+  "rubber",
+  "painted_steel_red",
+  "emissive_white",
+  "glass"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 405,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/airliner.py",
+ "id": "gx.airport.airliner",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 372497549,
+ "files": [
+  "gx.airport.airliner.fbx",
+  "gx.airport.airliner.blend"
+ ],
+ "objects": {
+  "gx.airport.airliner_LOD0": {
+   "triangles": 60764,
+   "materials": [
+    "airframe",
+    "brushed_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "rubber",
+    "painted_steel_red",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.04508
+  },
+  "gx.airport.airliner_LOD1": {
+   "triangles": 27343,
+   "materials": [
+    "airframe",
+    "brushed_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "rubber",
+    "painted_steel_red",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.05999
+  },
+  "gx.airport.airliner_LOD2": {
+   "triangles": 10936,
+   "materials": [
+    "airframe",
+    "brushed_steel",
+    "black_plastic",
+    "aluminium_cladding",
+    "painted_steel_green",
+    "painted_steel_grey",
+    "rubber",
+    "painted_steel_red",
+    "emissive_white",
+    "glass"
+   ],
+   "uv_stretched_area": 0.07522
+  }
+ },
+ "bounds_min": [
+  -17.9237,
+  -18.7834,
+  -0.007
+ ],
+ "bounds_max": [
+  17.9237,
+  18.785,
+  11.76
+ ],
+ "size": [
+  35.8474,
+  37.5684,
+  11.767
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

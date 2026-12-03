@@ -1,0 +1,61 @@
+{
+ "sector": "gitex-02",
+ "worker": "process",
+ "source": "RemasterPipeline/out/gitex-blender/<asset>/ (FBX, manifest.json, placement_hint.json); recipes RemasterPipeline/blender/recipes/gitex/refinery/*.py",
+ "items": [
+  {
+   "asset": "gx.refinery.rack_pipes",
+   "position": [
+    7.7573,
+    0.0,
+    34.555
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Oil refinery environment/P204 supported pipe rack"
+   ],
+   "note": "Complete 72 m rack (structure + 16 lines + 2 cable trays) on the exact original grid of 'P204 supported pipe rack' (frames z 3+7j, columns x 4.1/8.4 in the part frame (2.78,0,1.555), tier tops 4.985/6.445, column tops 7.35 = QA 'Top of rack column nearest right'). The original ten lanes fill both beams, so the bundle cannot be added beside them: hide the original renderer. Clearances: P204 process pumps, joint droplet and wetting patch are untouched (nothing of this asset below 4.6 m at part-frame x < 3.9 within z 10..21; nearest columns at x 3.95..4.25 as before); forced draft cooler under the rack keeps a 0.2 m gap (nothing below 4.6 m inside x 3.3..8.7, z 16.6..21.3; no bracing in those bays). Expansion loops reach out over the apron at frames 3 and 6 (z 22.4..25.6 / 43.6..46.4) at 5.0/6.5 m height."
+  },
+  {
+   "asset": "gx.refinery.backdrop_units_a",
+   "position": [
+    -45.0,
+    0.0,
+    108.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Horizon filler, <=25k tris, front faces the camera (yaw 180). Crude/vacuum unit silhouette (44 m towers) left of the main tower, bearing ~-22 deg from the reference camera, beyond the drum yard and the sand berm (z 61-67); clear of the P204 road end (~(-41,80)). Nothing replaced; far from every fixture."
+  },
+  {
+   "asset": "gx.refinery.backdrop_units_b",
+   "position": [
+    36.0,
+    0.0,
+    125.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Horizon filler, <=25k tris, front faces the camera (yaw 180). Storage area (spheres, floating-roof tank, column) right of the rack, bearing ~+16 deg; rises above the rack line. Nothing replaced; far from every fixture."
+  },
+  {
+   "asset": "gx.refinery.backdrop_units_c",
+   "position": [
+    12.0,
+    0.0,
+    160.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Horizon filler, <=25k tris, front faces the camera (yaw 180). Fired heater with 45 m banded stack, reactors and a 65 m guyed flare (flare at world x ~+42), bearing ~+4..+15 deg behind the main tower and the rack. Nothing replaced; far from every fixture."
+  }
+ ]
+}

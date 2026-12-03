@@ -1,0 +1,126 @@
+{
+ "semantic": "backdrop_process_unit",
+ "scenario": "gitex-02",
+ "name": "Distant storage area (fictional)",
+ "pivot_shift": [
+  2.0,
+  -1.925
+ ],
+ "notes": "Backdrop silhouette for 90-170 m; place with yaw 180.",
+ "geometry_sha256": {
+  "gx.refinery.backdrop_units_b_LOD0": "542ce9e327eae22e",
+  "gx.refinery.backdrop_units_b_LOD1": "4d90c619fbdcd919",
+  "gx.refinery.backdrop_units_b_LOD2": "a0fe96b541b4684f"
+ },
+ "dimensions_m": {
+  "x": 76.0,
+  "y": 40.15,
+  "z": 30.5
+ },
+ "diagonal_m": 91.205,
+ "limits": {
+  "box_max_m": [
+   80,
+   45,
+   32
+  ],
+  "diagonal_range_m": [
+   50,
+   100
+  ],
+  "lod0_triangles_range": [
+   5000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.refinery.backdrop_units_b_LOD0": 12102,
+  "gx.refinery.backdrop_units_b_LOD1": 5445,
+  "gx.refinery.backdrop_units_b_LOD2": 2177
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel",
+  "painted_steel_grey",
+  "steel_grating",
+  "painted_steel_yellow",
+  "galvanized_steel",
+  "aluminium_cladding"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 165,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/refinery/backdrop_units_b.py",
+ "id": "gx.refinery.backdrop_units_b",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1386345849,
+ "files": [
+  "gx.refinery.backdrop_units_b.fbx",
+  "gx.refinery.backdrop_units_b.blend"
+ ],
+ "objects": {
+  "gx.refinery.backdrop_units_b_LOD0": {
+   "triangles": 12102,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "aluminium_cladding"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.refinery.backdrop_units_b_LOD1": {
+   "triangles": 5445,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "aluminium_cladding"
+   ],
+   "uv_stretched_area": 0.00107
+  },
+  "gx.refinery.backdrop_units_b_LOD2": {
+   "triangles": 2177,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel",
+    "painted_steel_grey",
+    "steel_grating",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "aluminium_cladding"
+   ],
+   "uv_stretched_area": 0.02528
+  }
+ },
+ "bounds_min": [
+  -38.0,
+  -20.075,
+  -0.05
+ ],
+ "bounds_max": [
+  38.0,
+  20.075,
+  30.45
+ ],
+ "size": [
+  76.0,
+  40.15,
+  30.5
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

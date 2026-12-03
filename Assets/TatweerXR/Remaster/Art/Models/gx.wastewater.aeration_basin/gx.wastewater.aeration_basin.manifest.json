@@ -1,0 +1,116 @@
+{
+ "semantic": "aeration basin edge, air header and drop legs (gitex-12 background)",
+ "geometry_sha256": {
+  "gx.wastewater.aeration_basin_LOD0": "891c3eb8b478d127",
+  "gx.wastewater.aeration_basin_LOD1": "cb09d98e7383b93e",
+  "gx.wastewater.aeration_basin_LOD2": "dbcb7d8490242572"
+ },
+ "dimensions_m": {
+  "x": 14.5192,
+  "y": 18.722,
+  "z": 2.4379
+ },
+ "diagonal_m": 23.817,
+ "limits": {
+  "box_max_m": [
+   15.5,
+   19.6,
+   2.6
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   2000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.wastewater.aeration_basin_LOD0": 21132,
+  "gx.wastewater.aeration_basin_LOD1": 9508,
+  "gx.wastewater.aeration_basin_LOD2": 3802
+ },
+ "materials": [
+  "concrete_kerb",
+  "painted_steel_blue",
+  "concrete",
+  "concrete_formed",
+  "black_plastic",
+  "galvanized_steel",
+  "painted_steel_grey",
+  "painted_steel_red"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 166,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/wastewater/aeration_basin.py",
+ "id": "gx.wastewater.aeration_basin",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1823285242,
+ "files": [
+  "gx.wastewater.aeration_basin.fbx",
+  "gx.wastewater.aeration_basin.blend"
+ ],
+ "objects": {
+  "gx.wastewater.aeration_basin_LOD0": {
+   "triangles": 21132,
+   "materials": [
+    "concrete_kerb",
+    "painted_steel_blue",
+    "concrete",
+    "concrete_formed",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.wastewater.aeration_basin_LOD1": {
+   "triangles": 9508,
+   "materials": [
+    "concrete_kerb",
+    "painted_steel_blue",
+    "concrete",
+    "concrete_formed",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 9e-05
+  },
+  "gx.wastewater.aeration_basin_LOD2": {
+   "triangles": 3802,
+   "materials": [
+    "concrete_kerb",
+    "painted_steel_blue",
+    "concrete",
+    "concrete_formed",
+    "black_plastic",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00084
+  }
+ },
+ "bounds_min": [
+  -6.83,
+  -9.1919,
+  -0.4
+ ],
+ "bounds_max": [
+  7.6892,
+  9.53,
+  2.0379
+ ],
+ "size": [
+  14.5192,
+  18.722,
+  2.4379
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

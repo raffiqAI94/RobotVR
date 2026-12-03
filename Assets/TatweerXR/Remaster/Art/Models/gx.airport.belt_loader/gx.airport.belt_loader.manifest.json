@@ -1,0 +1,138 @@
+{
+ "anchors": {
+  "boom_tip": [
+   0.0,
+   3.626,
+   2.55
+  ]
+ },
+ "pivot_offset_from_design_origin": [
+  -0.0,
+  -0.384
+ ],
+ "semantic": "belt_loader",
+ "name": "Baggage belt loader",
+ "scenario": "gitex-09",
+ "orientation": "boom end +Y (aircraft), operator station rear left",
+ "notes": "Boom raised to ~2.5 m (narrow-body bulk/forward hold sill).",
+ "geometry_sha256": {
+  "gx.airport.belt_loader_LOD0": "decfed178152c134",
+  "gx.airport.belt_loader_LOD1": "96ba08510e6bd391",
+  "gx.airport.belt_loader_LOD2": "e98a014ebfc59a78"
+ },
+ "dimensions_m": {
+  "x": 2.0,
+  "y": 7.3189,
+  "z": 3.2819
+ },
+ "diagonal_m": 8.267,
+ "limits": {
+  "box_max_m": [
+   2.2,
+   7.4,
+   3.3
+  ],
+  "diagonal_range_m": [
+   7.0,
+   9.0
+  ],
+  "lod0_triangles_range": [
+   4000,
+   60000
+  ]
+ },
+ "triangles": {
+  "gx.airport.belt_loader_LOD0": 13532,
+  "gx.airport.belt_loader_LOD1": 6088,
+  "gx.airport.belt_loader_LOD2": 2434
+ },
+ "materials": [
+  "rubber",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "painted_steel_charcoal",
+  "painted_steel_yellow",
+  "black_plastic",
+  "brushed_steel",
+  "emissive_white",
+  "painted_steel_red"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 302,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/belt_loader.py",
+ "id": "gx.airport.belt_loader",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1945732266,
+ "files": [
+  "gx.airport.belt_loader.fbx",
+  "gx.airport.belt_loader.blend"
+ ],
+ "objects": {
+  "gx.airport.belt_loader_LOD0": {
+   "triangles": 13532,
+   "materials": [
+    "rubber",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_yellow",
+    "black_plastic",
+    "brushed_steel",
+    "emissive_white",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00124
+  },
+  "gx.airport.belt_loader_LOD1": {
+   "triangles": 6088,
+   "materials": [
+    "rubber",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_yellow",
+    "black_plastic",
+    "brushed_steel",
+    "emissive_white",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0011
+  },
+  "gx.airport.belt_loader_LOD2": {
+   "triangles": 2434,
+   "materials": [
+    "rubber",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_yellow",
+    "black_plastic",
+    "brushed_steel",
+    "emissive_white",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00174
+  }
+ },
+ "bounds_min": [
+  -1.0,
+  -3.6595,
+  -0.0004
+ ],
+ "bounds_max": [
+  1.0,
+  3.6595,
+  3.2815
+ ],
+ "size": [
+  2.0,
+  7.3189,
+  3.2819
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

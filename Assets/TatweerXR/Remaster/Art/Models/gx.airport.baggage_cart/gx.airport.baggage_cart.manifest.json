@@ -1,0 +1,123 @@
+{
+ "pivot_offset_from_design_origin": [
+  0.046,
+  -0.277
+ ],
+ "semantic": "baggage_cart",
+ "name": "Covered baggage cart (static)",
+ "scenario": "gitex-09",
+ "orientation": "drawbar +Y",
+ "notes": "Static scenery cart; not the animated Codex dollies.",
+ "geometry_sha256": {
+  "gx.airport.baggage_cart_LOD0": "20b3435f5cd6676d",
+  "gx.airport.baggage_cart_LOD1": "9e3f84bf411749e0",
+  "gx.airport.baggage_cart_LOD2": "25023ca65ff3228c"
+ },
+ "dimensions_m": {
+  "x": 1.593,
+  "y": 3.455,
+  "z": 2.1007
+ },
+ "diagonal_m": 4.346,
+ "limits": {
+  "box_max_m": [
+   1.7,
+   4.0,
+   2.25
+  ],
+  "diagonal_range_m": [
+   3.5,
+   5.0
+  ],
+  "lod0_triangles_range": [
+   2000,
+   60000
+  ]
+ },
+ "triangles": {
+  "gx.airport.baggage_cart_LOD0": 11332,
+  "gx.airport.baggage_cart_LOD1": 5098,
+  "gx.airport.baggage_cart_LOD2": 2038
+ },
+ "materials": [
+  "rubber",
+  "galvanized_steel",
+  "painted_steel_charcoal",
+  "painted_steel_navy",
+  "black_plastic",
+  "painted_steel_red",
+  "painted_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 231,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/baggage_cart.py",
+ "id": "gx.airport.baggage_cart",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3324264149,
+ "files": [
+  "gx.airport.baggage_cart.fbx",
+  "gx.airport.baggage_cart.blend"
+ ],
+ "objects": {
+  "gx.airport.baggage_cart_LOD0": {
+   "triangles": 11332,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_navy",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00096
+  },
+  "gx.airport.baggage_cart_LOD1": {
+   "triangles": 5098,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_navy",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00087
+  },
+  "gx.airport.baggage_cart_LOD2": {
+   "triangles": 2038,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_navy",
+    "black_plastic",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.00124
+  }
+ },
+ "bounds_min": [
+  -0.7965,
+  -1.7275,
+  -0.0007
+ ],
+ "bounds_max": [
+  0.7965,
+  1.7275,
+  2.1
+ ],
+ "size": [
+  1.593,
+  3.455,
+  2.1007
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

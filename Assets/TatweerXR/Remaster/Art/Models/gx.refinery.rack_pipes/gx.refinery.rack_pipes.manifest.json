@@ -1,0 +1,148 @@
+{
+ "semantic": "pipe_rack",
+ "scenario": "gitex-02",
+ "name": "P-204 pipe rack with bundle (fictional)",
+ "frame": "Blender X = z, Y = -x, Z = y of Codex part P204_supported_pipe_rack (origin (2.78, 0, 1.555), yaw 0); asset placed with yaw -90",
+ "qa": {
+  "rack_column_top_codex_local": [
+   4.1,
+   7.35,
+   10
+  ]
+ },
+ "keep_clear": {
+  "cooler_below_4.6m_codex_xz": [
+   3.3,
+   8.7,
+   16.6,
+   21.3
+  ],
+  "pumps": "nothing below 4.6 m at x < 3.9"
+ },
+ "placement": {
+  "position": [
+   7.7573,
+   0.0,
+   34.555
+  ],
+  "yaw": -90.0,
+  "scale": 1.0
+ },
+ "notes": "Structure on the original grid + 16 lines (6 insulated), 2 plan expansion loops to the front, 2 cable trays.",
+ "geometry_sha256": {
+  "gx.refinery.rack_pipes_LOD0": "3b400b4b907be93c",
+  "gx.refinery.rack_pipes_LOD1": "198feb07a74af90a",
+  "gx.refinery.rack_pipes_LOD2": "688029c816f78449"
+ },
+ "dimensions_m": {
+  "x": 72.4016,
+  "y": 7.7653,
+  "z": 7.45
+ },
+ "diagonal_m": 73.197,
+ "limits": {
+  "box_max_m": [
+   73.0,
+   9.0,
+   7.6
+  ],
+  "diagonal_range_m": [
+   70,
+   75
+  ],
+  "lod0_triangles_range": [
+   40000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.refinery.rack_pipes_LOD0": 140024,
+  "gx.refinery.rack_pipes_LOD1": 63010,
+  "gx.refinery.rack_pipes_LOD2": 25204
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "copper",
+  "aluminium_cladding",
+  "painted_steel",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 2381,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/refinery/rack_pipes.py",
+ "id": "gx.refinery.rack_pipes",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 767893568,
+ "files": [
+  "gx.refinery.rack_pipes.fbx",
+  "gx.refinery.rack_pipes.blend"
+ ],
+ "objects": {
+  "gx.refinery.rack_pipes_LOD0": {
+   "triangles": 140024,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.refinery.rack_pipes_LOD1": {
+   "triangles": 63010,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 2e-05
+  },
+  "gx.refinery.rack_pipes_LOD2": {
+   "triangles": 25204,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00102
+  }
+ },
+ "bounds_min": [
+  -36.2008,
+  -3.8827,
+  -0.05
+ ],
+ "bounds_max": [
+  36.2008,
+  3.8827,
+  7.4
+ ],
+ "size": [
+  72.4016,
+  7.7653,
+  7.45
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

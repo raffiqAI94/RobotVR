@@ -1,0 +1,343 @@
+{
+ "sector": "gitex-12",
+ "worker": "water",
+ "items": [
+  {
+   "asset": "gx.wastewater.clarifier_works",
+   "position": [
+    10.035,
+    0.0,
+    16.7
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Fixed works of CL-02, pivot = clarifier centre (Codex centre P(10.035,0,16.7)), Blender X/Y = world X/Z. Adds launder wall, V-notch weir, launder covers, scum baffle + scum box, feedwell, centre drum + turntable guard, grated walkway ring inside the existing handrail, formwork joints/tie holes on the existing wall faces, outlet chamber with penstock, stair and yellow rails, DN400/DN500/DN150 pipework, lifebuoy and LCS posts. Nothing replaced: water, foam, staff gauge, plate, QA marks, handrail ring and the bridge/wheel stay. Inside r 8.6 nothing fixed is above world 0.40 (bridge bottom chord 0.411)."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_a",
+   "position": [
+    32.918,
+    0.0,
+    -2.036
+   ],
+   "yaw": 291.778,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Wastewater environment/Coastal works/Coastal works • auxiliary building/plaster_render_sand",
+    "Wastewater environment/Coastal works/Coastal works • auxiliary building/galvanized_steel",
+    "Wastewater environment/Coastal works/Coastal works • auxiliary building/painted_steel_charcoal",
+    "Wastewater environment/Coastal works/Coastal works • auxiliary building/ro_galvanized"
+   ],
+   "note": "Blower building on the exact footprint of the Codex auxiliary building (11.65 x 6.0, coping top 5.40; front faces the reference camera, QA mark 'Right building upper left' stays on the coping corner). All four renderers of that object draw only this building (1 wall box, 1 roof slab, 21 charcoal slat/door boxes, 5 louvre frames), so all four are hidden."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_b",
+   "position": [
+    33.634,
+    0.0,
+    69.71
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Wastewater environment/Coastal works/Aeration banks, service road and utility buildings/plaster_render_sand",
+    "Wastewater environment/Coastal works/Aeration banks, service road and utility buildings/galvanized_steel"
+   ],
+   "note": "Back-row plant building 0 of 6 at the Codex box centre (backdrop local x -39, z 45+Noise(0)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_c",
+   "position": [
+    39.011,
+    0.0,
+    56.751
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Back-row plant building 1 of 6 at the Codex box centre (backdrop local x -25, z 45+Noise(1)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_b",
+   "position": [
+    45.482,
+    0.0,
+    44.164
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Back-row plant building 2 of 6 at the Codex box centre (backdrop local x -11, z 45+Noise(2)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_a",
+   "position": [
+    48.876,
+    0.0,
+    30.531
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Back-row plant building 3 of 6 at the Codex box centre (backdrop local x 3, z 45+Noise(3)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_c",
+   "position": [
+    54.915,
+    0.0,
+    17.797
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Back-row plant building 4 of 6 at the Codex box centre (backdrop local x 17, z 45+Noise(4)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.utility_building_b",
+   "position": [
+    57.381,
+    0.0,
+    3.848
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Back-row plant building 5 of 6 at the Codex box centre (backdrop local x 31, z 45+Noise(5)*8), front towards the reference camera. The backdrop renderers plaster_render_sand (only the 6 wall boxes, 72 tris) and galvanized_steel (only the 6 roof slabs, 72 tris) are hidden once (listed on building 0); every box they draw is covered by one of these six buildings."
+  },
+  {
+   "asset": "gx.wastewater.bridge_dressing",
+   "position": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "Wastewater environment/Coastal works/Bridge track zero-bearing datum/Peripheral-drive scraper bridge",
+   "replaces": [],
+   "note": "PARENTED to the rotating bridge transform, LOCAL coordinates (position 0,0,0, yaw 0 relative to the bridge; Blender X = bridge local X along the arm, Blender Y = bridge local Z, Blender Z = bridge local Y, z 0 = deck centre). Rides with the bridge: walkway grating + toe boards, C460 side girders, X-bracing in the handrail panels, closing rail, cabinet face details, gear motor on the end carriage, cable ladder, scum skimmer on the leading (-Z) side. The bridge and the traction wheel are not replaced; the wheel (x 8.28-8.49, r 0.24) is left fully clear. Swept clearances: girders bottom world 0.415 > feedwell rim 0.30 (clarifier_works); skimmer r 2.44-6.23 inside the scum-box beach (r >= 6.40)."
+  },
+  {
+   "asset": "gx.wastewater.aeration_basin",
+   "position": [
+    17.085,
+    0.0,
+    49.301
+   ],
+   "yaw": 71.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Wastewater environment/Coastal works/Aeration banks, service road and utility buildings/ro_galvanized"
+   ],
+   "note": "Aeration basin 0 dressing on the Codex basin (backdrop local x -25, z 26; asset X/Y = backdrop local x/z): coping, DN300 air header on supports, six DN150 drop legs with valves. Kept: concrete_formed plinths, coastal_basin water, coastal_salt foam, painted_steel_yellow rails. The backdrop ro_galvanized renderer is hidden once (listed on basin 0): it draws only the old cross headers, laterals and the 5 lamp columns, which these three basins and the gx.wastewater.light_pole items below replace. Basin 3 overlaps the clarifier apron in the Codex layout; its coping starts 1 m back so nothing new enters the clarifier rail ring."
+  },
+  {
+   "asset": "gx.wastewater.aeration_basin",
+   "position": [
+    22.233,
+    0.0,
+    34.152
+   ],
+   "yaw": 71.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Aeration basin 1 dressing on the Codex basin (backdrop local x -9, z 26; asset X/Y = backdrop local x/z): coping, DN300 air header on supports, six DN150 drop legs with valves. Kept: concrete_formed plinths, coastal_basin water, coastal_salt foam, painted_steel_yellow rails. The backdrop ro_galvanized renderer is hidden once (listed on basin 0): it draws only the old cross headers, laterals and the 5 lamp columns, which these three basins and the gx.wastewater.light_pole items below replace. Basin 3 overlaps the clarifier apron in the Codex layout; its coping starts 1 m back so nothing new enters the clarifier rail ring."
+  },
+  {
+   "asset": "gx.wastewater.aeration_basin",
+   "position": [
+    27.38,
+    0.0,
+    19.002
+   ],
+   "yaw": 71.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Aeration basin 2 dressing on the Codex basin (backdrop local x 7, z 26; asset X/Y = backdrop local x/z): coping, DN300 air header on supports, six DN150 drop legs with valves. Kept: concrete_formed plinths, coastal_basin water, coastal_salt foam, painted_steel_yellow rails. The backdrop ro_galvanized renderer is hidden once (listed on basin 0): it draws only the old cross headers, laterals and the 5 lamp columns, which these three basins and the gx.wastewater.light_pole items below replace. Basin 3 overlaps the clarifier apron in the Codex layout; its coping starts 1 m back so nothing new enters the clarifier rail ring."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    26.101,
+    0.0,
+    59.757
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Wastewater environment/Coastal works/Aeration banks, service road and utility buildings/coastal_light"
+   ],
+   "note": "8 m lighting column: replaces Codex lamp column at backdrop local (-32, 37.9). Hides the backdrop coastal_light renderer (only the 5 old lamp heads)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    31.248,
+    0.0,
+    44.608
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: replaces Codex lamp column at backdrop local (-16, 37.9)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    36.395,
+    0.0,
+    29.459
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: replaces Codex lamp column at backdrop local (0, 37.9)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    41.543,
+    0.0,
+    14.309
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: replaces Codex lamp column at backdrop local (16, 37.9)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    46.69,
+    0.0,
+    -0.84
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: replaces Codex lamp column at backdrop local (32, 37.9)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    49.6,
+    0.0,
+    59.292
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: distant area light, backdrop local (-24, 60)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    54.747,
+    0.0,
+    44.143
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: distant area light, backdrop local (-8, 60)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    59.894,
+    0.0,
+    28.994
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: distant area light, backdrop local (8, 60)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    65.041,
+    0.0,
+    13.844
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: distant area light, backdrop local (24, 60)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    6.481,
+    0.0,
+    27.637
+   ],
+   "yaw": 162.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: clarifier area light at 108 deg, r 11.5 from the centre, bracket towards the basin (clear of the outlet chamber, travel surface and the robot's view of the CL-02 marker)."
+  },
+  {
+   "asset": "gx.wastewater.light_pole",
+   "position": [
+    14.932,
+    0.0,
+    6.295
+   ],
+   "yaw": 334.8,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "8 m lighting column: clarifier area light at -64.8 deg, r 11.5, bracket towards the basin."
+  },
+  {
+   "asset": "gx.wastewater.storage_tank",
+   "position": [
+    57.211,
+    0.0,
+    55.542
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background storage tank (10 m x 7 m, ladder facing the reference camera) behind the building row; visible above the roofs from the reference camera."
+  },
+  {
+   "asset": "gx.wastewater.storage_tank",
+   "position": [
+    65.18,
+    0.0,
+    44.519
+   ],
+   "yaw": 251.234,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background storage tank (10 m x 7 m, ladder facing the reference camera) behind the building row; visible above the roofs from the reference camera."
+  }
+ ]
+}

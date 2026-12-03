@@ -1,0 +1,104 @@
+{
+ "semantic": "area lighting column 8 m (gitex-12)",
+ "geometry_sha256": {
+  "gx.wastewater.light_pole_LOD0": "541a850d908a5465",
+  "gx.wastewater.light_pole_LOD1": "90906867d0f940ab",
+  "gx.wastewater.light_pole_LOD2": "755246d7efa956ae"
+ },
+ "dimensions_m": {
+  "x": 0.6,
+  "y": 2.0613,
+  "z": 8.0971
+ },
+ "diagonal_m": 8.377,
+ "limits": {
+  "box_max_m": [
+   0.7,
+   2.1,
+   8.3
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   500,
+   5000
+  ]
+ },
+ "triangles": {
+  "gx.wastewater.light_pole_LOD0": 1028,
+  "gx.wastewater.light_pole_LOD1": 462,
+  "gx.wastewater.light_pole_LOD2": 184
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "galvanized_steel",
+  "painted_steel_grey",
+  "emissive_white"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 23,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/wastewater/light_pole.py",
+ "id": "gx.wastewater.light_pole",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1376972247,
+ "files": [
+  "gx.wastewater.light_pole.fbx",
+  "gx.wastewater.light_pole.blend"
+ ],
+ "objects": {
+  "gx.wastewater.light_pole_LOD0": {
+   "triangles": 1028,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.wastewater.light_pole_LOD1": {
+   "triangles": 462,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.00062
+  },
+  "gx.wastewater.light_pole_LOD2": {
+   "triangles": 184,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "emissive_white"
+   ],
+   "uv_stretched_area": 0.0
+  }
+ },
+ "bounds_min": [
+  -0.3,
+  -0.3,
+  -0.05
+ ],
+ "bounds_max": [
+  0.3,
+  1.7613,
+  8.0471
+ ],
+ "size": [
+  0.6,
+  2.0613,
+  8.0971
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

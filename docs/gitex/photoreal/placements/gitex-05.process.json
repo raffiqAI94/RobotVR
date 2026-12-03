@@ -1,0 +1,52 @@
+{
+ "sector": "gitex-05",
+ "worker": "process",
+ "source": "RemasterPipeline/out/gitex-blender/<asset>/ (FBX, manifest.json, placement_hint.json); recipes RemasterPipeline/blender/recipes/gitex/gasturbine/*.py",
+ "items": [
+  {
+   "asset": "gx.gasturbine.filter_house",
+   "position": [
+    -6.9317,
+    0.0,
+    14.1619
+   ],
+   "yaw": 148.723,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Gas turbine environment/GT02 filter house"
+   ],
+   "note": "Inlet filter house rebuilt in the GT02_filter_house frame (origin (-7.049,0,14.093), yaw -31.277, turned 180 so the asset front is the intake face). Inspected face kept exactly: hood drip lips, front mullions and head canopy end in the plane Codex local z -2.700 (the QA markers 'Front intake bank upper left/lower right'), x -3.715..+3.715, y 1.82 (sill front edge) .. 6.80 (head canopy front top); deviation 0 cm. Fixtures stay as separate renderers and are NOT replaced: (a) GT02 differential 101mm gauge/pointer/glare: gauge back (Codex z -2.352) sits on a stand-off boss on a new instrument board (board front z -2.324), a 3-valve manifold touches the gauge stem bottom (y 1.31); nothing of the asset is in front of the dial (z < -2.392) within 0.25 m of it. (b) GT02 lodged filter debris: drapes over the drip lip of hood row 2 (lip front top y 2.94 at z -2.70, plate y 2.98 at z -2.59); the rag crosses z -2.70 at y 3.00-3.11, i.e. 6-17 cm above the lip, its back flap lies 7-18 cm above the plate; nearest mullions at x 1.857 and 3.715 are outside the rag (x 2.25..3.05); nothing intersects it. (c) GT02 auxiliary ventilation housing/impeller: sits on a duct collar (z -2.16..-2.21), collar inner radius 0.60 m vs impeller tip radius 0.55 m. Keep the GT02 filter house collider. The enamel ID plate (Plate cell 4 at Codex (2.96,1.65,-2.35)) is baked into the hidden original mesh: split it into its own renderer if it must stay visible; the new board (front z -2.324 = plate back) carries it. Four yellow/black bollards at the original positions are part of the asset. Silencer + transition duct on the turbine-hall side lands on the hall roof (gx.gasturbine.turbine_hall)."
+  },
+  {
+   "asset": "gx.gasturbine.turbine_hall",
+   "position": [
+    -3.9945,
+    0.0,
+    21.756
+   ],
+   "yaw": 135.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Gas turbine environment/GT02 HRSG and package"
+   ],
+   "note": "Turbine/generator enclosure skinning the package box of 'GT02 HRSG and package' (Codex part origin (-7,0,22), yaw 45; box x -2.9..6.9, z -3.075..7.70 (stops 4 cm short of the HRSG casing), eaves 5.20 m, ridge 5.63 m). Hide that renderer ONLY together with gx.gasturbine.hrsg (same renderer also holds the HRSG and both stacks with the QA stack crowns). No inspection fixture nearby; the filter house overlaps the SW end exactly as in the original layout."
+  },
+  {
+   "asset": "gx.gasturbine.hrsg",
+   "position": [
+    11.7315,
+    0.0,
+    23.5124
+   ],
+   "yaw": -135.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Gas turbine environment/GT02 HRSG and package"
+   ],
+   "note": "HRSG casing, structure/platforms, drums, risers, outlet duct and both exhaust stacks; with gx.gasturbine.turbine_hall this replaces the whole 'GT02 HRSG and package' renderer (hide it only when both are placed). QA kept: stack 1 axis Codex plant-local (13.599, 17.524) with its red crown band ending at y 17.80 ('Tall stack red crown'; flared rim to 17.90), stack 2 axis (17.317, 22.193) crown at 16.22 ('Second stack red crown'). Stacks are \u00d82.5/2.3 m (were \u00d81.5): the crowns stay on the markers. As in the original layout the stacks stand on the GT02 road's carriageway; nothing here is near the GT-02 inspection fixtures."
+  }
+ ]
+}

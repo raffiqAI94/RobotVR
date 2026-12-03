@@ -1,0 +1,107 @@
+{
+ "semantic": "bollard",
+ "name": "Apron bollard 1.1 m (yellow/black)",
+ "orientation": "symmetric",
+ "scenario": "gitex-09",
+ "notes": "Small apron item, variant c.",
+ "geometry_sha256": {
+  "gx.airport.apron_bollard_LOD0": "005ebc5953d8242e",
+  "gx.airport.apron_bollard_LOD1": "e167bc419c4da1be",
+  "gx.airport.apron_bollard_LOD2": "9ee21727a90a80d8"
+ },
+ "dimensions_m": {
+  "x": 0.5,
+  "y": 0.5,
+  "z": 1.1654
+ },
+ "diagonal_m": 1.363,
+ "limits": {
+  "box_max_m": [
+   0.55,
+   0.55,
+   1.2
+  ],
+  "diagonal_range_m": [
+   1.0,
+   1.5
+  ],
+  "lod0_triangles_range": [
+   300,
+   12000
+  ]
+ },
+ "triangles": {
+  "gx.airport.apron_bollard_LOD0": 2492,
+  "gx.airport.apron_bollard_LOD1": 1120,
+  "gx.airport.apron_bollard_LOD2": 448
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_yellow",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 13,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/apron_small_items.py",
+ "id": "gx.airport.apron_bollard",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2357537961,
+ "files": [
+  "gx.airport.apron_bollard.fbx",
+  "gx.airport.apron_bollard.blend"
+ ],
+ "objects": {
+  "gx.airport.apron_bollard_LOD0": {
+   "triangles": 2492,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.apron_bollard_LOD1": {
+   "triangles": 1120,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00143
+  },
+  "gx.airport.apron_bollard_LOD2": {
+   "triangles": 448,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0278
+  }
+ },
+ "bounds_min": [
+  -0.25,
+  -0.25,
+  -0.05
+ ],
+ "bounds_max": [
+  0.25,
+  0.25,
+  1.1154
+ ],
+ "size": [
+  0.5,
+  0.5,
+  1.1654
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

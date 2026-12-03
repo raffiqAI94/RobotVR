@@ -1,0 +1,109 @@
+{
+ "semantic": "RO train concentrate manifolds (gitex-11)",
+ "frame": "Codex rack root (world x, z - root, height)",
+ "geometry_sha256": {
+  "gx.desal.train_manifold_LOD0": "952b8be7a48c80b3",
+  "gx.desal.train_manifold_LOD1": "86aa0e83c7e86ab2",
+  "gx.desal.train_manifold_LOD2": "5a9854a9085f879e"
+ },
+ "dimensions_m": {
+  "x": 2.0885,
+  "y": 0.4292,
+  "z": 2.5176
+ },
+ "diagonal_m": 3.299,
+ "limits": {
+  "box_max_m": [
+   2.2,
+   0.6,
+   2.7
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   2000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.desal.train_manifold_LOD0": 23440,
+  "gx.desal.train_manifold_LOD1": 10547,
+  "gx.desal.train_manifold_LOD2": 4219
+ },
+ "materials": [
+  "brushed_steel",
+  "painted_steel_blue",
+  "galvanized_steel",
+  "black_plastic",
+  "concrete",
+  "concrete_formed"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 236,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/desal/train_manifold.py",
+ "id": "gx.desal.train_manifold",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 4081235447,
+ "files": [
+  "gx.desal.train_manifold.fbx",
+  "gx.desal.train_manifold.blend"
+ ],
+ "objects": {
+  "gx.desal.train_manifold_LOD0": {
+   "triangles": 23440,
+   "materials": [
+    "brushed_steel",
+    "painted_steel_blue",
+    "galvanized_steel",
+    "black_plastic",
+    "concrete",
+    "concrete_formed"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.train_manifold_LOD1": {
+   "triangles": 10547,
+   "materials": [
+    "brushed_steel",
+    "painted_steel_blue",
+    "galvanized_steel",
+    "black_plastic",
+    "concrete",
+    "concrete_formed"
+   ],
+   "uv_stretched_area": 0.00027
+  },
+  "gx.desal.train_manifold_LOD2": {
+   "triangles": 4219,
+   "materials": [
+    "brushed_steel",
+    "painted_steel_blue",
+    "galvanized_steel",
+    "black_plastic",
+    "concrete",
+    "concrete_formed"
+   ],
+   "uv_stretched_area": 0.00405
+  }
+ },
+ "bounds_min": [
+  2.8657,
+  6.745,
+  0.0
+ ],
+ "bounds_max": [
+  4.9542,
+  7.1741,
+  2.5176
+ ],
+ "size": [
+  2.0885,
+  0.4292,
+  2.5176
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

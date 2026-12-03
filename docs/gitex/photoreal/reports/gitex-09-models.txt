@@ -1,1 +1,1 @@
-gitex-09: 0 models placed, 0 Codex renderers hidden, from 
+gitex-09: 76 models placed, 16 Codex renderers hidden, from gitex-09.airport.json

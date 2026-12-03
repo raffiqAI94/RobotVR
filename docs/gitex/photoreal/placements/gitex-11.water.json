@@ -1,0 +1,844 @@
+{
+ "sector": "gitex-11",
+ "worker": "water",
+ "items": [
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    -3.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Desalination environment/Coastal works/Roof sheeting, cable ladder and exit/coastal_light",
+    "Desalination environment/Coastal works/Membrane train gallery/painted_steel_ivory",
+    "Desalination environment/Coastal works/Membrane train gallery/painted_steel_charcoal"
+   ],
+   "note": "Overhead bay 0 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps. Also hides Membrane train gallery/painted_steel_charcoal: it draws only the old trench strip (replaced by gx.desal.trench_drain) and the 11 lamp drop rods (no longer needed)."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    2.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 1 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    7.4
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 2 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    12.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 3 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    17.8
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 4 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    23.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 5 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    28.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 6 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    33.4
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 7 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    38.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 8 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.hall_dressing",
+   "position": [
+    0.0,
+    0.0,
+    43.8
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Overhead bay 9 (asset X = world x, asset Y = world z - bay start): 4 LED high-bay lamps (x -0.8 and 6.9, lens 4.62 m), ladder cable tray at x 5.2 (4.30 m), trapezes + cables for the existing cable ladder at x 1.24; all hung on rods from the roof sheeting (5.76). Hidden once (on bay 0): Roof sheeting/coastal_light (only the 19 flat lamp discs) and Membrane train gallery/painted_steel_ivory (only the 11 lamp cones). The integrator may move the two hall point lights under the new lamps."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    -0.4
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Desalination environment/Coastal works/Membrane train gallery/aluminium_cladding"
+   ],
+   "note": "East (sea-side) louvred wall, bay 0, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84. Hides Membrane train gallery/aluminium_cladding (only the 15 high slats at x 9.2, replaced by these louvres)."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    4.8
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 1, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    10.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 2, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    15.2
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 3, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    20.4
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 4, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    25.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 5, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    30.8
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 6, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    36.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 7, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    41.2
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 8, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    9.375,
+    0.0,
+    46.4
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "East (sea-side) louvred wall, bay 9, just outside the column flanges (x 9.285) and inside the sea edge (9.5): upstand, transparent glazing 1.0-2.65 m, louvres 2.75-5.6 m, fascia to the roof 5.84."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    -0.4
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 0, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    4.8
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 1, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    10.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 2, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    15.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 3, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    20.4
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 4, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    25.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 5, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    30.8
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 6, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    36.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 7, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    41.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 8, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.wall_bay",
+   "position": [
+    -5.52,
+    0.0,
+    46.4
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "West louvred wall, bay 9, outside the west column flanges (-5.445). The Codex hall is open on this side; the reference hall has walls on both sides. Optional if the bake needs the open side."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    -3.1
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 0 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    2.7
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 1 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    8.5
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 2 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    14.3
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 3 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    20.1
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 4 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    25.9
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 5 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    31.7
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 6 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    37.5
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 7 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    43.3
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 8 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.trench_drain",
+   "position": [
+    -1.12,
+    0.0,
+    49.1
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Trench drain section 9 over the Codex trench line (x -1.12, z -6..52): dark liner, edge angles, grating covers at 0.064-0.070 (the Codex cross bars, top 0.063, stay underneath in the galvanized_steel renderer, which also draws the hall frame and is not hidden). On the travel surface: 4 cm above the polished floor, outside the rover's wheel track at x 0.2."
+  },
+  {
+   "asset": "gx.desal.train_manifold",
+   "position": [
+    0.0,
+    0.0,
+    10.75
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Concentrate manifolds at the outlet end of RO-02 (asset frame = Codex rack root). Not placed on RO-01, whose outlet end is 0.7 m from the C-02 coupling / RO-02 gauge target, so no look-alike blue couplings appear next to the inspection point."
+  },
+  {
+   "asset": "gx.desal.train_manifold",
+   "position": [
+    0.0,
+    0.0,
+    18.85
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Concentrate manifolds at the outlet end of RO-03 (asset frame = Codex rack root). Not placed on RO-01, whose outlet end is 0.7 m from the C-02 coupling / RO-02 gauge target, so no look-alike blue couplings appear next to the inspection point."
+  },
+  {
+   "asset": "gx.desal.train_manifold",
+   "position": [
+    0.0,
+    0.0,
+    26.95
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Concentrate manifolds at the outlet end of RO-04 (asset frame = Codex rack root). Not placed on RO-01, whose outlet end is 0.7 m from the C-02 coupling / RO-02 gauge target, so no look-alike blue couplings appear next to the inspection point."
+  },
+  {
+   "asset": "gx.desal.train_manifold",
+   "position": [
+    0.0,
+    0.0,
+    35.05
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Concentrate manifolds at the outlet end of RO-05 (asset frame = Codex rack root). Not placed on RO-01, whose outlet end is 0.7 m from the C-02 coupling / RO-02 gauge target, so no look-alike blue couplings appear next to the inspection point."
+  },
+  {
+   "asset": "gx.desal.train_manifold",
+   "position": [
+    0.0,
+    0.0,
+    43.15
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Concentrate manifolds at the outlet end of RO-06 (asset frame = Codex rack root). Not placed on RO-01, whose outlet end is 0.7 m from the C-02 coupling / RO-02 gauge target, so no look-alike blue couplings appear next to the inspection point."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    0.74
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 1.19 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    1.64
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 1.19 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    16.94
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 17.39 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    17.84
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 17.39 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    25.04
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 25.49 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    25.94
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 25.49 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    33.14
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 33.59 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    34.04
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 33.59 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    41.24
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 41.69 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.bollard",
+   "position": [
+    2.72,
+    0.0,
+    42.14
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Guard bollard at the aisle-side corner of the pump/motor skid at z 41.69 (clear of the skid plinth x >= 2.96 and the travel surface x <= 1.46). None at the RO-02 skid (z 9.29) next to the C-02 target."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    9.015,
+    0.0,
+    2.2
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the east column at z 2.2, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    9.015,
+    0.0,
+    12.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the east column at z 12.6, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    9.015,
+    0.0,
+    23.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the east column at z 23.0, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    9.015,
+    0.0,
+    33.4
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the east column at z 33.4, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    9.015,
+    0.0,
+    43.8
+   ],
+   "yaw": 270.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the east column at z 43.8, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    -5.165,
+    0.0,
+    7.4
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the west column at z 7.4, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    -5.165,
+    0.0,
+    17.8
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the west column at z 17.8, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    -5.165,
+    0.0,
+    28.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the west column at z 28.2, facing the hall."
+  },
+  {
+   "asset": "gx.desal.column_panel",
+   "position": [
+    -5.165,
+    0.0,
+    38.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Control panel on the inner flange face of the west column at z 38.6, facing the hall."
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "semantic": "clarifier bridge dressing (gitex-12), parented to the rotating bridge",
+ "frame": "bridge local: X arm, Y = Unity local Z, Z = Unity local Y; deck centre z 0 (world 0.825)",
+ "geometry_sha256": {
+  "gx.wastewater.bridge_dressing_LOD0": "c2f0fab19bb957ed",
+  "gx.wastewater.bridge_dressing_LOD1": "b7dd3d8f656c3243",
+  "gx.wastewater.bridge_dressing_LOD2": "d60580d96d1a752d"
+ },
+ "dimensions_m": {
+  "x": 8.686,
+  "y": 1.779,
+  "z": 1.72
+ },
+ "diagonal_m": 9.032,
+ "limits": {
+  "box_max_m": [
+   8.8,
+   1.9,
+   2.0
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   5000,
+   60000
+  ]
+ },
+ "triangles": {
+  "gx.wastewater.bridge_dressing_LOD0": 6148,
+  "gx.wastewater.bridge_dressing_LOD1": 2766,
+  "gx.wastewater.bridge_dressing_LOD2": 1106
+ },
+ "materials": [
+  "steel_grating",
+  "galvanized_steel",
+  "painted_steel_grey",
+  "painted_steel",
+  "black_plastic",
+  "painted_steel_green",
+  "painted_steel_red",
+  "emissive_white",
+  "painted_steel_yellow",
+  "painted_steel_blue",
+  "brushed_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 245,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/wastewater/bridge_dressing.py",
+ "id": "gx.wastewater.bridge_dressing",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2033465526,
+ "files": [
+  "gx.wastewater.bridge_dressing.fbx",
+  "gx.wastewater.bridge_dressing.blend"
+ ],
+ "objects": {
+  "gx.wastewater.bridge_dressing_LOD0": {
+   "triangles": 6148,
+   "materials": [
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.wastewater.bridge_dressing_LOD1": {
+   "triangles": 2766,
+   "materials": [
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 2e-05
+  },
+  "gx.wastewater.bridge_dressing_LOD2": {
+   "triangles": 1106,
+   "materials": [
+    "steel_grating",
+    "galvanized_steel",
+    "painted_steel_grey",
+    "painted_steel",
+    "black_plastic",
+    "painted_steel_green",
+    "painted_steel_red",
+    "emissive_white",
+    "painted_steel_yellow",
+    "painted_steel_blue",
+    "brushed_steel"
+   ],
+   "uv_stretched_area": 1e-05
+  }
+ },
+ "bounds_min": [
+  -0.264,
+  -1.053,
+  -0.8
+ ],
+ "bounds_max": [
+  8.422,
+  0.726,
+  0.92
+ ],
+ "size": [
+  8.686,
+  1.779,
+  1.72
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

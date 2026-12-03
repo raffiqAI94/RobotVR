@@ -1,0 +1,156 @@
+{
+ "semantic": "gas_turbine_enclosure_building",
+ "scenario": "gitex-05",
+ "name": "GT-02 turbine / generator hall (fictional)",
+ "frame": "Blender X = -z, Y = x, Z = y of Codex part GT02_HRSG_and_package (origin (-7, 0, 22), yaw 45); asset placed with yaw 135",
+ "placement": {
+  "position": [
+   -3.9945,
+   0.0,
+   21.756
+  ],
+  "yaw": 135.0,
+  "scale": 1.0
+ },
+ "notes": "Skins the package box of 'GT02 HRSG and package' (hide that renderer; gx.gasturbine.hrsg carries the HRSG/stacks).",
+ "geometry_sha256": {
+  "gx.gasturbine.turbine_hall_LOD0": "6e573d8e6fbf2852",
+  "gx.gasturbine.turbine_hall_LOD1": "96ed2ed26cbcb5ad",
+  "gx.gasturbine.turbine_hall_LOD2": "479766245e8d99da"
+ },
+ "dimensions_m": {
+  "x": 11.8146,
+  "y": 12.1546,
+  "z": 8.6163
+ },
+ "diagonal_m": 19.015,
+ "limits": {
+  "box_max_m": [
+   12.6,
+   12.4,
+   9.0
+  ],
+  "diagonal_range_m": [
+   10,
+   20
+  ],
+  "lod0_triangles_range": [
+   15000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.gasturbine.turbine_hall_LOD0": 25806,
+  "gx.gasturbine.turbine_hall_LOD1": 11611,
+  "gx.gasturbine.turbine_hall_LOD2": 4645
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "concrete_kerb",
+  "painted_steel_grey",
+  "painted_steel_ivory",
+  "galvanized_steel",
+  "painted_steel_blue",
+  "black_plastic",
+  "painted_steel_yellow",
+  "brushed_steel",
+  "glass",
+  "emissive_white",
+  "painted_steel_red",
+  "painted_steel"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 464,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/gasturbine/turbine_hall.py",
+ "id": "gx.gasturbine.turbine_hall",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1283859162,
+ "files": [
+  "gx.gasturbine.turbine_hall.fbx",
+  "gx.gasturbine.turbine_hall.blend"
+ ],
+ "objects": {
+  "gx.gasturbine.turbine_hall_LOD0": {
+   "triangles": 25806,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_grey",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "black_plastic",
+    "painted_steel_yellow",
+    "brushed_steel",
+    "glass",
+    "emissive_white",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.gasturbine.turbine_hall_LOD1": {
+   "triangles": 11611,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_grey",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "black_plastic",
+    "painted_steel_yellow",
+    "brushed_steel",
+    "glass",
+    "emissive_white",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 2e-05
+  },
+  "gx.gasturbine.turbine_hall_LOD2": {
+   "triangles": 4645,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_grey",
+    "painted_steel_ivory",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "black_plastic",
+    "painted_steel_yellow",
+    "brushed_steel",
+    "glass",
+    "emissive_white",
+    "painted_steel_red",
+    "painted_steel"
+   ],
+   "uv_stretched_area": 7e-05
+  }
+ },
+ "bounds_min": [
+  -5.9073,
+  -6.0773,
+  -0.05
+ ],
+ "bounds_max": [
+  5.9073,
+  6.0773,
+  8.5663
+ ],
+ "size": [
+  11.8146,
+  12.1546,
+  8.6163
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

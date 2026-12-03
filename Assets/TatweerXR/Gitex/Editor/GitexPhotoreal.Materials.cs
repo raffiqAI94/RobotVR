@@ -48,14 +48,20 @@ namespace TatweerXR.Gitex.Editor
             var ripple = AssetDatabase.LoadAssetAtPath<Texture2D>(RippleNormal);
             // Settling basin: still, dark olive water that mirrors the sky. Sea: blue-green, a little rougher.
             Water("coastal_basin", new Color(.06f, .075f, .045f), .9f, .12f, .4f, ripple);
-            Water("coastal_sea", new Color(.02f, .12f, .16f), .9f, .45f, .15f, ripple);
+            // The sea outside the desalination hall gets its own material: coastal_sea is shared with the coastal plant
+            // and seaport sectors, which are not part of this pass and keep their look.
+            if (!AssetDatabase.LoadAssetAtPath<Material>(SeaPhotoreal))
+                AssetDatabase.CreateAsset(new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "sea_photoreal" }, SeaPhotoreal);
+            Water(SeaPhotoreal, new Color(.02f, .12f, .16f), .9f, .45f, .15f, ripple);
             AssetDatabase.SaveAssets();
             Debug.Log("Photoreal surfaces: " + Finishes.Length + " finishes textured, water x2");
         }
 
+        const string SeaPhotoreal = "Assets/TatweerXR/Gitex/Photoreal/sea_photoreal.mat";
+
         static void Water(string name, Color colour, float smooth, float bump, float tiling, Texture2D normal)
         {
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(Coastal + name + ".mat");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(name.EndsWith(".mat") ? name : Coastal + name + ".mat");
             mat.shader = Shader.Find("Universal Render Pipeline/Lit");
             mat.SetColor("_BaseColor", colour); mat.SetTexture("_BaseMap", null);
             mat.SetFloat("_Metallic", 0); mat.SetFloat("_Smoothness", smooth); mat.SetTexture("_MetallicGlossMap", null);
@@ -73,7 +79,8 @@ namespace TatweerXR.Gitex.Editor
             foreach (var r in env.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var mats = r.sharedMaterials;
-                if (mats.Length != 1 || !mats[0] || (mats[0].name != "coastal_basin" && mats[0].name != "coastal_sea")) continue;
+                if (mats.Length != 1 || !mats[0] || (mats[0].name != "coastal_basin" && mats[0].name != "coastal_sea" && mats[0].name != "sea_photoreal")) continue;
+                if (mats[0].name == "coastal_sea") r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(SeaPhotoreal);
                 var mesh = r.GetComponent<MeshFilter>().sharedMesh;
                 if (!mesh || !AssetDatabase.GetAssetPath(mesh).EndsWith(".asset")) continue;
                 var v = mesh.vertices; var uv = new Vector2[v.Length];

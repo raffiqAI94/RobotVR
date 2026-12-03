@@ -1,0 +1,100 @@
+{
+ "semantic": "trench drain 5.8 m section (gitex-11)",
+ "geometry_sha256": {
+  "gx.desal.trench_drain_LOD0": "41003305326a37eb",
+  "gx.desal.trench_drain_LOD1": "3c46ce731fda2331",
+  "gx.desal.trench_drain_LOD2": "7a074ef542408784"
+ },
+ "dimensions_m": {
+  "x": 5.8,
+  "y": 0.6,
+  "z": 0.042
+ },
+ "diagonal_m": 5.831,
+ "limits": {
+  "box_max_m": [
+   5.9,
+   0.7,
+   0.1
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   50,
+   3000
+  ]
+ },
+ "triangles": {
+  "gx.desal.trench_drain_LOD0": 492,
+  "gx.desal.trench_drain_LOD1": 220,
+  "gx.desal.trench_drain_LOD2": 88
+ },
+ "materials": [
+  "painted_steel_charcoal",
+  "galvanized_steel",
+  "steel_grating",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 25,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/desal/trench_drain.py",
+ "id": "gx.desal.trench_drain",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2826054448,
+ "files": [
+  "gx.desal.trench_drain.fbx",
+  "gx.desal.trench_drain.blend"
+ ],
+ "objects": {
+  "gx.desal.trench_drain_LOD0": {
+   "triangles": 492,
+   "materials": [
+    "painted_steel_charcoal",
+    "galvanized_steel",
+    "steel_grating",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.trench_drain_LOD1": {
+   "triangles": 220,
+   "materials": [
+    "painted_steel_charcoal",
+    "galvanized_steel",
+    "steel_grating",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.trench_drain_LOD2": {
+   "triangles": 88,
+   "materials": [
+    "painted_steel_charcoal",
+    "galvanized_steel",
+    "steel_grating",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  }
+ },
+ "bounds_min": [
+  -2.9,
+  -0.3,
+  0.03
+ ],
+ "bounds_max": [
+  2.9,
+  0.3,
+  0.072
+ ],
+ "size": [
+  5.8,
+  0.6,
+  0.042
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

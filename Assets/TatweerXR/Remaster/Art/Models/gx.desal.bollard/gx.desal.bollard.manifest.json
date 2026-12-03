@@ -1,0 +1,96 @@
+{
+ "semantic": "guard bollard (gitex-11)",
+ "geometry_sha256": {
+  "gx.desal.bollard_LOD0": "8923d5de33a0da5f",
+  "gx.desal.bollard_LOD1": "5b48d47772f4082e",
+  "gx.desal.bollard_LOD2": "fae4fdeaa70a3ecb"
+ },
+ "dimensions_m": {
+  "x": 0.2283,
+  "y": 0.2283,
+  "z": 1.0754
+ },
+ "diagonal_m": 1.123,
+ "limits": {
+  "box_max_m": [
+   0.3,
+   0.3,
+   1.1
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   100,
+   3000
+  ]
+ },
+ "triangles": {
+  "gx.desal.bollard_LOD0": 1726,
+  "gx.desal.bollard_LOD1": 776,
+  "gx.desal.bollard_LOD2": 310
+ },
+ "materials": [
+  "painted_steel_yellow",
+  "concrete",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 9,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/desal/bollard.py",
+ "id": "gx.desal.bollard",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 3380271060,
+ "files": [
+  "gx.desal.bollard.fbx",
+  "gx.desal.bollard.blend"
+ ],
+ "objects": {
+  "gx.desal.bollard_LOD0": {
+   "triangles": 1726,
+   "materials": [
+    "painted_steel_yellow",
+    "concrete",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.desal.bollard_LOD1": {
+   "triangles": 776,
+   "materials": [
+    "painted_steel_yellow",
+    "concrete",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00176
+  },
+  "gx.desal.bollard_LOD2": {
+   "triangles": 310,
+   "materials": [
+    "painted_steel_yellow",
+    "concrete",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.03161
+  }
+ },
+ "bounds_min": [
+  -0.1142,
+  -0.1142,
+  -0.03
+ ],
+ "bounds_max": [
+  0.1142,
+  0.1142,
+  1.0454
+ ],
+ "size": [
+  0.2283,
+  0.2283,
+  1.0754
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

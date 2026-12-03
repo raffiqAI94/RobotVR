@@ -1,0 +1,131 @@
+{
+ "semantic": "apron_flood_mast",
+ "name": "Apron flood-light mast 28 m",
+ "scenario": "gitex-09",
+ "orientation": "floodlights aim +Y (8 front, 2 back), head frame and crossarm along X",
+ "notes": "16-sided tapered galvanized shaft, flanged base, head frame with 10 LED floods, mid CCTV crossarm.",
+ "geometry_sha256": {
+  "gx.airport.flood_mast_28m_LOD0": "f96fb732e3655e10",
+  "gx.airport.flood_mast_28m_LOD1": "7a7b4609c2b4cb06",
+  "gx.airport.flood_mast_28m_LOD2": "70ba1bbd94deb67f"
+ },
+ "dimensions_m": {
+  "x": 3.5,
+  "y": 1.9,
+  "z": 29.35
+ },
+ "diagonal_m": 29.619,
+ "limits": {
+  "box_max_m": [
+   3.7,
+   2.2,
+   29.5
+  ],
+  "diagonal_range_m": [
+   28.0,
+   30.0
+  ],
+  "lod0_triangles_range": [
+   4000,
+   60000
+  ]
+ },
+ "triangles": {
+  "gx.airport.flood_mast_28m_LOD0": 12014,
+  "gx.airport.flood_mast_28m_LOD1": 5406,
+  "gx.airport.flood_mast_28m_LOD2": 2161
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "galvanized_steel",
+  "black_plastic",
+  "copper",
+  "painted_steel_grey",
+  "steel_grating",
+  "glass",
+  "brushed_steel",
+  "painted_steel_red"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 335,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/flood_mast_28m.py",
+ "id": "gx.airport.flood_mast_28m",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 902738088,
+ "files": [
+  "gx.airport.flood_mast_28m.fbx",
+  "gx.airport.flood_mast_28m.blend"
+ ],
+ "objects": {
+  "gx.airport.flood_mast_28m_LOD0": {
+   "triangles": 12014,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "painted_steel_grey",
+    "steel_grating",
+    "glass",
+    "brushed_steel",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.flood_mast_28m_LOD1": {
+   "triangles": 5406,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "painted_steel_grey",
+    "steel_grating",
+    "glass",
+    "brushed_steel",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.flood_mast_28m_LOD2": {
+   "triangles": 2161,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "black_plastic",
+    "copper",
+    "painted_steel_grey",
+    "steel_grating",
+    "glass",
+    "brushed_steel",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00865
+  }
+ },
+ "bounds_min": [
+  -1.75,
+  -0.95,
+  -0.05
+ ],
+ "bounds_max": [
+  1.75,
+  0.95,
+  29.3
+ ],
+ "size": [
+  3.5,
+  1.9,
+  29.35
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

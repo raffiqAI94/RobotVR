@@ -1,0 +1,153 @@
+{
+ "semantic": "aeration blower building (gitex-12)",
+ "variant": "a",
+ "geometry_sha256": {
+  "gx.wastewater.utility_building_a_LOD0": "bd00bfd0ac308a2e",
+  "gx.wastewater.utility_building_a_LOD1": "0b10b2d99a228dd4",
+  "gx.wastewater.utility_building_a_LOD2": "67a06b32195b66ae"
+ },
+ "dimensions_m": {
+  "x": 13.6682,
+  "y": 8.4,
+  "z": 6.88
+ },
+ "diagonal_m": 17.456,
+ "limits": {
+  "box_max_m": [
+   13.8,
+   8.6,
+   7.0
+  ],
+  "diagonal_range_m": null,
+  "lod0_triangles_range": [
+   5000,
+   40000
+  ]
+ },
+ "triangles": {
+  "gx.wastewater.utility_building_a_LOD0": 30408,
+  "gx.wastewater.utility_building_a_LOD1": 13682,
+  "gx.wastewater.utility_building_a_LOD2": 5473
+ },
+ "materials": [
+  "plaster_render_sand",
+  "concrete",
+  "concrete_formed",
+  "concrete_kerb",
+  "painted_steel_charcoal",
+  "painted_steel_grey",
+  "brushed_steel",
+  "coastal_glazing",
+  "aluminium_cladding",
+  "black_plastic",
+  "emissive_white",
+  "galvanized_steel",
+  "painted_steel_blue",
+  "painted_steel_red",
+  "painted_steel_ivory",
+  "painted_steel",
+  "painted_steel_yellow"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 578,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/wastewater/utility_building_a.py",
+ "id": "gx.wastewater.utility_building_a",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2485096867,
+ "files": [
+  "gx.wastewater.utility_building_a.fbx",
+  "gx.wastewater.utility_building_a.blend"
+ ],
+ "objects": {
+  "gx.wastewater.utility_building_a_LOD0": {
+   "triangles": 30408,
+   "materials": [
+    "plaster_render_sand",
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_charcoal",
+    "painted_steel_grey",
+    "brushed_steel",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "black_plastic",
+    "emissive_white",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "painted_steel_red",
+    "painted_steel_ivory",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.00023
+  },
+  "gx.wastewater.utility_building_a_LOD1": {
+   "triangles": 13682,
+   "materials": [
+    "plaster_render_sand",
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_charcoal",
+    "painted_steel_grey",
+    "brushed_steel",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "black_plastic",
+    "emissive_white",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "painted_steel_red",
+    "painted_steel_ivory",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.00025
+  },
+  "gx.wastewater.utility_building_a_LOD2": {
+   "triangles": 5473,
+   "materials": [
+    "plaster_render_sand",
+    "concrete",
+    "concrete_formed",
+    "concrete_kerb",
+    "painted_steel_charcoal",
+    "painted_steel_grey",
+    "brushed_steel",
+    "coastal_glazing",
+    "aluminium_cladding",
+    "black_plastic",
+    "emissive_white",
+    "galvanized_steel",
+    "painted_steel_blue",
+    "painted_steel_red",
+    "painted_steel_ivory",
+    "painted_steel",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.00077
+  }
+ },
+ "bounds_min": [
+  -6.76,
+  -4.2,
+  -0.4
+ ],
+ "bounds_max": [
+  6.9082,
+  4.2,
+  6.48
+ ],
+ "size": [
+  13.6682,
+  8.4,
+  6.88
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

@@ -1,0 +1,131 @@
+{
+ "pivot_offset_from_design_origin": [
+  -0.103,
+  -0.482
+ ],
+ "semantic": "ground_power_unit",
+ "name": "Ground power unit (towable)",
+ "scenario": "gitex-09",
+ "orientation": "tow bar +Y",
+ "notes": "90 kVA class towable GPU, louvred enclosure, coiled cable, control panel.",
+ "geometry_sha256": {
+  "gx.airport.ground_power_unit_LOD0": "bd346fb6a0dc1201",
+  "gx.airport.ground_power_unit_LOD1": "1d415097d187ff00",
+  "gx.airport.ground_power_unit_LOD2": "e67ceb9aa50cbc82"
+ },
+ "dimensions_m": {
+  "x": 1.644,
+  "y": 3.753,
+  "z": 2.4176
+ },
+ "diagonal_m": 4.757,
+ "limits": {
+  "box_max_m": [
+   2.0,
+   4.85,
+   2.5
+  ],
+  "diagonal_range_m": [
+   4.0,
+   6.0
+  ],
+  "lod0_triangles_range": [
+   3000,
+   60000
+  ]
+ },
+ "triangles": {
+  "gx.airport.ground_power_unit_LOD0": 18144,
+  "gx.airport.ground_power_unit_LOD1": 8164,
+  "gx.airport.ground_power_unit_LOD2": 3265
+ },
+ "materials": [
+  "rubber",
+  "galvanized_steel",
+  "painted_steel_charcoal",
+  "painted_steel_ivory",
+  "brushed_steel",
+  "black_plastic",
+  "painted_steel_yellow",
+  "painted_steel_green",
+  "painted_steel_red"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 321,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/ground_power_unit.py",
+ "id": "gx.airport.ground_power_unit",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 4179287739,
+ "files": [
+  "gx.airport.ground_power_unit.fbx",
+  "gx.airport.ground_power_unit.blend"
+ ],
+ "objects": {
+  "gx.airport.ground_power_unit_LOD0": {
+   "triangles": 18144,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_ivory",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel_green",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00152
+  },
+  "gx.airport.ground_power_unit_LOD1": {
+   "triangles": 8164,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_ivory",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel_green",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.00149
+  },
+  "gx.airport.ground_power_unit_LOD2": {
+   "triangles": 3265,
+   "materials": [
+    "rubber",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "painted_steel_ivory",
+    "brushed_steel",
+    "black_plastic",
+    "painted_steel_yellow",
+    "painted_steel_green",
+    "painted_steel_red"
+   ],
+   "uv_stretched_area": 0.0029
+  }
+ },
+ "bounds_min": [
+  -0.822,
+  -1.8765,
+  -0.0009
+ ],
+ "bounds_max": [
+  0.822,
+  1.8765,
+  2.4166
+ ],
+ "size": [
+  1.644,
+  3.753,
+  2.4176
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

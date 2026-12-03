@@ -1,0 +1,1025 @@
+{
+ "sector": "gitex-09",
+ "worker": "airport",
+ "frame": "Unity world (Y up, left-handed); yaw about +Y, 0 = asset +Z faces world +Z. Assets: RemasterPipeline/out/gitex-blender/<asset>/<asset>.fbx",
+ "integrator_actions": [
+  "The Codex terminal group is replaced as a whole: its renderers ('Passenger terminal and docked bridge/*', listed on terminal_bay item 0) also contain both Codex boarding bridges (CoastalAirfield.cs Airfield() bridge loop, merged per material), which cannot be hidden separately. Hiding them removes the Codex bridges and the old fin facade; gx.airport.terminal_bay x37 + gx.airport.boarding_bridge x2 replace both. If the integrator prefers to keep the Codex terminal, drop the terminal_bay items and remove the bridge loop in the builder instead (the new bridge also fits the Codex stepped facade: rotunda back 0.17 m in front of bay j=7).",
+  "Codex pole heads stay in 'AP-B04 apron and terminal/painted_steel_charcoal' (merged with the apron joint lines); the new masts' crossarms enclose them (see mast notes).",
+  "Nothing here touches AP-B04, the loose/stored chocks, 'Released bay', the animated tractor/dollies, QA markers, the rover or Travel surface. All new visuals: Scenery layer, no colliders."
+ ],
+ "items": [
+  {
+   "asset": "gx.airport.airliner",
+   "position": [
+    4.874,
+    0.044,
+    68.244
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/airframe",
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/brushed_steel",
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/coastal_glazing",
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/galvanized_steel",
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/painted_steel_charcoal",
+    "Airport environment/Coastal works/Parked narrow-body • 37.57 m/rubber"
+   ],
+   "note": "Same root, fuselage line and nose (+X, nose tip x 23.659) as the Codex 'Parked narrow-body'; L1 door sill at world (18.409, 3.464, 70.184) on the port (+Z, far) side, open for the bridge. Main gear axles x 4.519 (z 63.99..64.91 / 71.58..72.50), nose gear x 17.159."
+  },
+  {
+   "asset": "gx.airport.boarding_bridge",
+   "position": [
+    23.664,
+    0.044,
+    72.866
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Docked at the airliner L1 door: door_contact (asset) maps to world (18.409, 3.464, 70.184) = airliner door sill; canopy 0.08 m off the skin at the sill. Rotunda centre (29.151, 73.76), back 0.17 m in front of the facade line (gx.airport.terminal_bay outer face x = 35.559 - 0.1558 (z - 43.244), 30.805 at z 73.76; 0.08 m clearance to the circle); fixed link enters the facade 0.7 m. Drive wheels at (21.42, 72.12), 1.1 m clear of the nose. The Codex bridges are merged into the terminal renderers; they disappear with the terminal replacement (gx.airport.terminal_bay items)."
+  },
+  {
+   "asset": "gx.airport.boarding_bridge",
+   "position": [
+    20.984,
+    -0.065,
+    90.066
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Optional: second (vacant) stand where the Codex second bridge stood (z 84.56); same relation to facade bay j=11 (outer face x 28.189); stands on the distant-ground plane (y -0.065). The Codex second bridge goes with the terminal replacement."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    -45.0,
+    0.044,
+    52.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/AP-B04 apron and terminal/galvanized_steel"
+   ],
+   "note": "Replaces Codex pole at (-45, 52). The pole shafts are one renderer (listed); the Codex pole heads (1.8 x 0.12 x 0.43 m at y 14.65) are merged into the apron 'painted_steel_charcoal' renderer with the joint lines and stay: the mast's crossarm (2.1 x 0.34 x 0.56 m at 14.52..14.86) encloses them."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    -30.0,
+    0.044,
+    52.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/AP-B04 apron and terminal/galvanized_steel"
+   ],
+   "note": "Replaces Codex pole at (-30, 52). The pole shafts are one renderer (listed); the Codex pole heads (1.8 x 0.12 x 0.43 m at y 14.65) are merged into the apron 'painted_steel_charcoal' renderer with the joint lines and stay: the mast's crossarm (2.1 x 0.34 x 0.56 m at 14.52..14.86) encloses them."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    -15.0,
+    0.044,
+    52.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/AP-B04 apron and terminal/galvanized_steel"
+   ],
+   "note": "Replaces Codex pole at (-15, 52). The pole shafts are one renderer (listed); the Codex pole heads (1.8 x 0.12 x 0.43 m at y 14.65) are merged into the apron 'painted_steel_charcoal' renderer with the joint lines and stay: the mast's crossarm (2.1 x 0.34 x 0.56 m at 14.52..14.86) encloses them."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    0.0,
+    0.044,
+    52.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/AP-B04 apron and terminal/galvanized_steel"
+   ],
+   "note": "Replaces Codex pole at (0, 52). The pole shafts are one renderer (listed); the Codex pole heads (1.8 x 0.12 x 0.43 m at y 14.65) are merged into the apron 'painted_steel_charcoal' renderer with the joint lines and stay: the mast's crossarm (2.1 x 0.34 x 0.56 m at 14.52..14.86) encloses them."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    17.0,
+    -0.065,
+    97.72
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background apron mast behind the aircraft (reference photo shows a row of masts at u 0.18-0.46); >= 8 m in front of the terminal canopy line; floods aim back towards the stands."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    13.0,
+    -0.065,
+    128.55
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background apron mast behind the aircraft (reference photo shows a row of masts at u 0.18-0.46); >= 8 m in front of the terminal canopy line; floods aim back towards the stands."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    7.41,
+    -0.065,
+    164.05
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background apron mast behind the aircraft (reference photo shows a row of masts at u 0.18-0.46); >= 8 m in front of the terminal canopy line; floods aim back towards the stands."
+  },
+  {
+   "asset": "gx.airport.flood_mast_28m",
+   "position": [
+    -10.1,
+    -0.065,
+    178.97
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Background apron mast behind the aircraft (reference photo shows a row of masts at u 0.18-0.46); >= 8 m in front of the terminal canopy line; floods aim back towards the stands."
+  },
+  {
+   "asset": "gx.airport.stand_guidance_sign",
+   "position": [
+    30.0,
+    0.044,
+    68.244
+   ],
+   "yaw": -90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Stand-entry guidance display on the stand centre line, facing the aircraft (-X), 6.3 m ahead of the nose tip, 1.28 m in front of facade bay j=6."
+  },
+  {
+   "asset": "gx.airport.ground_power_unit",
+   "position": [
+    21.5,
+    0.044,
+    63.8
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "GPU under the starboard nose (camera side), tow bar towards the terminal; 2.8 m clear of the fuselage."
+  },
+  {
+   "asset": "gx.airport.belt_loader",
+   "position": [
+    14.11,
+    0.044,
+    62.89
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Belt loader at the starboard forward cargo door (s 9.55 m, x 14.11): boom bumper at z 66.55, 0.1 m off the skin; 5 m clear of the engine."
+  },
+  {
+   "asset": "gx.airport.baggage_cart",
+   "position": [
+    11.6,
+    0.044,
+    58.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Static covered baggage cart (not the animated Codex dollies), coupled train of two."
+  },
+  {
+   "asset": "gx.airport.baggage_cart",
+   "position": [
+    8.0,
+    0.044,
+    58.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Second static cart; 2 m clear of the starboard nacelle."
+  },
+  {
+   "asset": "gx.airport.wheel_chock_pair",
+   "position": [
+    4.519,
+    0.044,
+    63.989
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Chocks fore/aft of the starboard outer main tyre (not the AP-B04 target chocks)."
+  },
+  {
+   "asset": "gx.airport.wheel_chock_pair",
+   "position": [
+    4.519,
+    0.044,
+    72.499
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Chocks fore/aft of the port outer main tyre."
+  },
+  {
+   "asset": "gx.airport.traffic_cone",
+   "position": [
+    0.0,
+    0.044,
+    49.3
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Safety cone at the starboard wingtip."
+  },
+  {
+   "asset": "gx.airport.traffic_cone",
+   "position": [
+    0.0,
+    -0.065,
+    87.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Safety cone at the port wingtip."
+  },
+  {
+   "asset": "gx.airport.traffic_cone",
+   "position": [
+    9.8,
+    0.044,
+    62.49
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Safety cone at the starboard engine intake."
+  },
+  {
+   "asset": "gx.airport.traffic_cone",
+   "position": [
+    9.8,
+    0.044,
+    74.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Safety cone at the port engine intake."
+  },
+  {
+   "asset": "gx.airport.traffic_cone",
+   "position": [
+    -15.4,
+    0.044,
+    68.244
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Safety cone at the tail."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    27.8,
+    0.044,
+    73.76
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    29.151,
+    0.044,
+    72.41
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    29.151,
+    0.044,
+    75.11
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    30.5,
+    0.044,
+    73.76
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    25.121,
+    -0.065,
+    90.96
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    26.471,
+    -0.065,
+    89.61
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    26.471,
+    -0.065,
+    92.31
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    33.019,
+    0.044,
+    51.844
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    32.349,
+    0.044,
+    56.144
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    31.679,
+    0.044,
+    60.444
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    31.009,
+    0.044,
+    64.744
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    28.999,
+    -0.065,
+    77.644
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    28.329,
+    -0.065,
+    81.944
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    27.659,
+    -0.065,
+    86.244
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    26.319,
+    -0.065,
+    94.844
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.apron_bollard",
+   "position": [
+    25.649,
+    -0.065,
+    99.144
+   ],
+   "yaw": 0.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Yellow/black bollard: rotunda column guard or kerb line 1.2 m in front of the terminal facade."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    35.559,
+    0.044,
+    43.244
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/aluminium_cladding",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/coastal_glazing",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/coastal_roof",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/concrete_formed",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/galvanized_steel",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/painted_steel_charcoal",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/ro_galvanized",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/ro_satin_inox",
+    "Airport environment/Coastal works/Passenger terminal and docked bridge/rubber"
+   ],
+   "note": "Terminal facade bay 0: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    34.889,
+    0.044,
+    47.544
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 1: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    34.219,
+    0.044,
+    51.844
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 2: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    33.549,
+    0.044,
+    56.144
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 3: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    32.879,
+    0.044,
+    60.444
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 4: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    32.209,
+    0.044,
+    64.744
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 5: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    31.539,
+    0.044,
+    69.044
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 6: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    30.869,
+    0.044,
+    73.344
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 7: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    30.199,
+    -0.065,
+    77.644
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 8: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    29.529,
+    -0.065,
+    81.944
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 9: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    28.859,
+    -0.065,
+    86.244
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 10: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    28.189,
+    -0.065,
+    90.544
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 11: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    27.519,
+    -0.065,
+    94.844
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 12: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    26.849,
+    -0.065,
+    99.144
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 13: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    26.179,
+    -0.065,
+    103.444
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 14: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    25.509,
+    -0.065,
+    107.744
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 15: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    24.839,
+    -0.065,
+    112.044
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 16: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    24.169,
+    -0.065,
+    116.344
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 17: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    23.499,
+    -0.065,
+    120.644
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 18: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    22.829,
+    -0.065,
+    124.944
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 19: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    22.159,
+    -0.065,
+    129.244
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 20: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    21.489,
+    -0.065,
+    133.544
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 21: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    20.819,
+    -0.065,
+    137.844
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 22: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    20.149,
+    -0.065,
+    142.144
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 23: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    19.479,
+    -0.065,
+    146.444
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 24: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    18.809,
+    -0.065,
+    150.744
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 25: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    18.139,
+    -0.065,
+    155.044
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 26: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    17.469,
+    -0.065,
+    159.344
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 27: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    16.799,
+    -0.065,
+    163.644
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 28: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    16.129,
+    -0.065,
+    167.944
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 29: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    15.459,
+    -0.065,
+    172.244
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 30: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    14.789,
+    -0.065,
+    176.544
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 31: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    14.119,
+    -0.065,
+    180.844
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 32: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    13.449,
+    -0.065,
+    185.144
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 33: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    12.779,
+    -0.065,
+    189.444
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 34: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    12.109,
+    -0.065,
+    193.744
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 35: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  },
+  {
+   "asset": "gx.airport.terminal_bay",
+   "position": [
+    11.439,
+    -0.065,
+    198.044
+   ],
+   "yaw": -98.853,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Terminal facade bay 36: outer curtain-wall face on the line through the Codex bay faces (x_glass - 0.315), bays abut every 4.352 m along the 8.85 deg sloped line. Bays 0-14 replace the Codex terminal (whose renderers also hold both Codex bridges); 15-36 extend the terminal to z ~198 as in the reference (far end at u ~0.32)."
+  }
+ ]
+}

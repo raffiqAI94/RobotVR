@@ -1,0 +1,123 @@
+{
+ "semantic": "stand_guidance",
+ "name": "Stand entry guidance display on a post",
+ "scenario": "gitex-09",
+ "orientation": "display faces +Y",
+ "notes": "Blank display, no characters.",
+ "geometry_sha256": {
+  "gx.airport.stand_guidance_sign_LOD0": "bbfc1373d2291f9c",
+  "gx.airport.stand_guidance_sign_LOD1": "e4ff201eaef1d3c3",
+  "gx.airport.stand_guidance_sign_LOD2": "6a5e8023e5c56770"
+ },
+ "dimensions_m": {
+  "x": 1.74,
+  "y": 0.96,
+  "z": 6.03
+ },
+ "diagonal_m": 6.349,
+ "limits": {
+  "box_max_m": [
+   1.9,
+   1.0,
+   6.2
+  ],
+  "diagonal_range_m": [
+   6.0,
+   7.0
+  ],
+  "lod0_triangles_range": [
+   500,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.airport.stand_guidance_sign_LOD0": 1816,
+  "gx.airport.stand_guidance_sign_LOD1": 816,
+  "gx.airport.stand_guidance_sign_LOD2": 326
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "galvanized_steel",
+  "painted_steel_charcoal",
+  "black_plastic",
+  "glass",
+  "emissive_white",
+  "painted_steel_yellow"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 50,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/stand_guidance_sign.py",
+ "id": "gx.airport.stand_guidance_sign",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1820391795,
+ "files": [
+  "gx.airport.stand_guidance_sign.fbx",
+  "gx.airport.stand_guidance_sign.blend"
+ ],
+ "objects": {
+  "gx.airport.stand_guidance_sign_LOD0": {
+   "triangles": 1816,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "black_plastic",
+    "glass",
+    "emissive_white",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.stand_guidance_sign_LOD1": {
+   "triangles": 816,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "black_plastic",
+    "glass",
+    "emissive_white",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.airport.stand_guidance_sign_LOD2": {
+   "triangles": 326,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel_charcoal",
+    "black_plastic",
+    "glass",
+    "emissive_white",
+    "painted_steel_yellow"
+   ],
+   "uv_stretched_area": 0.0
+  }
+ },
+ "bounds_min": [
+  -0.87,
+  -0.45,
+  -0.05
+ ],
+ "bounds_max": [
+  0.87,
+  0.51,
+  5.98
+ ],
+ "size": [
+  1.74,
+  0.96,
+  6.03
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

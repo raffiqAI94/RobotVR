@@ -1,0 +1,160 @@
+{
+ "semantic": "boarding_bridge",
+ "name": "Passenger boarding bridge (apron drive, 2 tunnels)",
+ "scenario": "gitex-09",
+ "orientation": "cab faces +Y (the aircraft door); tunnels run to -X/-Y to the rotunda and fixed link",
+ "anchors": {
+  "door_contact": [
+   5.255,
+   2.682,
+   3.42
+  ],
+  "pivot_world_for_yaw180": [
+   23.664,
+   0.044,
+   72.866
+  ],
+  "door_world": [
+   18.409000396728516,
+   3.464,
+   70.18399810791016
+  ]
+ },
+ "notes": "Rotunda on a column + fixed link (1.17 m) into the facade, tunnel A 4.70 m, tunnel B 4.55 m (1.0 m telescoped), drive column with twin-wheel bogie, cab with canopy bellows, service stair.",
+ "geometry_sha256": {
+  "gx.airport.boarding_bridge_LOD0": "5a4ce79b703fd4d4",
+  "gx.airport.boarding_bridge_LOD1": "3d58fd0f724a3fb1",
+  "gx.airport.boarding_bridge_LOD2": "bdfcc3d76f76a749"
+ },
+ "dimensions_m": {
+  "x": 15.81,
+  "y": 6.9569,
+  "z": 7.55
+ },
+ "diagonal_m": 18.851,
+ "limits": {
+  "box_max_m": [
+   21.5,
+   9.5,
+   7.8
+  ],
+  "diagonal_range_m": [
+   18.0,
+   26.0
+  ],
+  "lod0_triangles_range": [
+   15000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.airport.boarding_bridge_LOD0": 31922,
+  "gx.airport.boarding_bridge_LOD1": 14363,
+  "gx.airport.boarding_bridge_LOD2": 5744
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "galvanized_steel",
+  "painted_steel",
+  "painted_steel_grey",
+  "aluminium_cladding",
+  "glass",
+  "black_plastic",
+  "emissive_white",
+  "brushed_steel",
+  "rubber",
+  "painted_steel_yellow",
+  "steel_grating"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 947,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/airport/boarding_bridge.py",
+ "id": "gx.airport.boarding_bridge",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 906373204,
+ "files": [
+  "gx.airport.boarding_bridge.fbx",
+  "gx.airport.boarding_bridge.blend"
+ ],
+ "objects": {
+  "gx.airport.boarding_bridge_LOD0": {
+   "triangles": 31922,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "brushed_steel",
+    "rubber",
+    "painted_steel_yellow",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 0.00703
+  },
+  "gx.airport.boarding_bridge_LOD1": {
+   "triangles": 14363,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "brushed_steel",
+    "rubber",
+    "painted_steel_yellow",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 0.00735
+  },
+  "gx.airport.boarding_bridge_LOD2": {
+   "triangles": 5744,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "galvanized_steel",
+    "painted_steel",
+    "painted_steel_grey",
+    "aluminium_cladding",
+    "glass",
+    "black_plastic",
+    "emissive_white",
+    "brushed_steel",
+    "rubber",
+    "painted_steel_yellow",
+    "steel_grating"
+   ],
+   "uv_stretched_area": 0.0069
+  }
+ },
+ "bounds_min": [
+  -7.905,
+  -3.4784,
+  -0.05
+ ],
+ "bounds_max": [
+  7.905,
+  3.4784,
+  7.5
+ ],
+ "size": [
+  15.81,
+  6.9569,
+  7.55
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}
