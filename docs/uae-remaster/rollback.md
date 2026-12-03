@@ -291,3 +291,17 @@ decoding 60 fps at 17 ms, real.html and mirror.html load without errors; stream 
 Not tested: a Quest.
 Back to real16 (2026-12-01 19:10):
 `rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261202_195909-player.tar.zst --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261202_195909-code.tar.zst`
+
+## Production release, 2026-12-03 11:41 — rc-20261203-photo1: GITEX photoreal pass on 02/05/09/11/12 (approved: "switch it")
+
+Player commit c7772fb (docs 16a9e9c), 223 files, installed identical to the RC; snapshot + verify 18 s, install 7 s.
+Checked on production: sectors 09, 05, 02, 11, 12 load in 0.1–0.5 s at 60 fps (frame work 8.9–12.2 ms), operator
+page without errors; production returned to its default site (UAE Oil Refinery), 0 clients. Rehearsal: rollback 12 s,
+byte-identical. Details: `docs/gitex/photoreal/README.md`.
+
+Rollback (returns to rc-20261202-stream1):
+```
+RemasterPipeline/release/rollback.sh --target /data/Raffiq/TatweerXR_LiveOps --production \
+  --snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261203_114113-player.tar.zst \
+  --code-snapshot /data/Raffiq/TatweerXR_Snapshots/20261129_pre_release/pre-release-20261203_114113-code.tar.zst
+```
