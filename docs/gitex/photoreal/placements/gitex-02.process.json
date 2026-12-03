@@ -56,6 +56,32 @@
    "parent": "",
    "replaces": [],
    "note": "Horizon filler, <=25k tris, front faces the camera (yaw 180). Fired heater with 45 m banded stack, reactors and a 65 m guyed flare (flare at world x ~+42), bearing ~+4..+15 deg behind the main tower and the rack. Nothing replaced; far from every fixture."
+  },
+  {
+   "asset": "gx.refinery.column_dressing",
+   "position": [
+    -3.6606,
+    0.0,
+    23.1825
+   ],
+   "yaw": -180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Dressed main column (foreground tower, axis (-3.145, 23.7)). ENVELOPE: the original tower A is part of 'Distillation interconnect' (one mesh with towers B/C, both grids, drums, sheds, utility runs, trench drains, the stair and the floating slabs), so nothing is hidden; this column's jacket (r 2.75) and 2:1 head (apex 24.13) enclose every original tower part (max radius 2.68, top 24.0). Platform 1 at 4.6 m is joined to the original stair top (z 18.85) by a 1.23 m landing on two posts (x -3.15/-2.0, z 18.8). QA 'Main foreground tower base' marker unchanged at (-3.145, 0.36, 21.6); the visible shell base edge is now at z 20.95. Far from the P-204 pumps (> 6 m)."
+  },
+  {
+   "asset": "gx.refinery.column_b",
+   "position": [
+    -18.198,
+    0.0,
+    41.066
+   ],
+   "yaw": -180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "Dressed second column (left tower, axis (-19.42, 41.32)). ENVELOPE over the original tower B inside 'Distillation interconnect' (jacket r 2.15 > original dressing r 2.10; head + vent flange top exactly 19.0 = QA 'Top of left tower'; nothing of the asset above 19.0). Nothing hidden. The original west grid's NW corner column (x -18, z 41.6) already cut the original tower and still crosses this shell. Tower C (-17.8, 60) is not dressed: it intersects the original drum at (-18, 58) and a larger envelope would swallow that drum."
   }
  ]
 }

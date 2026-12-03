@@ -47,6 +47,34 @@
     "Gas turbine environment/GT02 HRSG and package"
    ],
    "note": "HRSG casing, structure/platforms, drums, risers, outlet duct and both exhaust stacks; with gx.gasturbine.turbine_hall this replaces the whole 'GT02 HRSG and package' renderer (hide it only when both are placed). QA kept: stack 1 axis Codex plant-local (13.599, 17.524) with its red crown band ending at y 17.80 ('Tall stack red crown'; flared rim to 17.90), stack 2 axis (17.317, 22.193) crown at 16.22 ('Second stack red crown'). Stacks are \u00d82.5/2.3 m (were \u00d81.5): the crowns stay on the markers. As in the original layout the stacks stand on the GT02 road's carriageway; nothing here is near the GT-02 inspection fixtures."
+  },
+  {
+   "asset": "gx.gasturbine.road_barriers",
+   "position": [
+    2.506,
+    0.0,
+    14.31
+   ],
+   "yaw": 121.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [],
+   "note": "6 m hoop-barrier run (3 hoops + 2 bollards) 0.9 m inside the left kerb of 'GT02 road' (frame (2.8,0,4.8), yaw 31), along the road, front to the road. Road-local (x -5.15, z 5..11) in front of the turbine hall: 2.0 m from the GT-02 landing (-1, 0, 11.24), 0.6 m short of the HRSG fuel-gas line crossing (road-local z 11.6), > 3 m from the hall front. Modular: more runs can go further along the same kerb line only where the HRSG front (road-local z 11..21 at x > -10) and the robot corridor (road-local z -7..4) are clear."
+  },
+  {
+   "asset": "gx.kit.mountain_backdrop",
+   "position": [
+    62.0,
+    0.0,
+    122.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "parent": "",
+   "replaces": [
+    "Gas turbine environment/GT02 distant foothills"
+   ],
+   "note": "140 x 34 m rocky ridge, crest 12-35 m (tallest at the east end), 9,000 tris, sandstone, at the foothills' distance; shifted 22 m east of the original foothills (which spanned x -26..106, z 102..130) so the ridge shows right of and behind the stacks as in the reference (bearings -4..+47 deg from the reference camera; the west part was hidden behind the filter house). Open heightfield: only the camera side and the crest are meant to be seen."
   }
  ]
 }

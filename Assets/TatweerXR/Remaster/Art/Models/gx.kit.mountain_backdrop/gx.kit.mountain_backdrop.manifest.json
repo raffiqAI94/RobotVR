@@ -1,0 +1,94 @@
+{
+ "semantic": "backdrop_mountains",
+ "scenario": "gitex-05",
+ "name": "Distant rocky ridge (fictional)",
+ "notes": "Heightfield ridge, open mesh (only the camera side and crest are meant to be seen); place with yaw 180.",
+ "geometry_sha256": {
+  "gx.kit.mountain_backdrop_LOD0": "9e036ce783cf5619",
+  "gx.kit.mountain_backdrop_LOD1": "6f26dac525a6fbe6",
+  "gx.kit.mountain_backdrop_LOD2": "fb825a0f2d8f1ae0"
+ },
+ "dimensions_m": {
+  "x": 140.0,
+  "y": 34.0,
+  "z": 35.2802
+ },
+ "diagonal_m": 148.326,
+ "limits": {
+  "box_max_m": [
+   141,
+   35,
+   36
+  ],
+  "diagonal_range_m": [
+   130,
+   160
+  ],
+  "lod0_triangles_range": [
+   5000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.kit.mountain_backdrop_LOD0": 9000,
+  "gx.kit.mountain_backdrop_LOD1": 4050,
+  "gx.kit.mountain_backdrop_LOD2": 1619
+ },
+ "materials": [
+  "sandstone"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 1,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/kit/mountain_backdrop.py",
+ "id": "gx.kit.mountain_backdrop",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 2852961013,
+ "files": [
+  "gx.kit.mountain_backdrop.fbx",
+  "gx.kit.mountain_backdrop.blend"
+ ],
+ "objects": {
+  "gx.kit.mountain_backdrop_LOD0": {
+   "triangles": 9000,
+   "materials": [
+    "sandstone"
+   ],
+   "uv_stretched_area": 0.00953
+  },
+  "gx.kit.mountain_backdrop_LOD1": {
+   "triangles": 4050,
+   "materials": [
+    "sandstone"
+   ],
+   "uv_stretched_area": 0.01691
+  },
+  "gx.kit.mountain_backdrop_LOD2": {
+   "triangles": 1619,
+   "materials": [
+    "sandstone"
+   ],
+   "uv_stretched_area": 0.02413
+  }
+ },
+ "bounds_min": [
+  -70.0,
+  -17.0,
+  -0.05
+ ],
+ "bounds_max": [
+  70.0,
+  17.0,
+  35.2302
+ ],
+ "size": [
+  140.0,
+  34.0,
+  35.2802
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

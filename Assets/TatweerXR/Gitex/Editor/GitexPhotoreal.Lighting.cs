@@ -26,7 +26,7 @@ namespace TatweerXR.Gitex.Editor
         // camera (shadows fall forward-right into the frame, lit faces still towards the camera); the desalination
         // hall takes its daylight from the open right-hand side as in the reference.
         const float SunElevation = 40f;
-        static readonly Dictionary<int, float> SunToward = new Dictionary<int, float> { { 2, -109f }, { 5, -105f }, { 9, -96f }, { 11, 128f }, { 12, -39f } };
+        static readonly Dictionary<int, float> SunToward = new Dictionary<int, float> { { 2, -109f }, { 5, -135f }, { 9, -96f }, { 11, 128f }, { 12, -39f } };
 
         // Interior sectors get denser reflection probes (the desalination hall is under a roof).
         static bool Interior(int n) => n == 11;
@@ -113,6 +113,17 @@ namespace TatweerXR.Gitex.Editor
 
             // ---- static flags, lightmap UVs and lightmap density
             var moving = Moving(env);
+            // Blender models that are dense pipework (> 40k LOD0 triangles) or stand far out (> 70 m) are lit by probes:
+            // lightmapping 300k triangles of refinery pipes took the CPU baker over 20 minutes for little visible gain.
+            var probeModels = new HashSet<Renderer>();
+            foreach (var root in env.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("gx.")))
+            {
+                var parts = root.GetComponentsInChildren<MeshRenderer>(true);
+                var lod0 = parts.Where(r => !r.name.Contains("_LOD1") && !r.name.Contains("_LOD2")).ToArray();
+                int tris = lod0.Sum(r => { var m = r.GetComponent<MeshFilter>() ? r.GetComponent<MeshFilter>().sharedMesh : null; int c = 0; if (m) for (int s = 0; s < m.subMeshCount; s++) c += (int)m.GetIndexCount(s) / 3; return c; });
+                var p = root.position; bool far = new Vector2(p.x, p.z).magnitude > 70f;
+                if (tris > 40000 || far) foreach (var r in parts) probeModels.Add(r);
+            }
             int lightmapped = 0, probeLit = 0, dynamicCount = 0, unwrapped = 0;
             var meshesDone = new HashSet<Mesh>();
             foreach (var r in env.GetComponentsInChildren<MeshRenderer>(true))
@@ -134,7 +145,7 @@ namespace TatweerXR.Gitex.Editor
                 // 5 cm wide) collapse to sub-texel lightmap charts that bleed. Lightmaps are for surfaces.
                 var names = r.sharedMaterials.Where(m => m).Select(m => m.name).ToArray();
                 bool surface = names.Length > 1 || names.Any(IsSurface);
-                bool thin = (tris > 0 && area / tris < .004f) || !surface;
+                bool thin = (tris > 0 && area / tris < .004f) || !surface || probeModels.Contains(r);
                 if (footprint > 100000 || thin)
                 {
                     r.receiveGI = ReceiveGI.LightProbes; r.lightProbeUsage = footprint > 100000 ? LightProbeUsage.Off : LightProbeUsage.BlendProbes;

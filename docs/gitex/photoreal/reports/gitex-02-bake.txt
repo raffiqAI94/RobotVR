@@ -1,7 +1,7 @@
 sun elevation 40.0 azimuth -109.0 intensity 2.15
 sky drakensberg_solitary_mountain_puresky rotation -163.0 gain 1.91
-renderers: 7 lightmapped, 3 probe-lit (thin or very large), 3 moving; 0 meshes given lightmap UVs
-1512 light probes, 8 reflection probes over Center: (3.40, 11.95, 29.21), Extents: (25.40, 12.05, 42.21)
+renderers: 8 lightmapped, 34 probe-lit (thin or very large), 3 moving; 0 meshes given lightmap UVs
+1908 light probes, 12 reflection probes over Center: (-6.98, 13.13, 33.50), Extents: (35.78, 13.23, 46.50)
 0 water meshes given planar UVs
-33 decals in 13 batches (0 errors, 0 warnings)
-bake succeeded in 12 s · lightmaps 1
+32 decals in 11 batches (0 errors, 0 warnings)
+bake succeeded in 18 s · lightmaps 1

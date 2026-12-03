@@ -54,7 +54,7 @@ namespace TatweerXR.Gitex.Editor
             var old = env.Find(Holder);
             if (old) Object.DestroyImmediate(old.gameObject);
             // children placed under moving parents by an earlier run
-            foreach (var t in env.GetComponentsInChildren<Transform>(true).Where(t => t && t.name.StartsWith("gx.")).ToArray()) if (t) Object.DestroyImmediate(t.gameObject);
+            foreach (var t in env.GetComponentsInChildren<Transform>(true).Where(t => t && (t.name.StartsWith("gx.") || t.name.StartsWith(VisualPrefix))).ToArray()) if (t) Object.DestroyImmediate(t.gameObject);
             // renderers an earlier run switched off come back first, so the pass is repeatable
             foreach (var mark in env.GetComponentsInChildren<PhotorealHidden>(true))
             {
@@ -101,18 +101,105 @@ namespace TatweerXR.Gitex.Editor
                         if (!r) { log.Add("replace target not found: " + path); continue; }
                         if (t.name.StartsWith("QA:") || t.name == "Travel surface" || t.name == sector.Asset) { log.Add("REFUSED to hide " + path); continue; }
                         if (r.GetComponent<PhotorealHidden>()) continue;
-                        var mark = r.gameObject.AddComponent<PhotorealHidden>();
-                        if (r.gameObject.layer == 0 && !r.GetComponent<NavProxy>()) { r.gameObject.AddComponent<NavProxy>(); mark.addedProxy = true; }
-                        r.enabled = false; hidden++;
+                        Hide(r); hidden++;
+                        // Printed ID plates batched into a hidden Codex mesh (GT-02 on the filter house) stay visible.
+                        string kept = KeepSubmeshes(r, sector.Id, "plates", m => m.name.ToLowerInvariant().Contains("plate") || m.name.ToLowerInvariant().Contains("enamel"));
+                        if (kept != null) log.Add("kept " + kept + " of hidden " + path);
                     }
                 }
             }
+            foreach (var cut in Cuts.Where(c => c.sector == n)) log.Add(Cut(scene, sector.Id, cut.path, cut.regions, cut.spare));
             log.Insert(0, sector.Id + ": " + placed + " models placed, " + hidden + " Codex renderers hidden, from " + string.Join(", ", files.Select(Path.GetFileName)));
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Directory.CreateDirectory(Out + "reports");
             File.WriteAllLines(Out + "reports/" + sector.Id + "-models.txt", log);
             Debug.Log("Photoreal models " + string.Join("\n  ", log));
+        }
+
+        const string VisualPrefix = "photoreal visual";
+        const string MeshOut = "Assets/TatweerXR/Gitex/Photoreal/Meshes/";
+
+        static void Hide(Renderer r)
+        {
+            var mark = r.gameObject.AddComponent<PhotorealHidden>();
+            if (r.gameObject.layer == 0 && !r.GetComponent<NavProxy>()) { r.gameObject.AddComponent<NavProxy>(); mark.addedProxy = true; }
+            r.enabled = false;
+        }
+
+        static Mesh SaveMesh(Mesh mesh, string name)
+        {
+            Directory.CreateDirectory(MeshOut);
+            string path = MeshOut + name.Replace('/', '_').Replace(' ', '_') + ".asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (existing) { EditorUtility.CopySerialized(mesh, existing); return existing; }
+            AssetDatabase.CreateAsset(mesh, path);
+            return mesh;
+        }
+
+        static GameObject VisualCopy(Renderer source, Mesh mesh, Material[] mats, string label)
+        {
+            var go = new GameObject(VisualPrefix + " · " + label) { layer = RemasterLayers.Scenery };
+            go.transform.SetParent(source.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterials = mats;
+            mr.shadowCastingMode = ((MeshRenderer)source).shadowCastingMode;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);
+            return go;
+        }
+
+        // A copy of a hidden renderer that draws only the submeshes whose material matches.
+        static string KeepSubmeshes(Renderer r, string sector, string label, Func<Material, bool> keep)
+        {
+            var mf = r.GetComponent<MeshFilter>(); var src = mf ? mf.sharedMesh : null;
+            if (!src) return null;
+            var mats = r.sharedMaterials; var idx = new List<int>();
+            for (int i = 0; i < Mathf.Min(mats.Length, src.subMeshCount); i++) if (mats[i] && keep(mats[i])) idx.Add(i);
+            if (idx.Count == 0) return null;
+            var mesh = Object.Instantiate(src); mesh.name = sector + " " + r.name + " " + label;
+            var tris = idx.Select(i => src.GetTriangles(i)).ToArray();
+            mesh.subMeshCount = idx.Count;
+            for (int k = 0; k < idx.Count; k++) mesh.SetTriangles(tris[k], k, false);
+            mesh.RecalculateBounds();
+            VisualCopy(r, SaveMesh(mesh, mesh.name), idx.Select(i => mats[i]).ToArray(), label);
+            return label;
+        }
+
+        // Visual-only removal of Codex parts batched into a navigation mesh: the original stays (hidden, NavProxy) so the
+        // robot's walkable space is unchanged, and a copy without the triangles inside the regions is drawn instead.
+        sealed class CutSpec { public int sector; public string path; public Bounds[] regions; public Vector3[] spare; }
+        static readonly CutSpec[] Cuts =
+        {
+            // Refinery: the five unsupported decks with rails over the P204 road (ProcessFieldAndRefinery.Refinery,
+            // j % 2 == 0: box x -8.7, y 4.7, z 3 + 7j + 8, 7.2 x 0.28 x 2.4, rails at y 4.87..5.91). The foreground
+            // tower's rings (x -3.145, z 23.7) are spared.
+            new CutSpec { sector = 2, path = "Oil refinery environment/Distillation interconnect",
+                regions = new[] { 11f, 25f, 39f, 53f, 67f }.Select(c => new Bounds(new Vector3(-8.7f, 5.25f, c), new Vector3(7.6f, 1.45f, 2.6f))).ToArray(),
+                spare = new[] { new Vector3(-3.145f, 0, 23.7f) } },
+        };
+
+        static string Cut(Scene scene, string sector, string path, Bounds[] regions, Vector3[] spare)
+        {
+            var t = FindPath(scene, path); var r = t ? t.GetComponent<MeshRenderer>() : null;
+            var src = r && r.GetComponent<MeshFilter>() ? r.GetComponent<MeshFilter>().sharedMesh : null;
+            if (!src) return "cut target not found: " + path;
+            var v = src.vertices; int removed = 0;
+            bool Inside(Vector3 p) => regions.Any(b => b.Contains(p)) && !spare.Any(s => new Vector2(p.x - s.x, p.z - s.z).magnitude < 3.2f);
+            var mesh = Object.Instantiate(src); mesh.name = sector + " " + t.name + " visual";
+            for (int s = 0; s < src.subMeshCount; s++)
+            {
+                var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                for (int i = 0; i < tri.Length; i += 3)
+                {
+                    // vertices are in the renderer's local frame; the regions are in world (= Codex builder) coordinates
+                    if (Inside(t.TransformPoint(v[tri[i]])) && Inside(t.TransformPoint(v[tri[i + 1]])) && Inside(t.TransformPoint(v[tri[i + 2]]))) { removed++; continue; }
+                    keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]);
+                }
+                mesh.SetTriangles(keep, s, false);
+            }
+            if (!r.GetComponent<PhotorealHidden>()) Hide(r);
+            VisualCopy(r, SaveMesh(mesh, mesh.name), r.sharedMaterials, "without cut parts");
+            return "cut " + removed + " triangles from " + path + " (visual copy; original kept for navigation)";
         }
     }
 }

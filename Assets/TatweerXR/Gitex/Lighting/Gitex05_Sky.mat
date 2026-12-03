@@ -30,11 +30,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _SkyGain: 1.91
-    - _SkyRotation: -158.95602
+    - _SkyRotation: 171.04395
     m_Colors:
     - _Haze: {r: 0.79200006, g: 0.88000005, b: 0.968, a: 0.12}
     - _SkyLook: {r: 1.1, g: 0.5, b: 6, a: 1}
     - _SunColor: {r: 2.15, g: 2.0640001, b: 1.8920001, a: 2.15}
-    - _SunDir: {r: -0.73994213, g: 0.6427877, b: -0.1982668, a: 0}
+    - _SunDir: {r: -0.5416752, g: 0.64278764, b: -0.5416752, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

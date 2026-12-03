@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: GroundDetail_oil_stain_asphalt_1_2
+  m_Name: GroundDetail oil_stain.asphalt 1_2
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2

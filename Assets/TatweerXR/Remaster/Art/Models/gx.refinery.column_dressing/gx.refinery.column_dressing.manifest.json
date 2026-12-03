@@ -1,0 +1,167 @@
+{
+ "semantic": "distillation_column",
+ "scenario": "gitex-02",
+ "name": "Main distillation column, dressed (fictional)",
+ "frame": "Blender X = -(x+3.145), Y = -(z-23.7), Z = y (Codex plant frame); placed with yaw 180",
+ "envelope_over_original": {
+  "original_r": 2.1,
+  "original_dressing_max_r": 2.68,
+  "jacket_r": 2.75,
+  "original_top": 24.0,
+  "head_apex": 24.125
+ },
+ "qa": {
+  "Main foreground tower base": [
+   -3.145,
+   0.36,
+   21.6
+  ],
+  "note": "visible base edge now at z 20.95 (shell r 2.75); marker unchanged"
+ },
+ "placement": {
+  "position": [
+   -3.6606,
+   0.0,
+   23.1825
+  ],
+  "yaw": -180.0,
+  "scale": 1.0
+ },
+ "notes": "Envelope column; the original tower stays inside it (nothing hidden).",
+ "geometry_sha256": {
+  "gx.refinery.column_dressing_LOD0": "7439d7826b568338",
+  "gx.refinery.column_dressing_LOD1": "1d0ff528f1815df9",
+  "gx.refinery.column_dressing_LOD2": "d2cb2ec41d83c5df"
+ },
+ "dimensions_m": {
+  "x": 8.8432,
+  "y": 8.847,
+  "z": 26.4104
+ },
+ "diagonal_m": 29.223,
+ "limits": {
+  "box_max_m": [
+   14.0,
+   14.0,
+   28.0
+  ],
+  "diagonal_range_m": [
+   20,
+   34
+  ],
+  "lod0_triangles_range": [
+   40000,
+   150000
+  ]
+ },
+ "triangles": {
+  "gx.refinery.column_dressing_LOD0": 94156,
+  "gx.refinery.column_dressing_LOD1": 42370,
+  "gx.refinery.column_dressing_LOD2": 16948
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_grey",
+  "galvanized_steel",
+  "black_plastic",
+  "brushed_steel",
+  "copper",
+  "aluminium_cladding",
+  "painted_steel",
+  "steel_grating",
+  "painted_steel_yellow",
+  "concrete_kerb",
+  "glass"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 989,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/refinery/column_dressing.py",
+ "id": "gx.refinery.column_dressing",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 560153640,
+ "files": [
+  "gx.refinery.column_dressing.fbx",
+  "gx.refinery.column_dressing.blend"
+ ],
+ "objects": {
+  "gx.refinery.column_dressing_LOD0": {
+   "triangles": 94156,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "concrete_kerb",
+    "glass"
+   ],
+   "uv_stretched_area": 1e-05
+  },
+  "gx.refinery.column_dressing_LOD1": {
+   "triangles": 42370,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "concrete_kerb",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00011
+  },
+  "gx.refinery.column_dressing_LOD2": {
+   "triangles": 16948,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_grey",
+    "galvanized_steel",
+    "black_plastic",
+    "brushed_steel",
+    "copper",
+    "aluminium_cladding",
+    "painted_steel",
+    "steel_grating",
+    "painted_steel_yellow",
+    "concrete_kerb",
+    "glass"
+   ],
+   "uv_stretched_area": 0.00587
+  }
+ },
+ "bounds_min": [
+  -4.4216,
+  -4.4235,
+  -0.05
+ ],
+ "bounds_max": [
+  4.4216,
+  4.4235,
+  26.3604
+ ],
+ "size": [
+  8.8432,
+  8.847,
+  26.4104
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}

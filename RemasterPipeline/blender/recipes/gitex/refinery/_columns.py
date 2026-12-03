@@ -31,7 +31,7 @@ def pol(a_deg, rad, z=0.0):
 
 
 def build(b, r, tangent, platforms, ladder_angles, top_z=None, davit=True, overhead_nps=16, feed_nps=8,
-          line_end_x=None, line_y=6.5, manway_levels=None, seg=64):
+          line_end_x=None, line_y=6.5, manway_levels=None, seg=64, line_angle=0.0, overhead_top=True):
     """r: jacket radius; tangent: top tangent line height; platforms: deck tops (last = top platform);
     ladder_angles[k]: angle of the ladder from platform k to k+1 (degrees); top_z: top of the vapour nozzle flange
     (defaults to the head apex + 0.45); line_end_x: X where the overhead/feed lines end (towards the structure)."""
@@ -52,8 +52,6 @@ def build(b, r, tangent, platforms, ladder_angles, top_z=None, davit=True, overh
         for s in (-1, 1):
             b.box(dv * (r + .09) + t * s * .08 + V((0, 0, .54)), (.2, .012, .18), G.GREY, rot=M)
     # access opening (framed, dark) facing the camera, vent holes, nameplate, earthing strap
-    with b.frame(fm(pol(90, r), z=pol(90, 1.0), x=pol(0, 1.0))):
-        b.box((0, 0, .02), (.75, 1.15, .04), G.GREY) if False else None
     M = Matrix((pol(180, 1.0), V((0, 0, 1)), pol(90, 1.0))).transposed()
     with b.frame(Matrix.Translation(pol(90, r)) @ M.to_4x4()):
         b.box((0, 1.4, .03), (.8, 1.2, .06), G.GREY)
@@ -109,37 +107,44 @@ def build(b, r, tangent, platforms, ladder_angles, top_z=None, davit=True, overh
     for k, pz in enumerate(manway_levels if manway_levels is not None else platforms[1:-1]):
         a = 90 + (12 if k % 2 else -12)
         G.manway(b, pol(a, r - .05) + V((0, 0, pz + 1.0)), pol(a, 1.0), r=.3, mat=G.CLAD, cover_mat=G.GREY)
-    for pz in platforms[:-1]:
+    for pz in platforms[:-1]:                                       # pressure transmitters on 2 in nozzles
         a = 72
         base = pol(a, r - .02) + V((0, 0, pz + 1.45))
-        G.nozzle(b, base, pol(a, 1.0), 2, length=.18, blind=False)
-        P.gauge(b, base + pol(a, .28) + V((0, 0, .02)), (0, 0, 1), pol(a, 1.0), dia=.1, stem=.05)
+        end = G.nozzle(b, base, pol(a, 1.0), 2, length=.18, blind=True)
+        b.box(end + pol(a, .03) + V((0, 0, .1)), (.1, .1, .14), G.GREY, bevel=.01)
     # ------------------------------------------------------------------ lines (west side, towards the structure)
-    xe = line_end_x if line_end_x is not None else ro + 1.2
-    rov = G.OD[overhead_nps] / 2 + .08
-    rl = ro + .75
-    G.ins_route(b, [V((0, 0, top_z + .3)), V((0, 0, top_z + .9)), V((rl, 0, top_z + .9)), V((rl, 0, line_y)), V((xe, 0, line_y))],
-                overhead_nps, ins=.08, band_every=1.2)
-    b.cylinder((0, 0, top_z), (0, 0, top_z + .3), G.OD[overhead_nps] / 2 + .08, G.CLAD, segments=32)
-    fa = 25
-    fz = platforms[min(2, n - 2)] + 1.0
-    rf = G.OD[feed_nps] / 2 + .06
-    fn = pol(fa, r - .05) + V((0, 0, fz))
-    b.cylinder(fn, pol(fa, r + .3) + V((0, 0, fz)), G.OD[feed_nps] / 2 + .02, G.CLAD, segments=24)
-    drop = pol(fa, rl - .3)
-    G.ins_route(b, [pol(fa, r + .3) + V((0, 0, fz)), drop + V((0, 0, fz)), drop + V((0, 0, line_y - .9)), V((xe, drop.y, line_y - .9))],
-                feed_nps, ins=.06, band_every=1.2)
-    for zz in [line_y + 1.2 + 4.0 * j for j in range(int((top_z - line_y - 1.5) / 4.0) + 1)]:
-        G.member(b, pol(0, r) + V((0, 0, zz)), pol(0, rl - rov) + V((0, 0, zz)), (.1, .08), G.GREY)
-        b.box(pol(0, rl) + V((0, 0, zz)), (.12, rov * 2 + .1, .1), G.GREY)
-    for zz in [line_y + .2 + 3.5 * j for j in range(int((fz - line_y - .5) / 3.5) + 1)]:
-        G.member(b, pol(fa, r) + V((0, 0, zz)), pol(fa, rl - .3 - rf) + V((0, 0, zz)), (.08, .08), G.GREY)
-    for x in (xe - .3,):
-        for y in (0.0, drop.y):
-            yy = line_y if y == 0.0 else line_y - .9
-            rr_ = rov if y == 0.0 else rf
-            G.member(b, V((x, y, 0.0)), V((x, y, yy - rr_)), (.2, .2), G.GREY)
-            b.box(V((x, y, .15)), (.5, .5, .3 + P.EMBED), G.CONC)
+    with b.frame(Matrix.Rotation(math.radians(line_angle), 4, 'Z')):
+        xe = line_end_x if line_end_x is not None else ro + 1.2
+        rov = G.OD[overhead_nps] / 2 + .08
+        rl = ro + .75
+        if overhead_top:
+            G.ins_route(b, [V((0, 0, top_z + .3)), V((0, 0, top_z + .9)), V((rl, 0, top_z + .9)), V((rl, 0, line_y)), V((xe, 0, line_y))],
+                        overhead_nps, ins=.08, band_every=1.2)
+            b.cylinder((0, 0, top_z), (0, 0, top_z + .3), G.OD[overhead_nps] / 2 + .08, G.CLAD, segments=32)
+            gtop = tangent - .5
+        else:                                                          # vapour outlet on the shell just under the head
+            zo = tangent - .6
+            G.ins_route(b, [V((r - .05, 0, zo)), V((rl, 0, zo)), V((rl, 0, line_y)), V((xe, 0, line_y))], overhead_nps, ins=.08, band_every=1.2)
+            gtop = zo - 1.0
+        fa = 25
+        fz = platforms[min(2, n - 2)] + 1.0
+        rf = G.OD[feed_nps] / 2 + .06
+        fn = pol(fa, r - .05) + V((0, 0, fz))
+        b.cylinder(fn, pol(fa, r + .3) + V((0, 0, fz)), G.OD[feed_nps] / 2 + .02, G.CLAD, segments=24)
+        drop = pol(fa, rl - .3)
+        G.ins_route(b, [pol(fa, r + .3) + V((0, 0, fz)), drop + V((0, 0, fz)), drop + V((0, 0, line_y - .9)), V((xe, drop.y, line_y - .9))],
+                    feed_nps, ins=.06, band_every=1.2)
+        for zz in [line_y + 1.2 + 4.0 * j for j in range(int((gtop - line_y - 1.2) / 4.0) + 1)]:
+            G.member(b, pol(0, r) + V((0, 0, zz)), pol(0, rl - rov) + V((0, 0, zz)), (.1, .08), G.GREY)
+            b.box(pol(0, rl) + V((0, 0, zz)), (.12, rov * 2 + .1, .1), G.GREY)
+        for zz in [line_y + .2 + 3.5 * j for j in range(int((fz - line_y - .5) / 3.5) + 1)]:
+            G.member(b, pol(fa, r) + V((0, 0, zz)), pol(fa, rl - .3 - rf) + V((0, 0, zz)), (.08, .08), G.GREY)
+        for x in (xe - .3,):
+            for y in (0.0, drop.y):
+                yy = line_y if y == 0.0 else line_y - .9
+                rr_ = rov if y == 0.0 else rf
+                G.member(b, V((x, y, 0.0)), V((x, y, yy - rr_)), (.2, .2), G.GREY)
+                b.box(V((x, y, .15)), (.5, .5, .3 + P.EMBED), G.CONC)
     # reboiler return (east-back) to grade, level bridle (back-right)
     ra = 200
     G.bare_route(b, [pol(ra, r - .05) + V((0, 0, 3.6)), pol(ra, r + 1.0) + V((0, 0, 3.6)), pol(ra, r + 1.0) + V((0, 0, .05))], 12)
@@ -154,10 +159,10 @@ def build(b, r, tangent, platforms, ladder_angles, top_z=None, davit=True, overh
     if davit:
         pz = platforms[-1]
         dv = pol(105, 1.0)
-        q = dv * (r * .75) + V((0, 0, pz))
+        q = dv * (r + .45) + V((0, 0, pz))
         b.cylinder(q - V((0, 0, .05)), q + V((0, 0, 3.0)), G.OD[6] / 2, G.YEL, segments=16)
         G.bare_route(b, [q + V((0, 0, 2.9)), q + V((0, 0, 3.3)), q + dv * 1.9 + V((0, 0, 3.3))], 4, mat=G.YEL)
         hk = q + dv * 1.75 + V((0, 0, 3.2))
         b.cylinder(hk, hk - V((0, 0, .6)), .012, G.BLACK, segments=6)
-        b.torus(hk - V((0, 0, .68)), pol(195, 1.0), .05, .012, G.GALV, segments=12, segments2=6)
+        b.torus(hk - V((0, 0, .64)), pol(195, 1.0), .05, .012, G.GALV, segments=12, segments2=6)
     return {"apex": apex, "top_z": top_z, "platform_outer_r": ro}

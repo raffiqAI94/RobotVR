@@ -1,0 +1,110 @@
+{
+ "semantic": "traffic_barrier_run",
+ "scenario": "gitex-05",
+ "name": "Hoop barrier run 6 m (fictional)",
+ "notes": "Modular; place several along the GT02 road kerb (see docs/gitex/photoreal/placements/gitex-05.process.json).",
+ "geometry_sha256": {
+  "gx.gasturbine.road_barriers_LOD0": "530e6c3cfd1a1b2e",
+  "gx.gasturbine.road_barriers_LOD1": "dfda9abb530904cb",
+  "gx.gasturbine.road_barriers_LOD2": "03a6be36fbfe0ce6"
+ },
+ "dimensions_m": {
+  "x": 6.3,
+  "y": 0.6,
+  "z": 1.3254
+ },
+ "diagonal_m": 6.466,
+ "limits": {
+  "box_max_m": [
+   6.4,
+   0.8,
+   1.35
+  ],
+  "diagonal_range_m": [
+   5,
+   8
+  ],
+  "lod0_triangles_range": [
+   2000,
+   25000
+  ]
+ },
+ "triangles": {
+  "gx.gasturbine.road_barriers_LOD0": 10688,
+  "gx.gasturbine.road_barriers_LOD1": 4808,
+  "gx.gasturbine.road_barriers_LOD2": 1922
+ },
+ "materials": [
+  "concrete",
+  "concrete_formed",
+  "painted_steel_yellow",
+  "galvanized_steel",
+  "black_plastic"
+ ],
+ "colliders": [],
+ "checks": {
+  "problems": [],
+  "islands": 149,
+  "floating_groups": []
+ },
+ "recipe": "recipes/gitex/gasturbine/road_barriers.py",
+ "id": "gx.gasturbine.road_barriers",
+ "units": "metres",
+ "blender": "4.5.17 LTS",
+ "seed": 1504784867,
+ "files": [
+  "gx.gasturbine.road_barriers.fbx",
+  "gx.gasturbine.road_barriers.blend"
+ ],
+ "objects": {
+  "gx.gasturbine.road_barriers_LOD0": {
+   "triangles": 10688,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.0
+  },
+  "gx.gasturbine.road_barriers_LOD1": {
+   "triangles": 4808,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00032
+  },
+  "gx.gasturbine.road_barriers_LOD2": {
+   "triangles": 1922,
+   "materials": [
+    "concrete",
+    "concrete_formed",
+    "painted_steel_yellow",
+    "galvanized_steel",
+    "black_plastic"
+   ],
+   "uv_stretched_area": 0.00275
+  }
+ },
+ "bounds_min": [
+  -3.15,
+  -0.3,
+  -0.05
+ ],
+ "bounds_max": [
+  3.15,
+  0.3,
+  1.2754
+ ],
+ "size": [
+  6.3,
+  0.6,
+  1.3254
+ ],
+ "axes": "Blender Z up, +Y front; FBX exported Y up, -Z forward, transforms baked"
+}
